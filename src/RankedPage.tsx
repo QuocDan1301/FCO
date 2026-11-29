@@ -22,6 +22,7 @@ const mineTraits = (m: { pid: number; gold?: string[] } | null | undefined) => m
 import RankedIntro, { sheetsOf } from './RankedIntro';
 import { CrowdAudio, saveRankedMute, savedRankedMute } from './penalty-audio';
 import { fitScale } from './device';
+import { walletMessage } from './wallet-state';
 
 // Xếp hạng giả lập: máy chủ ghép đối thủ + quyết định kết quả (fco_ranked_play), trang này diễn lại trận trên sân 2D:
 // đội mình ở dưới (chấm xanh, có tên), đối thủ ở trên (chấm đỏ, không tên). Không giới hạn số trận.
@@ -300,6 +301,8 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
   const [saveError, setSaveError] = useState('');
   const [quitting, setQuitting] = useState<'ask' | 'busy' | null>(null);
   const [abandoned, setAbandoned] = useState(false);
+  // Lỗi khi bấm Bỏ trận: hiện ngay cạnh nút (khung kết quả chỉ mở khi hết trận nên lỗi để ở saveError sẽ không ai thấy).
+  const [quitError, setQuitError] = useState('');
   const [score, setScore] = useState<[number, number]>([0, 0]);
   const [log, setLog] = useState<SimEvent[]>([]);
   // CSA vàng đã kích hoạt tới thời điểm đang diễn (diễn biến + số lần dùng ở danh sách đội hình).
@@ -362,9 +365,19 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
   }, [sim]);
   // Trận chạy theo đồng hồ thật (không tua, không dừng), bắt đầu từ chỗ máy chủ báo trận đã diễn (mở lại sau khi tải lại tab / tắt máy).
   // Ẩn tab thì lúc quay lại trận đã trôi tới đúng thời điểm. Chỉ nút Bỏ trận mới bị xử thua.
+  // 2026-11-29 (lỗi "bấm huỷ không được"): trước đây dừng hình trận NGAY khi bấm rồi mới hỏi máy chủ; máy chủ từ chối thì trận đứng yên,
+  // lỗi bị giấu, bấm lại vẫn vậy. Giờ trận chạy tiếp tới khi máy chủ nhận bỏ trận; trận đã được máy chủ tính xong
+  // (FCO_RANKED_NO_MATCH: mở GLXH ở tab / máy khác sau mốc giờ tối thiểu) thì lấy kết quả đã lưu và kết thúc trận luôn.
   const quit = () => {
-    setQuitting('busy');
-    abandon().then(r => { setAbandoned(true); setOutcome(r); setFinished(true); }).catch(e => { setSaveError((e as Error).message); setQuitting(null); });
+    setQuitting('busy'); setQuitError('');
+    abandon().then(r => { stopped.current = true; setAbandoned(true); setOutcome(r); setFinished(true); }).catch(e => {
+      const msg = (e as Error).message;
+      if (msg === walletMessage('FCO_RANKED_NO_MATCH')) {
+        finish().then(r => { stopped.current = true; setOutcome(r); setFinished(true); }).catch(e2 => { setQuitError((e2 as Error).message); setQuitting('ask'); });
+        return;
+      }
+      setQuitError(msg); setQuitting('ask');
+    });
   };
   // Hết trận → gửi kết quả; máy chủ chưa nhận (đồng hồ lệch vài giây) thì thử lại.
   useEffect(() => {
@@ -535,7 +548,7 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
         <button type="button" className={`rkd-sound rkd-auto-toggle${auto ? ' is-on' : ''}`} onClick={() => onAuto(!auto)} aria-pressed={auto} title={auto ? 'Tắt tự đá: hết trận này sẽ dừng' : `Bật tự đá: hết trận tự tìm trận mới sau ${RANKED_AUTO_DELAY} giây`}><Repeat size={16}/>{auto ? 'Auto: bật' : 'Auto: tắt'}</button>
         <button type="button" className="rkd-sound" onClick={toggleMute} aria-pressed={!muted} title={muted ? 'Bật tiếng khán đài và còi' : 'Tắt tiếng'}>{muted ? <VolumeX size={16}/> : <Volume2 size={16}/>}{muted ? 'Tiếng: tắt' : 'Tiếng: bật'}</button>
         {!finished && (quitting === null ? <button type="button" className="rkd-quit" onClick={() => setQuitting('ask')}>Bỏ trận</button>
-        : <div className="rkd-quit-ask"><span>Bỏ trận sẽ bị xử thua 0 – 3. Chắc chắn?</span><button type="button" className="rkd-quit" disabled={quitting === 'busy'} onClick={() => { stopped.current = true; quit(); }}>Bỏ trận, chịu thua</button><button type="button" className="secondary-button" disabled={quitting === 'busy'} onClick={() => setQuitting(null)}>Đá tiếp</button></div>)}
+        : <div className="rkd-quit-ask"><span>Bỏ trận sẽ bị xử thua 0 – 3. Chắc chắn?</span><button type="button" className="rkd-quit" disabled={quitting === 'busy'} onClick={quit}>{quitting === 'busy' ? 'Đang bỏ trận…' : 'Bỏ trận, chịu thua'}</button><button type="button" className="secondary-button" disabled={quitting === 'busy'} onClick={() => { setQuitting(null); setQuitError(''); }}>Đá tiếp</button>{quitError && <p className="rkd-quit-error" role="alert">{quitError}</p>}</div>)}
       </div>
     </aside>
     <div className="rkd-pitch-wrap">

@@ -413,3 +413,16 @@ test('Giao bóng: đầu trận, đầu hiệp 2, sau bàn thắng — hai độ
     }
   }
 });
+test('Bỏ trận GLXH: chỉ dừng trận khi máy chủ đã nhận, lỗi hiện cạnh nút, trận đã tính xong thì lấy kết quả đã lưu', async () => {
+  const page = readFileSync('src/RankedPage.tsx', 'utf8');
+  const { walletMessage } = await import('../src/wallet-state.ts');
+  const quit = page.slice(page.indexOf('const quit = () =>'), page.indexOf('// Hết trận → gửi kết quả'));
+  // Không đóng băng trận trước khi máy chủ trả lời (lỗi 2026-11-29: bấm Bỏ trận thì trận đứng hình, không báo gì).
+  assert.ok(!/onClick=\{\(\) => \{ stopped\.current = true; quit\(\); \}\}/.test(page));
+  assert.ok(/abandon\(\)\.then\(r => \{ stopped\.current = true;/.test(quit));
+  assert.ok(/setQuitError\(msg\); setQuitting\('ask'\)/.test(quit));
+  assert.ok(page.includes('{quitError && <p className="rkd-quit-error" role="alert">{quitError}</p>}'));
+  // Trận đã được máy chủ tính (mở ở tab / máy khác) → lấy kết quả bằng fco_ranked_finish thay vì kẹt.
+  assert.ok(quit.includes("walletMessage('FCO_RANKED_NO_MATCH')") && /finish\(\)\.then\(r => \{ stopped\.current = true; setOutcome\(r\); setFinished\(true\); \}\)/.test(quit));
+  assert.equal(walletMessage(new Error('FCO_RANKED_NO_MATCH')), walletMessage('FCO_RANKED_NO_MATCH'));
+});

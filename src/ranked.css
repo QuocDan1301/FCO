@@ -86,6 +86,7 @@
 .rkd-quit-ask{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:#ffb4b4}
 .rkd-quit-ask span{flex-basis:100%}
 .rkd-quit-ask .secondary-button{min-height:32px;padding:0 12px}
+.rkd-quit-error{flex-basis:100%;margin:0;color:#ff8a8a;font-weight:700}
 .rkd-team-box b.rkd-over{color:#ff7b7b}
 .rkd-progress{height:4px;border-radius:2px;background:#ffffff14;overflow:hidden}
 .rkd-progress i{display:block;height:100%;background:#3ddc7a;transition:width .5s linear}
