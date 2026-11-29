@@ -1,4 +1,4 @@
-import type { PvpAccess, PvpBoard, PvpMatch, PvpPoint, PvpShot } from './pvp';
+import type { PvpAccess, PvpBoard, PvpLiveRow, PvpMatch, PvpPoint, PvpShot, PvpWatch } from './pvp';
 import { accountClient } from './account-client';
 import type { AdminTopupEvents, AdminTopupGifts, AdminTopupList, AdminTopupOrder, TopupConfig, TopupGiftState, TopupGiftTier, TopupOrder, TopupTier, TopupTierState } from './topup-orders';
 import { deviceId } from './device-id';
@@ -199,6 +199,9 @@ export const pvpPick = (id: number, round: number, shot: PvpShot | null, dive: P
 export const pvpLeave = (id: number) => call<PvpMatch>('fco_pvp_leave', { p_id: id });
 export const pvpBoard = () => call<PvpBoard>('fco_pvp_board');
 export const pvpAccess = () => call<PvpAccess>('fco_pvp_access');
+// Xem trực tiếp trận đối kháng (202611290002_fco_pvp_spectate.sql): chỉ đọc.
+export const pvpLive = () => call<PvpLiveRow[]>('fco_pvp_live');
+export const pvpWatch = (id: number) => call<PvpWatch>('fco_pvp_watch', { p_id: id });
 export const adminPvpOpen = (open: boolean) => call<PvpAccess>('fco_admin_pvp_open', { p_open: open });export const penaltyStart = () => call<PenaltyStart>('fco_penalty_start');
 // Kiểu sút (migration 202611110006): kiểu Thường không gửi p_kind để máy chủ chưa chạy migration mới vẫn nhận.
 export const penaltyShoot = (x: number, y: number, kind: ShotKind = 'normal') => call<PenaltyShot>('fco_penalty_shoot', { p_x: x, p_y: y, ...(kind === 'normal' ? {} : { p_kind: kind }) });

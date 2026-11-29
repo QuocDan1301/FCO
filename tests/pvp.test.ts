@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PVP_RULES, fromSvg, kickDeadline, pvpSaveChance, kickLabel, kicksOf, roundLabel, secondsLeft, shooterOf, toSvg } from '../src/pvp.ts';
+import { PVP_RULES, fromSvg, kickDeadline, pvpSaveChance, kickLabel, kicksOf, roundLabel, secondsLeft, shooterOf, toSvg, watchKicks, watchLabel, watchScore } from '../src/pvp.ts';
+import type { PvpWatchRound } from '../src/pvp.ts';
 
 // Penalty đối kháng (202611240006_fco_penalty_pvp.sql); máy chủ chạy thật ở supabase/tests/fco-pvp.pglite.mjs.
 const sql = readFileSync('supabase/migrations/202611240006_fco_penalty_pvp.sql', 'utf8');
@@ -86,4 +87,34 @@ test('Thủ môn chỉ cản được khi bay người với tới bóng (202611
   assert.match(sql, /least\(\.9, \.9 \* least\(1, greatest\(0, \(\.55 - sqrt\(power\(1\.2 \*/);
   assert.match(sql, /random\(\) < public\.fco_pvp_save_chance\(p_shot, p_dive\)/);
   assert.match(readFileSync('src/PenaltyPage.tsx', 'utf8'), /live && shot\.saved \? aimToStage\(shot\.keeper\.x \* \.8 \+ x \* \.2/);
+});
+
+test('Xem trực tiếp (202611290002): máy chủ chỉ đọc, không lộ lựa chọn đang giấu; game diễn từng quả, tỉ số chỉ tính quả đã diễn', () => {
+  const mig = readFileSync('supabase/migrations/202611290002_fco_pvp_spectate.sql', 'utf8');
+  const watch = /function public\.fco_pvp_watch[\s\S]*?\n\$\$;/.exec(mig)![0], live = /function public\.fco_pvp_live\(\)[\s\S]*?\n\$\$;/.exec(mig)![0];
+  for (const fn of [watch, live]) {
+    assert.match(fn, /language plpgsql stable security definer/, 'chỉ đọc (stable)');
+    assert.doesNotMatch(fn, /\b(update|insert|delete)\b|for update|fco_pvp_touch|fco_pvp_tick/i, 'không ghi / khoá / chạm trận');
+    assert.match(fn, /fco_pvp_require_watch\(uid\)/, 'cùng quyền với chơi đối kháng');
+  }
+  assert.doesNotMatch(watch, /'pick[12]'|m\.pick[12]->|m\.pick[12]\s*,/, 'không trả nội dung lựa chọn chưa tính');
+  assert.match(watch, /'picked', jsonb_build_array\(m\.pick1 is not null, m\.pick2 is not null\)/, 'chỉ báo đã chốt / chưa');
+  assert.match(mig, /grant execute on function public\.fco_pvp_live\(\), public\.fco_pvp_watch\(bigint\) to authenticated/);
+  const r = (n: number, shooter: 1 | 2, o: 'goal' | 'save' | 'miss'): PvpWatchRound => ({ r: n, shooter, o, shot: { x: .5, y: .4, kind: 'normal' }, dive: { x: -.5, y: .2 } });
+  const rounds = [r(1, 1, 'goal'), r(2, 2, 'save'), r(3, 1, 'miss'), r(4, 2, 'goal')];
+  assert.deepEqual(watchScore(rounds), [1, 1]);
+  assert.deepEqual(watchScore(rounds.slice(0, 2)), [1, 0], 'quả 3, 4 chưa diễn thì chưa tính');
+  assert.deepEqual(watchKicks(rounds, 1), ['goal', 'miss']);
+  assert.deepEqual(watchKicks(rounds, 2), ['save', 'goal']);
+  const names: [string, string] = ['An', 'Bình'];
+  assert.equal(watchLabel(rounds[0], names), 'An sút vào!');
+  assert.equal(watchLabel(rounds[1], names), 'An cản phá!', 'Bình sút, An bắt được');
+  assert.equal(watchLabel(rounds[2], names), 'An sút hỏng');
+  // Màn xem: gắn vào sảnh đối kháng; sân Penalty ở chế độ người xem không có nút điều khiển và tự diễn đúng cú sút thật.
+  const lobby = readFileSync('src/PenaltyPvp.tsx', 'utf8'), page = readFileSync('src/PenaltyPage.tsx', 'utf8'), view = readFileSync('src/PenaltyWatch.tsx', 'utf8');
+  assert.match(lobby, /<LiveMatches live=\{api\.live\} onWatch=\{setWatching\}\/>/);
+  assert.match(page, /\{pvp\?\.spectator \? null : keeping \?/, 'người xem không có nút SÚT / BẮT');
+  assert.match(page, /if \(pvpRef\.current\?\.spectator && !fromAuto\) return;/, 'người xem không tự sút được bằng phím');
+  assert.match(page, /aimX\.current = a\.shot\.x; heightRef\.current = a\.shot\.y; kindRef\.current = a\.shot\.kind;/, 'diễn đúng điểm / kiểu sút thật');
+  assert.match(view, /setShown\(s => s === null \? w\.rounds\.length : s\)/, 'vào giữa trận không diễn lại các quả cũ');
 });

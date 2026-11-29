@@ -17,7 +17,9 @@ type Props = { online: boolean; reduced: boolean; onStart: () => Promise<Penalty
 // vai của quả hiện tại do trận quyết (role), người sút canh vạch ngắm + SÚT, thủ môn chọn hướng + BẮT; chốt xong chờ đối thủ, đủ hai bên mới
 // diễn cảnh sút + bay người cùng lúc (kết quả máy chủ). kick đổi = sang quả mới (đặt lại sân). Hết giờ (deadline) thì tự sút / tự bay người.
 export type PvpStage = { role: PenaltyRole; kick: number; deadline: number | null; header: ReactNode; meName: string; oppName: string; overlay?: ReactNode;
-  onShoot: (x: number, y: number, kind: ShotKind) => Promise<PenaltyShot>; onKeep: (x: number, y: number) => Promise<PenaltyKeep>; onShown: () => void };
+  onShoot: (x: number, y: number, kind: ShotKind) => Promise<PenaltyShot>; onKeep: (x: number, y: number) => Promise<PenaltyKeep>; onShown: () => void;
+  // Xem trực tiếp (src/PenaltyWatch.tsx, 2026-11-29): không có nút / phím điều khiển; auto đổi key thì tự diễn cú sút tại đúng điểm, kiểu sút đó.
+  spectator?: boolean; auto?: { key: string; shot: { x: number; y: number; kind: ShotKind } } };
 
 const HEIGHT_STEP = .1;
 const SHADOW_SPOT = { left: 50, top: 89.6 };
@@ -591,6 +593,20 @@ export default function PenaltyPage({ online, reduced, onStart, onShoot, onKeep,
     const id = setInterval(() => { const live = pvpRef.current; if (!live?.deadline || phaseRef.current !== 'aiming' || Date.now() < live.deadline - 400) return; if (roleRef.current === 'keeper') { if (!diveTouched.current) { const z = KEEPER_ZONES[Math.floor(Math.random() * KEEPER_ZONES.length)]; diveRef.current = { x: z.x, y: z.y }; setDive({ x: z.x, y: z.y }); } void keep(); } else void shoot(); }, 250);
     return () => clearInterval(id);
   }, [pvp?.deadline, pvp?.kick]);
+  // Xem trực tiếp: quả mới có kết quả (auto.key đổi) → chờ sân về tư thế ngắm rồi diễn cú sút đúng điểm / kiểu sút của người sút thật.
+  useEffect(() => {
+    const a = pvp?.auto;
+    if (!a) return;
+    let tries = 0;
+    const id = setInterval(() => {
+      if (phaseRef.current !== 'aiming') { if (++tries > 40) clearInterval(id); return; }
+      clearInterval(id);
+      aimX.current = a.shot.x; heightRef.current = a.shot.y; kindRef.current = a.shot.kind;
+      setHeight(a.shot.y); setKind(a.shot.kind);
+      void shoot(true);
+    }, reduced ? 120 : 600);
+    return () => clearInterval(id);
+  }, [pvp?.auto?.key]);
   const start = async () => {
     if (pvpRef.current || !online || phaseRef.current === 'starting') return;
     // Bật tiếng khán đài ngay trong lần bấm (trình duyệt chỉ cho phát âm thanh sau thao tác của người chơi).
@@ -603,8 +619,9 @@ export default function PenaltyPage({ online, reduced, onStart, onShoot, onKeep,
     } catch (e) { setError((e as Error).message); setPhase('idle'); }
   };
   const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, reduced ? Math.min(ms, 250) : ms));
-  const shoot = async () => {
+  const shoot = async (fromAuto = false) => {
     if (phaseRef.current !== 'aiming') return;
+    if (pvpRef.current?.spectator && !fromAuto) return;
     const x = Math.round(aimX.current * 1000) / 1000, y = Math.round(heightRef.current * 1000) / 1000, shotKind = kindRef.current;
     const live = pvpRef.current;
     setError('');
@@ -674,7 +691,7 @@ export default function PenaltyPage({ online, reduced, onStart, onShoot, onKeep,
   // Làm thủ môn: chốt điểm bay người rồi máy mới sút (máy chủ quyết định). Bắt được / máy sút hỏng: +1 chuỗi, đá tiếp; thủng lưới: hết lượt.
   const keep = async () => {
     const live = pvpRef.current;
-    if (phaseRef.current !== 'aiming' || (!onKeep && !live)) return;
+    if (phaseRef.current !== 'aiming' || (!onKeep && !live) || live?.spectator) return;
     const { x, y } = diveRef.current;
     setError('');
     let res: PenaltyKeep;
@@ -739,7 +756,7 @@ export default function PenaltyPage({ online, reduced, onStart, onShoot, onKeep,
   const choose = (next: ShotKind) => { if (phaseRef.current !== 'shooting' && phaseRef.current !== 'result' && phaseRef.current !== 'waiting') setKind(next); };
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest?.('input, textarea, select')) return;
+      if ((e.target as HTMLElement)?.closest?.('input, textarea, select') || pvpRef.current?.spectator) return;
       if (roleRef.current === 'keeper') {
         const step: Record<string, [number, number]> = { ArrowLeft: [-KEEPER_STEP, 0], ArrowRight: [KEEPER_STEP, 0], ArrowUp: [0, KEEPER_STEP], ArrowDown: [0, -KEEPER_STEP] };
         if (step[e.key]) { e.preventDefault(); moveDive(...step[e.key]); return; }
@@ -828,7 +845,7 @@ export default function PenaltyPage({ online, reduced, onStart, onShoot, onKeep,
       </div>}
     </div>
     {error && <p className="pk-error" role="alert">{error}</p>}
-    {keeping ? <div className="pk-controls is-keeper">
+    {pvp?.spectator ? null : keeping ? <div className="pk-controls is-keeper">
       <div className="pk-zones" role="radiogroup" aria-label="Hướng bay người">
         {KEEPER_ZONES.map(z => <button key={z.id} type="button" role="radio" aria-checked={zoneOn(z)} className={`pk-zone is-${z.id}`} onClick={() => setDiveAt(z)} disabled={phase === 'shooting' || phase === 'result' || phase === 'waiting'}>{z.name}</button>)}
       </div>

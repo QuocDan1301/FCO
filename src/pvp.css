@@ -128,3 +128,23 @@
 .pvp-sb-mid>strong{font:800 18px/1 var(--display)}.pvp-sb-mid>strong.is-hurry{color:#ff6b6b}
 .pvp-stage-head .pvp-dots i{width:10px;height:10px}
 .pk-overlay.is-pvp .pvp-result{background:#0b1220ee;box-shadow:0 18px 40px #000a}
+/* Xem trực tiếp (src/PenaltyWatch.tsx, 2026-11-29): danh sách trận đang đá trong sảnh + thanh người xem trên sân. */
+.pvp-live{display:grid;gap:10px;padding:14px 16px;border:1px solid #2c3a4f;border-radius:14px;background:#0f1824}
+.pvp-live h2{display:flex;align-items:center;gap:8px;margin:0;font-size:17px;color:#ff6b6b}
+.pvp-live-count{min-width:22px;padding:1px 7px;border-radius:999px;background:#ff6b6b;color:#1a0d0d;font-size:12px;font-weight:800;text-align:center}
+.pvp-live ul{display:grid;gap:6px;margin:0;padding:0;list-style:none;max-height:320px;overflow-y:auto}
+.pvp-live li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px 12px;padding:8px 10px;border-radius:10px;background:#ffffff08}
+.pvp-live-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;min-width:0}
+.pvp-live-teams span{display:flex;align-items:center;gap:6px;min-width:0}
+.pvp-live-teams span.is-p2{justify-content:flex-end}
+.pvp-live-teams b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.pvp-live-teams strong{font-family:var(--display);font-size:16px;color:#ffd76a;white-space:nowrap}
+.pvp-live li small{color:#9fb0c6;font-size:12px;white-space:nowrap}
+.pvp-live li button{display:inline-flex;align-items:center;gap:6px;padding:6px 12px}
+.pvp-watch-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:13px;color:#c9d6e6}
+.pvp-watch-bar .pvp-back{margin:0}
+.pvp-watch-bar small{margin-left:auto;color:#9fb0c6}
+.pvp-live-tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;border-radius:999px;background:#d62f2f;color:#fff;font-weight:800;font-size:11px;letter-spacing:.06em;animation:pvp-live-pulse 1.6s ease-in-out infinite}
+@keyframes pvp-live-pulse{50%{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.pvp-live-tag{animation:none}}
+@media (max-width:640px){.pvp-live li{grid-template-columns:minmax(0,1fr) auto}.pvp-live li small{grid-column:1}.pvp-live li button{grid-row:1 / span 2;grid-column:2}}

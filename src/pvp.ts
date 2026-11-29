@@ -52,3 +52,23 @@ export const kickLabel = (r: Pick<PvpRound, 'shooter' | 'o'>) => r.shooter === '
   : (r.o === 'goal' ? 'Thủng lưới' : r.o === 'save' ? 'Bạn cản phá!' : 'Đối thủ sút hỏng');
 // Ô tròn diễn biến mỗi bên: kết quả các quả người đó sút (thành công = vào lưới).
 export const kicksOf = (rounds: PvpRound[], who: 'me' | 'opp') => rounds.filter(x => x.shooter === who).map(x => x.o);
+// ===== Xem trực tiếp (202611290002_fco_pvp_spectate.sql) =====
+// Người xem: danh sách trận đang đá làm mới 5 giây/lần; trong trận hỏi PVP_POLL_MS như người chơi (máy chủ chỉ đọc, không ghi).
+export const PVP_LIVE_POLL_MS = 5000;
+export type PvpSide = { name: string; club: string | null; points: number };
+export type PvpLiveRow = { id: number; mode: 'random' | 'room'; round: number; score: [number, number]; p1: PvpSide; p2: PvpSide; startedAt: number };
+// Mỗi quả theo góc người xem: shooter = người 1 / 2 (không phải me / opp).
+export type PvpWatchRound = { r: number; shooter: 1 | 2; shot: PvpShot; dive: PvpPoint; o: PvpOutcome };
+export type PvpWatch = {
+  id: number; mode: 'random' | 'room'; status: 'playing' | 'done'; round: number; now: number; deadline: number | null;
+  shooter: 1 | 2 | null; score: [number, number]; picked: [boolean, boolean]; rounds: PvpWatchRound[]; p1: PvpSide; p2: PvpSide;
+  winner: 1 | 2 | 'draw' | null; reason: 'score' | 'draw' | 'leave' | 'away' | null; stale: boolean;
+};
+// Tỉ số và ô diễn biến chỉ tính các quả người xem đã được xem diễn (không lộ trước khi bóng bay).
+export const watchScore = (rounds: PvpWatchRound[]): [number, number] => [1, 2].map(s => rounds.filter(x => x.shooter === s && x.o === 'goal').length) as [number, number];
+export const watchKicks = (rounds: PvpWatchRound[], side: 1 | 2) => rounds.filter(x => x.shooter === side).map(x => x.o);
+// Câu báo kết quả một quả cho người xem.
+export const watchLabel = (r: Pick<PvpWatchRound, 'shooter' | 'o'>, names: [string, string]) => {
+  const shooter = names[r.shooter - 1], keeper = names[2 - r.shooter];
+  return r.o === 'goal' ? `${shooter} sút vào!` : r.o === 'save' ? `${keeper} cản phá!` : `${shooter} sút hỏng`;
+};

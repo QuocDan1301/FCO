@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Copy, Crown, LogOut, Search, Shuffle, Swords, Trophy, Users } from 'lucide-react';
 import PenaltyPage from './PenaltyPage';
+import PenaltyWatch, { LiveMatches } from './PenaltyWatch';
 import type { PenaltyKeep, PenaltyShot, ShotKind } from './penalty';
 import { PVP_POLL_MS, PVP_RULES, REASON_LABEL, kicksOf, roundLabel, kickDeadline, secondsLeft, shooterOf } from './pvp';
-import type { PvpAccess, PvpBoard, PvpMatch, PvpOutcome, PvpPoint, PvpRound, PvpShot } from './pvp';
-import { adminPvpOpen, pvpAccess, pvpBoard, pvpCurrent, pvpFind, pvpLeave, pvpPick, pvpRoomCreate, pvpRoomJoin, pvpState } from './wallet';
+import type { PvpAccess, PvpBoard, PvpLiveRow, PvpMatch, PvpOutcome, PvpPoint, PvpRound, PvpShot, PvpWatch } from './pvp';
+import { adminPvpOpen, pvpAccess, pvpBoard, pvpCurrent, pvpFind, pvpLeave, pvpLive, pvpPick, pvpRoomCreate, pvpRoomJoin, pvpState, pvpWatch } from './wallet';
 import { clubLogoUrl } from './club-logo';
 import './pvp.css';
 
@@ -13,8 +14,10 @@ import './pvp.css';
 // đủ hai bên thì cả hai máy cùng diễn cú sút + cú bay người theo kết quả máy chủ.
 export type PvpApi = { current: () => Promise<PvpMatch | null>; find: () => Promise<PvpMatch>; create: () => Promise<PvpMatch>; join: (code: string) => Promise<PvpMatch>;
   state: (id: number) => Promise<PvpMatch>; pick: (id: number, round: number, shot: PvpShot | null, dive: PvpPoint | null) => Promise<PvpMatch>; leave: (id: number) => Promise<PvpMatch>; board: () => Promise<PvpBoard>;
-  access?: () => Promise<PvpAccess>; setOpen?: (open: boolean) => Promise<PvpAccess> };
-const LIVE: PvpApi = { current: pvpCurrent, find: pvpFind, create: pvpRoomCreate, join: pvpRoomJoin, state: pvpState, pick: pvpPick, leave: pvpLeave, board: pvpBoard, access: pvpAccess, setOpen: adminPvpOpen };
+  access?: () => Promise<PvpAccess>; setOpen?: (open: boolean) => Promise<PvpAccess>;
+  // Xem trực tiếp (202611290002_fco_pvp_spectate.sql).
+  live?: () => Promise<PvpLiveRow[]>; watch?: (id: number) => Promise<PvpWatch> };
+const LIVE: PvpApi = { current: pvpCurrent, find: pvpFind, create: pvpRoomCreate, join: pvpRoomJoin, state: pvpState, pick: pvpPick, leave: pvpLeave, board: pvpBoard, access: pvpAccess, setOpen: adminPvpOpen, live: pvpLive, watch: pvpWatch };
 
 const dot = (o: PvpOutcome | undefined) => o === 'goal' ? 'is-goal' : o ? 'is-fail' : '';
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -42,6 +45,8 @@ export default function PenaltyPvp({ online, reduced = false, onBack, api = LIVE
   const [kickAt, setKickAt] = useState<{ key: string; at: number } | null>(null);
   // Chế độ thử nghiệm (202611240008): admin thấy thanh bật / tắt mở cho mọi người.
   const [access, setAccess] = useState<PvpAccess | null>(null);
+  // Đang xem trực tiếp trận này (chỉ từ sảnh, khi mình không có trận dở).
+  const [watching, setWatching] = useState<number | null>(null);
   const adopt = (m: PvpMatch | null) => { latest.current = m; setMatch(m); if (m) setOffset(m.now - Date.now()); };
   const run = async (task: () => Promise<unknown>) => { if (busy) return; setBusy(true); setError(''); try { await task(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } };
   const loadBoard = () => { void api.board().then(setBoard).catch(() => {}); };
@@ -97,6 +102,9 @@ export default function PenaltyPvp({ online, reduced = false, onBack, api = LIVE
       {access.open ? 'Đưa về thử nghiệm' : 'Mở cho mọi người'}</button>
   </div>}</>;
 
+  // ===== Xem trực tiếp =====
+  if (watching !== null && api.watch && (!match || match.status === 'cancelled')) return <PenaltyWatch id={watching} watch={api.watch} reduced={reduced} onBack={() => setWatching(null)}/>;
+
   // ===== Sảnh =====
   if (!match || match.status === 'cancelled') return <section className="workspace pvp-page">
     {header}
@@ -111,6 +119,7 @@ export default function PenaltyPvp({ online, reduced = false, onBack, api = LIVE
           <button type="submit" className="primary-button" disabled={busy || code.trim().length < 6}><Search size={16}/>Vào phòng</button>
         </form>
         {error && <p className="pvp-error" role="alert">{error}</p>}
+        {api.live && <LiveMatches live={api.live} onWatch={setWatching}/>}
         <ul className="pvp-rules">
           <li>Mỗi người sút <b>{PVP_RULES.kicks} quả</b>, <b>luân phiên</b>: quả này bạn sút thì đối thủ làm thủ môn, quả sau đổi vai. Hai bên chọn bí mật <b>điểm sút</b> / <b>hướng bay người</b>.</li>
           <li>Hoà sau {PVP_RULES.kicks} lượt thì đá <b>luân lưu</b> từng cặp tới khi có cách biệt. Mỗi quả <b>{PVP_RULES.pickSeconds} giây</b> cho cả hai bên, hết giờ chưa chọn thì máy <b>tự sút</b> / <b>tự bắt</b>.</li>
