@@ -79,7 +79,7 @@ export function grantStp(state: Save, pkg: StpPackage, count = 1): Save {
   return { ...granted, taxVouchers: vouchers, history: [entry, ...state.history].slice(0, 200) };
 }
 
-// Phiếu trong bản lưu: chỉ giữ mức 10/20/30 với số nguyên dương.
+// Phiếu trong bản lưu: chỉ giữ các mức trong TAX_VOUCHERS với số nguyên dương (validateSave ở game.ts phải liệt kê đủ các mức này).
 export function cleanVouchers(value: unknown): TaxVouchers | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const out: TaxVouchers = {};

@@ -985,10 +985,11 @@ export function validateSave(data: unknown): data is Save {
   if (s.premiumUntil !== undefined && s.premiumUntil !== null && !Number.isSafeInteger(s.premiumUntil)) delete s.premiumUntil;
   if (s.luxuryUntil !== undefined && s.luxuryUntil !== null && !Number.isSafeInteger(s.luxuryUntil)) delete s.luxuryUntil;
   if (s.royal !== undefined && typeof s.royal !== 'boolean') delete s.royal;
-  // Phiếu giảm thuế (src/stp.ts): chỉ giữ mức 10 / 20 / 30 với số nguyên dương.
+  // Phiếu giảm thuế (src/stp.ts TAX_VOUCHERS): chỉ giữ mức 10 / 20 / 30 / 35 / 40 với số nguyên dương. 35 / 40 % là quà mốc đặc biệt Cờ tỷ phú —
+  // trước 2026-11-30 danh sách ở đây thiếu hai mức này nên phiếu vừa nhận bị bỏ khỏi bản lưu trên máy (máy chủ vẫn giữ), người chơi không thấy để dùng.
   if (s.taxVouchers !== undefined) {
     const raw = s.taxVouchers as unknown, out: TaxVouchers = {};
-    if (raw && typeof raw === 'object' && !Array.isArray(raw)) for (const key of ['10', '20', '30'] as const) { const n = (raw as Record<string, unknown>)[key]; if (Number.isSafeInteger(n) && (n as number) > 0) out[key] = n as number; }
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) for (const key of ['10', '20', '30', '35', '40'] as const) { const n = (raw as Record<string, unknown>)[key]; if (Number.isSafeInteger(n) && (n as number) > 0) out[key] = n as number; }
     s.taxVouchers = out;
   }
   if (s.membership !== undefined && !(s.membership && typeof s.membership === 'object' && Object.values(s.membership).every(until => until === null || Number.isSafeInteger(until)))) delete s.membership;

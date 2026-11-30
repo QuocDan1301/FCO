@@ -6,7 +6,7 @@ import { findPack } from '../src/event.ts';
 import { MARKET_FEE_PERCENT, marketQuote, sellCards, sellPlayer, sellRange } from '../src/market.ts';
 import { mergeProtected, sameSettings } from '../src/inventory-sync.ts';
 import { applyWallet } from '../src/wallet-state.ts';
-import { STP_PACKAGES, grantStp, stpHistoryDetail, stpHistoryTitle, taxWithVoucher, voucherCount } from '../src/stp.ts';
+import { STP_PACKAGES, TAX_VOUCHERS, grantStp, stpHistoryDetail, stpHistoryTitle, taxWithVoucher, voucherCount } from '../src/stp.ts';
 import { initialSave } from './stocked-save.ts';
 
 const sql = readFileSync('supabase/migrations/202611110007_fco_star_point.sql', 'utf8');
@@ -96,4 +96,14 @@ test('Gói Star Point: mỗi gói mua 1 lần mỗi ngày (máy chủ chặn, ga
   assert.match(daily, /primary key \(user_id, day, package\)/);
   assert.match(daily, /FCO_STP_DAILY_LIMIT/);
   assert.match(readFileSync('src/StpShop.tsx', 'utf8'), /Đã mua hôm nay/);
+});
+
+// Lỗi 2026-11-30: validateSave chỉ giữ phiếu 10 / 20 / 30 % nên phiếu 35 / 40 % (quà mốc đặc biệt Cờ tỷ phú) bị bỏ khỏi bản lưu trên máy mỗi lần
+// nhận bản lưu từ máy chủ — người chơi nhận xong không thấy phiếu để dùng.
+test('Bản lưu giữ đủ mọi mức phiếu giảm thuế, kể cả 35% / 40% của Cờ tỷ phú', () => {
+  const all = Object.fromEntries(TAX_VOUCHERS.map((pct, i) => [`${pct}`, i + 1]));
+  const data = JSON.parse(JSON.stringify({ ...initialSave(), taxVouchers: all }));
+  assert.ok(validateSave(data));
+  assert.deepEqual(data.taxVouchers, all);
+  for (const pct of TAX_VOUCHERS) assert.ok(voucherCount(data, pct) > 0, `mất phiếu ${pct}%`);
 });
