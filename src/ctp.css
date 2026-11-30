@@ -337,6 +337,30 @@
 .ctd-chances li.is-won{background:#14a33a66;font-weight:800}
 .ctd-chances b{text-align:right}
 .ctd-fallback{display:grid;place-items:center;aspect-ratio:230/326;padding:6px;border-radius:8px;background:#fff3;font-size:12px;text-align:center}
+/* Hộp Chọn cầu thủ trên màn thấp (điện thoại cầm ngang, cao 320–430 px): trước đây tiêu đề + 2 hàng bộ lọc + trang + 2 dòng đếm + nút Xác nhận
+   đã cao hơn cả hộp (92vh) nên lưới thẻ còn 0 px — người chơi không chọn được cầu thủ (người dùng 2026-11-30: "không tuyển chọn cầu thủ được").
+   Hộp cao hết màn, bỏ tiêu đề, bộ lọc 1 hàng (vuốt ngang), 2 dòng đếm chung 1 hàng, thẻ nhỏ lại; lưới luôn còn ít nhất 1 hàng thẻ. */
+@media (max-height:600px){
+  .ctp-modal:has(>.ctd-modal.is-wide){padding:6px}
+  .ctd-modal.is-wide{width:min(1150px,100%);height:100%;max-height:none;padding:8px 10px 8px;border-width:2px;border-radius:14px}
+  .ctd-modal.is-wide>h2{display:none}
+  .ctd-modal.is-wide>.ctd-close{right:6px;top:6px;width:30px;height:30px}
+  .ctd-modal.is-wide>.ctd-tools{flex-wrap:nowrap;justify-content:flex-start;gap:6px;margin:0 36px 4px 0;overflow-x:auto;scrollbar-width:none}
+  .ctd-modal.is-wide .ctd-search{flex:1 1 130px;width:auto;min-width:110px;height:30px;padding:0 8px}
+  .ctd-modal.is-wide .ctd-search input{font-size:13px}
+  .ctd-modal.is-wide .ctd-tool{flex:none;min-width:0;height:30px;padding:0 8px;font-size:12px}
+  .ctd-modal.is-wide .ctd-tool.is-icon{min-width:32px}
+  .ctd-modal.is-wide>.ctd-pages{margin:0 0 2px;gap:2px}
+  .ctd-modal.is-wide .ctd-pages button{min-width:26px;height:24px;font-size:13px}
+  .ctd-modal.is-wide>.ctd-counts{display:flex;flex-wrap:wrap;justify-content:center;gap:0 18px}
+  .ctd-modal.is-wide .ctd-count{margin:0;font-size:13px}
+  .ctd-modal.is-wide>.ctd-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px 6px;min-height:140px;margin:4px 0 6px;padding:4px}
+  .ctd-modal.is-wide .ctd-pick{gap:3px}
+  .ctd-modal.is-wide .ctd-pick-card{width:78px}
+  .ctd-modal.is-wide .ctd-check{width:22px;height:22px}
+  .ctd-modal.is-wide .ctd-price{min-width:74px;padding:1px 4px;border-width:1px;font-size:12px}
+  .ctd-modal.is-wide>.ctd-ok{min-width:150px;height:34px;border-width:2px;font-size:15px}
+}
 
 /* ===== Đua top (dưới Tuyển chọn): cột nền đá tiếp nối phần ảnh lật của tầng 4 (đã dùng 460 hàng) → bắt đầu ở hàng 460 của ảnh lật. */
 .ctp-row.ctp-race-row{height:auto;min-height:calc(var(--u) * 700);overflow:hidden;padding:calc(var(--u) * 40) 16px calc(var(--u) * 120)}

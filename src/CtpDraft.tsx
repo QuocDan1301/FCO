@@ -137,8 +137,10 @@ export default function CtpDraft({ badges, opened, busy, onDraft, renderCard }: 
           <span key={n}>{i > 0 && n - arr[i - 1] > 1 && <i>…</i>}<button type="button" className={n === page ? 'is-on' : ''} onClick={() => setPage(n)}>{n + 1}</button></span>)}
         <button type="button" disabled={page >= pages - 1} onClick={() => setPage(page + 1)} aria-label="Trang sau"><ChevronRight/></button>
       </nav>
-      <p className="ctd-count">Số lượng cầu thủ đã chọn: {chosen.length}/{size}</p>
-      <p className={`ctd-count ${over ? 'is-over' : ''}`}>Tổng giá trị cầu thủ đã chọn: {mBp(total)} BP</p>
+      <div className="ctd-counts">
+        <p className="ctd-count">Số lượng cầu thủ đã chọn: {chosen.length}/{size}</p>
+        <p className={`ctd-count ${over ? 'is-over' : ''}`}>Tổng giá trị cầu thủ đã chọn: {mBp(total)} BP</p>
+      </div>
       <div className="ctd-grid">{shown.map(p => { const on = picked.includes(p.id);
         return <button key={p.id} type="button" className={`ctd-pick ${on ? 'is-on' : ''}`} disabled={!on && chosen.length >= size} onClick={() => toggle(p.id)}
           aria-pressed={on} aria-label={`${p.name} +${levelOf(p)}, OVR ${ovrOf(p)}, ${mBp(priceOf(p))} BP`}>
