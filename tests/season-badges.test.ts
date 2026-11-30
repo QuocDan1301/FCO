@@ -6,7 +6,7 @@ import { TIERS } from '../src/game.ts';
 test('Mọi mùa đều có ảnh khung mùa cho nhãn cạnh tên cầu thủ', () => {
   const css = readFileSync('src/season-badges.css', 'utf8');
   // Ảnh huy hiệu đã đổi thì file có hậu tố -v<n> (đổi tên để người chơi không dính cache ảnh cũ; VERSIONS trong scripts/season-badges.py): EL = el-v2.
-  const versioned: Record<string, string> = { el: 'el-v2' };
+  const versioned: Record<string, string> = { el: 'el-v2', eternal: 'eternal-v2', prime: 'prime-v2' };   // eternal-v2, prime-v2 = WebP động (scripts/make-itm-badge.py)
   for (const tier of TIERS) {
     const name = versioned[tier] ?? tier;
     assert.ok(existsSync(`public/assets/seasons/${name}.webp`), `thiếu ảnh khung mùa ${tier}`);

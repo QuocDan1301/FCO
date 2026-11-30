@@ -171,7 +171,8 @@ export default function PlayerDetail({ card: owned, bonus: realBonus = 0, maxLev
     host.classList.toggle('pd-ip', p.tier === 'prime');
     host.classList.toggle('pd-tsu', p.tier === 'tsubasa');
     host.classList.toggle('pd-el', p.tier === 'el');
-    const frameH = p.tier === 'prime' ? 753 : p.tier === 'tsubasa' || p.tier === 'el' ? 760 : 0;
+    host.classList.toggle('pd-itm', p.tier === 'eternal');
+    const frameH = p.tier === 'prime' ? 753 : p.tier === 'tsubasa' || p.tier === 'el' ? 760 : p.tier === 'eternal' ? 751 : 0;
     if (!frameH) return;
     const fit = () => host.style.setProperty('--pd-ip-zoom', String(Math.min(.8332, (window.innerWidth - 24) / 1120, (window.innerHeight - 24) / frameH)));
     fit(); window.addEventListener('resize', fit);

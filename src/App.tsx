@@ -102,10 +102,11 @@ import TopupRaceBoard, { useTopupRace } from './TopupRaceBoard';
 import PenaltyPvp from './PenaltyPvp';
 import AssetProgressRing from './AssetProgress';
 import type { MarketPending } from './inventory-server';
-import { prefetchImages } from './preload';
+import { isConstrainedDevice, prefetchImages } from './preload';
 import { getTeamLogo } from './teamLogos';
 import { asset } from './asset';
 import { posGroup, seasonShort } from './badges';
+import { extraOf } from './player-extra';
 import EventPage from './EventPage';
 import { EVENT_MISSIONS, claimMilestone, eventState, findPack, grantRewards, missionProgress, recordEventPlay } from './event';
 
@@ -208,16 +209,24 @@ const MEGA_MENU = [
 ];
 
 // bonus: OVR team color khi cầu thủ đang đá chính, cộng thẳng vào số OVR trên thẻ.
+// Khung thẻ ICON TM động (người dùng 2026-11-30, scripts/make-itm-card-anim.py): khung động dùng chung + lớp riêng từng thẻ (itm-over/<id>.webp) xếp chồng
+// lên ảnh thẻ tĩnh; ảnh tĩnh chỉ ẩn khi cả hai lớp đã tải xong (lỗi tải → vẫn là thẻ tĩnh). Điện thoại yếu / thẻ đã đổi miniface: giữ thẻ tĩnh.
+const ITM_ANIM_FRAME = asset('/assets/itm-frame-anim.webp');
+const ITM_ANIM_ON = typeof navigator !== 'undefined' && !isConstrainedDevice();
 function PlayerCard({ card, className = '', compact = false, bonus = 0 }: { card: Card; className?: string; compact?: boolean; bonus?: number }) {
   const player = getPlayer(card), shownOvr = ovr(card) + bonus;
   const cardTeam = player.tier === 'eternal' || player.tier === 'prime' || player.tier === 'vietnam' ? player.nation : player.club;
   const [failed, setFailed] = useState(false);
   const face = useCardFace(player);
+  const itmAnim = ITM_ANIM_ON && player.tier === 'eternal' && !!player.cardFace && face === player.cardFace;
+  const [itmLoaded, setItmLoaded] = useState(0);   // bit 1 = khung động, bit 2 = lớp riêng của thẻ
+  const itmLive = itmAnim && itmLoaded === 3;
   const theme = card.level >= 5 ? 'enhanced' : card.level > 1 ? 'upgraded' : player.tier;
-  const sheen = player.tier === 'eternal' || player.tier === 'prime' || player.tier === 'el' ? <span className={`itm-sheen ${player.cardFace ? 'itm-sheen-masked' : ''}`} aria-hidden="true" style={{ '--itm-sheen-mask': player.cardFace ? `url("${player.cardFace}")` : undefined, '--itm-sheen-delay': `${-(player.id % 11) * .47}s` } as CSSProperties}><span className="itm-sheen-streak"/></span> : null;
+  // Thẻ ICON TM không còn vệt sáng quét ngang (người dùng 2026-11-30: "xóa vệt sáng trên thẻ đi") — khung thẻ đã tự chuyển động.
+  const sheen = player.tier === 'prime' || player.tier === 'el' ? <span className={`itm-sheen ${player.cardFace ? 'itm-sheen-masked' : ''}`} aria-hidden="true" style={{ '--itm-sheen-mask': player.cardFace ? `url("${player.cardFace}")` : undefined, '--itm-sheen-delay': `${-(player.id % 11) * .47}s` } as CSSProperties}><span className="itm-sheen-streak"/></span> : null;
   // Thẻ có ảnh mặt trước riêng: OVR và cấp thẻ vẽ đè lên ảnh để đổi theo mỗi lần nâng cấp; tên vẽ lại bằng chữ (tên in trên ảnh đã xoá).
-  if (player.cardFace) return <div data-level={card.level} className={`player-card face-art season-${player.tier} face-${player.id} ${compact ? 'compact' : ''} ${className}`} aria-label={`${player.name}, OVR ${shownOvr}, ${player.pos}, ${seasons[player.tier]}, cộng ${card.level}`}>
-    <img className="face-art-img" src={face} alt="" loading={compact ? 'lazy' : 'eager'}/>{player.tier === 'tsubasa' && <span className="tsu-fx" aria-hidden="true" style={{ '--tsu-mask': `url("${player.cardFace}")`, '--tsu-delay': `${-(player.id % 7) * .5}s` } as CSSProperties}><i className="tsu-star s1"/><i className="tsu-star s2"/><i className="tsu-star s3"/><i className="tsu-star s4"/></span>}{player.tier === 'el' && <span className="el-dust" aria-hidden="true" style={{ '--el-dust-mask': `url("${player.cardFace.replace('-card.webp', '-fx.webp')}")` } as CSSProperties}/>}{sheen}<strong className="face-art-ovr">{shownOvr}</strong><img className="face-art-level" src={levelBadge(card.level)} alt={`+${card.level}`}/><span className="face-art-name" ref={watchName} aria-hidden="true"><b>{player.name}</b></span>
+  if (player.cardFace) return <div data-level={card.level} className={`player-card face-art season-${player.tier} face-${player.id} ${itmLive ? 'itm-live' : ''} ${compact ? 'compact' : ''} ${className}`} aria-label={`${player.name}, OVR ${shownOvr}, ${player.pos}, ${seasons[player.tier]}, cộng ${card.level}`}>
+    <img className="face-art-img" src={face} alt="" loading={compact ? 'lazy' : 'eager'}/>{itmAnim && <span className="itm-anim" aria-hidden="true"><img className="itm-anim-frame" src={ITM_ANIM_FRAME} alt="" onLoad={() => setItmLoaded(v => v | 1)} onError={() => setItmLoaded(0)}/><img className="itm-anim-over" src={asset(`/assets/itm-over/${player.id}.webp`)} alt="" onLoad={() => setItmLoaded(v => v | 2)} onError={() => setItmLoaded(0)}/></span>}{(player.tier === 'eternal' || player.tier === 'prime') && face === player.cardFace && <i className={player.tier === 'prime' ? 'itm-badge ip-badge' : 'itm-badge'} aria-hidden="true"/>}{player.tier === 'tsubasa' && <span className="tsu-fx" aria-hidden="true" style={{ '--tsu-mask': `url("${player.cardFace}")`, '--tsu-delay': `${-(player.id % 7) * .5}s` } as CSSProperties}><i className="tsu-star s1"/><i className="tsu-star s2"/><i className="tsu-star s3"/><i className="tsu-star s4"/></span>}{player.tier === 'el' && <span className="el-dust" aria-hidden="true" style={{ '--el-dust-mask': `url("${player.cardFace.replace('-card.webp', '-fx.webp')}")` } as CSSProperties}/>}{sheen}<strong className="face-art-ovr">{shownOvr}</strong><img className="face-art-level" src={levelBadge(card.level)} alt={`+${card.level}`}/><span className="face-art-name" ref={watchName} aria-hidden="true"><b>{player.name}</b></span>
     {player.tier === 'el' && Number.isInteger(card.serial) && <span className="card-serial" title={`Thẻ ${player.name} thứ ${card.serial} được mở trong game`}>#{card.serial}</span>}
   </div>;
   return <div className={`player-card ${theme} ${compact ? 'compact' : ''} ${className}`} aria-label={`${player.name}, OVR ${shownOvr}, ${player.pos}, ${seasons[player.tier]}, cộng ${card.level}`}>
@@ -251,8 +260,8 @@ function PackArt({ pack, small = false }: { pack: Pack; small?: boolean }) {
 }
 
 // Khung Thông tin cầu thủ: mùa INFINITE PRIME (tier prime) có nền riêng — cẩm thạch kem, viền đỏ, cánh + lụa đỏ (player-detail.css, pd-ip; người dùng 2026-11-25).
-// TSUBASA: khung riêng pd-tsu; EL: pd-el (2026-11-25).
-const detailModalClass = (card: Pick<Card, 'playerId'>) => { const t = getPlayer(card).tier; return t === 'prime' ? 'pd-modal pd-ip' : t === 'tsubasa' ? 'pd-modal pd-tsu' : t === 'el' ? 'pd-modal pd-el' : 'pd-modal'; };
+// TSUBASA: khung riêng pd-tsu; EL: pd-el (2026-11-25). ICON TM (eternal): nền lụa kem pd-itm (2026-11-30).
+const detailModalClass = (card: Pick<Card, 'playerId'>) => { const t = getPlayer(card).tier; return t === 'prime' ? 'pd-modal pd-ip' : t === 'tsubasa' ? 'pd-modal pd-tsu' : t === 'el' ? 'pd-modal pd-el' : t === 'eternal' ? 'pd-modal pd-itm' : 'pd-modal'; };
 function Modal({ children, onClose, onSkip, label, className = '' }: { children: ReactNode; onClose: () => void; onSkip?: () => void; label: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose); closeRef.current = onClose;
@@ -672,7 +681,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       let next = latest.current;
       for (let i = 0; i < count; i++) next = buyPlayer(next, card.playerId, card.level, UNLIMITED_COINS).state;
       if (!commit(next)) { notify('Chưa lưu được giao dịch. Hãy kiểm tra quyền lưu trữ rồi thử lại.'); return false; }
-      notify(`Đã mua ${count} × ${getPlayer(card).name} +${card.level}. Thẻ đã vào kho.${UNLIMITED_COINS ? ' Chế độ thử: không đổi số dư.' : ''}`);
+      // Không hiện thông báo "Đã mua … Thẻ đã vào kho." (người dùng 2026-11-30): thẻ hiện ngay trong danh sách.
       playSound('success', latest.current.sound);
       return true;
     } catch (e) { notify((e as Error).message); return false; }
@@ -693,7 +702,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       adoptRecord(result.save);
       if ((result.system || result.matched) && !direct) setMarketPending(p => ({ ...p, cards: p.cards + 1 }));
       const where = direct ? 'Thẻ đã vào kho.' : 'Thẻ chờ nhận ở TTCN › Lịch sử chuyển nhượng.';
-      notify(result.system ? `Đã mua ${getPlayer(card).name} +${card.level} của hệ thống giá ${money(result.price)} BP. ${where}` : result.matched ? `Đã mua ${getPlayer(card).name} +${card.level} từ người chơi khác giá ${money(result.price)} BP. ${where}` : `Đã đặt mua ${getPlayer(card).name} +${card.level} giá ${money(price)} BP (đang giữ BP). Lệnh treo tới khi khớp, huỷ ở Lịch sử chuyển nhượng thì trả lại BP.`);
+      if (!(direct && (result.system || result.matched))) notify(result.system ? `Đã mua ${getPlayer(card).name} +${card.level} của hệ thống giá ${money(result.price)} BP. ${where}` : result.matched ? `Đã mua ${getPlayer(card).name} +${card.level} từ người chơi khác giá ${money(result.price)} BP. ${where}` : `Đã đặt mua ${getPlayer(card).name} +${card.level} giá ${money(price)} BP (đang giữ BP). Lệnh treo tới khi khớp, huỷ ở Lịch sử chuyển nhượng thì trả lại BP.`);
       playSound('success', latest.current.sound);
       return true;
     } catch (e) { notify((e as Error).message); return false; }
@@ -782,7 +791,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       // Mua thẳng vào kho (màn nâng cấp): về ngay tab Cầu thủ đang sở hữu, trước khi nạp bản lưu (lỗi nạp không giữ người chơi ở tab mua).
       if (direct && result.bought > 0) setMatTab('owned');
       adoptRecord(result.save);
-      notify(`Đã mua ${result.bought}${result.bought < count ? `/${count}` : ''} × ${getPlayer(card).name} +${card.level}, tổng ${money(result.spent)} BP. ${direct ? 'Thẻ đã vào kho.' : 'Thẻ chờ nhận ở TTCN › Lịch sử chuyển nhượng.'}${result.bought < count ? ' Không còn ai bán thêm trong mức giá tối đa.' : ''}`); playSound('success', latest.current.sound);
+      if (!direct || result.bought < count) notify(`Đã mua ${result.bought}${result.bought < count ? `/${count}` : ''} × ${getPlayer(card).name} +${card.level}, tổng ${money(result.spent)} BP. ${direct ? 'Thẻ đã vào kho.' : 'Thẻ chờ nhận ở TTCN › Lịch sử chuyển nhượng.'}${result.bought < count ? ' Không còn ai bán thêm trong mức giá tối đa.' : ''}`); playSound('success', latest.current.sound);
       if (!direct) setMarketPending(p => ({ ...p, cards: p.cards + result.bought }));
       return true;
     } catch (e) { notify((e as Error).message); return false; }
@@ -797,7 +806,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       let next = latest.current;
       for (let i = 0; i < count; i++) next = buyPlayer(next, card.playerId, card.level, UNLIMITED_COINS).state;
       if (!commit(next)) return;
-      notify(`Đã mua ${count} × ${getPlayer(card).name} +${card.level}. Thẻ đã vào kho.`); playSound('success', latest.current.sound); setMatTab('owned');
+      playSound('success', latest.current.sound); setMatTab('owned');
     } catch (e) { notify((e as Error).message); }
   };
   // Mua gói bằng FC: kiểm tra trên bản lưu, trừ FC ở máy chủ, rồi thêm gói vào kho với số FC máy chủ trả về.
@@ -1434,19 +1443,19 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
           <div className="fco-target">
             <button className="fco-target-card" onClick={() => setTargetOpen(open => !open)} aria-label="Chọn thẻ cầu thủ chính">{target ? <PlayerCard card={target}/> : <span className="empty-card fco-placeholder" aria-hidden="true"><img src={asset('/assets/fc-empty-card.svg')} alt=""/></span>}</button>
             <div className="fco-stats">
-              <h2>{target ? getPlayer(target).name : 'Chọn cầu thủ'}</h2>
-              {!target && <dl className="fco-empty-stats">{['Cấp thẻ', 'C.Số', 'Tỷ lệ thành công', 'Phí nâng cấp', 'Giá'].map(label => <div key={label}><dt>{label}</dt><dd><b>–</b></dd></div>)}</dl>}
+              <h2>{target ? <><b className={`squad-season season-tag-${getPlayer(target).tier}`}>{seasonShort(getPlayer(target).tier)}</b>{getPlayer(target).name}</> : 'Chọn cầu thủ'}</h2>
+              {!target && <dl className="fco-empty-stats">{['Cấp thẻ', 'C.Số', 'Tỷ lệ thành công', 'Kỹ thuật', 'Giá'].map(label => <div key={label}><dt>{label}</dt><dd><b>–</b></dd></div>)}</dl>}
               {target && (() => { // Có phôi đưa vào thì hiện thẳng giá trị của cấp kế tiếp (màu xanh); chưa có phôi thì hiện giá trị hiện tại.
                 const preview = target.level < MAX_LEVEL && materials.length > 0; const shown = preview ? { ...target, level: target.level + 1 } : target; return <dl className={preview ? 'fco-preview' : ''}>
                 <div><dt>Cấp thẻ</dt><dd><img className="fco-badge" src={levelBadge(shown.level)} alt={`+${shown.level}`}/>{preview && <span className="fco-delta">+1</span>}</dd></div>
                 <div><dt>C.Số</dt><dd><b style={OVR_WHITE}>{ovr(shown)}</b>{preview && <span className="fco-delta">+{ovr(shown) - ovr(target)}</span>}</dd></div>
                 <div><dt>Tỷ lệ thành công</dt><dd><b>{info.chance}%</b></dd></div>
-                <div><dt>Phí nâng cấp</dt><dd><b>Miễn phí</b></dd></div>
+                <div><dt>Kỹ thuật</dt><dd>{(() => { const skill = extraOf(target.playerId)?.skill ?? 0; return <span className="fco-stars" role="img" aria-label={skill ? `${skill} sao` : 'Chưa rõ'}>{Array.from({ length: 5 }, (_, i) => <i key={i} className={i < skill ? 'on' : ''}>★</i>)}</span>; })()}</dd></div>
                 <div><dt>Giá</dt><dd><b className="fco-price"><RollingMoney value={marketQuote(shown).price} reduced={save.reduced}/></b></dd></div>
               </dl>; })()}
             </div>
           </div>
-          <button ref={changeRef} className={`fco-change ${targetOpen ? 'is-open' : ''}`} aria-expanded={targetOpen} onClick={() => setTargetOpen(open => !open)}>Thay đổi cầu thủ<ChevronDown size={16}/></button>
+          <button ref={changeRef} className={`fco-change ${targetOpen ? 'is-open' : ''}`} aria-expanded={targetOpen} onClick={() => setTargetOpen(open => !open)}>Thay đổi cầu thủ<svg viewBox="0 0 14 9" width="15" height="10" aria-hidden="true"><path d="M0 0h14L7 9z" fill="currentColor"/></svg></button>
           {targetOpen && <TargetPicker save={save} targetId={targetId} top={changeRef.current?.offsetTop ?? 0} onPick={uid => { setTargetId(uid); setMaterialIds([]); setTargetOpen(false); }} onClose={() => setTargetOpen(false)} view={pickerView} onView={setPickerView} levelBadge={levelBadge} seasonShort={seasonShort}/>}
           {(() => { // Tăng tỉ lệ luôn hiển thị không áp dụng; khôi phục cấp thẻ = cơ hội giữ cấp khi đập xịt từ +2.
             const restore = target && restoreApplies(target) ? evaluateRestore(target, materials) : null;

@@ -169,7 +169,7 @@
 .pd-main b{font-size:34px;font-weight:700;line-height:1;color:#11161c}
 .pd-modal .pd-main .pos-fw{color:#d62839}.pd-modal .pd-main .pos-mf{color:#1c9c52}.pd-modal .pd-main .pos-df{color:#1f78c9}.pd-modal .pd-main .pos-gk{color:#b88100}
 .pd-modal .pd-meta{font-size:16px}
-.pd-modal .pd-meta .squad-wage{width:28px;height:28px;font-size:13px}
+.pd-modal .pd-meta .squad-wage{flex:none;width:28px;height:28px;font-size:13px} /* flex:none: hàng không xuống dòng nên ô lục giác bị bóp hẹp khi hàng dài (Maradona ITM, người dùng 2026-11-30) */
 .pd-modal .pd-mini{height:228px;background:none}
 .pd-modal .pd-mini img{filter:drop-shadow(0 6px 10px #0003)}
 .pd-emblem{position:absolute;top:0;right:0;width:48px;height:48px;object-fit:contain;filter:drop-shadow(0 2px 3px #0004)}
@@ -420,4 +420,14 @@ span.pd-season-check{background:none}
 .pd-modal.pd-el .pd-stats{align-content:start;max-height:480px;overflow-y:auto;padding-right:4px}
 .pd-modal.pd-el .pd-stats li{height:29px;padding:0 4px;font-size:14px;line-height:1}.pd-modal.pd-el .pd-stats b{font-size:19px;line-height:1}
 @media(max-width:900px){.pd-modal.pd-el .modal-panel{aspect-ratio:auto;background:#efebe3;border:2px solid #c9ad5c}.pd-modal.pd-el .modal-panel::before{display:none}}
+
+/* Khung Thông tin cầu thủ mùa ICON TM (tier eternal; người dùng 2026-11-30 gửi nền lụa kem 1264×848): ảnh là NỀN của cả bảng (không có viền / trang trí
+   ngoài mép) → phủ đúng bảng, bo góc + viền vàng nhạt mảnh. Nguồn scripts/data/pd-itm-frame-src.png → public/assets/pd-itm-frame.webp. Cùng cách co giãn với khung IP. */
+.pd-modal.pd-itm .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;box-shadow:none}
+.pd-modal.pd-itm .modal-panel::before{content:'';position:absolute;z-index:0;inset:0;border-radius:6px;background:url(/assets/pd-itm-frame.webp) center/100% 100% no-repeat;box-shadow:0 0 0 1px #cbb98c,0 18px 50px #000a;pointer-events:none}
+.pd-modal.pd-itm .pd{position:relative;z-index:1;height:100%}
+.pd-modal.pd-itm .pd-tabs{background:#0000000f}
+.pd-modal.pd-itm .pd-stats{align-content:start;max-height:480px;overflow-y:auto;padding-right:4px}
+.pd-modal.pd-itm .pd-stats li{height:29px;padding:0 4px;font-size:14px;line-height:1}.pd-modal.pd-itm .pd-stats b{font-size:19px;line-height:1}
+@media(max-width:900px){.pd-modal.pd-itm .modal-panel{aspect-ratio:auto;background:#f6efdf;border:2px solid #cbb98c}.pd-modal.pd-itm .modal-panel::before{display:none}}
 

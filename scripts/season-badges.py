@@ -7,6 +7,7 @@ Thêm mùa mới: mở scripts/season-badges/sheet-labeled.png tìm số "hàng.
 thêm một dòng vào TIER_CELLS rồi chạy lại. Bảng chưa có huy hiệu thì thêm vào PACK_CROPS (cắt từ ảnh gói) hoặc xin người dùng bảng mới.
 """
 import os
+import shutil
 
 from PIL import Image
 
@@ -29,7 +30,9 @@ PACK_CROPS = {'tsubasa': ('tsubasa-back', (206, 2063, 406, 2213)), 'ch': ('ch-ba
 # Huy hiệu người dùng gửi thành file riêng (đã cắt sát, scripts/import-naruto.py).
 FILE_BADGES = {'naruto': os.path.join(ROOT, 'scripts', 'data', 'naruto-badge.png'), 'el': os.path.join(ROOT, 'scripts', 'data', 'el-badge.png'), 'tkl': os.path.join(ROOT, 'scripts', 'data', 'tkl-badge.png'), 'dr': os.path.join(ROOT, 'scripts', 'data', 'dr-badge-large.png'), 'ts25': os.path.join(ROOT, 'scripts', 'data', 'ts25-badge.png')}
 # Đổi ảnh huy hiệu đã phát hành thì tăng số bản ở đây để tên file đổi (người chơi không dính cache ảnh cũ).
-VERSIONS = {'el': 2}
+VERSIONS = {'el': 2, 'eternal': 2, 'prime': 2}
+# Khung mùa ảnh động (WebP động dựng sẵn, chép nguyên file): ICON TM và INFINITE PRIME từ scripts/make-itm-badge.py (người dùng 2026-11-30).
+ANIMATED = {tier: os.path.join(ROOT, 'scripts', 'data', f'{tier}-badge-anim.webp') for tier in ('eternal', 'prime')}
 # Huy hiệu có góc bo trong suốt: giữ kênh alpha (DR, người dùng gửi 2026-11-30).
 KEEP_ALPHA = {'dr'}
 
@@ -56,7 +59,8 @@ for tier, path in FILE_BADGES.items():
 rules = []
 for tier, image in badges.items():
     name = f'{tier}-v{VERSIONS[tier]}' if tier in VERSIONS else tier
-    image.save(os.path.join(ASSETS, 'seasons', name + '.webp'), lossless=True)
+    if tier in ANIMATED: shutil.copyfile(ANIMATED[tier], os.path.join(ASSETS, 'seasons', name + '.webp'))
+    else: image.save(os.path.join(ASSETS, 'seasons', name + '.webp'), lossless=True)
     rules.append(f'.season-tag-{tier}{{--season-img:url(/assets/seasons/{name}.webp)}}')
 
 css = """/* Tạo bởi scripts/season-badges.py, đừng sửa tay. Nhãn mùa hiện bằng ảnh khung mùa; chữ trong suốt giữ lại cho trình đọc màn hình.

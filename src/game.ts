@@ -130,7 +130,7 @@ export const players: Player[] = [
   { id: 39, name: 'P. Vieira', ovr: 123, pos: 'CDM', nation: 'Pháp', flag: 'FR', club: 'Arsenal', tier: 'eternal', value: 800000, wage: 32, cardFace: asset('/assets/vieira-card.webp') },
   { id: 40, name: 'M. Ballack', ovr: 123, pos: 'CAM', nation: 'Đức', flag: 'DE', club: 'Chelsea', tier: 'eternal', value: 500000, wage: 32, cardFace: asset('/assets/ballack-card.webp') },
   { id: 41, name: 'S. Gerrard', ovr: 123, pos: 'CAM', nation: 'Anh', flag: 'EN', club: 'Liverpool', tier: 'eternal', value: 400000, wage: 32, cardFace: asset('/assets/gerrard-card.webp') },
-  { id: 42, name: 'Park Ji-sung', ovr: 122, pos: 'CAM', nation: 'Hàn Quốc', flag: 'KR', club: 'Manchester Đỏ', tier: 'eternal', value: 300000, wage: 31, cardFace: asset('/assets/park-card.webp') },
+  { id: 42, name: 'Park Ji Sung', ovr: 122, pos: 'CAM', nation: 'Hàn Quốc', flag: 'KR', club: 'Manchester Đỏ', tier: 'eternal', value: 300000, wage: 31, cardFace: asset('/assets/park-card.webp') },
   { id: 6, name: 'P. Maldini', ovr: 125, pos: 'LB', nation: 'Ý', flag: 'IT', club: 'Milano', tier: 'eternal', value: 700000, wage: 32, cardFace: asset('/assets/maldini-card.webp') },
   { id: 43, name: 'R. Ferdinand', ovr: 123, pos: 'CB', nation: 'Anh', flag: 'EN', club: 'Manchester Đỏ', tier: 'eternal', value: 480000, wage: 32, cardFace: asset('/assets/ferdinand-card.webp') },
   { id: 44, name: 'N. Vidić', ovr: 122, pos: 'CB', nation: 'Serbia', flag: 'RS', club: 'Manchester Đỏ', tier: 'eternal', value: 300000, wage: 31, cardFace: asset('/assets/vidic-card.webp') },

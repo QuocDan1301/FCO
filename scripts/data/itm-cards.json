@@ -1,0 +1,806 @@
+[
+{
+"id": 1,
+"name": "Ronaldo",
+"spid": "110037576",
+"cardFace": "/assets/ronaldo-card.webp"
+},
+{
+"id": 31,
+"name": "Pelé",
+"spid": "110190043",
+"cardFace": "/assets/pele-card.webp"
+},
+{
+"id": 32,
+"name": "J. Cruyff",
+"spid": "110190045",
+"cardFace": "/assets/cruyff-card.webp"
+},
+{
+"id": 33,
+"name": "R. Gullit",
+"spid": "110214100",
+"cardFace": "/assets/gullit-card.webp"
+},
+{
+"id": 5,
+"name": "T. Henry",
+"spid": "100001625",
+"cardFace": "/assets/henry-card.webp"
+},
+{
+"id": 34,
+"name": "Eusébio",
+"spid": "100242519",
+"cardFace": "/assets/eusebio-card.webp"
+},
+{
+"id": 35,
+"name": "W. Rooney",
+"spid": "100054050",
+"cardFace": "/assets/rooney-card.webp"
+},
+{
+"id": 36,
+"name": "D. Drogba",
+"spid": "110031432",
+"cardFace": "/assets/drogba-card.webp"
+},
+{
+"id": 37,
+"name": "Fernando Torres",
+"spid": "100049369",
+"cardFace": "/assets/torres-card.webp"
+},
+{
+"id": 3,
+"name": "Z. Zidane",
+"spid": "110001397",
+"cardFace": "/assets/zidane-card.webp"
+},
+{
+"id": 4,
+"name": "Ronaldinho",
+"spid": "100028130",
+"cardFace": "/assets/ronaldinho-card.webp"
+},
+{
+"id": 8,
+"name": "D. Beckham",
+"spid": "110000250",
+"cardFace": "/assets/beckham-card.webp"
+},
+{
+"id": 38,
+"name": "Kaká",
+"spid": "100138449",
+"cardFace": "/assets/kaka-card.webp"
+},
+{
+"id": 39,
+"name": "P. Vieira",
+"spid": "110001419",
+"cardFace": "/assets/vieira-card.webp"
+},
+{
+"id": 40,
+"name": "M. Ballack",
+"spid": "100003647",
+"cardFace": "/assets/ballack-card.webp"
+},
+{
+"id": 41,
+"name": "S. Gerrard",
+"spid": "100013743",
+"cardFace": "/assets/gerrard-card.webp"
+},
+{
+"id": 42,
+"name": "Park Ji-sung",
+"spid": "100039943",
+"cardFace": "/assets/park-card.webp"
+},
+{
+"id": 6,
+"name": "P. Maldini",
+"spid": "110001109",
+"cardFace": "/assets/maldini-card.webp"
+},
+{
+"id": 43,
+"name": "R. Ferdinand",
+"spid": "100007289",
+"cardFace": "/assets/ferdinand-card.webp"
+},
+{
+"id": 44,
+"name": "N. Vidić",
+"spid": "100140601",
+"cardFace": "/assets/vidic-card.webp"
+},
+{
+"id": 45,
+"name": "Roberto Carlos",
+"spid": "100001040",
+"cardFace": "/assets/rcarlos-card.webp"
+},
+{
+"id": 46,
+"name": "L. Yashin",
+"spid": "100238380",
+"cardFace": "/assets/yashin-card.webp"
+},
+{
+"id": 47,
+"name": "E. van der Sar",
+"spid": "110051539",
+"cardFace": "/assets/vandersar-card.webp"
+},
+{
+"id": 48,
+"name": "P. Čech",
+"spid": "100048940",
+"cardFace": "/assets/cech-card.webp"
+},
+{
+"id": 49,
+"name": "D. Maradona",
+"spid": "110190042",
+"cardFace": "/assets/maradona-card.webp"
+},
+{
+"id": 50,
+"name": "M. van Basten",
+"spid": "110192181",
+"cardFace": "/assets/vanbasten-card.webp"
+},
+{
+"id": 51,
+"name": "G. Müller",
+"spid": "100190048",
+"cardFace": "/assets/muller-card.webp"
+},
+{
+"id": 52,
+"name": "F. Beckenbauer",
+"spid": "110168473",
+"cardFace": "/assets/beckenbauer-card.webp"
+},
+{
+"id": 53,
+"name": "Ferenc Puskás",
+"spid": "100254642",
+"cardFace": "/assets/puskas-card.webp"
+},
+{
+"id": 54,
+"name": "G. Best",
+"spid": "100226764",
+"cardFace": "/assets/best-card.webp"
+},
+{
+"id": 55,
+"name": "R. Baggio",
+"spid": "100001114",
+"cardFace": "/assets/baggio-card.webp"
+},
+{
+"id": 56,
+"name": "Jairzinho",
+"spid": "100268513",
+"cardFace": "/assets/jairzinho-card.webp"
+},
+{
+"id": 57,
+"name": "Garrincha",
+"spid": "100247553",
+"cardFace": "/assets/garrincha-card.webp"
+},
+{
+"id": 58,
+"name": "B. Charlton",
+"spid": "110230025",
+"cardFace": "/assets/charlton-card.webp"
+},
+{
+"id": 59,
+"name": "F. Baresi",
+"spid": "110166906",
+"cardFace": "/assets/baresi-card.webp"
+},
+{
+"id": 60,
+"name": "Zico",
+"spid": "100166691",
+"cardFace": "/assets/zico-card.webp"
+},
+{
+"id": 61,
+"name": "Iniesta",
+"spid": "100000041",
+"cardFace": "/assets/iniesta-card.webp"
+},
+{
+"id": 62,
+"name": "Xavi",
+"spid": "100010535",
+"cardFace": "/assets/xavi-card.webp"
+},
+{
+"id": 63,
+"name": "G. Buffon",
+"spid": "100001179",
+"cardFace": "/assets/buffon-card.webp"
+},
+{
+"id": 64,
+"name": "E. Cantona",
+"spid": "100167198",
+"cardFace": "/assets/cantona-card.webp"
+},
+{
+"id": 65,
+"name": "Z. Ibrahimović",
+"spid": "100041236",
+"cardFace": "/assets/ibrahimovic-card.webp"
+},
+{
+"id": 66,
+"name": "A. Shevchenko",
+"spid": "110013128",
+"cardFace": "/assets/shevchenko-card.webp"
+},
+{
+"id": 67,
+"name": "F. Totti",
+"spid": "100001238",
+"cardFace": "/assets/totti-card.webp"
+},
+{
+"id": 68,
+"name": "Gabriel Batistuta",
+"spid": "100221162",
+"cardFace": "/assets/batistuta-card.webp"
+},
+{
+"id": 9,
+"name": "A. Pirlo",
+"spid": "100007763",
+"cardFace": "/assets/pirlo-card.webp"
+},
+{
+"id": 10,
+"name": "Casillas",
+"spid": "110005479",
+"cardFace": "/assets/casillas-card.webp"
+},
+{
+"id": 69,
+"name": "F. Rijkaard",
+"spid": "100214098",
+"cardFace": "/assets/rijkaard-card.webp"
+},
+{
+"id": 70,
+"name": "H. Sánchez",
+"spid": "100166149",
+"cardFace": "/assets/sanchez-card.webp"
+},
+{
+"id": 71,
+"name": "R. van Nistelrooy",
+"spid": "100010264",
+"cardFace": "/assets/nistelrooy-card.webp"
+},
+{
+"id": 72,
+"name": "S. Eto'o",
+"spid": "110009676",
+"cardFace": "/assets/etoo-card.webp"
+},
+{
+"id": 73,
+"name": "Luís Figo",
+"spid": "100005589",
+"cardFace": "/assets/figo-card.webp"
+},
+{
+"id": 74,
+"name": "Rivaldo",
+"spid": "100004231",
+"cardFace": "/assets/rivaldo-card.webp"
+},
+{
+"id": 75,
+"name": "D. Bergkamp",
+"spid": "100004000",
+"cardFace": "/assets/bergkamp-card.webp"
+},
+{
+"id": 76,
+"name": "A. Nesta",
+"spid": "100001088",
+"cardFace": "/assets/nesta-card.webp"
+},
+{
+"id": 77,
+"name": "A. Shearer",
+"spid": "100000051",
+"cardFace": "/assets/shearer-card.webp"
+},
+{
+"id": 78,
+"name": "Cafu",
+"spid": "110005003",
+"cardFace": "/assets/cafu-card.webp"
+},
+{
+"id": 79,
+"name": "F. Cannavaro",
+"spid": "100001183",
+"cardFace": "/assets/cannavaro-card.webp"
+},
+{
+"id": 80,
+"name": "O. Kahn",
+"spid": "110000488",
+"cardFace": "/assets/kahn-card.webp"
+},
+{
+"id": 81,
+"name": "K. Dalglish",
+"spid": "110247699",
+"cardFace": "/assets/dalglish-card.webp"
+},
+{
+"id": 82,
+"name": "Dunga",
+"spid": "110192190",
+"cardFace": "/assets/dunga-card.webp"
+},
+{
+"id": 83,
+"name": "B. Cha",
+"spid": "100191208",
+"cardFace": "/assets/bcha-card.webp"
+},
+{
+"id": 84,
+"name": "T. Kroos",
+"spid": "100182521",
+"cardFace": "/assets/kroos-card.webp"
+},
+{
+"id": 85,
+"name": "Marcelo",
+"spid": "100176676",
+"cardFace": "/assets/marcelo-card.webp"
+},
+{
+"id": 86,
+"name": "M. Klose",
+"spid": "110011141",
+"cardFace": "/assets/klose-card.webp"
+},
+{
+"id": 87,
+"name": "R. van Persie",
+"spid": "100007826",
+"cardFace": "/assets/vanpersie-card.webp"
+},
+{
+"id": 88,
+"name": "P. Nedvěd",
+"spid": "100006235",
+"cardFace": "/assets/nedved-card.webp"
+},
+{
+"id": 89,
+"name": "F. Lampard",
+"spid": "110005471",
+"cardFace": "/assets/lampard-card.webp"
+},
+{
+"id": 90,
+"name": "A. Del Piero",
+"spid": "100001075",
+"cardFace": "/assets/delpiero-card.webp"
+},
+{
+"id": 91,
+"name": "I. Rush",
+"spid": "100247703",
+"cardFace": "/assets/rush-card.webp"
+},
+{
+"id": 92,
+"name": "B. Moore",
+"spid": "100190044",
+"cardFace": "/assets/moore-card.webp"
+},
+{
+"id": 93,
+"name": "R. Koeman",
+"spid": "100167680",
+"cardFace": "/assets/koeman-card.webp"
+},
+{
+"id": 94,
+"name": "Carlos Alberto",
+"spid": "110167135",
+"cardFace": "/assets/carlosalberto-card.webp"
+},
+{
+"id": 95,
+"name": "P. Lahm",
+"spid": "100121939",
+"cardFace": "/assets/lahm-card.webp"
+},
+{
+"id": 96,
+"name": "Raúl",
+"spid": "100045661",
+"cardFace": "/assets/raul-card.webp"
+},
+{
+"id": 97,
+"name": "Xabi Alonso",
+"spid": "100045197",
+"cardFace": "/assets/xabialonso-card.webp"
+},
+{
+"id": 98,
+"name": "C. Puyol",
+"spid": "100013038",
+"cardFace": "/assets/puyol-card.webp"
+},
+{
+"id": 99,
+"name": "M. Owen",
+"spid": "100005419",
+"cardFace": "/assets/owen-card.webp"
+},
+{
+"id": 100,
+"name": "L. Thuram",
+"spid": "110001615",
+"cardFace": "/assets/thuram-card.webp"
+},
+{
+"id": 101,
+"name": "J. Zanetti",
+"spid": "110001041",
+"cardFace": "/assets/zanetti-card.webp"
+},
+{
+"id": 102,
+"name": "P. Scholes",
+"spid": "110000246",
+"cardFace": "/assets/scholes-card.webp"
+},
+{
+"id": 103,
+"name": "P. Schmeichel",
+"spid": "110190053",
+"cardFace": "/assets/schmeichel-card.webp"
+},
+{
+"id": 104,
+"name": "Y. Touré",
+"spid": "110020289",
+"cardFace": "/assets/toure-card.webp"
+},
+{
+"id": 105,
+"name": "M. Laudrup",
+"spid": "100222000",
+"cardFace": "/assets/laudrup-card.webp"
+},
+{
+"id": 106,
+"name": "G. Lineker",
+"spid": "110214267",
+"cardFace": "/assets/lineker-card.webp"
+},
+{
+"id": 107,
+"name": "Butragueño",
+"spid": "100191695",
+"cardFace": "/assets/butragueno-card.webp"
+},
+{
+"id": 108,
+"name": "G. Bale",
+"spid": "110173731",
+"cardFace": "/assets/bale-card.webp"
+},
+{
+"id": 109,
+"name": "G. Hagi",
+"spid": "110166124",
+"cardFace": "/assets/hagi-card.webp"
+},
+{
+"id": 110,
+"name": "F. Ribéry",
+"spid": "100156616",
+"cardFace": "/assets/ribery-card.webp"
+},
+{
+"id": 111,
+"name": "G. Chiellini",
+"spid": "100138956",
+"cardFace": "/assets/chiellini-card.webp"
+},
+{
+"id": 112,
+"name": "H. Crespo",
+"spid": "100007512",
+"cardFace": "/assets/crespo-card.webp"
+},
+{
+"id": 113,
+"name": "D. Trezeguet",
+"spid": "100005984",
+"cardFace": "/assets/trezeguet-card.webp"
+},
+{
+"id": 114,
+"name": "H. Stoichkov",
+"spid": "100004833",
+"cardFace": "/assets/stoichkov-card.webp"
+},
+{
+"id": 115,
+"name": "C. Seedorf",
+"spid": "100001256",
+"cardFace": "/assets/seedorf-card.webp"
+},
+{
+"id": 116,
+"name": "M. Desailly",
+"spid": "100001116",
+"cardFace": "/assets/desailly-card.webp"
+},
+{
+"id": 117,
+"name": "L. Blanc",
+"spid": "100222481",
+"cardFace": "/assets/blanc-card.webp"
+},
+{
+"id": 118,
+"name": "Fernando Hierro",
+"spid": "100161840",
+"cardFace": "/assets/hierro-card.webp"
+},
+{
+"id": 119,
+"name": "B. Schweinsteiger",
+"spid": "110121944",
+"cardFace": "/assets/schweinsteiger-card.webp"
+},
+{
+"id": 120,
+"name": "C. Makélélé",
+"spid": "100001668",
+"cardFace": "/assets/makelele-card.webp"
+},
+{
+"id": 121,
+"name": "R. Keane",
+"spid": "100000240",
+"cardFace": "/assets/keane-card.webp"
+},
+{
+"id": 122,
+"name": "Rui Costa",
+"spid": "100001025",
+"cardFace": "/assets/ruicosta-card.webp"
+},
+{
+"id": 236,
+"name": "L. Matthäus",
+"spid": "110191189",
+"cardFace": "/assets/matthaus-card.webp"
+},
+{
+"id": 237,
+"name": "A. Cole",
+"spid": "110034079",
+"cardFace": "/assets/cole-card.webp"
+},
+{
+"id": 238,
+"name": "E. Petit",
+"spid": "110001620",
+"cardFace": "/assets/petit-card.webp"
+},
+{
+"id": 239,
+"name": "G. Gattuso",
+"spid": "100004202",
+"cardFace": "/assets/gattuso-card.webp"
+},
+{
+"id": 240,
+"name": "G. Zambrotta",
+"spid": "110005099",
+"cardFace": "/assets/zambrotta-card.webp"
+},
+{
+"id": 241,
+"name": "Verón",
+"spid": "110007518",
+"cardFace": "/assets/veron-card.webp"
+},
+{
+"id": 242,
+"name": "M. Essien",
+"spid": "110045674",
+"cardFace": "/assets/essien-card.webp"
+},
+{
+"id": 243,
+"name": "H. Larsson",
+"spid": "110052241",
+"cardFace": "/assets/larsson-card.webp"
+},
+{
+"id": 244,
+"name": "I. Wright",
+"spid": "110248146",
+"cardFace": "/assets/iwright-card.webp"
+},
+{
+"id": 245,
+"name": "P. Kluivert",
+"spid": "100005680",
+"cardFace": "/assets/kluivert-card.webp"
+},
+{
+"id": 246,
+"name": "Sócrates",
+"spid": "100190046",
+"cardFace": "/assets/socrates-card.webp"
+},
+{
+"id": 247,
+"name": "H. Nakata",
+"spid": "110013383",
+"cardFace": "/assets/nakata-card.webp"
+},
+{
+"id": 248,
+"name": "L. Hernández",
+"spid": "110156353",
+"cardFace": "/assets/hernandez-card.webp"
+},
+{
+"id": 249,
+"name": "O. Bierhoff",
+"spid": "100215732",
+"cardFace": "/assets/bierhoff-card.webp"
+},
+{
+"id": 250,
+"name": "O. Solskjaer",
+"spid": "100001845",
+"cardFace": "/assets/solskjaer-card.webp"
+},
+{
+"id": 251,
+"name": "J. Carragher",
+"spid": "110005467",
+"cardFace": "/assets/carragher-card.webp"
+},
+{
+"id": 252,
+"name": "D. Šuker",
+"spid": "100214649",
+"cardFace": "/assets/suker-card.webp"
+},
+{
+"id": 253,
+"name": "J. Barnes",
+"spid": "110247515",
+"cardFace": "/assets/barnes-card.webp"
+},
+{
+"id": 254,
+"name": "Riquelme",
+"spid": "100023174",
+"cardFace": "/assets/riquelme-card.webp"
+},
+{
+"id": 255,
+"name": "G. Zola",
+"spid": "110001201",
+"cardFace": "/assets/zola-card.webp"
+},
+{
+"id": 256,
+"name": "R. Pirès",
+"spid": "100001605",
+"cardFace": "/assets/pires-card.webp"
+},
+{
+"id": 257,
+"name": "J. Litmanen",
+"spid": "100005673",
+"cardFace": "/assets/litmanen-card.webp"
+},
+{
+"id": 258,
+"name": "F. Ljungberg",
+"spid": "110006975",
+"cardFace": "/assets/ljungberg-card.webp"
+},
+{
+"id": 259,
+"name": "Paulo Futre",
+"spid": "100214101",
+"cardFace": "/assets/futre-card.webp"
+},
+{
+"id": 260,
+"name": "S. Campbell",
+"spid": "100000388",
+"cardFace": "/assets/campbell-card.webp"
+},
+{
+"id": 261,
+"name": "J. Okocha",
+"spid": "100000570",
+"cardFace": "/assets/okocha-card.webp"
+},
+{
+"id": 3889,
+"name": "K. Rummenigge",
+"spid": "100243075",
+"cardFace": "/assets/rummenigge-card.webp"
+},
+{
+"id": 3890,
+"name": "S. Agüero",
+"spid": "100153079",
+"cardFace": "/assets/aguero-card.webp"
+},
+{
+"id": 3891,
+"name": "R. Rivelino",
+"spid": "100191190",
+"cardFace": "/assets/rivelino-card.webp"
+},
+{
+"id": 3892,
+"name": "P. Rossi",
+"spid": "100221199",
+"cardFace": "/assets/rossi-card.webp"
+},
+{
+"id": 3893,
+"name": "M. Kempes",
+"spid": "100082092",
+"cardFace": "/assets/kempes-card.webp"
+},
+{
+"id": 3894,
+"name": "Pepe",
+"spid": "100120533",
+"cardFace": "/assets/pepe-card.webp"
+},
+{
+"id": 3895,
+"name": "G. Hurst",
+"spid": "100082094",
+"cardFace": "/assets/hurst-card.webp"
+},
+{
+"id": 3984,
+"name": "R. Varane",
+"spid": "100201535",
+"cardFace": "/assets/varane-card.webp"
+}
+]

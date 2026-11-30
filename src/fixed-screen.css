@@ -128,6 +128,42 @@ html,body,#root{height:100%;overflow:hidden}
 .fco-upgrade .fco-body::-webkit-scrollbar{display:none;width:0;height:0}
 .fco-upgrade .fco-body:focus-visible{outline:2px solid #2be27a;outline-offset:-2px}
 .fco-upgrade .fco-actions{padding:10px 16px}
+/* Khung trái màn Nâng cấp theo ảnh FC Online (người dùng 2026-11-30): tên có huy hiệu mùa, hàng Kỹ thuật (sao), thanh "Thay đổi cầu thủ" tràn hết
+   bề ngang khung + tam giác đặc, màn rộng + cao: khung cầu thủ sử dụng rộng hết cột phải, lề hai bên rộng hơn, chữ to hơn, các dòng thưa hơn. */
+.fco-upgrade .fco-stats h2{display:flex;align-items:center;gap:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fco-upgrade .fco-stats h2 .squad-season{flex:none;font-size:.62em}
+.fco-stars{display:inline-flex;gap:1px;font-size:1.35em;line-height:1;letter-spacing:-1px}
+.fco-stars i{font-style:normal;color:#4a5059}
+.fco-stars i.on{color:#f2c21b}
+.fco-upgrade .fco-change{font-weight:700;box-shadow:0 0 0 100vmax #2a3038;clip-path:inset(0 -100vmax)}
+.fco-upgrade .fco-change:hover{box-shadow:0 0 0 100vmax #343b45}
+/* Thẻ chính to hơn một chút mà không đẩy bố cục (người dùng 2026-11-30): phóng bằng scale, ô chứa giữ nguyên cỡ. */
+@media(min-width:641px){.fco-upgrade .fco-target-card .player-card{scale:1.28;translate:-10px 0}}
+/* Khung cầu thủ sử dụng to hơn 20% (người dùng 2026-11-30): phóng bằng scale từ mép trái, hàng chứa giữ nguyên cỡ nên không đẩy phần khác. */
+@media(min-width:641px){.fco-upgrade .fco-left .fco-used .fco-stack{scale:1.2;transform-origin:left center}}
+/* Người dùng gửi ảnh mẫu "kiểu như này mà": khung lớn răng cưa cả trên lẫn dưới, rộng hết cột bên phải nhãn. Màn rộng + cao: bề ngang khung = cột
+   (tối đa 520px), chiều cao theo tỉ lệ 2,907 — không còn bị bó theo chiều cao hàng còn thừa; bỏ scale. */
+@media(min-width:1051px) and (min-height:801px){
+.fco-upgrade.fco-upgrade .fco-left .fco-row.fco-used{display:flex;flex-direction:column;align-items:stretch;gap:8px;flex:none;min-height:0;container-type:normal}
+.fco-upgrade .fco-left .fco-row.fco-used .fco-stack{width:min(calc(100% + 36px),calc((100% - 162px) * 1.716));max-width:none;scale:none;align-self:center}
+.fco-upgrade .fco-used-blank{font-size:15px}
+}
+@media(min-width:1051px) and (min-height:801px){
+.fco-upgrade .fco-left{padding:18px clamp(18px,2.3vw,40px)}
+.fco-upgrade .fco-target{flex:0 0 auto}
+.fco-upgrade .fco-stats h2{margin:2px 0 10px;font-size:24px;font-weight:700}
+.fco-upgrade .fco-stats dl{gap:0}
+.fco-upgrade .fco-stats dl>div{padding:clamp(3px,.75vh,8px) 0;font-size:15px}
+.fco-upgrade .fco-stats dt{color:#c3c9d1}
+.fco-upgrade .fco-stats b{font-weight:700}
+.fco-upgrade .fco-change{padding:9px 6px;font-size:16px}
+.fco-upgrade .fco-row{font-size:15px;color:#c3c9d1}
+.fco-upgrade .fco-left .fco-row.fco-perk{padding:clamp(1px,.35vh,4px) 0}
+.fco-upgrade .fco-left .fco-row:has(>.fco-energy){grid-template-columns:max-content 1fr}
+.fco-upgrade .fco-left .fco-row:has(>.fco-energy)>span{white-space:nowrap}
+.fco-upgrade .fco-left .fco-row.fco-perk,.fco-upgrade .fco-left .fco-row:has(>.fco-energy){flex:1 1 auto;max-height:72px}
+.fco-upgrade .fco-left .fco-perk>b,.fco-upgrade .fco-left .fco-perk-btn{font-size:17px}
+}
 /* Market */
 .market-workspace .market-heading{margin-bottom:8px}
 .market-workspace .market-summary{padding:8px 14px}

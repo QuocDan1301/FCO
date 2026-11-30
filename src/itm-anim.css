@@ -1,0 +1,10 @@
+/* Khung thẻ ICON TM động (người dùng 2026-11-30; scripts/make-itm-card-anim.py): hai lớp phủ kín ảnh thẻ tĩnh — khung động dùng chung
+   (itm-frame-anim.webp) rồi tới phần riêng của thẻ (itm-over/<id>.webp: chân dung, vị trí, lương, cờ…). Lớp chỉ hiện (và ảnh tĩnh chỉ ẩn) khi
+   cả hai ảnh đã tải xong: thẻ có lớp itm-live. Tắt chuyển động thì giữ thẻ tĩnh. */
+.itm-anim{position:absolute;inset:0;opacity:0;pointer-events:none}
+.itm-anim>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain}
+.player-card.itm-live>.itm-anim{opacity:1}
+.player-card.itm-live>.face-art-img{opacity:0}
+.reduced-motion .player-card.itm-live>.itm-anim{opacity:0}
+.reduced-motion .player-card.itm-live>.face-art-img{opacity:1}
+@media(prefers-reduced-motion:reduce){.player-card.itm-live>.itm-anim{opacity:0}.player-card.itm-live>.face-art-img{opacity:1}}

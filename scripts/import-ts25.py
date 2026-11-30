@@ -174,7 +174,7 @@ css = ['/* 25TS (25 TEAM OF THE SEASON): tạo bởi scripts/import-ts25.py. Th�
        f'.player-card.face-art.season-ts25{{aspect-ratio:{W}/{H}}}',
        '.player-card.face-art.season-ts25>.face-art-img{filter:drop-shadow(0 0 5px #4fc3ff40)}',
        f'.season-ts25 .face-art-ovr{{left:{(COL_X - 26) / W * 100:.2f}%;top:{56 / H * 100:.2f}%;width:{52 / W * 100:.2f}%;height:{40 / H * 100:.2f}%;font-size:11.5cqw;color:#ffffff;background:none;transform:none;display:flex;align-items:center;justify-content:center;letter-spacing:-.02em;line-height:1;text-shadow:0 .03em .14em #021434}}',
-       f'.season-ts25 .face-art-level{{left:{(COL_X - 27) / W * 100:.2f}%;top:{206 / H * 100:.2f}%;width:{54 / W * 100:.2f}%;height:{33 / H * 100:.2f}%;transform:none;object-fit:fill}}',
+       f'.season-ts25 .face-art-level{{left:{(COL_X - 27) / W * 100:.2f}%;top:{226 / H * 100:.2f}%;width:{54 / W * 100:.2f}%;height:{33 / H * 100:.2f}%;transform:none;object-fit:fill}}',
        f'.season-ts25{{--name-size:8cqw;--name-color:#ffffff;--nx:{NAME_X / W * 100:.2f}%;--nw:{(NAME_RIGHT - NAME_X) / W * 100:.2f}%;--ny:{NAME_BASELINE / H * 100:.2f}%}}',
        '.season-ts25 .face-art-name{text-align:center;text-shadow:0 .05em .14em #000c}',
        '.season-ts25 .face-art-name.is-long{text-align:left}',

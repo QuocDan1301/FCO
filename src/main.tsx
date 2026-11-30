@@ -60,6 +60,8 @@ import './card-names.css';
 import './market.css';
 import './inventory.css';
 import './itm-sheen.css';
+import './itm-badges.css';
+import './itm-anim.css';
 import './mobile.css';
 import './fixed-screen.css';
 import './phone.css';
