@@ -25,7 +25,7 @@ export function setProtection(state: Save, pct: number, fixed: boolean): Save {
 export const activeProtection = (state: Pick<Save, 'protection'>, card: Pick<Card, 'level'> | undefined) => card && protectionApplies(card) ? state.protection?.pct ?? 0 : 0;
 
 // Nâng cấp kèm bảo vệ: tính phí từ giá thị trường rồi gọi game.upgrade; chưa "cố định chi phí" thì mức tự về 0% sau lượt đập.
-// Khôi phục cấp thẻ (thẻ từ +5, theo bậc phôi) cũng tính ở đây nên mọi lượt đập trong game đều đi qua hàm này.
+// Khôi phục cấp thẻ (thẻ từ +2, theo bậc phôi) cũng tính ở đây nên mọi lượt đập trong game đều đi qua hàm này.
 export function upgradeWithProtection(state: Save, targetId: string, materialIds: string[], rng: Rng = random, free = false, options: { role?: UpgradeRole; patternRng?: Rng; pct?: number } = {}) {
   const target = state.cards.find(c => c.uid === targetId);
   const pct = options.pct ?? 0;

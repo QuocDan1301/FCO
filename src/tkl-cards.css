@@ -1,0 +1,15 @@
+/* TKL (THREE KINGDOMS LEGEND): tạo bởi scripts/import-tkl.py. Ảnh thẻ người dùng gửi (đã xoá OVR, vị trí, tên chữ Trung); OVR / tên / cấp vẽ bằng HTML. */
+.rarity-dot.tkl{background:#d8452a}
+.player-card.face-art.season-tkl{aspect-ratio:548/656}
+.player-card.face-art.season-tkl>.face-art-img{filter:drop-shadow(0 0 5px #d8452a33)}
+.season-tkl[data-level="1"] .face-art-level{visibility:hidden}
+.season-tkl .face-art-ovr{left:30.47%;top:22.56%;font-size:10.4cqw;color:#f4d694;letter-spacing:-.01em;text-shadow:0 .03em .1em #3a0a0499}
+.season-tkl .face-art-level{left:21.90%;top:61.59%;width:17.15%;height:8.84%;transform:none;object-fit:fill}
+.season-tkl{--name-size:6.4cqw;--name-color:#f4d694;--nx:42.34%;--nw:34.67%;--ny:79.57%}
+.season-tkl .face-art-name{text-align:left;text-shadow:0 .05em .14em #000c}
+[data-tone=tkl]{--shop-tone:#d8452a;--shop-tone2:#3a0a06}
+.season-tag-tkl{color:#f4b060}
+.reveal-tkl .reveal-panel{--led:#f4c060;--led2:#2a0806;border-color:#d8452a66}
+.reveal-tkl .reveal-stats dt{color:#ffffff}
+.reveal-tkl .reveal-podium{background:linear-gradient(180deg,#6a1a10,#24070a);border-top-color:#f4c060}
+.reveal-tkl .reveal-podium span{color:#ffffff}

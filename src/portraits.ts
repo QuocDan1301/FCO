@@ -23,7 +23,7 @@ const url = (spid: string) => asset(isCustomMiniface(spid) ? `/assets/portraits/
 // Thẻ NARUTO… (người dùng 2026-11-25 "lấy miniface tôi gửi làm miniface luôn"): có miniface người dùng gửi (minifaces-custom.json) cùng cầu thủ
 // và cùng CLB trên thẻ (nhãn Barça ↔ Barcelona, Real Madrid) thì dùng làm miniface mặc định; không có thì chân dung mùa mới nhất của cùng cầu thủ.
 const CUSTOM_LABEL_CLUB: Record<string, string> = { 'Barça': 'Barcelona', 'Real Madrid': 'Real Madrid' };
-const CUSTOM_DEFAULT_TIERS: ReadonlySet<string> = new Set(['naruto']);
+const CUSTOM_DEFAULT_TIERS: ReadonlySet<string> = new Set(['naruto', 'tkl']);   // TKL: miniface người dùng gửi 2026-11-26
 let playerById: Map<number, Player> | null = null;
 export function customDefaultOf(playerId: number): string | undefined {
   playerById ??= new Map(players.map(p => [p.id, p]));
@@ -83,7 +83,7 @@ const maskTf = (maskData as { cards: Record<string, number[]> }).cards;
 const blankOf = (blankData as { tiers: Record<string, { box: number[] }> }).tiers;
 // zone: vùng an toàn của mùa (portrait-zones.json) — không xoá / đặt miniface lên thông tin in trên thẻ, không tràn viền.
 const zoneOf = (zoneData as { tiers: Record<string, { level: number[]; info: number[]; cut: number; inset: number }> }).tiers;
-const NO_CARD_SWAP = new Set<string>(['tsubasa', 'naruto']); // NARUTO: thẻ vẽ chung nhân vật Naruto, không đổi miniface
+const NO_CARD_SWAP = new Set<string>(['tsubasa', 'naruto', 'tkl']); // NARUTO: thẻ vẽ chung nhân vật Naruto, không đổi miniface
 export type CardSwap = { key: string; old?: string; mask?: string; blank?: string; box?: [number, number, number]; zone?: { level: number[]; info: number[]; cut: number; inset: number }; next: string; tf: [number, number, number]; soft: boolean };
 export function cardSwapOf(p: Pick<Player, 'id' | 'name' | 'nation' | 'tier' | 'cardFace'>): CardSwap | null {
   const key = personKey(p), pick = chosen[key], own = cards[String(p.id)];

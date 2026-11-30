@@ -16,14 +16,17 @@ const cardWith = (rating: number, level = 1, skip: number[] = []) => {
   if (!player) throw new Error(`Không có cầu thủ OVR ${rating} ở +${level}`);
   return { ...makeCard(player.id), level };
 };
-test('4441 cầu thủ (thêm 67 DCB, 41 NARUTO): 126 ICON, 160 thẻ 26TS, 24 thẻ NO.7, 60 INFINITE PRIME, 40 VIETNAM, 20 PRIME, 40 MEDALIST, 9 FC AMBASSADOR, 112 UC, 155 WG, 134 UT, 167 CU, 176 GRU, 135 RTN, 135 DC, 111 CC, 88 BLD, 198 WB 118 SPT, 108 BDO, 195 23HW, 208 24EP, 166 PTG, 165 LE, 116 HG, 90 SPL, 95 LN, 90 FA, 90 LOL, 90 CAP, 90 BOE21, 100 BTB 100 EBS 14 JUVENTUS, 34 JNM, 20 25HR, 98 26UP, 33 LIVE, 14 24HR, 17 CA, 9 26HR, 16 LD, 98 WS, 92 EL, 18 TSUBASA và 151 CH; mọi gói đủ 100%', () => {
-  assert.equal(players.length, 4441);
+test('4648 cầu thủ (thêm 161 25TS, 35 DR, 5 TKL, 67 DCB, 41 NARUTO; 2026-11-30 bổ sung 6 thẻ thiếu so với fifaaddict): 126 ICON, 161 thẻ 26TS, 24 thẻ NO.7, 60 INFINITE PRIME, 40 VIETNAM, 20 PRIME, 40 MEDALIST, 9 FC AMBASSADOR, 112 UC, 155 WG, 134 UT, 167 CU, 176 GRU, 135 RTN, 135 DC, 111 CC, 88 BLD, 198 WB 118 SPT, 108 BDO, 195 23HW, 208 24EP, 166 PTG, 165 LE, 116 HG, 90 SPL, 95 LN, 90 FA, 90 LOL, 90 CAP, 90 BOE21, 100 BTB 100 EBS 14 JUVENTUS, 34 JNM, 20 25HR, 98 26UP, 33 LIVE, 14 24HR, 17 CA, 9 26HR, 16 LD, 98 WS, 92 EL, 18 TSUBASA và 151 CH; mọi gói đủ 100%', () => {
+  assert.equal(players.length, 4648);
+  assert.equal(players.filter(p => p.tier === 'ts25').length, 161);
+  assert.equal(players.filter(p => p.tier === 'dr').length, 35);
+  assert.equal(players.filter(p => p.tier === 'tkl').length, 5);
   assert.equal(players.filter(p => p.tier === 'dcb').length, 67);
   assert.equal(players.filter(p => p.tier === 'naruto').length, 41);
-  assert.equal(players.filter(p => p.tier === 'ch').length, 151);
+  assert.equal(players.filter(p => p.tier === 'ch').length, 152);
   assert.equal(players.filter(p => p.tier === 'live').length, 33);
   assert.equal(players.filter(p => p.tier === 'hw23').length, 195);
-  assert.equal(players.filter(p => p.tier === 'ep24').length, 208);
+  assert.equal(players.filter(p => p.tier === 'ep24').length, 210);
   assert.equal(players.filter(p => p.tier === 'ptg').length, 166);
   assert.equal(players.filter(p => p.tier === 'le').length, 165);
   assert.equal(players.filter(p => p.tier === 'hg').length, 116);
@@ -43,7 +46,7 @@ test('4441 cầu thủ (thêm 67 DCB, 41 NARUTO): 126 ICON, 160 thẻ 26TS, 24 t
   assert.equal(players.filter(p => p.tier === 'hr26').length, 9);
   assert.equal(players.filter(p => p.tier === 'ld').length, 16);
   assert.equal(players.filter(p => p.tier === 'ws').length, 98);
-  assert.equal(players.filter(p => p.tier === 'el').length, 92);
+  assert.equal(players.filter(p => p.tier === 'el').length, 93);
   assert.equal(players.filter(p => p.tier === 'tsubasa').length, 18);
   assert.equal(players.filter(p => p.tier === 'up26').length, 98);
   assert.equal(players.filter(p => p.tier === 'bdo').length, 108);
@@ -58,13 +61,13 @@ test('4441 cầu thủ (thêm 67 DCB, 41 NARUTO): 126 ICON, 160 thẻ 26TS, 24 t
   assert.equal(players.filter(p => p.tier === 'wb').length, 198);
   assert.equal(players.filter(p => p.tier === 'spt').length, 118);
   assert.equal(players.filter(p => p.tier === 'uc').length, 112);
-  assert.equal(players.filter(p => p.tier === 'amb').length, 9);
+  assert.equal(players.filter(p => p.tier === 'amb').length, 10);
   assert.equal(players.filter(p => p.tier === 'mdl').length, 40);
   assert.equal(players.filter(p => p.tier === 'prm').length, 20);
   assert.equal(players.filter(p => p.tier === 'vietnam').length, 40);
   assert.equal(players.filter(p => p.tier === 'prime').length, 60);
   assert.equal(players.filter(p => p.tier === 'origin').length, 24);
-  assert.equal(players.filter(p => p.tier === 'stellar').length, 160);
+  assert.equal(players.filter(p => p.tier === 'stellar').length, 161);
   assert.equal(players.filter(p => p.tier === 'eternal').length, 134);
   // Gói hỗn hợp để weights toàn 0 (tỷ lệ mùa tính từ nhóm cầu thủ gộp), gói một mùa cộng đủ 100%.
   for (const p of packs) assert.equal(p.weights.reduce((a, b) => a + b, 0), p.seasons ? 0 : 100);
@@ -378,7 +381,7 @@ test('Thất bại rớt cấp theo bảng trọng số của từng cấp, khô
   }
 });
 
-test('Khôi phục từ +5: trúng thì thẻ không rớt dưới mức giữ; chỉ roll một lần khi thất bại và có cơ hội', () => {
+test('Khôi phục (từ +2): trúng thì thẻ không rớt dưới mức giữ; chỉ roll một lần khi thất bại và có cơ hội', () => {
   const target = { ...makeCard(33), level: 8 }, material = makeCard(34);
   const state = { ...initialSave(), cards: [target, material] };
   const run = (card: typeof target, restore: { chance: number; floor: number }, ...values: number[]) => {
@@ -400,8 +403,8 @@ test('Khôi phục từ +5: trúng thì thẻ không rớt dưới mức giữ; 
   assert.equal(run(target, { chance: 100, floor: 8 }, .999999, 0, .999999).result.result.level, 8, '100% vẫn roll một số');
   assert.equal(run(target, { chance: 0, floor: 8 }, .999999, 0).calls, 2, 'Không có cơ hội khôi phục: chỉ roll thành công + mức rớt');
   assert.equal(run(target, { chance: 50, floor: 8 }, 0).calls, 1, 'Thành công không roll khôi phục');
-  const low = run({ ...target, level: 4 }, { chance: 50, floor: 4 }, .999999, 0);
-  assert.equal(low.calls, 2, 'Dưới +5 bỏ qua khôi phục'); assert.equal(low.result.result.level, 1);
+  const low = run({ ...target, level: 1 }, { chance: 50, floor: 1 }, .999999, 0);
+  assert.equal(low.calls, 2, '+1 bỏ qua khôi phục (khôi phục từ +2, 2026-11-28)'); assert.equal(low.result.result.level, 1);
   for (const bad of [{ chance: 101, floor: 8 }, { chance: 50, floor: 9 }, { chance: 50, floor: 0 }, { chance: NaN, floor: 8 }])
     assert.throws(() => upgrade(state, target.uid, [material.uid], () => 0, false, { restore: bad }), /khôi phục/);
 });

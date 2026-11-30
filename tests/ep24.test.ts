@@ -28,10 +28,10 @@ test('Mùa 24EP có tên, nhãn, ảnh gói / đường hầm / logo mùa và g�
   for (const file of ['ep24-back.png', 'ep24-back.webp', 'ep24-team.png', 'ep24-team.webp', 'ep24-tunnel.webp']) assert.ok(existsSync(`public/assets/${file}`), file);
 });
 
-test('208 thẻ 24EP: ID riêng, đủ ảnh thẻ / logo đội / cờ, giá +1…+13 tăng dần, OVR khớp khoảng gói', () => {
-  assert.equal(roster.length, 208);
+test('210 thẻ 24EP (thêm N. Vlašić, M. Retegui 2026-11-30): ID riêng, đủ ảnh thẻ / logo đội / cờ, giá +1…+13 tăng dần, OVR khớp khoảng gói', () => {
+  assert.equal(roster.length, 210);
   assert.equal(new Set(players.map(p => p.id)).size, players.length);
-  assert.deepEqual(roster.map(p => p.id), Array.from({ length: 208 }, (_, i) => 2324 + i));
+  assert.deepEqual(roster.map(p => p.id).sort((a, b) => a - b), [...Array.from({ length: 208 }, (_, i) => 2324 + i), 4463, 4464]);
   assert.equal(new Set(roster.map(p => p.cardFace)).size, roster.length);
   for (const p of roster) {
     assert.ok(p.cardFace && existsSync(`public${p.cardFace}`), `ảnh ${p.name}`);
@@ -60,7 +60,7 @@ test('208 thẻ 24EP: ID riêng, đủ ảnh thẻ / logo đội / cờ, giá +1
 test('Gói 24EP mở bán, mỗi thẻ 24EP đều rút được và chỉ ra thẻ 24EP; mua, mở, lưu được', () => {
   const ep24 = allPacks.find(p => p.id === 'ep24') ?? base;
   assert.equal(isPackAvailable(ep24), true);
-  assert.equal(packOdds(ep24).pool.length, 208);
+  assert.equal(packOdds(ep24).pool.length, 210);
   for (const player of roster) assert.equal(draw(ep24, rngFor(ep24, player.id)).playerId, player.id, player.name);
   const opened = openPacks(initialSave(), ep24, 15, Math.random);
   assert.ok(opened.cards.every(card => getPlayer(card).tier === 'ep24'));

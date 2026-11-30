@@ -210,6 +210,8 @@ export const ep24Players: Player[] = [
   { id: 2519, name: "Areso", ovr: 108, pos: 'RB', nation: 'Tây Ban Nha', flag: 'ES', club: "Athletic Club", tier: 'ep24', wage: 23, cardFace: asset('/assets/ep24-areso-card.webp') },
   { id: 2520, name: "J. Chabot", ovr: 108, pos: 'CB', nation: 'Đức', flag: 'DE', club: "Stuttgart", tier: 'ep24', wage: 23, cardFace: asset('/assets/ep24-j-chabot-card.webp') },
   { id: 2521, name: "R. Rodríguez", ovr: 108, pos: 'CB', nation: 'Thụy Sĩ', flag: 'CH', club: "Real Betis", tier: 'ep24', wage: 23, cardFace: asset('/assets/ep24-r-rodriguez-card.webp') },
+  { id: 4463, name: "N. Vlašić", ovr: 108, pos: 'CAM', nation: 'Croatia', flag: 'HR', club: "Torino FC", tier: 'ep24', wage: 24, cardFace: asset('/assets/ep24-n-vlasic-card.webp') },
+  { id: 4464, name: "M. Retegui", ovr: 108, pos: 'ST', nation: 'Ý', flag: 'IT', club: "Al Qadsiah", tier: 'ep24', wage: 24, cardFace: asset('/assets/ep24-m-retegui-card.webp') },
   { id: 2522, name: "V. Muriqi", ovr: 107, pos: 'ST', nation: 'Kosovo', flag: 'XK', club: "Mallorca", tier: 'ep24', wage: 24, cardFace: asset('/assets/ep24-v-muriqi-card.webp') },
   { id: 2523, name: "L. Netz", ovr: 107, pos: 'LB', nation: 'Đức', flag: 'DE', club: "Gladbach", tier: 'ep24', wage: 23, cardFace: asset('/assets/ep24-l-netz-card.webp') },
   { id: 2524, name: "Gorosabel", ovr: 107, pos: 'RB', nation: 'Tây Ban Nha', flag: 'ES', club: "Athletic Club", tier: 'ep24', wage: 23, cardFace: asset('/assets/ep24-gorosabel-card.webp') },

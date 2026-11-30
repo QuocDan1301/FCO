@@ -1,0 +1,135 @@
+"""Làm sạch video thẻ rớt (đập thất bại) — public/assets/update/kqrot.mp4 (người dùng 2026-11-27).
+
+Gốc 2058×1080 60 hình/giây, 12 s: thẻ loé trắng (khung đầu trùng kqlen.mp4) → thẻ cháy, lửa + khói bốc → máy quay lùi nhẹ rồi đứng
+yên đúng tư thế cuối của kqlen (cùng bục, cùng chỗ thẻ) → khói trôi hai bên, thanh "Nâng cấp thất bại" in sẵn trồi lên ở đáy.
+Cắt giữa còn 1872×1080 (khớp các video khác), giảm 30 hình/giây; xoá nhãn 00+, thẻ in (thẻ thật trong game che), thanh kết quả.
+Dùng lại các hàm làm sạch của scripts/clean-kqlen-video.py. Ra kqrot-v1.webm (VP9) + src/upgrade-fail-track.ts.
+Chạy: python -I scripts/clean-kqrot-video.py [--probe|--preview]
+"""
+import importlib.util, os, sys
+import cv2
+import numpy as np
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+spec = importlib.util.spec_from_file_location('kq', os.path.join(ROOT, 'scripts', 'clean-kqlen-video.py'))
+kq = importlib.util.module_from_spec(spec); spec.loader.exec_module(kq)
+
+SRC = os.path.join(ROOT, 'public', 'assets', 'update', 'kqrot.mp4')
+OUT = os.path.join(ROOT, 'public', 'assets', 'update', 'kqrot-v1.webm')
+TRACK = os.path.join(ROOT, 'src', 'upgrade-fail-track.ts')
+TMP = r'D:\FCOvv-tmp\kqrot-work'
+H, W, X0 = 1080, 1872, 93
+LABEL = (0, 0, 175, 72)          # toạ độ khung gốc 2058 px
+BAR_Y = 880
+
+
+def main():
+    os.makedirs(TMP, exist_ok=True)
+    c = cv2.VideoCapture(SRC)
+    n60 = int(c.get(cv2.CAP_PROP_FRAME_COUNT)); N = (n60 + 1) // 2
+    frames = np.memmap(os.path.join(TMP, 'frames.dat'), np.uint8, 'w+', shape=(N, H, W, 3))
+    lm = np.zeros((1080, int(c.get(3))), np.uint8); lm[LABEL[1]:LABEL[3], LABEL[0]:LABEL[2]] = 255
+    k = 0
+    for i in range(n60):
+        ok, f = c.read()
+        if not ok: break
+        if i % 2: continue
+        f = kq.inpaint(f, lm, 4)
+        frames[k] = f[:, X0:X0 + W]; k += 1
+    N = k
+    # Thanh kết quả in: nút "Tiếp" xanh lá ở (1460–1650, 1015–1050).
+    green = [float(((lambda h: (h[..., 0] > 45) & (h[..., 0] < 85) & (h[..., 1] > 120) & (h[..., 2] > 150))(
+        cv2.cvtColor(np.ascontiguousarray(frames[k][1000:1065, 1440:1680]), cv2.COLOR_BGR2HSV))).mean()) for k in range(N)]
+    bar_on = next(k for k in range(N) if green[k] > 0.05)
+    # Thanh tối + chữ hiện dần ~10 khung trước nút: khung cuối mà dải đáy còn y như khung bar_on − 40 (chênh < 0,5).
+    ref_b = frames[bar_on - 40][BAR_Y:].astype(np.int16)
+    BAR_SRC = max(k for k in range(bar_on - 40, bar_on) if np.abs(frames[k][BAR_Y:].astype(np.int16) - ref_b).mean() < 0.5)
+    print('bar button at', bar_on, 'bar src', BAR_SRC)
+    meas = []
+    for k in range(N):
+        try: meas.append(kq.measure(np.array(frames[k])))
+        except Exception: meas.append((np.nan, np.nan, np.nan))
+    if '--probe' in sys.argv:
+        for k in range(0, N, 2): print(k, ['%.1f' % v for v in meas[k]], 'g %.2f' % green[k])
+        return
+    # Đoạn đứng yên: từ khung STAT (đo bằng phóng của máy quay so với khung cuối trước thanh kết quả).
+    K_REF = BAR_SRC - 2
+    p1 = tuple(np.median(np.array(meas[K_REF - 30:K_REF + 1]), axis=0))
+    print('static pose', p1)
+    # Máy quay lùi từ tư thế cuối của video đập (khung 0 trùng kqlen.mp4 khung 0 → RESULT_TRACK[0]) về tư thế đứng yên p1.
+    # Dò phóng bằng tương quan cạnh sai ở đoạn loé (mũi tên lặp lại); đo mép ĐÁY thẻ (lửa / khói chỉ bốc lên trên) chính xác hơn:
+    # tư thế = p0 + (p1 − p0)·e, e lấy từ đáy đo được (khung ≥ 5; khung loé 0–4 quầng trắng làm đáy dài ra → nội suy từ 0).
+    CY = 600.0
+    p0 = (938.1, 893.3, 408.7)
+    e = np.ones(N)
+    for k in range(N):
+        b = meas[k][1]
+        e[k] = 1.0 if np.isnan(b) else float(np.clip((p0[1] - b) / (p0[1] - p1[1]), 0, 1))
+    e = np.maximum.accumulate(e)
+    K5 = 5
+    for k in range(K5): e[k] = e[K5] * k / K5
+    STAT = next(k for k in range(K5, N) if e[k] >= 0.995)
+    e[STAT:] = 1
+    print('static from', STAT, 'e', [round(float(v), 3) for v in e[:STAT + 1]])
+    def pose(k):
+        return tuple(a + (b - a) * e[k] for a, b in zip(p0, p1))
+    def cam(k):
+        X, B, Wd = pose(k); s = Wd / p1[2]
+        return s, X - p1[0], B - (s * (p1[1] - CY) + CY)
+    bottom = frames[BAR_SRC].astype(np.float32)
+    ab = np.zeros((H, W), np.float32); ab[BAR_Y:, :] = 1; ab = cv2.GaussianBlur(ab, (0, 0), 8)[..., None]
+
+    def pre(k):
+        f = np.array(frames[k])
+        if k > BAR_SRC:
+            f = np.clip(f.astype(np.float32) * (1 - ab) + bottom * ab, 0, 255).astype(np.uint8)
+        return f
+    M = np.median(np.stack([pre(s) for s in range(max(STAT, 0), N, 3)]), axis=0).astype(np.uint8)
+    base = kq.card_geometry(M, p1, H, W)
+    geo = kq.make_geo(base['rim'], base['inner'], base['ytop'], base['ybot'], H, W)
+    Mc = kq.clean_card_static(M, geo)
+    cv2.imwrite(os.path.join(TMP, 'Mc.png'), Mc)
+    core1 = kq.card_core_soft(p1, H, W)
+
+    def final(k):
+        f = pre(k)
+        if k >= STAT:
+            return kq.clean_with_background(f, M, Mc, core1, geo)
+        # Máy quay còn lùi: nền tĩnh co giãn theo độ phóng; chỉ thay THÂN THẺ (lửa, khói, quầng quanh thẻ giữ nguyên).
+        s, dx, dy = cam(k); X = p1[0]
+        A = np.float32([[s, 0, X - s * X + dx], [0, s, CY - s * CY + dy]])
+        Mw = cv2.warpAffine(M, A, (W, H), borderMode=cv2.BORDER_REPLICATE)
+        Mcw = cv2.warpAffine(Mc, A, (W, H), borderMode=cv2.BORDER_REPLICATE)
+        core = kq.card_core_soft(pose(k), H, W)
+        B = f.astype(np.float32) - Mw.astype(np.float32)
+        Bl = kq._lowpass(B, 1 - core[..., 0], 50)
+        out = f.astype(np.float32) * (1 - core) + (Mcw.astype(np.float32) + Bl) * core
+        return np.clip(out, 0, 255).astype(np.uint8)
+
+    LOOP_FROM, LOOP_XFADE = max(STAT, BAR_SRC + 20), 12
+    out = cv2.VideoWriter(OUT, cv2.VideoWriter_fourcc(*'VP90'), 30, (W, H))
+    keys = []
+    for k in range(N):
+        img = final(k)
+        j = k - (N - LOOP_XFADE)
+        if j >= 0:
+            a = (j + 1) / (LOOP_XFADE + 1); a = a * a * (3 - 2 * a)
+            img = np.clip(img.astype(np.float32) * (1 - a) + final(LOOP_FROM + j).astype(np.float32) * a, 0, 255).astype(np.uint8)
+        if '--preview' in sys.argv and k % 15 == 0:
+            cv2.imwrite(os.path.join(TMP, f'p-{k:03d}.jpg'), img)
+        out.write(img)
+        p = pose(k); keys.append([round(float(p[2]), 1), round(float(p[0]), 1), round(float(p[1]), 1)])
+    out.release()
+    import json
+    ts = ('// Tư thế thẻ in trong kqrot-v1.webm (khung 1872×1080) từng khung 30 hình/giây: [rộng, tâm x, đáy] (scripts/clean-kqrot-video.py).\n'
+          '// Thẻ cháy, máy quay lùi nhẹ rồi đứng yên. FAIL_LOOP_FROM: phát hết thì quay lại mốc này (giây).\n'
+          'export const FAIL_TRACK_FPS = 30;\n'
+          f'export const FAIL_LOOP_FROM = {round(LOOP_FROM / 30, 3)};\n'
+          'export const FAIL_TRACK: readonly (readonly [number, number, number])[] = ' + json.dumps(keys).replace(' ', '') + ';\n')
+    open(TRACK, 'w', encoding='utf-8', newline='\n').write(ts)
+    del frames
+    print(f'{N} frames, {os.path.getsize(OUT) / 1e6:.1f} MB, loop from {LOOP_FROM}')
+
+
+if __name__ == '__main__':
+    sys.exit(main())

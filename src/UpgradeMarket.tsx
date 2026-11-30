@@ -36,7 +36,7 @@ function offers() {
   }
   return catalog = list.sort((a, b) => a.price - b.price || b.ovr - a.ovr || a.level - b.level);
 }
-const LIST_LIMIT = 100, MAX_BULK = 10;
+const LIST_LIMIT = 100, MAX_BULK = 100;   // mua hàng loạt tối đa 100 thẻ (người dùng 2026-11-28; máy chủ: 202611280002_fco_mkt_bulk_buy_100.sql)
 const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 
 // Ô chọn kiểu FC Online (giá trị + ▼); danh sách đổ xuống, bấm ra ngoài hoặc Esc để đóng.

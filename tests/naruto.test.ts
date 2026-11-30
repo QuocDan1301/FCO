@@ -8,7 +8,7 @@ import { GOLD_GK_TRAITS, goldTraitOf } from '../src/gold-traits.ts';
 import { physicalOf } from '../src/physical.ts';
 import { extraOf, traitIdsOf } from '../src/player-extra.ts';
 import { customDefaultOf, portraitOf } from '../src/portraits.ts';
-import { SEASON_CODE, latestSourceId } from '../src/latest-season.ts';
+import { FILL_FROM_LATEST, SEASON_CODE, latestSourceId } from '../src/latest-season.ts';
 import { seasonShort } from '../src/badges.tsx';
 import { SEASON_IDS } from '../src/admin/pack-rules.ts';
 
@@ -88,7 +88,8 @@ test('Thẻ NARUTO thiếu thể hình / ngày sinh / sao / chỉ số ẩn / ch
   let filled = 0, manualSeen = 0;
   const manual = JSON.parse(readFileSync('src/player-info-manual.json', 'utf8')) as { cards: Record<string, { birth: string; height: number }> };
   for (const p of players.filter(p => p.tier === 'naruto')) {
-    const others = players.filter(q => q.tier !== 'naruto' && key(q) === key(p) && String(q.id) in phys);
+    // Mùa cũng tự lấy từ mùa mới nhất (DCB, TKL, DR…) không làm nguồn.
+    const others = players.filter(q => q.tier !== 'naruto' && !FILL_FROM_LATEST.has(q.tier) && key(q) === key(p) && String(q.id) in phys);
     const src = latestSourceId(p.id, id => String(id) in phys);
     if (!others.length) {
       // Không có mùa nào khác (Fermín López, Marc Bernal, P. Guardiola): thông tin điền tay src/player-info-manual.json — ngày sinh + chiều cao, còn lại chưa rõ.

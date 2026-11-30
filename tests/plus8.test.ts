@@ -35,7 +35,7 @@ test('Quà Top 1–5 Đập 8 liền tay: gói EL · CU · UT · CC 114+ … 110
     assert.ok(existsSync(`public/assets/custom/p8-${top}-back.webp`));
     const cat = catalogPack(pack);
     assert.equal(cat.fixedLevels.length, cat.players.length);
-    cat.players.forEach((id, i) => assert.equal(cat.fixedLevels[i], id >= 4085 && id <= 4176 ? 1 : 0));
+    cat.players.forEach((id, i) => assert.equal(cat.fixedLevels[i], players.find(p => p.id === id)?.tier === 'el' ? 1 : 0));
     assert.ok(packOdds(pack).pool.some(r => r.player.tier === 'el'), 'gói có mọi cầu thủ EL');
   }
   // Gói không có seasonLevels: fixedLevels rỗng (máy chủ rút cấp như cũ).

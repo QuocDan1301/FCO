@@ -154,4 +154,5 @@ export const chPlayers: Player[] = [
   { id: 4343, name: "Danilo Pereira", ovr: 111, pos: "CDM", nation: "Bồ Đào Nha", flag: "PT", club: "Tự do", tier: "ch", wage: 25, cardFace: asset("/assets/ch-4343-card-v3.webp"), teamLogo: asset("/assets/ch-team.webp") },
   { id: 4344, name: "O. Diakité", ovr: 111, pos: "ST", nation: "Bờ Biển Ngà", flag: "CI", club: "Tự do", tier: "ch", wage: 25, cardFace: asset("/assets/ch-4344-card-v3.webp"), teamLogo: asset("/assets/ch-team.webp") },
   { id: 4345, name: "O. Kossounou", ovr: 111, pos: "CB", nation: "Bờ Biển Ngà", flag: "CI", club: "Atalanta", tier: "ch", wage: 25, cardFace: asset("/assets/ch-4345-card-v3.webp"), teamLogo: asset("/assets/clubs/105.webp") },
+  { id: 4460, name: "João Mário", ovr: 116, pos: "RM", nation: "Bồ Đào Nha", flag: "PT", club: "Fiorentina", tier: "ch", wage: 28, cardFace: asset("/assets/ch-4460-card-v3.webp"), teamLogo: asset("/assets/clubs/109.webp") },
 ];

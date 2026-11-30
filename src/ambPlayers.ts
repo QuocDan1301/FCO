@@ -13,4 +13,5 @@ export const ambPlayers: Player[] = [
   { id: 489, name: "Vini Jr.", ovr: 111, pos: 'LW', nation: 'Brazil', flag: 'BR', club: 'Madrid', tier: 'amb', wage: 26, cardFace: asset('/assets/amb-vini-jr-v2-card.webp') },
   { id: 490, name: "J. Bellingham", ovr: 112, pos: 'CM', nation: 'Anh', flag: 'EN', club: 'Madrid', tier: 'amb', wage: 26, cardFace: asset('/assets/amb-j-bellingham-v2-card.webp') },
   { id: 491, name: "E. Haaland", ovr: 112, pos: 'ST', nation: 'Na Uy', flag: 'NO', club: 'Manchester Xanh', tier: 'amb', wage: 27, cardFace: asset('/assets/amb-e-haaland-v2-card.webp') },
+  { id: 4462, name: "Diogo Jota", ovr: 109, pos: 'CF', nation: 'Bồ Đào Nha', flag: 'PT', club: 'Liverpool', tier: 'amb', wage: 26, cardFace: asset('/assets/amb-diogo-jota-card.webp') },
 ];

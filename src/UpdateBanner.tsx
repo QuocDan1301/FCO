@@ -38,7 +38,7 @@ export default function UpdateBanner() {
   if (!ready) return null;
   const left = Math.max(0, Math.ceil((deadline - now) / 1000));
   const text = pending && held ? 'Bản cập nhật mới sẽ tải ngay khi bạn xong lượt hiện tại.'
-    : `Đã có bản cập nhật mới của FCO VIP · tự cập nhật sau ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    : `Đã có bản cập nhật mới của TFC VIP · tự cập nhật sau ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   return <div className="update-banner" role="status">
     <span>{text}</span>
     <button type="button" onClick={() => { if (updateHeld()) requestReload(); else void reloadToLatest(); }}><RefreshCw size={15}/>Cập nhật ngay</button>

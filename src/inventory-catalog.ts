@@ -1,7 +1,7 @@
 import { GAUGE_ABOVE_STEP, GAUGE_BELOW, MAX_INVENTORY_OPEN, MAX_LEVEL, PACK_LEVELS, PROTECT_MIN_LEVEL, RESTORE_MIN_LEVEL, UPGRADE_LEVELS, draftCandidates, draftSize, fixedLevel, isPackAvailable, ovr, packOdds, packs, players } from './game';
 import type { Pack } from './game';
 import priceData from './player-prices.json';
-import { MARKET_FEE_PERCENT, MAX_BULK_SELL, PRICE_EPOCH, PRICE_PERIOD_MS, PRICE_SWING_PERCENT, SELL_BAND_PERCENT, fixedPricePlayers, marketQuote } from './market';
+import { MARKET_FEE_PERCENT, MAX_BULK_SELL, PRICE_EPOCH, PRICE_PERIOD_MS, PRICE_SWING_MIN_PERCENT, PRICE_SWING_PERCENT, SELL_BAND_PERCENT, fixedPricePlayers, marketQuote } from './market';
 import { FLAT_PRICE } from './group-price';
 import { insuranceRate } from './pricing';
 import { MEMBERSHIPS } from './membership';
@@ -19,7 +19,7 @@ import { seasons } from './game';
 export type CatalogRules = {
   maxLevel: number; chances: number[]; gaugeStep: number; gaugeBelow: number[];
   dropWeights: Record<string, [number, number][]>; protectMin: number; restoreMin: number; maxOpen: number;
-  marketFee: number; sellBand: number; maxBulkSell: number; priceEpoch: number; pricePeriodMs: number; priceSwing: number; flatPrice: number;
+  marketFee: number; sellBand: number; maxBulkSell: number; priceEpoch: number; pricePeriodMs: number; priceSwing: number; priceSwingMin: number; flatPrice: number;
   membership: Record<string, number>;
   // GLXH: máy chủ tự tính OVR từng ô (202611140016) — nhãn ô → vị trí, bảng trừ OVR vị trí → ô, luật team color, +5 đội hình.
   ranked: {
@@ -62,6 +62,7 @@ export function catalogRules(): CatalogRules {
     priceEpoch: PRICE_EPOCH,
     pricePeriodMs: PRICE_PERIOD_MS,
     priceSwing: PRICE_SWING_PERCENT,
+    priceSwingMin: PRICE_SWING_MIN_PERCENT,
     flatPrice: FLAT_PRICE,
     membership: Object.fromEntries(MEMBERSHIPS.map(item => [item.id, item.discount])),
     ranked: rankedRules(),

@@ -15,8 +15,8 @@ const roster = players.filter(p => p.tier === 'dcb');
 const rows = readFileSync('scripts/data/dcb.csv', 'utf8').trim().split('\n').slice(1).map(l => l.split('|'));
 const base = defaultPacks.find(p => p.id === 'dcb')!;
 
-test('Mùa DCB: đứng cuối TIERS, có tên mùa, gói ALL, ảnh gói / hầm / logo / huy hiệu mùa / khung trống', () => {
-  assert.equal(TIERS.at(-1), 'dcb');
+test('Mùa DCB: đứng sau NARUTO trong TIERS, có tên mùa, gói ALL, ảnh gói / hầm / logo / huy hiệu mùa / khung trống', () => {
+  assert.equal(TIERS.indexOf('dcb'), TIERS.indexOf('naruto') + 1);
   assert.ok((SEASON_IDS as readonly string[]).includes('dcb'));
   assert.equal(seasons.dcb, 'DCB');
   assert.equal(seasonShort('dcb'), 'DCB');

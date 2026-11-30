@@ -6,7 +6,7 @@
 .market-preview.md .md-card{display:flex;flex-direction:column;min-height:0;gap:4px}
 .market-preview.md .md-card-art{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;container-type:size}
 .market-preview.md .md-card-art.is-link{cursor:pointer;transition:transform .15s}.market-preview.md .md-card-art.is-link:hover{transform:translateY(-2px)}
-.market-preview.md .md-card-art>.player-card{width:min(100cqw,calc(100cqh * .918));height:auto;max-width:none}
+.market-preview.md .md-card-art>.player-card{width:calc(min(100cqw,calc(100cqh * .918)) + 13.8px);height:auto;max-width:none;flex:none;position:relative;top:-3.5px}
 .market-preview.md .md-price{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-size:11px;color:#a5afbc}
 .market-preview.md .md-price b{font-family:var(--display);font-size:15px;color:#f2f4f6}
 .market-preview.md .md-chart{position:relative;min-width:0;border-left:1px solid #ffffff30;border-bottom:1px solid #ffffff30}

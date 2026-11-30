@@ -1,36 +1,142 @@
 import FlameJet from "./FlameJet";
-import { ovrStyle } from './ovr-color';
+import { OVR_WHITE } from './ovr-color';
 import { UPGRADE_STAND } from "./UpgradeStand";
 import { useEffect, useRef, useState } from "react";
 import UpgradeMusic from "./UpgradeMusic";
 import { fitScale } from "./device";
 import type { CSSProperties, ReactNode } from "react";
 import {
-  ArrowUp,
   CirclePlus,
   RefreshCcw,
   ShieldPlus,
   SkipForward,
-  Smile,
 } from "lucide-react";
 import { getPlayer, money, ovr } from "./game";
 import { marketQuote } from "./market";
 import type { Card, Tier } from "./game";
 import { asset } from "./asset";
+import { BODY_REF, bodyFit, measureCardBody } from "./card-body";
+import { CARD_ASPECT, CARD_TRACK, CARD_TRACK_FPS } from "./upgrade-track";
+import { CARD_TRACK_BAC, CARD_TRACK_BAC_FPS } from "./upgrade-track-bac";
+import { CARD_TRACK_VANG, CARD_TRACK_VANG_FPS } from "./upgrade-track-vang";
+import { CARD_TRACK_BK, CARD_TRACK_BK_FPS } from "./upgrade-track-bk";
+import { RESULT_LOOP_FROM, RESULT_TRACK, RESULT_TRACK_FPS } from "./upgrade-result-track";
+import { RESTORE_FLASH, RESTORE_LOOP_FROM, RESTORE_TRACK, RESTORE_TRACK_FPS } from "./upgrade-restore-track";
+import { RESTORE_FLASH as RESTORE_BAC_FLASH, RESTORE_LOOP_FROM as RESTORE_BAC_LOOP_FROM, RESTORE_TRACK as RESTORE_BAC_TRACK, RESTORE_TRACK_FPS as RESTORE_BAC_FPS } from "./upgrade-restore-track-bac";
+import { RESTORE_FLASH as RESTORE_VANG_FLASH, RESTORE_LOOP_FROM as RESTORE_VANG_LOOP_FROM, RESTORE_TRACK as RESTORE_VANG_TRACK, RESTORE_TRACK_FPS as RESTORE_VANG_FPS } from "./upgrade-restore-track-vang";
+import { RESTORE_FLASH as RESTORE_BK_FLASH, RESTORE_LOOP_FROM as RESTORE_BK_LOOP_FROM, RESTORE_TRACK as RESTORE_BK_TRACK, RESTORE_TRACK_FPS as RESTORE_BK_FPS } from "./upgrade-restore-track-bk";
+import { RESULT_LOOP_FROM as RESULT_BAC_LOOP_FROM, RESULT_TRACK as RESULT_BAC_TRACK, RESULT_TRACK_FPS as RESULT_BAC_FPS } from "./upgrade-result-track-bac";
+import { RESULT_LOOP_FROM as RESULT_VANG_LOOP_FROM, RESULT_TRACK as RESULT_VANG_TRACK, RESULT_TRACK_FPS as RESULT_VANG_FPS } from "./upgrade-result-track-vang";
+import { RESULT_LOOP_FROM as RESULT_BK_LOOP_FROM, RESULT_TRACK as RESULT_BK_TRACK, RESULT_TRACK_FPS as RESULT_BK_FPS } from "./upgrade-result-track-bk";
+import { FAIL_LOOP_FROM, FAIL_TRACK, FAIL_TRACK_FPS } from "./upgrade-fail-track";
+import { FAIL_LOOP_FROM as FAIL_BAC_LOOP_FROM, FAIL_TRACK as FAIL_BAC_TRACK, FAIL_TRACK_FPS as FAIL_BAC_FPS } from "./upgrade-fail-track-bac";
+import { FAIL_LOOP_FROM as FAIL_VANG_LOOP_FROM, FAIL_TRACK as FAIL_VANG_TRACK, FAIL_TRACK_FPS as FAIL_VANG_FPS } from "./upgrade-fail-track-vang";
+import { FAIL_LOOP_FROM as FAIL_BK_LOOP_FROM, FAIL_TRACK as FAIL_BK_TRACK, FAIL_TRACK_FPS as FAIL_BK_FPS } from "./upgrade-fail-track-bk";
 import "./upgrade-confirm.css";
+
+// Bản đã xoá thẻ / khung / chữ in sẵn của chodapthe.mp4 (scripts/clean-upgrade-video.py), rồi xoá màn hình trên khán đài phía trên bên phải
+// (scripts/clean_corner_screens.py, người dùng 2026-11-29) → chodapthe-v8.webm. Trình duyệt không phát được WebM VP9 thì onError → sân khấu CSS.
+const UPGRADE_BG_VIDEO = asset("/assets/update/chodapthe-v8.webm");
+// Mức bạc (đập lên +5 … +7, người dùng 2026-11-27): chodapthe-bac-v2.webm (scripts/clean-upgrade-video-bac.py rồi fix-chodapthe-bac-panel.py: nền tối khung thông tin in sẵn bên phải thay bằng tường sân khấu, sáng theo đèn) — cùng góc máy, thẻ cùng chỗ với bản đồng.
+// Các màn sau (đập, kết quả) chưa có bản bạc nên vẫn dùng bộ video đồng.
+// Mức vàng (đập lên +8 … +10, người dùng 2026-11-27): chodapthe-vang-v2.webm (scripts/clean-upgrade-video-vang.py), thẻ in cùng chỗ bản bạc.
+// Mức bạch kim (đập lên +11 … +13, người dùng 2026-11-28): chodapthe-bk-v2.webm (scripts/clean-upgrade-video-bk.py), thẻ in cùng chỗ bản bạc.
+// Cả ba bản đã xoá thêm màn hình trên khán đài phía trên bên phải (scripts/clean_corner_screens.py, người dùng 2026-11-29) → -v3.
+const UPGRADE_BG_VIDEO_BY_TIER: Partial<Record<string, string>> = { silver: asset("/assets/update/chodapthe-bac-v3.webm"), gold: asset("/assets/update/chodapthe-vang-v3.webm"), platinum: asset("/assets/update/chodapthe-bk-v3.webm") };
+// Màn đập thẻ (người dùng 2026-11-26): video dapthe-v1.webm (bản đã xoá thẻ in / 00+ / nút Bỏ qua, scripts/clean-dapthe-video.py) phát đúng lúc dồn năng lượng,
+// khối sân khấu (.uc-zoom, kéo theo thẻ thật + hiệu ứng) bám tư thế thẻ in từng khung (src/upgrade-track.ts).
+// 2026-11-29: cả 4 video đập đã xoá hai màn hình trên khán đài (scripts/clean_corner_screens.py, dò phối cảnh ORB theo máy quay) → tên mới.
+const UPGRADE_CHARGE_VIDEO = asset("/assets/update/dapthe-v3.webm");
+// Mức bạc (người dùng 2026-11-27): dapthe-bac-v1.webm (scripts/clean-dapthe-video-bac.py) + tư thế thẻ src/upgrade-track-bac.ts. Khung cuối trùng tư thế
+// khung đầu của video kết quả đồng nên nối tiếp kqlen / kqrot không nhảy.
+type Track = readonly (readonly [number, number, number])[];
+const CHARGE_BY_TIER: Partial<Record<string, { src: string; track: Track; fps: number }>> = {
+  silver: { src: asset("/assets/update/dapthe-bac-v2.webm"), track: CARD_TRACK_BAC, fps: CARD_TRACK_BAC_FPS },
+  // Mức vàng (người dùng 2026-11-28): dapthe-vang-v1.webm (scripts/clean-dapthe-video-vang.py) + src/upgrade-track-vang.ts.
+  gold: { src: asset("/assets/update/dapthe-vang-v2.webm"), track: CARD_TRACK_VANG, fps: CARD_TRACK_VANG_FPS },
+  // Mức bạch kim (người dùng 2026-11-28): dapthe-bk-v1.webm (scripts/clean-dapthe-video-bk.py) + src/upgrade-track-bk.ts.
+  platinum: { src: asset("/assets/update/dapthe-bk-v2.webm"), track: CARD_TRACK_BK, fps: CARD_TRACK_BK_FPS },
+};
+const CHARGE_DEFAULT = { src: UPGRADE_CHARGE_VIDEO, track: CARD_TRACK as Track, fps: CARD_TRACK_FPS };
+// Kết quả thành công (người dùng 2026-11-26): kqlen-v12.webm (giữ trọn 5 s; xoá cầu thủ 3D bằng lật gương theo bên có cầu thủ + lấp dải giữa, xoá thẻ in, tiêu đề / thanh kết quả in; scripts/clean-kqlen-video.py)
+// phát tiếp ngay sau cảnh loé trắng: máy quay lùi ra, thẻ đứng trên bục, pháo hoa + đèn quét; hết thì lặp từ RESULT_LOOP_FROM.
+// 2026-11-29: kqlen-v13 / -bac-v3 / -vang-v2 / -bk-v2 = bản trước đã xoá màn hình khán đài hai góc (scripts/clean_corner_screens.py, CONFIG KQLEN).
+// 2026-11-30: kqlen-v14 = bản quay mới Videos\1129(1).mp4 (scripts/clean-kqlen-video-v14.py: xoá cầu thủ 3D, tiêu đề in, ô cảnh báo; rồi xoá màn hình góc).
+// Khôi phục cấp thẻ mức đồng (người dùng 2026-11-28; video mới 2026-11-30): khoiphuc-v15.webm (scripts/clean-khoiphuc-video-v14.py --chamber, hiệu ứng buồng bảo vệ) —
+// phát tiếp sau video thẻ rớt 0,5 s sau khi thẻ rớt. Trước lúc loé trắng (RESTORE_FLASH) thẻ hiện cấp đã rớt, sau đó hiện cấp được giữ.
+const UPGRADE_RESTORE_VIDEO = asset("/assets/update/khoiphuc-v15.webm");
+// Ăn mừng sau khôi phục mức đồng (người dùng 2026-11-30): ketkhoiphuc-v2.webm (scripts/clean-ketkhoiphuc-video.py --chamber), nối khung cuối khoiphuc-v15, thẻ đứng
+// yên đúng tư thế cuối RESTORE_TRACK. Phát hết thì tua về RESTORE_KET_LOOP_FROM (giây; cuối video đã hoà về đó).
+const UPGRADE_RESTORE_KET_VIDEO = asset("/assets/update/ketkhoiphuc-v2.webm");
+const RESTORE_KET_LOOP_FROM = 10 / 30;
+// Video khôi phục theo mức của cấp đang đập lên (như FAIL_BY_TIER). ket: đoạn ăn mừng nối sau (null: video đã có đoạn ăn mừng ở cuối, lặp đoạn cuối).
+type RestoreVideo = { src: string; track: Track; fps: number; flash: number; loopFrom: number; ket: string | null; ketLoopFrom: number };
+const RESTORE_DEFAULT: RestoreVideo = { src: UPGRADE_RESTORE_VIDEO, track: RESTORE_TRACK, fps: RESTORE_TRACK_FPS, flash: RESTORE_FLASH, loopFrom: RESTORE_LOOP_FROM, ket: UPGRADE_RESTORE_KET_VIDEO, ketLoopFrom: RESTORE_KET_LOOP_FROM };
+const RESTORE_BY_TIER: Partial<Record<string, RestoreVideo>> = {
+  // Mức bạc +5…+7 (người dùng 2026-11-30): khoiphuc-bac-v1-fixed.webm (scripts/clean-khoiphuc-video-bac.py --chamber: buồng bảo vệ thay lồng thép).
+  silver: { src: asset("/assets/update/khoiphuc-bac-v1-fixed.webm"), track: RESTORE_BAC_TRACK, fps: RESTORE_BAC_FPS, flash: RESTORE_BAC_FLASH, loopFrom: RESTORE_BAC_LOOP_FROM,
+    // Ăn mừng nối sau (người dùng 2026-11-30): ketkhoiphuc-bac-v1.webm (clean-khoiphuc-video-bac.py --ket), lặp từ khung 12.
+    ket: asset("/assets/update/ketkhoiphuc-bac-v1.webm"), ketLoopFrom: 12 / 30 },
+  // Mức vàng +8…+10 (người dùng 2026-11-30): khoiphuc-vang-v1.webm (scripts/clean-khoiphuc-video-bac.py --vang, kiểu buồng bảo vệ).
+  gold: { src: asset("/assets/update/khoiphuc-vang-v1.webm"), track: RESTORE_VANG_TRACK, fps: RESTORE_VANG_FPS, flash: RESTORE_VANG_FLASH, loopFrom: RESTORE_VANG_LOOP_FROM,
+    // Ăn mừng nối sau (người dùng 2026-11-30): ketkhoiphuc-vang-v1.webm (clean-khoiphuc-video-bac.py --vang --ket), lặp từ khung 12.
+    ket: asset("/assets/update/ketkhoiphuc-vang-v1.webm"), ketLoopFrom: 12 / 30 },
+  // Mức bạch kim +11 trở lên (người dùng 2026-11-30): khoiphuc-bk-v1.webm (scripts/clean-khoiphuc-video-bac.py --bk; giữ khung tam giác, hiệu ứng buồng bảo vệ).
+  platinum: { src: asset("/assets/update/khoiphuc-bk-v1.webm"), track: RESTORE_BK_TRACK, fps: RESTORE_BK_FPS, flash: RESTORE_BK_FLASH, loopFrom: RESTORE_BK_LOOP_FROM,
+    // Ăn mừng nối sau (người dùng 2026-11-30): ketkhoiphuc-bk-v1.webm (clean-khoiphuc-video-bac.py --bk --ket), lặp từ khung 12.
+    ket: asset("/assets/update/ketkhoiphuc-bk-v1.webm"), ketLoopFrom: 12 / 30 },
+};
+const UPGRADE_RESULT_VIDEO = asset("/assets/update/kqlen-v14.webm");
+// Đoạn ăn mừng (người dùng 2026-11-26): ket-v2.webm (đã xoá cầu thủ 3D bằng lật gương, thẻ in, thanh kết quả in; scripts/clean-ket-video.py)
+// nối tiếp khi video kết quả phát hết, cùng góc máy / tư thế thẻ với khung cuối kqlen, tự lặp (cuối đã hoà về đầu).
+// 2026-11-29: ket-v3 = ket-v2 đã xoá màn hình khán đài hai góc (scripts/clean_corner_screens.py, CONFIG KET).
+const UPGRADE_KET_VIDEO = asset("/assets/update/ket-v3.webm");
+// Mức bạc (người dùng 2026-11-27): kqlen-bac-v2.webm (scripts/clean-kqlen-video-bac.py) rồi ăn mừng ket-bac-v1.webm (scripts/clean-ket-video-bac.py,
+// cùng tư thế thẻ cuối kqlen-bac). ket: video ăn mừng nối sau khi video kết quả phát hết.
+// ket null: chưa có đoạn ăn mừng riêng → hết video kết quả thì lặp đoạn cuối (không nối sang sân khấu khác màu).
+const RESULT_BY_TIER: Partial<Record<string, { src: string; track: Track; fps: number; loopFrom: number; ket: string | null }>> = {
+  silver: { src: asset("/assets/update/kqlen-bac-v3.webm"), track: RESULT_BAC_TRACK, fps: RESULT_BAC_FPS, loopFrom: RESULT_BAC_LOOP_FROM, ket: asset("/assets/update/ket-bac-v2.webm") },
+  // Mức vàng (người dùng 2026-11-28): kqlen-vang-v1.webm (scripts/clean-kqlen-video-vang.py), nối khung cuối dapthe-vang; ăn mừng ket-vang-v1.webm (scripts/clean-ket-video-vang.py).
+  gold: { src: asset("/assets/update/kqlen-vang-v2.webm"), track: RESULT_VANG_TRACK, fps: RESULT_VANG_FPS, loopFrom: RESULT_VANG_LOOP_FROM, ket: asset("/assets/update/ket-vang-v2.webm") },
+  // Mức bạch kim (người dùng 2026-11-28): kqlen-bk-v1.webm (scripts/clean-kqlen-video-bk.py), nối khung cuối dapthe-bk; ăn mừng ket-bk-v1.webm (scripts/clean-ket-video-bk.py).
+  platinum: { src: asset("/assets/update/kqlen-bk-v2.webm"), track: RESULT_BK_TRACK, fps: RESULT_BK_FPS, loopFrom: RESULT_BK_LOOP_FROM, ket: asset("/assets/update/ket-bk-v2.webm") },
+};
+const RESULT_DEFAULT = { src: UPGRADE_RESULT_VIDEO, track: RESULT_TRACK as Track, fps: RESULT_TRACK_FPS, loopFrom: RESULT_LOOP_FROM, ket: UPGRADE_KET_VIDEO };
+// Kết quả thất bại (người dùng 2026-11-27): kqrot-v1.webm (cắt giữa về 1872×1080, xoá thẻ in / 00+ / thanh kết quả in; scripts/clean-kqrot-video.py)
+// nối sau cảnh loé trắng: thẻ cháy, lửa + khói, máy quay lùi nhẹ về đúng tư thế cuối của kqlen; hết thì lặp từ FAIL_LOOP_FROM.
+// 2026-11-30: kqrot-v2 / -bac-v2 / -vang-v2 / -bk-v2 = bản trước đã xoá màn hình khán đài hai góc (scripts/clean_corner_screens.py, CONFIG KQLEN).
+const UPGRADE_FAIL_VIDEO = asset("/assets/update/kqrot-v2.webm");
+// Mức bạc (người dùng 2026-11-27): kqrot-bac-v1.webm (scripts/clean-kqrot-video-bac.py) — khung đầu nối cuối dapthe-bac, đứng yên đúng tư thế cuối kqlen-bac.
+const FAIL_BY_TIER: Partial<Record<string, { src: string; track: Track; fps: number; loopFrom: number }>> = {
+  silver: { src: asset("/assets/update/kqrot-bac-v2.webm"), track: FAIL_BAC_TRACK, fps: FAIL_BAC_FPS, loopFrom: FAIL_BAC_LOOP_FROM },
+  // Mức vàng (người dùng 2026-11-28): kqrot-vang-v1.webm (scripts/clean-kqrot-video-vang.py).
+  gold: { src: asset("/assets/update/kqrot-vang-v2.webm"), track: FAIL_VANG_TRACK, fps: FAIL_VANG_FPS, loopFrom: FAIL_VANG_LOOP_FROM },
+  // Mức bạch kim (người dùng 2026-11-28): kqrot-bk-v1.webm (scripts/clean-kqrot-video-bk.py).
+  platinum: { src: asset("/assets/update/kqrot-bk-v2.webm"), track: FAIL_BK_TRACK, fps: FAIL_BK_FPS, loopFrom: FAIL_BK_LOOP_FROM },
+};
+const FAIL_DEFAULT = { src: UPGRADE_FAIL_VIDEO, track: FAIL_TRACK as Track, fps: FAIL_TRACK_FPS, loopFrom: FAIL_LOOP_FROM };
+const easeOutCubic = (x: number) => 1 - (1 - x) ** 3;
+function posePoint(track: readonly (readonly [number, number, number])[], fps: number, tv: number): readonly [number, number, number] {
+  const f = Math.max(0, Math.min(track.length - 1, tv * fps)), i = Math.floor(f), a = track[i], b = track[Math.min(track.length - 1, i + 1)], u = f - i;
+  return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
+}
+
+
 
 type UpgradeOutcome = {
   success: boolean;
   card: Card;
   before: number;
   restored?: boolean;
+  // Cấp thẻ rớt xuống trước khi được khôi phục (để hiện trước lúc thẻ loé trong video khôi phục).
+  dropped?: number;
 };
 type Props = {
   target: Card;
   materials: Card[];
   energy: number;
   protection: { pct: number; cost: number | null } | null;
-  // Khôi phục khi thất bại: chance% cơ hội, giữ tối thiểu +floor; null nếu thẻ dưới +5.
+  // Khôi phục khi thất bại: chance% cơ hội, giữ tối thiểu +floor; null nếu thẻ dưới +2.
   restore: { chance: number; floor: number } | null;
   reduced: boolean;
   renderCard: (card: Card, compact?: boolean) => ReactNode;
@@ -521,6 +627,16 @@ const winPrice = (card: Card) => {
     ? "Chưa có giá"
     : `${new Intl.NumberFormat("en-US").format(price)} BP`;
 };
+// Biểu tượng "Độ hài lòng tăng" như FC Online: mặt cười xanh đặc + mũi tên lên ở góc dưới phải.
+const MOOD_UP = (
+  <svg viewBox="0 0 34 28" aria-hidden="true">
+    <circle cx="13" cy="13" r="12" fill="#1fe36b" />
+    <circle cx="8.6" cy="10" r="1.9" fill="#0b0e15" />
+    <circle cx="17.4" cy="10" r="1.9" fill="#0b0e15" />
+    <path d="M6.6 14.6a6.6 6.6 0 0 0 12.8 0z" fill="#0b0e15" />
+    <path d="M26 11.5 33 19.5h-4.2V27h-5.6v-7.5H19z" fill="#1fe36b" stroke="#0b0e15" strokeWidth="1.6" strokeLinejoin="round" />
+  </svg>
+);
 // Thanh thông báo kết quả ở đáy màn hình (theo FC Online): cấp thẻ, chỉ số và mức thay đổi, giá, nút Tiếp.
 // Đặc điểm / Huấn luyện / Kỹ thuật chưa có trong game nên hiện giá trị cố định, không đổi khi nâng cấp.
 function ResultBar({
@@ -560,7 +676,7 @@ function ResultBar({
         {success
           ? "Nâng cấp thành công"
           : restored
-            ? "Nâng cấp thất bại · Đã khôi phục cấp thẻ"
+            ? "Hoàn thành phục hồi cầu thủ nâng cấp"
             : "Nâng cấp thất bại"}
       </h3>
       <div className="uc-result-row">
@@ -575,7 +691,7 @@ function ResultBar({
           <div>
             <dt>C.Số</dt>
             <dd>
-              <b style={ovrStyle(ovr(after))}>{ovr(after)}</b>
+              <b style={OVR_WHITE}>{ovr(after)}</b>
               {delta(ovr(after) - ovr(before))}
             </dd>
           </div>
@@ -607,8 +723,7 @@ function ResultBar({
             <div>
               <dt>Độ hài lòng</dt>
               <dd className="uc-mood" aria-label="Hài lòng tăng">
-                <Smile size={22} />
-                <ArrowUp size={12} />
+                {MOOD_UP}
               </dd>
             </div>
           ) : (
@@ -819,7 +934,90 @@ export default function UpgradeConfirm({
     goButton.current?.focus({ preventScroll: true });
   }, []);
   const [charging, setCharging] = useState(false);
+  // Nền video màn chờ đập (người dùng 2026-11-26) thay toàn bộ sân khấu vẽ CSS (khán đài, tường, sàn, bục LED).
+  // Tắt khi giảm chuyển động; video lỗi thì quay về sân khấu CSS.
+  const [bgVideo, setBgVideo] = useState(!reduced);
+  // Mọi mùa cùng một cỡ trên bục video (người dùng 2026-11-26): đo thân thẻ trong ảnh mặt trước (src/card-body.ts) rồi chỉnh bề rộng
+  // khung (--uc-fit) và kéo tâm thân thẻ về giữa (--uc-dx / --uc-dy, theo bề rộng khung). Chưa đo xong / lỗi → cỡ chuẩn.
+  const [cardFit, setCardFit] = useState({ fit: 1, dx: 0, dy: 0 });
+  // Thẻ chỉ hiện khi đã đo xong cỡ (người dùng 2026-11-27: "vào màn chờ thì thẻ đứng cố định sẵn") — không thì thẻ hiện cỡ chuẩn rồi nhảy sang cỡ đo được.
+  // Ảnh tải quá lâu thì sau 1,5 s vẫn hiện.
+  const [cardReady, setCardReady] = useState(false);
+  const charge = CHARGE_BY_TIER[levelTier(target.level + 1)] ?? CHARGE_DEFAULT;
+  const result = RESULT_BY_TIER[levelTier(target.level + 1)] ?? RESULT_DEFAULT;
+  const fail = FAIL_BY_TIER[levelTier(target.level + 1)] ?? FAIL_DEFAULT;
+  const restoreV = RESTORE_BY_TIER[levelTier(target.level + 1)] ?? RESTORE_DEFAULT;
+  useEffect(() => {
+    let live = true;
+    const face = getPlayer(target).cardFace;
+    if (!face) { setCardReady(true); return; }
+    const late = window.setTimeout(() => setCardReady(true), 1500);
+    void measureCardBody(face).then(body => { if (live) { setCardFit(bodyFit(body)); setCardReady(true); } });
+    return () => { live = false; window.clearTimeout(late); };
+  }, [target.playerId]);
+  // Thẻ phôi cùng một cỡ thân thẻ (người dùng 2026-11-26: "các thẻ còn bị lệch"): ảnh mỗi mùa khác tỉ lệ / viền nên đo thân thẻ
+  // (src/card-body.ts) rồi chỉnh bề rộng khung (--fit) và kéo tâm thân thẻ về giữa ô (--dx, --dyh theo bề rộng / chiều cao khung).
+  const [matFits, setMatFits] = useState<Record<number, { fit: number; dx: number; dyh: number }>>({});
+  const matKey = materials.map((m) => m.playerId).join(",");
+  useEffect(() => {
+    let live = true;
+    for (const m of materials) {
+      const face = getPlayer(m).cardFace;
+      if (!face) continue;
+      void measureCardBody(face).then((body) => {
+        if (!live || !body) return;
+        const f = bodyFit(body);
+        setMatFits((prev) => (prev[m.playerId] ? prev : { ...prev, [m.playerId]: { fit: f.fit, dx: f.dx, dyh: f.dy / body.aspect } }));
+      });
+    }
+    return () => { live = false; };
+  }, [matKey]);
   const [prepared, setPrepared] = useState<UpgradeOutcome | null>(null);
+  const chargeVideo = useRef<HTMLVideoElement>(null);
+  const zoomRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const revealedRef = useRef(false);
+  // Video đập thẻ (~20 MB) tải ngầm từ lúc mở màn; bấm đập khi chưa tải đủ thì bỏ qua video (cảnh chờ vẫn chạy, thẻ rung tại chỗ) thay vì đứng hình.
+  const chargeReady = useRef(false);
+  const resultVideo = useRef<HTMLVideoElement>(null);
+  const resultReady = useRef(false);
+  const resultOn = useRef(false);
+  const [resultPlaying, setResultPlaying] = useState(false);
+  const ketVideo = useRef<HTMLVideoElement>(null);
+  const ketReady = useRef(false);
+  const [ketPlaying, setKetPlaying] = useState(false);
+  const failVideo = useRef<HTMLVideoElement>(null);
+  const failReady = useRef(false);
+  const failOn = useRef(false);
+  const [failPlaying, setFailPlaying] = useState(false);
+  const restoreVideo = useRef<HTMLVideoElement>(null);
+  const restoreReady = useRef(false);
+  const restoreOn = useRef(false);
+  const [restorePlaying, setRestorePlaying] = useState(false);
+  const restoreKetVideo = useRef<HTMLVideoElement>(null);
+  const restoreKetReady = useRef(false);
+  const [restoreKetPlaying, setRestoreKetPlaying] = useState(false);
+  // Đã qua đoạn khôi phục (bấm Bỏ qua / Space, sang đoạn ăn mừng hoặc tới đoạn lặp cuối): ẩn nút Bỏ qua của video khôi phục.
+  const [restoreSkipped, setRestoreSkipped] = useState(false);
+  // Đang chờ / đang phát video khôi phục, chưa tới lúc loé: thẻ hiện cấp đã rớt, thanh kết quả chưa hiện.
+  const [restoreHold, setRestoreHold] = useState(false);
+  // Khôi phục: thẻ vừa rớt 0,5 s (người dùng 2026-11-28) → dừng video thẻ rớt, sang video khôi phục.
+  useEffect(() => {
+    if (!restoreHold || restoreOn.current) return;
+    const t = window.setTimeout(() => {
+      const r = restoreVideo.current;
+      if (!r || restoreOn.current) return;
+      failVideo.current?.pause(); r.currentTime = 0; void r.play().catch(() => {});
+      restoreOn.current = true; setRestorePlaying(true);
+    }, 500);
+    return () => window.clearTimeout(t);
+  }, [restoreHold]);
+  // Lưới an toàn: video khôi phục không chạy được thì sau 20 s vẫn hiện cấp được giữ + thanh kết quả.
+  useEffect(() => {
+    if (!restoreHold) return;
+    const t = window.setTimeout(() => setRestoreHold(false), 20000);
+    return () => window.clearTimeout(t);
+  }, [restoreHold]);
   // Kết quả tính + lưu ngay lúc bấm (JSON.stringify + localStorage nặng, làm giữa pha rung sẽ khựng); mốc PREPARE_LEAD chỉ còn dựng hiệu ứng.
   const computed = useRef<UpgradeOutcome | null>(null);
   // waiting: đang chờ máy chủ trả kết quả, khoá nút để không gửi hai lần.
@@ -837,6 +1035,7 @@ export default function UpgradeConfirm({
     }
   };
   const [revealed, setRevealed] = useState(false);
+  revealedRef.current = revealed;
   const outcome = revealed ? prepared : null;
   const failed = outcome && !outcome.success ? outcome : null,
     won = outcome?.success ? outcome : null;
@@ -847,6 +1046,68 @@ export default function UpgradeConfirm({
     pWon = prepared?.success ? prepared : null;
   const pre = prepared && !revealed ? " is-pre" : "";
   const screenRef = useRef<HTMLDivElement>(null);
+  // Có kết quả (hoặc bỏ qua): dừng video ở khung 4,5 s (trước lúc loé trắng: mũi tên còn sáng, quầng cam quanh thẻ) cho khớp tư thế thẻ cuối;
+  // khung cuối của video là mảng trắng lớn nên không để nó ở lại sau lưng thẻ kết quả.
+  useEffect(() => {
+    const v = chargeVideo.current;
+    if (!revealed || !bgVideo || !v) return;
+    v.pause();
+    v.currentTime = 4.5;
+    // Thành công + video kết quả đã tải: phát từ đầu (khung đầu là thẻ loé trắng, nối liền video đập).
+    const r = resultVideo.current;
+    if (prepared?.success && r && resultReady.current) {
+      r.currentTime = 0;
+      void r.play().catch(() => {});
+      resultOn.current = true;
+      setResultPlaying(true);
+    }
+    // Thất bại + video thẻ rớt đã tải: phát từ đầu (khung đầu cũng là thẻ loé trắng).
+    const fv = failVideo.current;
+    if (prepared && !prepared.success && fv && failReady.current) {
+      fv.currentTime = 0;
+      void fv.play().catch(() => {});
+      failOn.current = true;
+      setFailPlaying(true);
+      // Không chờ video khôi phục tải xong: nó tải sẵn khi có cơ hội khôi phục, play() tự đợi; lỗi / quá lâu thì bỏ giữ (effect trên).
+      if (prepared.restored && prepared.dropped && restoreVideo.current) { if (restoreVideo.current.preload !== "auto") restoreVideo.current.preload = "auto"; setRestoreHold(true); }
+    }
+  }, [revealed, bgVideo]);
+  // Bấm đập → video đập thẻ phát từ đầu (chậm nhẹ cho khớp CHARGE_MS), dẫn .uc-zoom bám thẻ in: dời / phóng quanh tâm thẻ thật.
+  // 0,4 s đầu pha dần từ chỗ thẻ đứng ở màn chờ sang tư thế của thẻ in. Có kết quả (hoặc bỏ qua) thì giữ tư thế cuối.
+  useEffect(() => {
+    const v = chargeVideo.current, zoom = zoomRef.current, card = cardRef.current;
+    if (!charging || !bgVideo || !v || !zoom || !card || !chargeReady.current) return;
+    const z0 = zoom.getBoundingClientRect(), c0 = card.getBoundingClientRect();
+    const cx0 = c0.left + c0.width / 2, cy0 = c0.top + c0.height / 2;
+    zoom.style.transformOrigin = `${cx0 - z0.left}px ${cy0 - z0.top}px`;
+    const vw = Math.max(window.innerWidth, (window.innerHeight * 1872) / 1080), k = vw / 1872;
+    const offX = (window.innerWidth - 1872 * k) / 2, offY = (window.innerHeight - 1080 * k) / 2;
+    // Cao thân thẻ thật ở màn chờ: lấy theo bề rộng khung thật (offsetWidth không tính transform) → khớp mọi cỡ riêng theo mức thẻ trong CSS.
+    const h0 = (card.offsetWidth / cardFit.fit) * BODY_REF;
+    const last = (charge.track.length - 1) / charge.fps;
+    const apply = (tv: number, e: number) => {
+      const rv = resultVideo.current, fv = failVideo.current, kv = restoreVideo.current;
+      const [w, x, bottom] = resultOn.current && rv ? posePoint(result.track, result.fps, rv.currentTime) : restoreOn.current && kv ? posePoint(restoreV.track, restoreV.fps, kv.currentTime) : failOn.current && fv ? posePoint(fail.track, fail.fps, fv.currentTime) : posePoint(charge.track, charge.fps, tv), h = CARD_ASPECT * w;
+      const dx = offX + k * x - cx0, dy = offY + k * (bottom - h / 2) - cy0, s = (k * h) / h0;
+      zoom.style.transform = `translate(${(dx * e).toFixed(1)}px, ${(dy * e).toFixed(1)}px) scale(${(1 + (s - 1) * e).toFixed(4)})`;
+    };
+    v.playbackRate = v.duration ? Math.min(1, v.duration / (CHARGE_MS / 1000)) : 0.93;
+    v.currentTime = 0;
+    void v.play().catch(() => {});
+    const t0 = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      apply(revealedRef.current ? last : Math.min(v.currentTime, last), easeOutCubic(Math.min(1, (now - t0) / 400)));
+      frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frame);
+      zoom.style.transform = "";
+      zoom.style.transformOrigin = "";
+      v.pause();
+    };
+  }, [charging, bgVideo]);
   const heldAnims = useRef<Animation[]>([]);
   // Hiệu ứng dùng biến trong keyframe → Web Animations (chạy trên GPU) ngay khi chúng xuất hiện. Kết quả dựng sẵn (is-pre) đổi từ lúc
   // còn ẩn, để ở trạng thái dừng; lúc lộ ra chỉ cần play() (không làm nặng đúng khung hình hiện kết quả).
@@ -1037,6 +1298,34 @@ export default function UpgradeConfirm({
       clearTimeout(reveal);
     };
   }, [charging]);
+  // Bỏ qua video khôi phục (người dùng 2026-11-30 "nhấn bỏ qua hoặc space thì chuyển liền tới ketphuchoi, giống đập thẻ"): hiện ngay cấp được
+  // giữ + thanh kết quả, dừng video khôi phục ở khung cuối (thẻ game giữ tư thế cuối RESTORE_TRACK) rồi phát đoạn ăn mừng; mức chưa có
+  // đoạn ăn mừng thì nhảy tới đoạn lặp cuối của video khôi phục.
+  const restoreSkippable = bgVideo && !reduced && !!prepared?.restored && (restoreHold || restorePlaying) && !restoreKetPlaying && !restoreSkipped;
+  const skipRestore = () => {
+    const r = restoreVideo.current;
+    if (!r || !restoreSkippable) return;
+    failVideo.current?.pause();
+    restoreOn.current = true; setRestorePlaying(true);
+    setRestoreHold(false); setRestoreSkipped(true);
+    const k = restoreKetVideo.current;
+    if (k && restoreV.ket) {
+      r.pause();
+      if (Number.isFinite(r.duration)) r.currentTime = r.duration;
+      k.currentTime = 0; void k.play().catch(() => {}); setRestoreKetPlaying(true);
+    } else {
+      r.currentTime = restoreV.loopFrom; void r.play().catch(() => {});
+    }
+  };
+  useEffect(() => {
+    if (!restoreSkippable) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat) return;
+      e.preventDefault(); skipRestore();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [restoreSkippable]);
   // Bỏ qua pha dồn năng lượng: huỷ hẹn giờ, dựng kết quả (đã tính lúc bấm) rồi lộ luôn.
   const skip = () => {
     if (!charging || revealed) return;
@@ -1051,7 +1340,7 @@ export default function UpgradeConfirm({
   return (
     <div
       ref={screenRef}
-      className={`uc-screen ${reduced ? "uc-reduced" : ""} ${charging ? "is-charging" : ""} ${charging || waiting ? "is-launch" : ""} ${failed ? "is-failed" : ""} ${won ? "is-success" : ""}`}
+      className={`uc-screen ${reduced ? "uc-reduced" : ""} ${bgVideo ? "has-bg-video" : ""} ${resultPlaying ? "has-result-video" : ""} ${ketPlaying ? "has-ket-video" : ""} ${failPlaying ? "has-fail-video" : ""} ${restorePlaying ? "has-restore-video" : ""} ${restoreKetPlaying ? "has-restore-ket-video" : ""} ${bgVideo && UPGRADE_BG_VIDEO_BY_TIER[levelTier(target.level + 1)] ? `bg-tier-${levelTier(target.level + 1)}` : ""} ${charging ? "is-charging" : ""} ${charging || waiting ? "is-launch" : ""} ${failed ? "is-failed" : ""} ${failed && prepared?.restored && !restoreHold ? "is-restored" : ""} ${won ? "is-success" : ""}`}
       data-tier={levelTier(
         won ? won.card.level : failed ? failed.before + 1 : target.level + 1,
       )}
@@ -1061,9 +1350,131 @@ export default function UpgradeConfirm({
       aria-busy={charging}
     >
       {/* Intro (người dùng 2026-11-24): vào màn chờ đập thì cả màn đang tối đen rồi mở dần cho sân khấu sáng lên. */}
+      {bgVideo && (
+        <video
+          className="uc-bg-video absolute inset-0 w-full h-full object-cover pointer-events-none z-0"
+          src={UPGRADE_BG_VIDEO_BY_TIER[levelTier(target.level + 1)] ?? UPGRADE_BG_VIDEO}
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          aria-hidden="true"
+          tabIndex={-1}
+          onError={() => setBgVideo(false)}
+        />
+      )}
+      {bgVideo && (
+        <video
+          ref={chargeVideo}
+          className="uc-bg-video uc-bg-charge"
+          onCanPlayThrough={() => { chargeReady.current = true; }}
+          src={charge.src}
+          muted
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          aria-hidden="true"
+          tabIndex={-1}
+          onError={() => setBgVideo(false)}
+        />
+      )}
+      {bgVideo && (
+        <video
+          ref={resultVideo}
+          className="uc-bg-video uc-bg-result"
+          src={result.src}
+          onCanPlayThrough={() => { resultReady.current = true; }}
+          onEnded={(e) => {
+            // Hết video kết quả: sang đoạn ăn mừng nếu đã tải, không thì lặp đoạn cuối như cũ. Thẻ giữ tư thế khung cuối (currentTime = duration).
+            const k = ketVideo.current;
+            if (k && result.ket && ketReady.current) { k.currentTime = 0; void k.play().catch(() => {}); setKetPlaying(true); return; }
+            e.currentTarget.currentTime = result.loopFrom; void e.currentTarget.play().catch(() => {});
+          }}
+          muted
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+      )}
+      {bgVideo && (
+        <video
+          ref={ketVideo}
+          className="uc-bg-video uc-bg-ket"
+          src={result.ket ?? undefined}
+          onLoadStart={() => { ketReady.current = false; }}
+          onCanPlayThrough={() => { ketReady.current = true; }}
+          loop
+          muted
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+      )}
+      {bgVideo && (
+        <video
+          ref={failVideo}
+          className="uc-bg-video uc-bg-fail"
+          src={fail.src}
+          onLoadStart={() => { failReady.current = false; }}
+          onCanPlayThrough={() => { failReady.current = true; }}
+          onEnded={(e) => { e.currentTarget.currentTime = fail.loopFrom; void e.currentTarget.play().catch(() => {}); }}
+          muted
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+      )}
+      {bgVideo && (
+        <video
+          ref={restoreVideo}
+          className="uc-bg-video uc-bg-restore"
+          src={restoreV.src}
+          onLoadStart={() => { restoreReady.current = false; }}
+          onCanPlayThrough={() => { restoreReady.current = true; }}
+          onError={() => setRestoreHold(false)}
+          onTimeUpdate={(e) => { const t = e.currentTarget.currentTime; if (restoreHold && t >= restoreV.flash) setRestoreHold(false); if (!restoreSkipped && t >= restoreV.loopFrom) setRestoreSkipped(true); }}
+          onEnded={(e) => {
+            // Hết video khôi phục: sang đoạn ăn mừng nếu đã tải (thẻ giữ tư thế khung cuối), không thì lặp đoạn cuối như cũ.
+            if (restoreKetPlaying) return;   // đã bỏ qua sang đoạn ăn mừng (tua về khung cuối cũng bắn ended)
+            const k = restoreKetVideo.current;
+            if (k && restoreV.ket && restoreKetReady.current) { k.currentTime = 0; void k.play().catch(() => {}); setRestoreKetPlaying(true); return; }
+            e.currentTarget.currentTime = restoreV.loopFrom; void e.currentTarget.play().catch(() => {});
+          }}
+          muted
+          playsInline
+          preload={restore?.chance ? "auto" : "none"}
+          disablePictureInPicture
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+      )}
+      {bgVideo && restoreV.ket && (
+        <video
+          ref={restoreKetVideo}
+          className="uc-bg-video uc-bg-restore-ket"
+          src={restoreV.ket}
+          onLoadStart={() => { restoreKetReady.current = false; }}
+          onCanPlayThrough={() => { restoreKetReady.current = true; }}
+          onEnded={(e) => { e.currentTarget.currentTime = restoreV.ketLoopFrom; void e.currentTarget.play().catch(() => {}); }}
+          muted
+          playsInline
+          preload={restore?.chance ? "auto" : "none"}
+          disablePictureInPicture
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+      )}
       <div className="uc-intro" aria-hidden="true"/>
       <div className="uc-stage" aria-hidden="true">
-        <div className="uc-zoom">
+        <div className="uc-zoom" ref={zoomRef}>
           <div className="uc-crowd">{UPGRADE_STAND}</div>
           <div className="uc-lights">
             {Array.from({ length: 13 }, (_, i) => (
@@ -1181,7 +1592,7 @@ export default function UpgradeConfirm({
             </>
           )}
           <div className="uc-rig">
-            <div className="uc-card">
+            <div className={`uc-card${cardReady ? "" : " is-measuring"}`} ref={cardRef} style={{ "--uc-fit": cardFit.fit.toFixed(4), "--uc-dx": cardFit.dx.toFixed(4), "--uc-dy": cardFit.dy.toFixed(4) } as CSSProperties}>
               {pWon && (
                 <div className={`uc-rays${pre}`} aria-hidden="true">
                   {Array.from({ length: 84 }, (_, i) => (
@@ -1200,7 +1611,7 @@ export default function UpgradeConfirm({
                 </div>
               )}
               <div className="uc-shake" ref={shake}>
-                {renderCard(outcome?.card ?? target)}
+                {renderCard(outcome ? (restoreHold && outcome.dropped ? { ...outcome.card, level: outcome.dropped } : outcome.card) : target)}
                 {charging && (!outcome || failed) && (
                   <div
                     className={`uc-whiteout${failed ? " is-ash" : ""}`}
@@ -1307,13 +1718,19 @@ export default function UpgradeConfirm({
           after={prepared.card}
           success={prepared.success}
           restored={prepared.restored}
-          pending={!revealed}
+          pending={!revealed || restoreHold}
           levelBadge={levelBadge}
           onNext={onBack}
         />
       )}
       {charging && !revealed && !reduced && (
         <button className="uc-skip" onClick={skip} autoFocus>
+          Bỏ qua
+          <SkipForward size={18} />
+        </button>
+      )}
+      {restoreSkippable && (
+        <button className="uc-skip" onClick={skipRestore} autoFocus>
           Bỏ qua
           <SkipForward size={18} />
         </button>
@@ -1337,7 +1754,7 @@ export default function UpgradeConfirm({
             <div
               key={m.uid}
               className="uc-material"
-              style={{ "--i": i, zIndex: i + 1 } as CSSProperties}
+              style={{ "--i": i, zIndex: i + 1, "--fit": matFits[m.playerId]?.fit ?? 1, "--dx": matFits[m.playerId]?.dx ?? 0, "--dyh": matFits[m.playerId]?.dyh ?? 0 } as CSSProperties}
             >
               {renderCard(m, true)}
             </div>

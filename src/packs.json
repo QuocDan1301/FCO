@@ -9084,12 +9084,12 @@
       "minOvr": null,
       "topPrice": null,
       "levels": [
-        1,
-        1
+        5,
+        5
       ],
       "price": 428000000,
       "description": "Gói NARUTO.",
-      "range": "132–136",
+      "range": "138–142",
       "back": "/assets/custom/naruto-2-back.webp",
       "published": true,
       "eventOnly": true

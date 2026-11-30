@@ -61,6 +61,12 @@ SEASONS = {
     'ld': dict(art='ld-back.png', badge=(200, 2090, 410, 2250), title=[(300, 380, 1400, 640)], ink=lambda r, g, b: np.minimum(np.minimum(r, g), b) > 215),
     'naruto': dict(art='naruto-back.png', badge=(194, 1964, 574, 2230), title=[(400, 310, 1300, 510), (400, 525, 1300, 715)], ink=lambda r, g, b: (g > 150) | (np.maximum(np.maximum(r, g), b) < 185)),
     # DCB: ảnh gói người dùng gửi chỉ 160×241, phóng lên 1696 rộng (mờ) — có ảnh lớn hơn thì đo lại.
+    # TKL: ảnh gói 476×693 phóng ×3,56 (mờ) — có ảnh lớn hơn thì đo lại.
+    'tkl': dict(art='tkl-back.png', badge=(331, 1871, 534, 2038), title=[(338, 139, 1372, 264), (552, 281, 1158, 434)], ink=lambda r, g, b: (r > 200) & (g > 170) & (b > 110)),
+    # DR: ảnh gói người dùng gửi 848×1264 (2026-11-30), phóng lên 1696 rộng — hộp tiêu đề DERBY RIVALS / DR và nhãn DR góc dưới trái, đo lại khi có file.
+    # 25TS: ảnh gói người dùng gửi 848×1264 (2026-11-30, nền trắng đã bỏ → ts25-back.png 780×1218). Tiêu đề hai dòng TEAM OF THE SEASON / 25 TOTS chữ kem.
+    'ts25': dict(art='ts25-back.png', badge=(52, 1005, 163, 1093), title=[(148, 122, 632, 172), (232, 190, 557, 270)], ink=lambda r, g, b: (r > 200) & (g > 180) & (b > 130)),
+    'dr': dict(art='dr-back.png', badge=(220, 1950, 470, 2160), title=[(300, 260, 1400, 430), (650, 430, 1060, 690)], ink=lambda r, g, b: np.minimum(np.minimum(r, g), b) > 175),
     'dcb': dict(art='dcb-back.png', badge=(150, 2060, 385, 2228), title=[(290, 330, 1330, 425), (615, 440, 990, 640)], ink=lambda r, g, b: np.minimum(np.minimum(r, g), b) > 175),
     'ch': dict(art='ch-back.png', badge=(205, 2068, 420, 2240), title=[(330, 330, 1370, 640)], ink=lambda r, g, b: (r > 205) & (g > 205) & (b > 205)),
     'tsubasa': dict(art='tsubasa-back.png', badge=(206, 2063, 406, 2213), title=[(225, 405, 1450, 610)], ink=lambda r, g, b: (np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b) > 110) & (np.minimum(np.minimum(r, g), b) < 120)),
@@ -93,7 +99,7 @@ SEASONS = {
 KEEP_TITLES = {'stellar': '26 TOTS', 'origin': 'NUMBER 7', 'amb': 'FC AMBASSADOR', 'eternal': 'THE MOMENT', 'prime': 'INFINITE PRIME',
                'vietnam': 'VIET NAM', 'prm': 'PRIME', 'mdl': 'MEDALIST', 'uc': 'UC', 'wg': 'WG', 'ut': 'UT', 'cu': 'CU', 'gru': 'GRU', 'rtn': 'RTN', 'dc': 'DC', 'cc': 'CC', 'bld': 'BEST LEGENDS', 'wb': 'WONDERBOYS', 'spt': 'SPARTAN', 'bdo': 'BALLON D’OR', 'hw23': '23 HARD WORKER', 'ep24': '24 ENERGETIC PLAYER', 'ptg': 'PATH TO GLORY',
                'le': 'LEGEND OF EUROPA', 'hg': 'HOME GROWN', 'spl': 'SPOTLIGHT', 'ln': 'LEGENDARY NUMBERS', 'fa': 'FREE AGENT', 'lol': 'LEGEND OF THE LOAN',
-               'hr24': '24 HEROES', 'chelsea': 'AMBASSADOR CHELSEA FC', 'hr26': '26 HEROES', 'ld': 'LAST DANCE', 'ws': 'WINNING STREAK', 'el': 'ETERNAL LEGENDS', 'tsubasa': 'CAPTAIN TSUBASA', 'ch': 'CONTINENTAL HEROES', 'naruto': 'NARUTO SHIPPUDEN', 'dcb': 'DRAMATIC COMEBACKS', 'cap': 'CAPTAIN CLASS', 'boe21': 'BEST OF EUROPE 21', 'btb': 'BACK TO BACK', 'ebs': 'EUROPEAN BEST STARS', 'juventus': 'AMBASSADOR JUVENTUS', 'jnm': 'JOURNEYMAN', 'hr25': '25 HEROES', 'up26': '26 UP', 'live': 'LIVE'}
+               'hr24': '24 HEROES', 'chelsea': 'AMBASSADOR CHELSEA FC', 'hr26': '26 HEROES', 'ld': 'LAST DANCE', 'ws': 'WINNING STREAK', 'el': 'ETERNAL LEGENDS', 'tsubasa': 'CAPTAIN TSUBASA', 'ch': 'CONTINENTAL HEROES', 'naruto': 'NARUTO SHIPPUDEN', 'dcb': 'DRAMATIC COMEBACKS', 'dr': 'DERBY RIVALS', 'ts25': '25 TEAM OF THE SEASON', 'tkl': 'THREE KINGDOMS LEGEND', 'cap': 'CAPTAIN CLASS', 'boe21': 'BEST OF EUROPE 21', 'btb': 'BACK TO BACK', 'ebs': 'EUROPEAN BEST STARS', 'juventus': 'AMBASSADOR JUVENTUS', 'jnm': 'JOURNEYMAN', 'hr25': '25 HEROES', 'up26': '26 UP', 'live': 'LIVE'}
 
 # Góc OVR theo khung thẻ (tỉ lệ trong hộp bao của thẻ, đo từ mẫu): mép chéo đi từ mép phải ở 57% chiều cao xuống 34% bề ngang ở đáy.
 PANEL_LINE = ((1.0, .569), (.338, .973))

@@ -9,7 +9,7 @@ import type { PenaltyKeep, PenaltyRole, PenaltyShot, PenaltyStart, Point, ShotKi
 // Mini game Penalty — sút phạt đền (nút "Penalty" ở menu trang chủ, trước là mục "Sút phạt" trên thanh dưới). Vạch ngắm lắc qua lại trên khung thành, ↑ / ↓ chỉnh độ cao, chọn kiểu sút
 // (Thường / Xoáy / Căng / Trivela, phím 1–4), SÚT (hoặc Space). Máy chủ quyết định vào / bị bắt / vọt xà / dội cột
 // (supabase/migrations/202611110005_fco_penalty.sql, 202611110006_fco_penalty_kinds.sql): mỗi bàn +1 điểm, không vào là hết lượt,
-// kỷ lục lên BXH. Hình vẽ bằng SVG riêng của FCO VIP; vị trí tính theo % sân khấu 16:10 (src/penalty.ts).
+// kỷ lục lên BXH. Hình vẽ bằng SVG riêng của TFC VIP; vị trí tính theo % sân khấu 16:10 (src/penalty.ts).
 type Phase = 'idle' | 'starting' | 'aiming' | 'waiting' | 'shooting' | 'result' | 'over';
 // onKeep: làm thủ môn (migration 202611120013). Không có thì chỉ có vai sút.
 type Props = { online: boolean; reduced: boolean; onStart: () => Promise<PenaltyStart>; onShoot: (x: number, y: number, kind: ShotKind) => Promise<PenaltyShot>; onPvp?: () => void; onKeep?: (x: number, y: number) => Promise<PenaltyKeep>; pvp?: PvpStage };
@@ -433,7 +433,7 @@ function Pitch() {
     <rect y="34" width="160" height="8" fill="#06080c"/>
     {[0, 1, 2, 3].map(i => <g key={i}>
       <rect x={i * 40 + .6} y="34.6" width="38.8" height="6.6" rx=".5" fill="url(#pk-led)" stroke="rgba(217,186,118,.35)" strokeWidth=".2"/>
-      <text x={i * 40 + 20} y="39.4" textAnchor="middle" fontSize={i % 2 ? 3 : 3.8} fontWeight="800" letterSpacing=".5" fill={i % 2 ? '#62c3ff' : '#ffd76a'} style={{ filter: `drop-shadow(0 0 .6px ${i % 2 ? '#62c3ff' : '#ffd76a'})` }}>{i % 2 ? 'SÚT PHẠT ĐỀN' : 'FCO VIP'}</text>
+      <text x={i * 40 + 20} y="39.4" textAnchor="middle" fontSize={i % 2 ? 3 : 3.8} fontWeight="800" letterSpacing=".5" fill={i % 2 ? '#62c3ff' : '#ffd76a'} style={{ filter: `drop-shadow(0 0 .6px ${i % 2 ? '#62c3ff' : '#ffd76a'})` }}>{i % 2 ? 'SÚT PHẠT ĐỀN' : 'TFC VIP'}</text>
     </g>)}
     {/* Cỏ: dải cắt + vân */}
     <rect y="42" width="160" height="58" fill="url(#pk-grass)"/>

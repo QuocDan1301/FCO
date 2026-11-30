@@ -53,6 +53,9 @@ import './tsubasa-fx.css';
 import './ch-cards.css';
 import './naruto-cards.css';
 import './dcb-cards.css';
+import './dr-cards.css';
+import './ts25-cards.css';
+import './tkl-cards.css';
 import './card-names.css';
 import './market.css';
 import './inventory.css';
@@ -132,6 +135,9 @@ async function start() {
 
 retry.onclick = () => { void start(); };
 void start();
+
+// Bản dev: dải cảnh báo đang nối Supabase thật (đỏ) hay dự án test .env.development.local (xanh); bản build không có mã này.
+if (import.meta.env.DEV) void import('./dev-env-banner').then(m => m.showDevEnvBanner());
 
 // Cho phép cài web thành ứng dụng trên máy; bản mothe.html và bản dev không dùng service worker.
 if (import.meta.env.PROD && !window.__FCO_STANDALONE__ && 'serviceWorker' in navigator) {

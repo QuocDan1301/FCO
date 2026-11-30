@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { MAX_LEVEL, makeCard, ovr, players } from '../src/game.ts';
 import { FLAT_PRICE, SEASON_PRICE_FACTOR, groupPrice } from '../src/group-price.ts';
 import type { PriceGroup } from '../src/group-price.ts';
-import { MARKET_FEE_PERCENT, PRICE_SWING_PERCENT, buyPlayer, marketQuote, priceAt, pricePeriod, saleFee, sellCards, sellRange, setMarketClock } from '../src/market.ts';
+import { MARKET_FEE_PERCENT, PRICE_SWING_MIN_PERCENT, PRICE_SWING_PERCENT, buyPlayer, fixedPricePlayers, nextPriceChange, marketQuote, priceAt, pricePeriod, saleFee, sellCards, sellRange, setMarketClock } from '../src/market.ts';
 import { initialSave } from './stocked-save.ts';
 
 const { groups } = JSON.parse(readFileSync('src/player-groups.json', 'utf8')) as { groups: Record<string, PriceGroup> };
@@ -43,14 +43,37 @@ test('INFINITE PRIME và PRIME giá ×1,5, ICON TM (ITM) giá ×2 so với giá 
   }
 });
 
-test('Tắt dao động giá (2026-11-27): mọi kỳ, mọi thẻ đều đúng giá chuẩn', () => {
-  assert.equal(PRICE_SWING_PERCENT, 0);
+test('Giá dao động 1–3% (2026-11-30): mỗi kỳ lệch 1–3% lên hoặc xuống, số nguyên, có tăng có giảm', () => {
+  assert.equal(PRICE_SWING_PERCENT, 3);
+  assert.equal(PRICE_SWING_MIN_PERCENT, 1);
   for (const period of [0, 1, 7, 50, 1000]) {
     const at = START + period * 5 * HOUR;
+    let up = 0, down = 0;
     for (const p of players) for (let level = 1; level <= MAX_LEVEL; level++) {
-      assert.equal(priceAt({ playerId: p.id, level }, at), table[p.id][level - 1] ?? null, `${p.name} +${level} kỳ ${period}`);
+      const base = table[p.id][level - 1], price = priceAt({ playerId: p.id, level }, at);
+      if (base === null || base === undefined || base === 0 || base === FLAT_PRICE || fixedPricePlayers.has(p.id)) { assert.equal(price, base ?? null); continue; }
+      assert.ok(Number.isSafeInteger(price), `${p.name} +${level}`);
+      const d = Math.abs(price! / base - 1) * 100;
+      assert.ok(d >= 1 - 1e-9 && d <= 3 + 1e-9, `${p.name} +${level} kỳ ${period}: ${price} so với ${base} (${d.toFixed(2)}%)`);
+      if (price! > base) up++; else down++;
     }
+    assert.ok(up / (up + down) > .45 && up / (up + down) < .55, `kỳ ${period}: ${up} tăng / ${down} giảm`);
   }
+});
+
+test('Giá đứng yên trong một kỳ 5 giờ và đổi sang kỳ sau', () => {
+  const card = { playerId: players[100].id, level: 3 };
+  const start = nextPriceChange(START), end = nextPriceChange(start);
+  assert.equal(end - start, 5 * HOUR);
+  assert.equal(priceAt(card, start), priceAt(card, end - 1));
+  const rows = players.filter(p => !fixedPricePlayers.has(p.id)).map(p => ({ playerId: p.id, level: 1 }));
+  const changed = rows.filter(c => priceAt(c, start) !== priceAt(c, end)).length;
+  assert.ok(changed / rows.length > .9, `chỉ ${changed}/${rows.length} thẻ đổi giá`);
+});
+
+test('Mua lúc thấp nhất, bán lúc cao nhất vẫn lỗ với thuế bán thấp nhất (Royal 6%)', () => {
+  const low = 1 - PRICE_SWING_PERCENT / 100, high = 1 + PRICE_SWING_PERCENT / 100;
+  assert.ok(high * (1 - 0.06) < low);
 });
 
 test('Giá dùng đồng hồ máy chủ: đổi giờ trên máy không đổi kỳ giá', () => {

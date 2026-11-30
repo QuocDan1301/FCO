@@ -148,9 +148,9 @@ export default function AdminPanel({ onClose, initialTab }: { onClose: () => voi
   };
   const current = GROUPS.flatMap(g => g.items).find(i => i.id === tab)!;
   const search = (event: FormEvent) => { event.preventDefault(); const text = query.trim(); setFind(f => ({ text, n: f.n + 1 })); setTab('accounts'); };
-  return <div className="pack-admin pa-admin" role="dialog" aria-modal="true" aria-label="Quản trị FCO VIP">
+  return <div className="pack-admin pa-admin" role="dialog" aria-modal="true" aria-label="Quản trị TFC VIP">
     <header className="pa-header pa-admin-header">
-      <div className="pa-admin-title"><h1>Quản trị FCO VIP</h1><p>Chỉ tài khoản admin thấy trang này · mọi thao tác được máy chủ kiểm tra quyền</p></div>
+      <div className="pa-admin-title"><h1>Quản trị TFC VIP</h1><p>Chỉ tài khoản admin thấy trang này · mọi thao tác được máy chủ kiểm tra quyền</p></div>
       <form className="pa-admin-search" role="search" onSubmit={search}>
         <Search size={16} aria-hidden="true"/>
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm người chơi: tên đăng nhập, Gmail…" aria-label="Tìm người chơi" spellCheck={false}/>

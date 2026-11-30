@@ -2,6 +2,7 @@
 // Dựng đúng bộ dữ liệu như game (src/inventory-catalog.ts: cầu thủ, OVR, giá, tỷ lệ gói, luật đập) rồi gửi bằng khoá service_role
 // (migration 202611140014: chỉ 4 hàm đồng bộ nhận khoá này). Mã dữ liệu trên máy chủ đã khớp thì không gửi lại.
 // Chạy tay: SUPABASE_SERVICE_ROLE_KEY=... npx tsx scripts/sync-catalog.ts   (địa chỉ Supabase lấy từ .env: VITE_SUPABASE_URL)
+// Dự án test: SUPABASE_URL=<địa chỉ test> SUPABASE_SERVICE_ROLE_KEY=<khoá test> npx tsx scripts/sync-catalog.ts --force
 // KHÔNG commit khoá service_role: chỉ để trong GitHub Secrets (SUPABASE_SERVICE_ROLE_KEY).
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
@@ -32,7 +33,8 @@ async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T
 const catalog = buildCatalog(), version = await catalogVersion();
 const state = await rpc<{ version: string | null; enforced: boolean }>('fco_inventory_state');
 console.log(`Bản game: ${version.slice(0, 12)} · máy chủ: ${state.version?.slice(0, 12) ?? 'chưa có'} · bắt buộc kho: ${state.enforced}`);
-if (state.version === version) {
+// --force: đồng bộ lại dù mã đã khớp (dự án test vừa chạy thêm migration thêm cột mới vào fco_cat_* cần điền lại; người dùng 2026-11-26).
+if (state.version === version && !process.argv.includes('--force')) {
   console.log('Dữ liệu máy chủ đã khớp, không cần đồng bộ.');
   process.exit(0);
 }

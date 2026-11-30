@@ -96,7 +96,7 @@
 .reduced-motion .view-packs .hero-card-front>.player-card,.reduced-motion .cta-gold::after,.reduced-motion .live-ticker-tag i{animation:none}
 @media(prefers-reduced-motion:reduce){.view-packs .hero-card-front>.player-card,.cta-gold::after,.live-ticker-tag i,.live-ticker-msg.is-animated{animation:none}}
 
-/* Logo chữ FCO VIP trên một hàng. */
+/* Logo chữ TFC VIP trên một hàng. */
 .brand>span{display:flex;align-items:baseline;gap:7px;font-size:19px;letter-spacing:1.8px;line-height:1;white-space:nowrap}
 .brand b{display:inline;font-size:22px}
 @media(max-width:640px){.brand>span{font-size:13px;gap:5px;letter-spacing:1px}.brand b{font-size:16px}}
@@ -125,7 +125,7 @@
 .hero-mode-text b{text-transform:uppercase;font-family:var(--display);font-size:28px;font-weight:500;line-height:1.05;letter-spacing:.3px;text-shadow:0 2px 10px #000c}
 .hero-mode-text small{font-size:15px;color:#a6b0bc;letter-spacing:.2px}
 @media(max-width:900px){.hero-mode-icon{width:36px;height:36px}.hero-mode-text b{font-size:22px}}
-/* Thanh trên cùng không nền (người dùng yêu cầu 2026-11-12): chỉ logo FCO VIP bên trái, BP · FC · STP · quà · nhạc · avatar bên phải; logo đẩy phần còn lại sang phải. */
+/* Thanh trên cùng không nền (người dùng yêu cầu 2026-11-12): chỉ logo TFC VIP bên trái, BP · FC · STP · quà · nhạc · avatar bên phải; logo đẩy phần còn lại sang phải. */
 .app>.topbar,.topbar{background:transparent;border-bottom:0;box-shadow:none}
 .topbar>.brand{margin-right:auto}
 /* Thanh trên cùng (không nền): mỗi loại tiền là một ô bo tròn mờ nhẹ, số theo màu loại tiền; nút quà / nhạc tròn; khoảng cách đều. */
@@ -284,7 +284,7 @@
 .app>.main-content>.ranked-page{animation-name:page-fade}
 .reduced-motion .app>.main-content>*,.app.reduced-motion>.main-content>*{animation:none}
 @media(prefers-reduced-motion:reduce){.app>.main-content>*{animation:none}}
-/* Dòng LIVE canh lề trái thẳng logo FCO VIP trên màn rộng (cùng công thức lề với thanh trên cùng, styles.css). */
+/* Dòng LIVE canh lề trái thẳng logo TFC VIP trên màn rộng (cùng công thức lề với thanh trên cùng, styles.css). */
 @media(min-width:1550px){.live-ticker{padding-left:max(4%,calc((100vw - 1325px)/2));padding-right:max(4%,calc((100vw - 1325px)/2))}}
 /* Dấu + ở góc trên ô FC: bấm hiện thông báo liên hệ admin để nạp FC. */
 .app>.topbar .wallet.wallet-fc{position:relative}

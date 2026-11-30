@@ -115,7 +115,7 @@ body:has(.sa-nap){background:radial-gradient(90% 60% at 50% -5%,#1d3a52 0%,#0e1a
 /* Nền trang nạp = nền các trang trong game (sân bóng ban đêm + lưới kim cương), phủ lớp tối cho dễ đọc; khung nạp thành kính mờ giống các bảng trong game (người dùng 2026-11-24). */
 body:has(.sa-nap){background:repeating-linear-gradient(45deg,transparent 0 43px,rgba(255,255,255,.06) 43px 44px),repeating-linear-gradient(-45deg,transparent 0 43px,rgba(255,255,255,.06) 43px 44px),linear-gradient(rgba(5,8,12,.2),rgba(5,8,12,.42)),#05080c url(/assets/view-backdrop-v2.webp) center/cover no-repeat fixed}
 .sa-nap .sa-card{background:linear-gradient(180deg,rgba(21,34,51,.66) 0%,rgba(12,19,29,.74) 60%);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-/* Logo FCO VIP mới (kim cương) cạnh tiêu đề, thay thanh màu trang trí. */
+/* Logo TFC VIP mới (kim cương) cạnh tiêu đề, thay thanh màu trang trí. */
 .sa-nap .sa-head h1::before{display:none}
 .sa-nap .sa-logo{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 8px #0008)}
 

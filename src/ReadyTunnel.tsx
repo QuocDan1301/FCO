@@ -75,7 +75,7 @@ export default function ReadyTunnel({ gateLight }: { gateLight: boolean }) {
     const observer = new ResizeObserver(place); observer.observe(el);
     return () => observer.disconnect();
   }, []);
-  const concrete = asset('/assets/rt-concrete.webp'), logo = asset('/assets/fco-vip-opening-logo-v2.png');
+  const concrete = asset('/assets/rt-concrete.webp'), logo = asset('/assets/tfc-vip-opening-logo.webp');
   return <div className="ready-tunnel" ref={root} aria-hidden="true">
     <svg className="rt-shell" viewBox="0 0 100 100" preserveAspectRatio="none">
       <defs>
@@ -127,8 +127,8 @@ export default function ReadyTunnel({ gateLight }: { gateLight: boolean }) {
     </svg>
     {(['left', 'right'] as const).map(side => <div key={side} className={`rt-screen rt-screen-${side}`}>
       <ScreenMarks side={side}/>
-      <div className="rt-screen-logo"><span className="rt-led-mark"><img src={logo} alt=""/></span><b>FCO VIP</b></div>
-      <div className="rt-band"><span>{BAND_PHRASE.map(i => <i key={i}>The Club is Yours<em>▸</em><img src={logo} alt=""/>FCO VIP</i>)}</span></div>
+      <div className="rt-screen-logo"><span className="rt-led-mark"><img src={logo} alt=""/></span><b>TFC VIP</b></div>
+      <div className="rt-band"><span>{BAND_PHRASE.map(i => <i key={i}>The Club is Yours<em>▸</em><img src={logo} alt=""/>TFC VIP</i>)}</span></div>
     </div>)}
     {/* Neon xanh lá phát sáng (lớp trên cùng để không bị màn LED che): mép ngoài dải băng + thanh ngang trên trần, khung cửa xa, hai vạch dọc chân màn LED. */}
     <svg className="rt-shell rt-neon-layer" viewBox="0 0 100 100" preserveAspectRatio="none">

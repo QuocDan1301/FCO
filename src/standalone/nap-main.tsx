@@ -20,9 +20,9 @@ function Wallet() {
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode>
-  <StandaloneAuth title="Nạp FC · FCO VIP" note="Đăng nhập bằng tài khoản game để nạp FC.">
+  <StandaloneAuth title="Nạp FC · TFC VIP" note="Đăng nhập bằng tài khoản game để nạp FC.">
     {(session, logout) => <div className="sa-page sa-nap"><div className="sa-card">
-      <header className="sa-head"><div><h1><img className="sa-logo" src={asset('/assets/fco-vip-logo-v2.png')} alt=""/>Nạp FC</h1><p>{session.user.email?.replace('@players.fco.invalid', '')}</p></div>{logout}</header>
+      <header className="sa-head"><div><h1><img className="sa-logo" src={asset('/assets/tfc-vip-logo.webp')} alt=""/>Nạp FC</h1><p>{session.user.email?.replace('@players.fco.invalid', '')}</p></div>{logout}</header>
       <Wallet/>
     </div></div>}
   </StandaloneAuth>

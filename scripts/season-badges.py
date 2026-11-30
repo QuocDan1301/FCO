@@ -24,10 +24,14 @@ TIER_CELLS = {
     'spt': '6.13', 'bdo': '3.8', 'hw23': '2.9', 'ep24': '2.10', 'ptg': '6.4', 'le': '5.11', 'hg': '2.14', 'spl': '3.5', 'ln': '3.14', 'fa': '3.11',
     'lol': '3.10', 'cap': '3.1', 'boe21': '1.21', 'btb': '2.4', 'ebs': '2.13', 'juventus': '4.7', 'jnm': '3.19', 'hr25': '5.9', 'hr24': '4.6', 'chelsea': '4.3', 'hr26': '5.21', 'ld': '4.4', 'ws': '5.15',
 }
-# Mùa bảng chưa có: cắt từ ảnh gói (ảnh, hộp x0 y0 x1 y1). NARUTO: huy hiệu người dùng gửi riêng, xem FILE_BADGES. EL: ô vuông chữ EL ở góc dưới trái ảnh gói. Ô 2.17 "UP" khác huy hiệu 26UP in trên thẻ nên không dùng.
-PACK_CROPS = {'el': ('el-back', (370, 1820, 608, 2065)), 'tsubasa': ('tsubasa-back', (206, 2063, 406, 2213)), 'ch': ('ch-back', (205, 2068, 420, 2240)), 'up26': ('up26-back', (136, 2094, 358, 2278)), 'live': ('live-back', (259, 2032, 461, 2202))}
+# Mùa bảng chưa có: cắt từ ảnh gói (ảnh, hộp x0 y0 x1 y1). NARUTO: huy hiệu người dùng gửi riêng, xem FILE_BADGES. EL: huy hiệu người dùng gửi 2026-11-25 (FILE_BADGES). Ô 2.17 "UP" khác huy hiệu 26UP in trên thẻ nên không dùng.
+PACK_CROPS = {'tsubasa': ('tsubasa-back', (206, 2063, 406, 2213)), 'ch': ('ch-back', (205, 2068, 420, 2240)), 'up26': ('up26-back', (136, 2094, 358, 2278)), 'live': ('live-back', (259, 2032, 461, 2202))}
 # Huy hiệu người dùng gửi thành file riêng (đã cắt sát, scripts/import-naruto.py).
-FILE_BADGES = {'naruto': os.path.join(ROOT, 'scripts', 'data', 'naruto-badge.png')}
+FILE_BADGES = {'naruto': os.path.join(ROOT, 'scripts', 'data', 'naruto-badge.png'), 'el': os.path.join(ROOT, 'scripts', 'data', 'el-badge.png'), 'tkl': os.path.join(ROOT, 'scripts', 'data', 'tkl-badge.png'), 'dr': os.path.join(ROOT, 'scripts', 'data', 'dr-badge-large.png'), 'ts25': os.path.join(ROOT, 'scripts', 'data', 'ts25-badge.png')}
+# Đổi ảnh huy hiệu đã phát hành thì tăng số bản ở đây để tên file đổi (người chơi không dính cache ảnh cũ).
+VERSIONS = {'el': 2}
+# Huy hiệu có góc bo trong suốt: giữ kênh alpha (DR, người dùng gửi 2026-11-30).
+KEEP_ALPHA = {'dr'}
 
 
 def from_sheet(sheet, cell):
@@ -47,12 +51,13 @@ os.makedirs(os.path.join(ASSETS, 'seasons'), exist_ok=True)
 badges = {tier: from_sheet(sheet, cell) for tier, cell in TIER_CELLS.items()}
 badges.update({tier: from_pack(*source) for tier, source in PACK_CROPS.items()})
 for tier, path in FILE_BADGES.items():
-    im = Image.open(path).convert('RGB')
+    im = Image.open(path).convert('RGBA' if tier in KEEP_ALPHA else 'RGB')
     badges[tier] = im.resize((round(im.width * CELL_H * 2 / im.height), CELL_H * 2), Image.LANCZOS)
 rules = []
 for tier, image in badges.items():
-    image.save(os.path.join(ASSETS, 'seasons', tier + '.webp'), lossless=True)
-    rules.append(f'.season-tag-{tier}{{--season-img:url(/assets/seasons/{tier}.webp)}}')
+    name = f'{tier}-v{VERSIONS[tier]}' if tier in VERSIONS else tier
+    image.save(os.path.join(ASSETS, 'seasons', name + '.webp'), lossless=True)
+    rules.append(f'.season-tag-{tier}{{--season-img:url(/assets/seasons/{name}.webp)}}')
 
 css = """/* Tạo bởi scripts/season-badges.py, đừng sửa tay. Nhãn mùa hiện bằng ảnh khung mùa; chữ trong suốt giữ lại cho trình đọc màn hình.
    Nạp trước squad.css để các luật ẩn nhãn (display:none) ở màn hẹp vẫn thắng; các thuộc tính khác dùng !important vì nhiều màn chỉnh cỡ / viền riêng. */

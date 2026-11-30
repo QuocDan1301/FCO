@@ -47,6 +47,350 @@
    "left": 5,
    "right": 5,
    "skill": 4
+  },
+  "4498": {
+   "name": "T. Walcott",
+   "birth": "1989.3.16",
+   "height": 176,
+   "left": 3,
+   "right": 5,
+   "skill": 3
+  },
+  "4532": {
+   "name": "N. Milenković",
+   "birth": "1997.10.12",
+   "height": 195,
+   "left": 3,
+   "right": 5,
+   "skill": 2
+  },
+  "4539": {
+   "name": "Andrey Santos",
+   "birth": "2004.5.3",
+   "height": 180,
+   "left": 4,
+   "right": 5,
+   "skill": 3
+  },
+  "4541": {
+   "name": "N. Amiri",
+   "birth": "1996.10.27",
+   "height": 180,
+   "left": 3,
+   "right": 5,
+   "skill": 4
+  },
+  "4542": {
+   "name": "G. Perrin",
+   "birth": "1996.6.7",
+   "height": 169,
+   "left": 5,
+   "right": 5,
+   "skill": 3
+  },
+  "4554": {
+   "name": "E. Guessand",
+   "birth": "2001.7.1",
+   "height": 188,
+   "left": 4,
+   "right": 5,
+   "skill": 3
+  },
+  "4555": {
+   "name": "C. Wood",
+   "birth": "1991.12.7",
+   "height": 191,
+   "left": 4,
+   "right": 5,
+   "skill": 2
+  },
+  "4580": {
+   "name": "J. Clauss",
+   "birth": "1992.9.25",
+   "height": 178,
+   "left": 4,
+   "right": 5,
+   "skill": 3
+  },
+  "4582": {
+   "name": "A. Rațiu",
+   "birth": "1998.6.20",
+   "height": 183,
+   "left": 3,
+   "right": 5,
+   "skill": 3
+  },
+  "4594": {
+   "name": "S. Steijn",
+   "birth": "2001.11.12",
+   "height": 173,
+   "left": 4,
+   "right": 5,
+   "skill": 3
+  },
+  "4596": {
+   "name": "Son Heung Min",
+   "birth": "1992.7.8",
+   "height": 183,
+   "left": 5,
+   "right": 5,
+   "skill": 4
+  },
+  "4604": {
+   "name": "P. Gulácsi",
+   "birth": "1990.5.6",
+   "height": 193,
+   "left": 2,
+   "right": 5,
+   "skill": 1
+  },
+  "4605": {
+   "name": "M. Sels",
+   "birth": "1992.2.26",
+   "height": 188,
+   "left": 2,
+   "right": 5,
+   "skill": 1
+  },
+  "4606": {
+   "name": "R. Zentner",
+   "birth": "1994.10.28",
+   "height": 194,
+   "left": 3,
+   "right": 5,
+   "skill": 1
+  },
+  "4613": {
+   "name": "Alexsandro",
+   "birth": "1999.8.9",
+   "height": 189,
+   "left": 5,
+   "right": 5,
+   "skill": 2
+  },
+  "4619": {
+   "name": "D. Zakaria",
+   "birth": "1996.11.20",
+   "height": 190,
+   "left": 3,
+   "right": 5,
+   "skill": 3
+  },
+  "4623": {
+   "name": "K. Aktürkoğlu",
+   "birth": "1998.10.21",
+   "height": 173,
+   "left": 3,
+   "right": 5,
+   "skill": 4
+  },
+  "4631": {
+   "name": "E. Emegha",
+   "birth": "2003.2.3",
+   "height": 195,
+   "left": 5,
+   "right": 5,
+   "skill": 3
+  },
+  "4632": {
+   "name": "R. Pasveer",
+   "birth": "1983.11.8",
+   "height": 187,
+   "left": 4,
+   "right": 5,
+   "skill": 1
+  },
+  "4635": {
+   "name": "Diogo Costa",
+   "birth": "1999.9.19",
+   "height": 187,
+   "left": 2,
+   "right": 5,
+   "skill": 1
+  },
+  "4636": {
+   "name": "L. Chevalier",
+   "birth": "2001.11.6",
+   "height": 189,
+   "left": 3,
+   "right": 5,
+   "skill": 1
+  },
+  "4638": {
+   "name": "D. Hancko",
+   "birth": "1997.12.13",
+   "height": 188,
+   "left": 5,
+   "right": 3,
+   "skill": 3
+  },
+  "4639": {
+   "name": "Francisco Moura",
+   "birth": "1999.8.16",
+   "height": 182,
+   "left": 5,
+   "right": 2,
+   "skill": 3
+  },
+  "4640": {
+   "name": "N. Boushal",
+   "birth": "1999.9.16",
+   "height": 175,
+   "left": 3,
+   "right": 5,
+   "skill": 2
+  },
+  "4641": {
+   "name": "J. Hato",
+   "birth": "2006.3.7",
+   "height": 182,
+   "left": 5,
+   "right": 3,
+   "skill": 3
+  },
+  "4642": {
+   "name": "S. Moreira",
+   "birth": "1994.8.13",
+   "height": 179,
+   "left": 2,
+   "right": 5,
+   "skill": 2
+  },
+  "4644": {
+   "name": "J. Šutalo",
+   "birth": "2000.2.28",
+   "height": 185,
+   "left": 3,
+   "right": 5,
+   "skill": 2
+  },
+  "4645": {
+   "name": "Gonçalo Inácio",
+   "birth": "2001.8.25",
+   "height": 185,
+   "left": 5,
+   "right": 2,
+   "skill": 2
+  },
+  "4647": {
+   "name": "Riqui Puig",
+   "birth": "1999.8.13",
+   "height": 169,
+   "left": 3,
+   "right": 5,
+   "skill": 4
+  },
+  "4648": {
+   "name": "K. Taylor",
+   "birth": "2002.5.16",
+   "height": 182,
+   "left": 5,
+   "right": 5,
+   "skill": 3
+  },
+  "4649": {
+   "name": "M. Tillman",
+   "birth": "2002.5.28",
+   "height": 187,
+   "left": 3,
+   "right": 5,
+   "skill": 4
+  },
+  "4651": {
+   "name": "Ricardo Horta",
+   "birth": "1994.9.15",
+   "height": 173,
+   "left": 4,
+   "right": 5,
+   "skill": 3
+  },
+  "4652": {
+   "name": "N. Lang",
+   "birth": "1999.6.17",
+   "height": 179,
+   "left": 4,
+   "right": 5,
+   "skill": 5
+  },
+  "4653": {
+   "name": "O. Antman",
+   "birth": "2001.8.15",
+   "height": 185,
+   "left": 5,
+   "right": 5,
+   "skill": 3
+  },
+  "4654": {
+   "name": "C. Benteke",
+   "birth": "1990.12.3",
+   "height": 190,
+   "left": 3,
+   "right": 5,
+   "skill": 2
+  },
+  "4655": {
+   "name": "Samu",
+   "birth": "2004.5.5",
+   "height": 193,
+   "left": 3,
+   "right": 5,
+   "skill": 3
+  },
+  "4657": {
+   "name": "K. Kahlina",
+   "birth": "1992.7.24",
+   "height": 188,
+   "left": 2,
+   "right": 5,
+   "skill": 1
+  },
+  "4659": {
+   "name": "J. Ragen",
+   "birth": "1998.9.24",
+   "height": 198,
+   "left": 3,
+   "right": 5,
+   "skill": 2
+  },
+  "4660": {
+   "name": "R. Gauld",
+   "birth": "1995.12.16",
+   "height": 169,
+   "left": 5,
+   "right": 4,
+   "skill": 4
+  },
+  "4512": {
+   "name": "M. Retegui",
+   "birth": "1999.4.29",
+   "height": 186,
+   "left": 5,
+   "right": 5,
+   "skill": 3
+  },
+  "4533": {
+   "name": "T. Alexander-Arnold",
+   "birth": "1998.10.7",
+   "height": 180,
+   "left": 4,
+   "right": 5,
+   "skill": 3
+  },
+  "4565": {
+   "name": "V. Milinković-Savić",
+   "birth": "1997.2.20",
+   "height": 202,
+   "left": 3,
+   "right": 5,
+   "skill": 1
+  },
+  "4589": {
+   "name": "S. Milinković-Savić",
+   "birth": "1995.2.27",
+   "height": 192,
+   "left": 5,
+   "right": 5,
+   "skill": 4
   }
  }
 }

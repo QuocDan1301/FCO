@@ -399,3 +399,25 @@
 span.pd-season-check{background:none}
 .pd-seasons .squad-season{flex:none}
 
+/* Khung Thông tin cầu thủ mùa TSUBASA (người dùng 2026-11-25, ảnh bảng 球员信息 mùa 队长小翼): đúng ảnh khung người dùng gửi (nền xanh nhạt chấm bán sắc,
+   viền tím, mảnh sắc màu góc trên phải / dưới trái), đã xoá chữ (scripts/clean-tsubasa-detail-frame.py → public/assets/pd-tsubasa-frame.webp 1265×859, bảng 1260×854).
+   Cùng cách với khung IP: cỡ cố định 1120 rộng, PlayerDetail đặt --pd-ip-zoom vừa màn hình; danh sách chỉ số bên phải cuộn. */
+/* Ảnh 1505×1000, bảng 1257×853 ở (130,110): ::before phủ rộng hơn bảng 119,73% × 117,23% và lệch -10,34% / -12,9% để các mảnh trang trí thò ra ngoài (2026-11-25, "sao rìa bị cắt mất"). */
+.pd-modal.pd-tsu .modal-panel{position:relative;overflow:visible;aspect-ratio:1257/853;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;box-shadow:none}
+.pd-modal.pd-tsu .modal-panel::before{content:'';position:absolute;z-index:0;left:-10.34%;top:-12.9%;width:119.73%;height:117.23%;background:url(/assets/pd-tsubasa-frame.webp) 0 0/100% 100% no-repeat;pointer-events:none}
+.pd-modal.pd-tsu .pd{position:relative;z-index:1;height:100%}
+.pd-modal.pd-tsu .pd-tabs{background:#0000000f}
+.pd-modal.pd-tsu .pd-stats{align-content:start;max-height:480px;overflow-y:auto;padding-right:4px}
+.pd-modal.pd-tsu .pd-stats li{height:29px;padding:0 4px;font-size:14px;line-height:1}.pd-modal.pd-tsu .pd-stats b{font-size:19px;line-height:1}
+@media(max-width:900px){.pd-modal.pd-tsu .modal-panel{aspect-ratio:auto;background:#eef3fb;border:2px solid #5b4ad6}.pd-modal.pd-tsu .modal-panel::before{display:none}}
+
+/* Khung Thông tin cầu thủ mùa EL (người dùng 2026-11-25, ảnh bảng mùa EL của Messi): cẩm thạch viền vàng + cánh vàng thò ra ngoài viền, đã xoá chữ
+   (scripts/clean-el-detail-frame.py → public/assets/pd-el-frame.webp 1450×945, bảng 1257×853 ở (105,36)). Cùng cách với khung TSUBASA. */
+.pd-modal.pd-el .modal-panel{position:relative;overflow:visible;aspect-ratio:1257/853;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;box-shadow:none}
+.pd-modal.pd-el .modal-panel::before{content:'';position:absolute;z-index:0;left:-8.35%;top:-4.22%;width:115.35%;height:110.79%;background:url(/assets/pd-el-frame.webp) 0 0/100% 100% no-repeat;pointer-events:none}
+.pd-modal.pd-el .pd{position:relative;z-index:1;height:100%}
+.pd-modal.pd-el .pd-tabs{background:#0000000f}
+.pd-modal.pd-el .pd-stats{align-content:start;max-height:480px;overflow-y:auto;padding-right:4px}
+.pd-modal.pd-el .pd-stats li{height:29px;padding:0 4px;font-size:14px;line-height:1}.pd-modal.pd-el .pd-stats b{font-size:19px;line-height:1}
+@media(max-width:900px){.pd-modal.pd-el .modal-panel{aspect-ratio:auto;background:#efebe3;border:2px solid #c9ad5c}.pd-modal.pd-el .modal-panel::before{display:none}}
+

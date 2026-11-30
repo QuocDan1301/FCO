@@ -21,16 +21,16 @@ test('Mùa EL có đủ ảnh gói, hầm, huy hiệu mùa và nhãn', () => {
   assert.equal(seasonShort('el'), 'EL');
   assert.deepEqual(base.weights, TIERS.map(t => t === 'el' ? 100 : 0));
   assert.equal(base.range, '127–137');
-  for (const path of [base.back, base.tunnel, '/assets/el-team.webp', '/assets/seasons/el.webp']) assert.ok(path && existsSync(`public${path}`), path);
+  for (const path of [base.back, base.tunnel, '/assets/el-team.webp', '/assets/seasons/el-v2.webp']) assert.ok(path && existsSync(`public${path}`), path);
 });
 
-test('92 thẻ EL khớp danh sách (thứ tự ảnh, OVR, vị trí, lương, cờ), có ảnh riêng, logo mùa và giá tăng theo cấp', () => {
-  assert.equal(roster.length, 92);
+test('93 thẻ EL (thêm J. Mascherano 2026-11-30) khớp danh sách (thứ tự ảnh, OVR, vị trí, lương, cờ), có ảnh riêng, logo mùa và giá tăng theo cấp', () => {
+  assert.equal(roster.length, 93);
   assert.equal(new Set(players.map(p => p.id)).size, players.length);
-  assert.equal(new Set(roster.map(p => p.cardFace)).size, 92);
-  assert.deepEqual([roster[0].id, roster.at(-1)!.id], [4085, 4176]);
+  assert.equal(new Set(roster.map(p => p.cardFace)).size, 93);
+  assert.deepEqual([roster[0].id, roster.at(-2)!.id, roster.at(-1)!.id], [4085, 4176, 4461]);
   for (const [i, p] of roster.entries()) {
-    const [name, rating, pos, wage, flag, club] = source[i];
+    const [name, rating, pos, wage, flag, club] = source[i] ?? ['J. Mascherano', '131', 'CDM', '34', 'AR', 'Tự do'];   // thẻ bổ sung dựng từ khung trống (scripts/add-missing-cards.py)
     assert.deepEqual([p.name, p.ovr, p.pos, p.wage, p.flag, p.club], [name, Number(rating), pos, Number(wage), flag, club]);
     assert.ok(p.cardFace && existsSync(`public${p.cardFace}`), name);
     assert.ok(existsSync(`public${getTeamLogo(p)}`), `logo ${name}`);
@@ -42,12 +42,12 @@ test('92 thẻ EL khớp danh sách (thứ tự ảnh, OVR, vị trí, lương, 
     prices.slice(2).forEach((v, j) => assert.ok(v! > prices[j]!, name));
   }
   assert.equal(roster[0].name, 'Cristiano Ronaldo');
-  assert.equal(roster.at(-1)!.name, 'L. Insigne');
+  assert.equal(roster.at(-2)!.name, 'L. Insigne');
 });
 
-test('Gói EL ra đủ 92 cầu thủ, mở và lưu được', () => {
+test('Gói EL ra đủ 93 cầu thủ, mở và lưu được', () => {
   assert.ok(isPackAvailable(base));
-  assert.equal(packOdds(base).pool.length, 92);
+  assert.equal(packOdds(base).pool.length, 93);
   for (const p of roster) assert.equal(draw(base, rngFor(base, p.id)).playerId, p.id, p.name);
   const opened = openPacks(initialSave(), base, 15, Math.random);
   assert.equal(opened.cards.length, 15);

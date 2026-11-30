@@ -17,8 +17,10 @@ ROOT = Path(__file__).resolve().parent.parent
 SOURCE, FLAGS, PORTRAITS = (Path(a) for a in sys.argv[1:4])
 ASSETS = ROOT / 'public/assets'
 ROWS = list(csv.DictReader((ROOT / 'scripts/data/ch.csv').open(encoding='utf-8'), delimiter='|'))
-assert len(ROWS) == 151
+assert len(ROWS) == 152
 FIRST_ID = 4195
+# Thẻ bổ sung sau (2026-11-30, João Mário theo fifaaddict): id riêng, không theo thứ tự dòng (4346 trở đi đã thuộc mùa khác).
+EXTRA_IDS = {'845257290': 4460}
 LOGOS = json.loads((ROOT / 'src/clubLogos.json').read_text(encoding='utf-8'))
 NATIONAL = {r['nation'] for r in ROWS} | {'Hà Lan', 'Đức', 'Pháp', 'Brazil', 'Mỹ', 'Tây Ban Nha', 'Úc', 'Ả Rập Xê Út', 'Mexico', 'Cameroon', 'Uruguay', 'Bờ Biển Ngà'}
 # CLB chưa có trong clubLogos.json: dùng logo đội đã có ở mùa khác (đọc từ src/*Players.ts).
@@ -84,7 +86,7 @@ def logo_image(club):
 fade_y = np.ones(FACE); fade_y[-30:] = np.linspace(1, 0, 30)
 players, portraits, report = [], {}, []
 for i, row in enumerate(ROWS):
-    pid = FIRST_ID + i
+    pid = EXTRA_IDS.get(row['spid'], FIRST_ID + i)
     im = FRAME.copy()
     src = portrait_path(row['spid'])
     if src:

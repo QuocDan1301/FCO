@@ -95,4 +95,5 @@ export const elPlayers: Player[] = [
   { id: 4174, name: "Roberto Firmino", ovr: 127, pos: "CF", nation: "Brazil", flag: "BR", club: "Al Ahli", tier: "el", wage: 32, cardFace: asset("/assets/el-4174-card.webp"), teamLogo: asset("/assets/clubs/8346.webp") },
   { id: 4175, name: "O. Giroud", ovr: 127, pos: "ST", nation: "Pháp", flag: "FR", club: "Lille", tier: "el", wage: 32, cardFace: asset("/assets/el-4175-card.webp"), teamLogo: asset("/assets/clubs/166.webp") },
   { id: 4176, name: "L. Insigne", ovr: 127, pos: "LW", nation: "Ý", flag: "IT", club: "Sampdoria", tier: "el", wage: 31, cardFace: asset("/assets/el-4176-card.webp"), teamLogo: asset("/assets/clubs/2734.webp") },
+  { id: 4461, name: "J. Mascherano", ovr: 131, pos: "CDM", nation: "Argentina", flag: "AR", club: "Tự do", tier: "el", wage: 34, cardFace: asset("/assets/el-4461-card.webp"), teamLogo: asset("/assets/el-team.webp") },
 ];

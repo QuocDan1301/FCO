@@ -78,9 +78,9 @@ const CATALOG_VERSION = catalogVersionAtBuild();
 // Trang nạp FC tách khỏi game, đưa lên Cloudflare Pages (người dùng 2026-11-20): `npm run build:nap` (vite build --mode nap) chỉ build
 // nap.html + quan-ly-nap.html ở gốc tên miền vào dist-nap/, không chép thư mục public (ảnh game hàng trăm MB, vượt giới hạn Cloudflare),
 // chỉ mang theo vài ảnh trang nạp dùng + _redirects (/ → trang nạp, /quan-ly → trang quản lý).
-const NAP_ASSETS = ['currency-fc.png', 'topup-qr.webp', 'icon-tm-back.webp', 'rt-concrete.webp', 'fco-vip-logo-v2.png', 'view-backdrop-v2.webp'];
+const NAP_ASSETS = ['currency-fc.png', 'topup-qr.webp', 'icon-tm-back.webp', 'rt-concrete.webp', 'tfc-vip-logo.webp', 'view-backdrop-v2.webp'];
 // Favicon của nap.html / quan-ly-nap.html (public/icons/…): bản nạp không chép thư mục public nên phải phát ra từng file.
-const NAP_ICONS = ['icon-192-v2.png'];
+const NAP_ICONS = ['icon-192-v3.png'];
 function napSite(): Plugin {
   return {
     name: 'nap-site',
@@ -94,7 +94,16 @@ function napSite(): Plugin {
   };
 }
 
-export default defineConfig(({ mode }): UserConfig => mode === 'nap' ? {
+// Bản dev có .env.development.local (dự án Supabase TEST, người dùng 2026-11-26/27): Vite để biến VITE_* sẵn có của tiến trình đè lên file .env,
+// mà terminal VS Code nạp sẵn .env (dự án THẬT) khi bật python.terminal.useEnvFile → npm run dev vẫn nối dữ liệu thật, đăng nhập tài khoản test báo sai.
+// Xoá các biến đó trước khi Vite đọc file để .env.development.local luôn thắng. Chỉ áp dụng khi chạy dev; build / deploy không đổi.
+const DEV_ENV_KEYS = ['VITE_SUPABASE_URL', 'VITE_SUPABASE_PUBLISHABLE_KEY', 'VITE_ENV_LABEL'];
+function preferLocalDevEnv(command: string, mode: string) {
+  if (command !== 'serve' || mode !== 'development' || !existsSync('.env.development.local')) return;
+  for (const key of DEV_ENV_KEYS) delete process.env[key];
+}
+
+export default defineConfig(({ mode, command }): UserConfig => (preferLocalDevEnv(command, mode), mode === 'nap') ? {
   define: { __BUILD_ID__: JSON.stringify(BUILD_ID), __CATALOG_VERSION__: JSON.stringify(CATALOG_VERSION) },
   base: '/',
   publicDir: false,

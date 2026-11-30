@@ -33,7 +33,7 @@ export function drawBadge(ctx: CanvasRenderingContext2D, info: BadgeInfo, w: num
     return;
   }
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  const label = info.phase === 3 ? 'QUỐC TỊCH' : info.phase === 4 ? 'VỊ TRÍ THI ĐẤU' : info.phase === 5 ? 'ĐỘI BÓNG' : 'FCO VIP';
+  const label = info.phase === 3 ? 'QUỐC TỊCH' : info.phase === 4 ? 'VỊ TRÍ THI ĐẤU' : info.phase === 5 ? 'ĐỘI BÓNG' : 'TFC VIP';
   ctx.fillStyle = '#dccbaa'; ctx.font = `500 ${Math.round(h * .085)}px ${FONT}`; if ('letterSpacing' in ctx) ctx.letterSpacing = `${Math.round(h * .012)}px`; ctx.fillText(label, w / 2, h * .13); if ('letterSpacing' in ctx) ctx.letterSpacing = '0px';
   const caption = (text: string) => { ctx.fillStyle = '#fff'; ctx.font = `600 ${Math.round(h * (text.length > 18 ? .12 : .15))}px ${FONT}`; ctx.fillText(text, w / 2, h * .93, w * .92); };
   if (info.phase === 3 && info.flag) {

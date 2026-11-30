@@ -10,13 +10,15 @@ export function assetGroup(file: string): AssetGroup {
   if (file.startsWith('portraits/')) return 'demand';
   // Ảnh thẻ (kể cả bản -card-v2/-v3), lớp hiệu ứng thẻ (-fx), ảnh HLV (managers/, chỉ hiện 1 ảnh mỗi lần) và logo cũ không còn dùng:
   // tải khi hiện (người dùng 2026-11-24: tải 841 tài nguyên trước khi vào game quá chậm).
+  // Video (nền màn chờ đập update/chodapthe.mp4, 30 MB): chỉ tải khi mở màn đó.
+  if (/\.(?:mp4|webm)$/i.test(name)) return 'demand';
   if (/\.mp3$/i.test(name) || /-card(?:-v\d+)?\.(?:webp|png)$/i.test(name) || /-fx\.(?:webp|png)$/i.test(name)) return 'demand';
-  if (file.startsWith('managers/') || /^fco-vip-(?:opening-)?logo\.png$/.test(file)) return 'demand';
+  if (file.startsWith('managers/')) return 'demand';
   // Ảnh trang sự kiện (Cờ tỷ phú, Vòng quanh thế giới, Bi lắc), biểu tượng chỉ số ẩn, ảnh team color: tải dần sau khi vào game.
   if (/^(?:ctp|vqtg|bilac|traits|training-traits|team-color)\//.test(file)) return 'background';
   // Nền khung Thông tin cầu thủ mùa INFINITE PRIME (cẩm thạch, cánh, lụa): chỉ hiện khi mở thẻ IP, tải dần.
-  if (/^pd-ip-/.test(name)) return 'background';
-  if (/^(?:custom|clubs|event)\//.test(file) || /-(?:back|tunnel|team)\.[a-z0-9]+$/i.test(name) || /^(?:rs|pf)-/.test(name) || /\.(?:wav|css)$/i.test(name) || name === 'fco-vip-opening-logo-v2.png' || name === 'messi.jpg') return 'background';
+  if (/^pd-(?:ip|tsubasa|el)-/.test(name)) return 'background';
+  if (/^(?:custom|clubs|event)\//.test(file) || /-(?:back|tunnel|team)\.[a-z0-9]+$/i.test(name) || /^(?:rs|pf)-/.test(name) || /\.(?:wav|css)$/i.test(name) || name === 'tfc-vip-opening-logo.webp' || name === 'messi.jpg') return 'background';
   return 'critical';
 }
 
@@ -25,7 +27,7 @@ export function backgroundRank(file: string) {
   const name = file.split('/').pop() ?? file;
   if (file.startsWith('custom/') || /-back\./.test(name)) return 0;
   if (/-tunnel\./.test(name)) return 1;
-  if (/^(?:rs|pf)-/.test(name) || /\.wav$/i.test(name) || name === 'fco-vip-opening-logo-v2.png') return 2;
+  if (/^(?:rs|pf)-/.test(name) || /\.wav$/i.test(name) || name === 'tfc-vip-opening-logo.webp') return 2;
   if (file.startsWith('event/')) return 3;
   return 4;
 }
@@ -46,7 +48,7 @@ export function assetPart(file: string): AssetPartId {
   if (assetGroup(file) === 'critical') return 'ui';
   if (file.startsWith('custom/') || /-back\./.test(name)) return 'packs';
   if (/-tunnel\./.test(name)) return 'tunnel';
-  if (/^(?:rs|pf)-/.test(name) || /\.wav$/i.test(name) || name === 'fco-vip-opening-logo-v2.png') return 'fx';
+  if (/^(?:rs|pf)-/.test(name) || /\.wav$/i.test(name) || name === 'tfc-vip-opening-logo.webp') return 'fx';
   if (/^(?:event|ctp|vqtg|bilac)\//.test(file)) return 'events';
   if (/^(?:traits|training-traits|team-color)\//.test(file)) return 'traits';
   if (file.startsWith('clubs/')) return 'clubs';

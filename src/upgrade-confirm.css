@@ -74,10 +74,18 @@
 .uc-panel>*{width:100%;max-width:490px}
 .uc-panel h2{display:flex;align-items:center;gap:12px;margin:0;font-family:var(--display);font-size:clamp(24px,2vw,34px);font-weight:600;color:#f0f1f3}
 .uc-panel h2 .squad-season{font-size:.55em;padding:2px 6px}
-.uc-materials{position:relative;height:clamp(150px,22vh,220px);margin:6px 0 10px}
-.uc-material{position:absolute;top:0;left:calc(var(--i) * 15%);width:clamp(96px,10vw,150px);animation:uc-sway 2.8s ease-in-out infinite;animation-delay:calc(var(--i) * -.45s)}
-.uc-material>.player-card{width:100%}
-@keyframes uc-sway{0%,100%{transform:translateX(-7px) rotate(-1.5deg)}50%{transform:translateX(7px) rotate(1.5deg)}}
+.uc-materials{position:relative;height:clamp(150px,22vh,220px);margin:6px 0 10px;animation:uc-mat-glow 5s ease-in-out infinite}
+.uc-material{position:absolute;top:0;left:calc(var(--i) * 15%);width:clamp(96px,10vw,150px);animation:uc-beat 5s ease-in-out infinite;animation-delay:calc(var(--i) * .225s - 5s)}
+/* Ô thẻ phôi cao bằng thân thẻ chuẩn; thẻ đặt chính giữa ô, bề rộng theo --fit và kéo tâm thân thẻ về tâm ô (--dx / --dyh do UpgradeConfirm đo). */
+.uc-material{aspect-ratio:1/.996}
+.uc-material>.player-card{position:absolute;top:50%;left:50%;width:calc(100% * var(--fit,1));translate:calc(-50% - var(--dx,0) * 100%) calc(-50% - var(--dyh,0) * 100%)}
+/* Thẻ phôi (người dùng 2026-11-26): hết lắc lư (không xoay); mỗi thẻ dời qua lại 16 px theo nhịp 5 s, thẻ sau trễ thẻ trước chỉ 0,225 s (tối đa ~0,9 s trên nhịp 5 s) nên mọi thẻ luôn dời CÙNG HƯỚNG, nối đuôi nhau từ trái sang phải (trễ trừ 5 s để vào là chạy ngay, không đứng chờ). */
+/* Chu kỳ 5 s: dừng ở bên trái 0,5 s (10 %), dời sang phải 1,75 s (35 %), dừng ở bên phải 1 s (20 %: 0,5 s + thêm 0,5 s theo yêu cầu), dời về trái 1,75 s (35 %). */
+/* Dời hẳn qua trái thì thẻ sáng lên một chút (brightness 1,3), qua phải thì trở về độ sáng thường (người dùng 2026-11-26). */
+/* Độ sáng đặt ở cả hàng thẻ (.uc-materials, không lệch pha từng thẻ): mọi thẻ sáng lên và tắt CÙNG LÚC (người dùng 2026-11-26), chớp 0,5 s ngay lúc thẻ đầu dừng bên trái (0–10 % của 5 s),
+   rồi tắt từ từ (10 % → 24 % = 0,7 s) và sáng dần lại cuối vòng (86 % → 100 % = 0,7 s), ease-in-out cho mượt (người dùng 2026-11-26: "sáng và tắt mượt hơn"). Từng thẻ vẫn dời nối nhau (uc-beat). */
+@keyframes uc-mat-glow{0%,10%{filter:brightness(1.3)}24%,86%{filter:brightness(1)}100%{filter:brightness(1.3)}}
+@keyframes uc-beat{0%,10%{transform:translateX(-8px)}45%,65%{transform:translateX(8px)}100%{transform:translateX(-8px)}}
 .uc-row{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:16px;color:#aeb6c2}
 .uc-row>span{display:flex;align-items:center;gap:8px}
 .uc-row>span svg{color:#8a929c}
@@ -124,6 +132,8 @@
 /* Thẻ rớt: khói xám bốc lên sát quanh thẻ (không lửa). Thẻ xám là filter tĩnh trên riêng ảnh thẻ (vẽ 1 lần),
    lớp phủ trắng của pha dồn năng lượng chuyển sang xám rồi mờ dần (chỉ opacity) — không hoạt cảnh filter nên không giật. */
 .is-failed .uc-shake>.player-card{filter:grayscale(.72) brightness(.86)}
+/* Được khôi phục cấp (sau lúc thẻ loé xanh): thẻ về màu bình thường. */
+.is-failed.is-restored .uc-shake>.player-card{filter:none;transition:filter .4s ease-out}
 .uc-whiteout.is-ash{background:#d9dce1;animation:uc-ash .9s ease-out forwards}
 @keyframes uc-ash{from{opacity:1}to{opacity:0}}
 /* Khói giới hạn hai bên theo bề ngang thẻ, bốc từ đáy thẻ lên cao vượt qua đỉnh thẻ rồi tan dần phía trên. */
@@ -155,34 +165,36 @@
 .uc-win{position:fixed;left:0;right:0;top:3%;z-index:6;text-align:center;font-family:var(--display);color:#fff;text-shadow:0 2px 10px #000a;animation:uc-in .5s ease-out .2s both}
 .uc-win h2{display:flex;align-items:center;justify-content:center;gap:14px;margin:0;font-size:clamp(28px,3.4vw,46px);font-weight:600}
 .uc-win h2 img{height:1em;width:auto}
-.uc-win p{margin:4px 0 0;font-size:clamp(18px,1.8vw,26px);font-weight:600;font-variant-numeric:tabular-nums}
-/* Thanh thông báo kết quả ở đáy: tiêu đề giữa, hàng chỉ số + mức thay đổi, giá và nút Tiếp bên phải. */
-.uc-result{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:26px clamp(16px,6vw,110px) 22px;background:linear-gradient(0deg,#07090cf2 55%,#07090c00);font-family:var(--display);color:#f0f1f3;animation:uc-result-in .45s cubic-bezier(.2,.8,.2,1) .35s both}
+.uc-win p{margin:4px 0 0;font-size:calc(clamp(18px,1.8vw,26px) + 15px);line-height:1.1;font-weight:600;font-variant-numeric:tabular-nums}
+/* Thanh thông báo kết quả ở đáy (người dùng 2026-11-30, theo ảnh FC Online): dải tối trong suốt, tiêu đề đậm ở giữa + đường kẻ mảnh, hàng chỉ số
+   lùi vào 15% hai bên — nhãn và số canh giữa từng cột, mức thay đổi (xanh, kể cả +0) treo bên phải số; giá + nút Tiếp bên phải. */
+.uc-result{position:fixed;left:0;right:0;bottom:0;z-index:6;overflow-x:clip;padding:0 15vw max(1px,calc(clamp(12px,1.25vw,24px) - 22px));background:#0b0e15cc;font-family:var(--display);color:#f0f1f3;animation:uc-result-in .45s cubic-bezier(.2,.8,.2,1) .35s both}
 @keyframes uc-result-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-.uc-result h3{margin:0 0 14px;text-align:center;font-size:clamp(20px,1.8vw,26px);font-weight:600}
-.uc-result-row{display:flex;align-items:center;gap:clamp(12px,2vw,28px)}
-.uc-result dl{display:flex;flex:1;min-width:0;margin:0}
-.uc-result dl>div{display:flex;flex-direction:column;gap:4px;padding:0 clamp(10px,1.6vw,22px);border-left:1px solid #ffffff1f}
-.uc-result dl>div:first-child{border-left:0;padding-left:0}
-.uc-result dt{display:flex;align-items:center;gap:4px;font-family:'Roboto Condensed',Arial,sans-serif;font-size:12px;color:#8a929c}
-.uc-result dd{display:flex;align-items:center;gap:6px;margin:0;min-height:30px}
-.uc-result dd img{height:22px;width:auto}
-.uc-result dd b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
-.uc-result dd em{font-style:normal;font-size:15px;font-weight:600;color:#aeb6c2}
-.uc-result dd em.up{color:#1fe36b}
+.uc-result h3{position:relative;margin:0 0 max(2px,calc(clamp(8px,1vw,19px) - 15px));padding:max(1px,calc(clamp(7px,.72vw,14px) - 12px)) 0 max(2px,calc(clamp(6px,.62vw,12px) - 8px));text-align:center;font-size:clamp(16px,1.27vw,24px);font-weight:700;line-height:1}
+.uc-result h3::after{content:"";position:absolute;left:-100vw;right:-100vw;bottom:0;height:1px;background:#ffffff14}
+.uc-result-row{display:flex;align-items:center;gap:clamp(10px,1.2vw,24px)}
+.uc-result dl{display:flex;flex:0 1 auto;min-width:0;margin:0}
+.uc-result dl>div{display:flex;flex-direction:column;align-items:center;gap:max(1px,calc(clamp(2px,.3vw,6px) - 3px));min-width:5.8vw;padding:0 clamp(6px,.75vw,14px);border-left:1px solid #ffffff1f}
+:root .uc-result dl>div:first-child{min-width:0;border-left:0;padding:0 clamp(24px,2.9vw,56px) 0 0}
+.uc-result dl>div:last-child{border-right:1px solid #ffffff1f}
+.uc-result dt{display:flex;align-items:center;gap:4px;font-family:'Roboto Condensed',Arial,sans-serif;font-size:clamp(10px,.68vw,13px);color:#8a929c;white-space:nowrap}
+.uc-result dd{position:relative;display:flex;align-items:center;justify-content:center;margin:0;min-height:max(18px,calc(clamp(24px,1.9vw,36px) - 10px))}
+.uc-result dd img{height:clamp(18px,1.35vw,26px);width:auto}
+.uc-result dd b{font-size:clamp(16px,1.27vw,24px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.uc-result dd em{position:absolute;left:100%;margin-left:.35em;font-style:normal;font-size:clamp(12px,1.05vw,20px);font-weight:700;line-height:1;color:#1fe36b;white-space:nowrap}
 .uc-result dd em.down{color:#aeb6c2}
-.uc-stars{gap:1px!important;font-size:17px;letter-spacing:-1px}
+.uc-result dl>div:has(.uc-stars),.uc-result dl>div:has(.uc-mood),.uc-result dl>div:has(.uc-retry){padding-left:clamp(8px,1.1vw,21px);padding-right:clamp(8px,1.1vw,21px)}
+.uc-stars{font-size:clamp(14px,1.2vw,23px);letter-spacing:-1px}
 .uc-stars i{font-style:normal;color:#4a5059}
 .uc-stars i.on{color:#f2c21b}
-.uc-mood{color:#1fe36b}
-.uc-mood svg:last-child{margin-left:-6px;margin-top:-12px}
-.uc-retry{height:26px;padding:0 22px;border-radius:3px;background:#3a3f46;color:#7f8a98;font-size:13px}
-.uc-result-price{display:flex;flex-direction:column;align-items:flex-end;margin-left:auto}
-.uc-result-price span{font-family:'Roboto Condensed',Arial,sans-serif;font-size:12px;color:#8a929c}
-.uc-result-price b{font-size:clamp(22px,2vw,30px);font-weight:600;font-variant-numeric:tabular-nums}
-.uc-next{flex:none;height:42px;min-width:clamp(130px,12vw,190px);border-radius:999px;background:#1fe36b;color:#06210f;font-family:var(--display);font-size:19px;font-weight:600}
+.uc-mood svg{height:clamp(20px,1.6vw,31px);width:auto}
+.uc-retry{height:clamp(22px,1.4vw,27px);padding:0 22px;border-radius:3px;background:#3a3f46;color:#7f8a98;font-size:13px}
+.uc-result-price{display:flex;flex-direction:column;align-items:flex-end;gap:max(1px,calc(clamp(2px,.3vw,6px) - 3px));margin-left:auto}
+.uc-result-price span{font-family:'Roboto Condensed',Arial,sans-serif;font-size:clamp(10px,.68vw,13px);color:#8a929c}
+.uc-result-price b{font-size:clamp(19px,1.56vw,30px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.uc-next{flex:none;height:clamp(34px,2.07vw,40px);min-width:clamp(120px,9.8vw,188px);border-radius:999px;background:#1fe36b;color:#06210f;font-family:var(--display);font-size:clamp(15px,1vw,19px);font-weight:700}
 .uc-next:hover{filter:brightness(1.06)}
-@media(max-width:900px){.uc-result-row{flex-wrap:wrap}.uc-result dl{flex-basis:100%;overflow-x:auto}.uc-result-price{margin-left:0;align-items:flex-start}.uc-next{margin-left:auto}}
+@media(max-width:900px){.uc-result{padding-left:16px;padding-right:16px}.uc-result-row{flex-wrap:wrap}.uc-result dl{flex-basis:100%;overflow-x:auto}.uc-result-price{margin-left:0;align-items:flex-start}.uc-next{margin-left:auto}}
 /* Dồn năng lượng: thẻ rung nhẹ, sáng dần thành khối trắng theo hình lá thẻ; trắng che kín thẻ thì hiện kết quả. */
 .uc-whiteout{position:absolute;inset:0;z-index:3;pointer-events:none;background:#fff;border-radius:8%;opacity:0;animation:uc-whiteout 5.6s cubic-bezier(.55,0,.85,.55) forwards}
 .uc-whiteout[style*="--mask"]{border-radius:0;-webkit-mask:var(--mask) center / contain no-repeat;mask:var(--mask) center / contain no-repeat}
@@ -533,3 +545,68 @@
 @keyframes uc-intro-bulb{from{opacity:1}35%{opacity:1}to{opacity:0}}
 .uc-reduced .uc-intro{display:none}
 @media(prefers-reduced-motion:reduce){.uc-intro{display:none}.uc-stage,.uc-panel,.uc-lights i::before{animation:none}.uc-screen{animation:none}}
+/* Nền video màn chờ đập (người dùng 2026-11-26: "sử dụng những phần có trong video, xóa những phần được vẽ từ trước"):
+   public/assets/update/chodapthe.webm (scripts/clean-upgrade-video.py: bản quay đã xoá thẻ in sẵn, khung thông tin, tiêu đề, nhãn 00+)
+   phủ kín màn ở lớp dưới cùng (z 0) và thay mọi phần sân khấu vẽ CSS (khán đài, đèn, tường + mũi tên, sàn, sương, bục LED, lưới, chân bục).
+   Thẻ thật, canvas hiệu ứng, kết quả và khung thông tin vẫn ở trên như cũ.
+   --uc-vw: bề rộng video khi object-fit:cover (video 1664×960 ≈ 1,7333). Thẻ đặt đúng chỗ thẻ in sẵn cũ: tâm x 33,6 %, y 48,4 % khung video. */
+.uc-bg-video{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;pointer-events:none;transform-origin:33.6% 48.4%;transition:translate 1.1s cubic-bezier(.45,0,.2,1),scale 1.1s cubic-bezier(.45,0,.2,1)}
+.uc-screen.has-bg-video{--uc-vw:max(100vw,173.33vh)}
+.has-bg-video .uc-stage{background:transparent}
+.has-bg-video :is(.uc-crowd,.uc-lights,.uc-floor,.uc-wall,.uc-wall-sheen,.uc-chev-clip,.uc-fog,.uc-podium){display:none}
+/* Mọi mùa cùng cỡ: --uc-fit / --uc-dx / --uc-dy do UpgradeConfirm đo thân thẻ trong ảnh (src/card-body.ts); cỡ / vị trí gốc là của mùa phổ biến 259×282. */
+.has-bg-video .uc-card{--uc-w:calc(var(--uc-vw) * .24411 * var(--uc-fit,1));width:var(--uc-w);margin-top:0;top:calc(var(--uc-vw) * -.0092 - 40px - var(--uc-dy,0) * var(--uc-w));left:calc(5px - var(--uc-dx,0) * var(--uc-w))}
+/* Màn đập thẻ (người dùng 2026-11-26: nhúng dapthe.mp4): video dapthe-v1.webm nằm chồng lên video chờ, hiện dần lúc bấm đập (is-charging) rồi tự phát.
+   Cả cảnh (máy quay dời thẻ vào giữa rồi phóng, mũi tên sáng, vạch tốc độ, loé trắng) nằm trong video; UpgradeConfirm dẫn .uc-zoom (thẻ thật + hiệu ứng) bám tư thế thẻ in
+   bằng transform, nên mọi dời / phóng của CSS cũ (is-launch, is-charging, is-success, is-failed) tắt hết, dòng chảy canvas năng lượng cũng ẩn. */
+.uc-bg-charge{opacity:0;transition:opacity .35s ease}
+.is-charging .uc-bg-charge{opacity:1}
+.has-bg-video .uc-flow-clip{display:none}
+.uc-screen.has-bg-video.is-launch .uc-zoom,.uc-screen.has-bg-video.is-charging .uc-zoom,.uc-screen.has-bg-video.is-success .uc-zoom,.uc-screen.has-bg-video.is-failed .uc-zoom{translate:-16.5vw 0;scale:1;transition:none}
+@media(max-width:900px){.uc-screen.has-bg-video.is-launch .uc-zoom,.uc-screen.has-bg-video.is-charging .uc-zoom,.uc-screen.has-bg-video.is-success .uc-zoom,.uc-screen.has-bg-video.is-failed .uc-zoom{translate:0 0}}
+/* Kết quả thành công (kqlen-v1.webm): hiện ngay đè lên video đập (khung đầu là thẻ loé trắng, nối liền). Video đã có pháo hoa hai bên nên ẩn pháo hoa / lửa của game. */
+.uc-bg-result{opacity:0}
+.has-result-video .uc-bg-result{opacity:1}
+.has-result-video :is(.uc-sparkler:not(.broken),.uc-flame){display:none}
+/* Bỏ các tia trắng bắn ra quanh thẻ lúc thành công (người dùng 2026-11-26: "xoá các tia bắn ra cũ") khi dùng nền video. */
+.has-bg-video .uc-rays{display:none}
+/* Đoạn ăn mừng (ket-v1.webm) đè lên video kết quả khi video kết quả phát hết. */
+.uc-bg-ket{opacity:0;transition:opacity .3s ease-out}/* ket hiện dần 0,3 s đè lên khung cuối kqlen (đứng yên sau onEnded) — cắt cứng thấy giật (người dùng 2026-11-27) */
+.has-ket-video .uc-bg-ket{opacity:1}
+/* Viền hai bên lúc ra kết quả (người dùng 2026-11-26): lớp phủ toàn màn trong .uc-zoom (ánh ấm .uc-warm, vignette thất bại) bị dời / thu nhỏ theo thẻ
+   nên mép lớp lộ thành sọc dọc ở hai bên. Nền video đã có ánh sáng riêng → bỏ ánh ấm; vignette thất bại nới rộng ra ngoài màn (sân khấu tự cắt ở mép màn hình). */
+.has-bg-video .uc-warm{display:none}
+.has-bg-video .uc-fail-fx{overflow:visible}
+.has-bg-video .uc-fail-vignette{inset:-60%}
+/* Bỏ bóng đen mờ sau thẻ (.uc-shake::before, của sân khấu CSS cũ) khi dùng nền video (người dùng 2026-11-26: "xoá bóng đen quanh thẻ"). */
+.has-bg-video .uc-shake::before{display:none}
+/* Video thẻ rớt (người dùng 2026-11-27): lửa, khói đã có trong video nên tắt pháo tóe hỏng, tàn lửa, khói CSS và vết nứt (thẻ in trong video không nứt). */
+.uc-bg-fail{opacity:0}
+.has-fail-video .uc-bg-fail{opacity:1}
+/* Khôi phục cấp thẻ (khoiphuc-v15 / -bac / -vang / -bk) đè lên khung video thẻ rớt đã dừng, hiện dần 0,3 s. */
+.uc-bg-restore{opacity:0;transition:opacity .3s ease-out}
+.has-restore-video .uc-bg-restore{opacity:1}
+/* Ăn mừng sau khôi phục (ketkhoiphuc-v2 / -bac / -vang / -bk) hiện dần đè lên khung cuối video khôi phục. */
+.uc-bg-restore-ket{opacity:0;transition:opacity .3s ease-out}
+.has-restore-ket-video .uc-bg-restore-ket{opacity:1}
+.has-fail-video :is(.uc-sparkler.broken,.uc-fail-fx,.uc-burn,.uc-crack){display:none}
+/* Nền video (người dùng 2026-11-27 'thẻ bị nghiêng'): thẻ in trong video nhìn thẳng → bỏ góc xoay 3D của sân khấu CSS cũ. */
+.has-bg-video .uc-rig{transform:none}
+/* Mức bạc (người dùng 2026-11-27: 'điều chỉnh độ lớn, vị trí thẻ che phần mờ do xoá thẻ'): vùng vá trong chodapthe-bac-v1.webm là ngũ giác
+   x 473–791, y 274–764 (tâm 632 / 519 trong khung 1872×1080) → thẻ phóng 8,5 % và đặt theo đúng toạ độ video (--uc-vw), không dùng px cố định,
+   để che kín trên mọi cỡ màn. Bù translate của .uc-zoom (−16,5vw) và của .uc-card (5vh). */
+@media(min-width:901px){
+.has-bg-video:is(.bg-tier-silver,.bg-tier-gold,.bg-tier-platinum) .uc-card{--uc-w:calc(var(--uc-vw) * .24473 * var(--uc-fit,1));top:calc(var(--uc-vw) * -.01122 - 5vh - var(--uc-dy,0) * var(--uc-w));left:calc(16.5vw - 5px - var(--uc-vw) * .16239 - var(--uc-dx,0) * var(--uc-w))}
+}
+/* Mức vàng (chodapthe-vang-v1.webm) có thẻ in cùng chỗ thẻ in bạc (x 480–785, y 285–750) → dùng chung cỡ / vị trí thẻ với bạc.
+   Người dùng 2026-11-27 (mức bạc): thu nhỏ 20 % rồi phóng lại 10 % — .26486 → .21189 → .23308 → .24473 (phóng thêm 5 %), giữ tâm; sau đó dịch trái 5px; màn hẹp cùng tỉ lệ. */
+@media(max-width:900px){.has-bg-video:is(.bg-tier-silver,.bg-tier-gold,.bg-tier-platinum) .uc-card{--uc-w:calc(var(--uc-vw) * .22556 * var(--uc-fit,1));left:calc(0px - var(--uc-dx,0) * var(--uc-w))}}
+/* Mức vàng (người dùng 2026-11-28): dịch thẻ lên 5px so với bạc. */
+@media(min-width:901px){.has-bg-video.bg-tier-gold .uc-card{top:calc(var(--uc-vw) * -.01122 - 5vh - 5px - var(--uc-dy,0) * var(--uc-w))}}
+@media(max-width:900px){.has-bg-video.bg-tier-gold .uc-card{top:calc(var(--uc-vw) * -.0092 - 40px - 5px - var(--uc-dy,0) * var(--uc-w))}}
+/* Nền video (người dùng 2026-11-27: 'vào màn chờ đập thì thẻ đứng cố định sẵn, không di chuyển'): bỏ hoạt cảnh thu phóng sân khấu lúc vào màn
+   (uc-intro-stage làm thẻ trôi trên nền video đứng yên); thẻ ẩn tới khi đo xong cỡ để không nhảy. Màn tối mở dần (.uc-intro) giữ nguyên. */
+.uc-screen.has-bg-video:not(.is-success):not(.is-failed) .uc-stage{animation:none}
+.has-bg-video .uc-card.is-measuring{visibility:hidden}
+/* Mức bạc: chodapthe-bac-v2.webm đã thay nền tối khung thông tin in sẵn bằng tường sân khấu (scripts/fix-chodapthe-bac-panel.py) → khung thông tin
+   của game dùng chung kiểu bản đồng (trượt vào / ra, nền trong mờ), bỏ lớp phủ đặc và khung đặc riêng của bạc (người dùng 2026-11-27). */

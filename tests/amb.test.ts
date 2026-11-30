@@ -20,8 +20,8 @@ test('Gói FC AMBASSADOR (ALL) ra 100% mùa FC AMBASSADOR, có mặt sau thẻ v
   for (const file of ['amb-back.png', 'amb-team.png', 'amb-tunnel.webp']) assert.ok(existsSync(`public/assets/${file}`), file);
 });
 
-test('9 thẻ FC AMBASSADOR: ảnh tồn tại, OVR khớp khoảng gói, logo đội theo thẻ', () => {
-  assert.equal(roster.length, 9);
+test('10 thẻ FC AMBASSADOR (thêm Diogo Jota 2026-11-30): ảnh tồn tại, OVR khớp khoảng gói, logo đội theo thẻ', () => {
+  assert.equal(roster.length, 10);
   assert.equal(new Set(players.map(p => p.id)).size, players.length);
   for (const p of roster) { assert.ok(p.cardFace && existsSync(`public${p.cardFace}`), p.name); assert.ok(existsSync(`public${getTeamLogo(p)}`), `logo ${p.name}`); }
   const ovrs = roster.map(p => p.ovr);

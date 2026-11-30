@@ -7,14 +7,17 @@ import { calculatePrice, insuranceRate, playerPricingOptions, playerClassificati
 import { bestMembership } from './membership';
 import { FLAT_PRICE } from './group-price';
 
-// player-prices.json giữ giá chuẩn theo nhóm và OVR (group-price.ts). Từ 2026-11-27 TẮT dao động (người dùng): giá = giá chuẩn, không đổi theo kỳ 5 giờ.
-// Lý do: mua lúc giá thấp rồi bán lúc giá cao vẫn lãi với tài khoản thuế thấp. Bật lại: đặt PRICE_SWING_PERCENT > 0 rồi admin Đồng bộ dữ liệu.
+// player-prices.json giữ giá chuẩn theo nhóm và OVR (group-price.ts). Giá thật dao động quanh giá chuẩn và đổi mỗi 5 giờ.
+// 2026-11-27 tắt dao động (±10% đủ để mua thấp bán cao có lãi với tài khoản thuế thấp); 2026-11-30 người dùng bật lại 1–3%:
+// mỗi kỳ giá lệch 1–3% lên hoặc xuống. Chênh tối đa 3% + 3% vẫn thấp hơn thuế bán thấp nhất (Royal 6%) nên không lãi được.
 export const PRICE_AS_OF = priceData.updatedAt;
 const recordedPrices: Record<string, (number | null)[]> = priceData.players;
 export const formatMarketPrice = (price: number | null) => price === null ? 'Chưa có giá' : `${money(price)} BP`;
 
 export const PRICE_PERIOD_HOURS = 5;
-export const PRICE_SWING_PERCENT = 0;
+export const PRICE_SWING_PERCENT = 3;
+// Lệch tối thiểu mỗi kỳ (%): giá không đứng sát giá chuẩn. Máy chủ đọc priceSwingMin trong bộ dữ liệu (migration 202611300003).
+export const PRICE_SWING_MIN_PERCENT = 1;
 export const PRICE_PERIOD_MS = PRICE_PERIOD_HOURS * 3_600_000;
 // Mốc tính kỳ giá: 00:00 ngày 9/11/2026 giờ Việt Nam. Máy chủ dùng cùng mốc (src/inventory-catalog.ts gửi lên).
 export const PRICE_EPOCH = Date.UTC(2026, 10, 8, 17);
@@ -36,19 +39,25 @@ function priceSwing(playerId: number, level: number, period: number) {
   hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
   return ((hash ^ (hash >>> 16)) >>> 0) / 0x7fffffff - 1;
 }
+// Dời độ lệch −1…1 ra khỏi vùng quanh 0: |lệch| từ MIN / SWING tới 1, tức giá lệch 1–3%. Đúng fco_inv_spread trên máy chủ.
+export const spreadSwing = (swing: number) => Math.sign(swing) * (PRICE_SWING_MIN_PERCENT + (PRICE_SWING_PERCENT - PRICE_SWING_MIN_PERCENT) * Math.abs(swing)) / PRICE_SWING_PERCENT;
 // Giữ 3 chữ số có nghĩa cho dễ đọc nhưng không để làm tròn đẩy giá ra ngoài biên độ.
-function swungPrice(base: number, swing: number) {
+export function swungPrice(base: number, swing: number) {
   const min = Math.ceil(base * (100 - PRICE_SWING_PERCENT) / 100), max = Math.floor(base * (100 + PRICE_SWING_PERCENT) / 100);
   const raw = base * (1 + swing * PRICE_SWING_PERCENT / 100);
   const unit = 10 ** Math.max(0, Math.floor(Math.log10(raw)) - 2);
-  return Math.min(max, Math.max(min, Math.round(raw / unit) * unit));
+  let price = Math.round(raw / unit) * unit;
+  // Làm tròn không được kéo giá về sát giá chuẩn hơn mức lệch tối thiểu (1%): đẩy ra ngoài theo bước làm tròn.
+  if (swing > 0) price = Math.max(price, Math.ceil(base * (100 + PRICE_SWING_MIN_PERCENT) / 100 / unit) * unit);
+  else if (swing < 0) price = Math.min(price, Math.floor(base * (100 - PRICE_SWING_MIN_PERCENT) / 100 / unit) * unit);
+  return Math.min(max, Math.max(min, price));
 }
 // Mùa LIVE giữ đúng giá theo công thức riêng, không dao động theo kỳ. Tra Set vì hàm này chạy cho cả danh sách cầu thủ mỗi lần sắp xếp.
 export const fixedPricePlayers: ReadonlySet<number> = new Set(players.filter(p => p.tier === 'live').map(p => p.id));
 // Giá thẻ tại một thời điểm (mặc định là bây giờ). Dùng trực tiếp để sắp xếp 3.883 cầu thủ khỏi phải dựng cả báo giá cho mỗi lần so sánh.
 export function priceAt(card: Pick<Card, 'playerId' | 'level'>, at = marketNow()) {
   const base = recordedPrices[String(card.playerId)]?.[card.level - 1] ?? null;
-  return base === null || base === 0 || base === FLAT_PRICE || !PRICE_SWING_PERCENT || fixedPricePlayers.has(card.playerId) ? base : swungPrice(base, priceSwing(card.playerId, card.level, pricePeriod(at)));
+  return base === null || base === 0 || base === FLAT_PRICE || !PRICE_SWING_PERCENT || fixedPricePlayers.has(card.playerId) ? base : swungPrice(base, spreadSwing(priceSwing(card.playerId, card.level, pricePeriod(at))));
 }
 export function compareMarketPrices(a: Pick<Card, 'playerId' | 'level'>, b: Pick<Card, 'playerId' | 'level'>, descending = false) {
   const first = priceAt(a), second = priceAt(b);
@@ -125,7 +134,8 @@ export const TRADE_LOCKED = 'Thẻ mùa này bị khóa giao dịch: không mua 
 export const isTradeLocked = (card: Pick<Card, 'playerId'>) => TRADE_LOCKED_TIERS.has(getPlayer(card).tier);
 // Mùa hệ thống không bán ở cấp nào (không +1, không hàng phôi): chỉ mua được từ người chơi khác. Máy chủ: fco_mkt_no_system (202611170010).
 // 2026-11-25: NARUTO cũng không có hệ thống bán (migration 202611250003_fco_naruto_no_system_sale.sql).
-export const NO_SYSTEM_SALE_TIERS: ReadonlySet<string> = new Set(['el', 'tsubasa', 'naruto']);
+// 2026-11-26: TKL cũng không có hệ thống bán (migration 202611260002_fco_tkl_no_system_sale.sql).
+export const NO_SYSTEM_SALE_TIERS: ReadonlySet<string> = new Set(['el', 'tsubasa', 'naruto', 'tkl']);
 export const NO_SYSTEM_SALE = 'Hệ thống không bán thẻ mùa này: chỉ mua được từ người chơi khác (đặt mua trên TTCN).';
 export const hasSystemSale = (card: Pick<Card, 'playerId'>) => !isTradeLocked(card) && !NO_SYSTEM_SALE_TIERS.has(getPlayer(card).tier);
 

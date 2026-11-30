@@ -40,7 +40,7 @@ test('Sút phạt: tỷ lệ bắt giống máy chủ — giữa khung dễ bắ
 test('Sút phạt: màn chơi có sân, nút chỉnh độ cao, nút SÚT và hướng dẫn trước khi bắt đầu', () => {
   const html = renderToStaticMarkup(createElement(PenaltyPage, { online: true, reduced: false, onStart: async () => ({ streak: 0, best: 3 }), onShoot: async () => ({ goal: true, over: false, streak: 1, best: 3, keeper: { x: 0, y: 0 } }) }));
   assert.match(html, /aria-label="Nâng bóng cao hơn"/); assert.match(html, /aria-label="Hạ bóng thấp hơn"/);
-  assert.match(html, />SÚT</); assert.match(html, /Bắt đầu/); assert.match(html, /FCO VIP/); assert.match(html, /Tốc độ <b>×1<\/b>/);
+  assert.match(html, />SÚT</); assert.match(html, /Bắt đầu/); assert.match(html, /TFC VIP/); assert.match(html, /Tốc độ <b>×1<\/b>/);
   for (const k of ['Thường', 'Xoáy', 'Căng', 'Trivela']) assert.match(html, new RegExp(`role="radio"[^>]*>(<kbd>\\d</kbd>)?${k}`));
   assert.match(html, /aria-checked="true"[^>]*><kbd>1<\/kbd>Thường/);
   const offline = renderToStaticMarkup(createElement(PenaltyPage, { online: false, reduced: false, onStart: async () => ({ streak: 0, best: 0 }), onShoot: async () => ({ goal: true, over: false, streak: 0, best: 0, keeper: { x: 0, y: 0 } }) }));

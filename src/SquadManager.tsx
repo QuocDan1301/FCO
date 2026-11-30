@@ -41,7 +41,7 @@ const priceText = (card: Card) => { const p = price(card); return p === null ? '
 const fold = (text: string) => text.toLocaleLowerCase('vi').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
 const lines = [['all', 'Tất cả'], ['fw', 'FW'], ['mf', 'MF'], ['df', 'DF'], ['gk', 'GK']] as const;
 // Một hằng số cho logo (mothe.html nhúng ảnh theo từng chỗ ghi đường dẫn, logo nặng ~1,6 MB).
-const FCO_LOGO = asset('/assets/fco-vip-logo-v2.png');
+const FCO_LOGO = asset('/assets/tfc-vip-logo.webp');
 
 function compare(a: Card, b: Card, key: SortKey) {
   const pa = getPlayer(a), pb = getPlayer(b);
@@ -166,7 +166,7 @@ export default function SquadManager({ save, onAdd, onRemove, onReserve, onSelec
   const lineupPlayers = squad.map(getPlayer);
   // Huy hiệu màu đội: CLB / quốc gia của team color đang kích hoạt; chưa kích hoạt thì lấy logo / quốc tịch nhiều nhất trong đội hình.
   const colors = useMemo(() => activeTeamColors(save), [save.cards, save.squad, save.lineups]);
-  // Chỉ hiện huy hiệu của team color có người nhận; chưa có team color nào thì hiện logo FCO VIP.
+  // Chỉ hiện huy hiệu của team color có người nhận; chưa có team color nào thì hiện logo TFC VIP.
   const teamLogo = colors.club ? clubLogo(colors.club) ?? FCO_LOGO : undefined;
   const nation = colors.nation ? lineupPlayers.find(p => p.nation === colors.nation)?.flag : undefined;
   const overCap = startersWage > SQUAD_WAGE_CAP;

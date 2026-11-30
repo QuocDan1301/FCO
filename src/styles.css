@@ -997,13 +997,13 @@ img.card-level{background:none;border:0;padding:0;border-radius:0;height:20px;wi
 .rt-screen-marks polygon{fill:#fff;fill-opacity:.3}
 /* Vệt sáng mũi tên lớn mờ ở vùng sáng mép ngoài. */
 .rt-screen-marks .rt-band-light{stroke-opacity:.11;stroke-width:70;stroke-linejoin:miter}
-/* Cụm logo: cả hai màn đều [vòng tròn] → FCO VIP (trái sang phải); màn trái vòng tròn ở mép ngoài, màn phải vòng tròn ở phía cửa hầm. */
+/* Cụm logo: cả hai màn đều [vòng tròn] → TFC VIP (trái sang phải); màn trái vòng tròn ở mép ngoài, màn phải vòng tròn ở phía cửa hầm. */
 .rt-screen-logo{position:absolute;top:50%;display:flex;align-items:center;gap:44px;transform:translateY(-50%);color:#fff;font-family:var(--display);font-size:190px;font-style:italic;font-weight:800;line-height:.9;letter-spacing:-2px;text-shadow:0 6px 0 #0006,0 0 30px #0007}
 .rt-screen-left .rt-screen-logo{left:7%}
 .rt-screen-right .rt-screen-logo{right:9%}
 .rt-led-mark{display:grid;place-items:center;flex:none;width:220px;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 40px #ffffff55,0 6px 0 #0005}
 .rt-led-mark img{width:72%;height:auto}
-/* Dải băng dọc mép ngoài: hẹp, chữ trắng lặp lại "The Club is Yours ▸ [logo] FCO VIP", cả hai bên đọc từ trên xuống. */
+/* Dải băng dọc mép ngoài: hẹp, chữ trắng lặp lại "The Club is Yours ▸ [logo] TFC VIP", cả hai bên đọc từ trên xuống. */
 .rt-band{position:absolute;top:0;bottom:0;width:2.6%;display:flex;align-items:center;justify-content:center;overflow:hidden;background:linear-gradient(180deg,#1bd9b6,#10bf9c 50%,#0ca17f)}
 .rt-screen-left .rt-band{left:0}
 .rt-screen-right .rt-band{right:0}

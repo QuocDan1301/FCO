@@ -20,7 +20,7 @@ function AdminOnly({ children }: { children: ReactNode }) {
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode>
-  <StandaloneAuth title="Quản lý nạp · FCO VIP" note="Chỉ tài khoản admin vào được.">
+  <StandaloneAuth title="Quản lý nạp · TFC VIP" note="Chỉ tài khoản admin vào được.">
     {(session, logout) => <div className="sa-page sa-wide"><div className="sa-card pack-admin-lite">
       <header className="sa-head"><div><h1>Quản lý nạp FC</h1><p>{session.user.email?.replace('@players.fco.invalid', '')}</p></div>{logout}</header>
       <AdminOnly><TopupOrdersAdmin/></AdminOnly>

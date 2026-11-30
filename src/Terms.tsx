@@ -12,7 +12,7 @@ type Section = { title: string; items: string[] };
 
 export const TERMS: Section[] = [
   { title: '1. Chấp nhận điều khoản', items: [
-    'FCO VIP (sau đây gọi là "Game") là dự án giả lập do người hâm mộ bóng đá thực hiện. Khi tạo tài khoản, đăng nhập hoặc tiếp tục chơi, bạn xác nhận đã đọc, hiểu và đồng ý với toàn bộ Điều khoản dịch vụ này.',
+    'TFC VIP (sau đây gọi là "Game") là dự án giả lập do người hâm mộ bóng đá thực hiện. Khi tạo tài khoản, đăng nhập hoặc tiếp tục chơi, bạn xác nhận đã đọc, hiểu và đồng ý với toàn bộ Điều khoản dịch vụ này.',
     'Nếu không đồng ý, vui lòng không sử dụng Game. Người dưới 16 tuổi nên có sự đồng ý của cha mẹ hoặc người giám hộ trước khi chơi.',
   ] },
   { title: '2. Tài khoản', items: [

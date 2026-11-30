@@ -1,0 +1,14 @@
+/* DR (DERBY RIVALS): tạo bởi scripts/import-dr.py. Thẻ dựng từ khung trống Garena + chân dung, bố cục như FC AMBASSADOR; OVR / tên / cấp vẽ bằng HTML. */
+.rarity-dot.dr{background:#d9b878}
+.player-card.face-art.season-dr{aspect-ratio:380/414}
+.player-card.face-art.season-dr>.face-art-img{filter:drop-shadow(0 0 4px #f5dca080) drop-shadow(0 0 14px #b8904a55)}
+.season-dr .face-art-ovr{left:19.29%;top:16.3%;width:16.93%;height:9.4%;font-size:11.3cqw;background:none;text-shadow:0 1px 3px #000c;color:#fff;transform:none;display:flex;align-items:center;justify-content:center;letter-spacing:-.03em;line-height:1}
+.season-dr .face-art-level{left:18.5%;top:61.6%;width:18.11%;height:10.1%;transform:none;object-fit:fill}
+.season-dr{--name-size:6.6cqw;--name-color:#ffffff;--nx:41.84%;--nw:36.32%;--ny:81.16%}
+.season-dr .face-art-name{text-align:left;text-shadow:0 .05em .16em #000e}
+[data-tone=dr]{--shop-tone:#d9b878;--shop-tone2:#2a2016}
+.season-tag-dr{color:#ecd6a0}
+.reveal-dr .reveal-panel{--led:#ffe2a8;--led2:#1c140c;border-color:#d9b87866}
+.reveal-dr .reveal-stats dt{color:#ffffff}
+.reveal-dr .reveal-podium{background:linear-gradient(180deg,#3b2c1a,#120d08);border-top-color:#d9b878}
+.reveal-dr .reveal-podium span{color:#ffffff}

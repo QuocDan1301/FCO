@@ -56,7 +56,14 @@ export const adminInventoryEnforce = (enabled: boolean) => rpcCall<InventoryStat
 // Đồng bộ chậm hơn lệnh thường (ghi lại toàn bộ danh mục): mỗi bước chờ tới 120 giây, gói nhỏ hơn (400 cầu thủ / 10 gói một lần);
 // lỗi thì báo kèm bước đang làm để biết hỏng ở đâu (2026-11-25: đồng bộ 4.441 cầu thủ quá 20 giây bị báo nhầm "Không kết nối được máy chủ").
 const SYNC_TIMEOUT = 120_000, PLAYER_CHUNK = 400, PACK_CHUNK = 10;
-export async function adminSyncCatalog(progress: (done: number, total: number) => void = () => {}) {
+// Một tab chỉ chạy một lượt đồng bộ: bấm tay khi lượt tự đồng bộ (App.tsx) đang chạy thì dùng chung lượt đó
+// (2026-11-25: hai lượt cùng lúc ghi trùng cầu thủ vào bảng tạm → duplicate key; máy chủ nay cũng ghi đè khi trùng, 202611250013).
+let syncing: Promise<InventoryState> | null = null;
+export function adminSyncCatalog(progress: (done: number, total: number) => void = () => {}) {
+  syncing ??= syncCatalogOnce(progress).finally(() => { syncing = null; });
+  return syncing;
+}
+async function syncCatalogOnce(progress: (done: number, total: number) => void) {
   const catalog = buildCatalog(), version = await catalogVersion();
   const playerChunks = Math.ceil(catalog.players.length / PLAYER_CHUNK), packChunks = Math.ceil(catalog.packs.length / PACK_CHUNK), total = playerChunks + packChunks + 2;
   let done = 0;

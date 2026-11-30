@@ -28,10 +28,10 @@ test('Mùa CH có đủ ảnh gói, hầm, huy hiệu mùa, nhãn và khung tr�
   assert.ok((JSON.parse(readFileSync('src/portrait-blank.json', 'utf8')) as { tiers: Record<string, unknown> }).tiers.ch);
 });
 
-test('151 thẻ CH khớp danh sách (spid 845, OVR = Garena + 3, vị trí, lương, cờ), có ảnh riêng, logo đội và giá tăng theo cấp', () => {
-  assert.equal(roster.length, 151);
+test('152 thẻ CH (thêm João Mário 2026-11-30) khớp danh sách (spid 845, OVR = Garena + 3, vị trí, lương, cờ), có ảnh riêng, logo đội và giá tăng theo cấp', () => {
+  assert.equal(roster.length, 152);
   assert.equal(new Set(players.map(p => p.id)).size, players.length);
-  assert.deepEqual([roster[0].id, roster.at(-1)!.id], [4195, 4345]);
+  assert.deepEqual([roster[0].id, roster.at(-2)!.id, roster.at(-1)!.id], [4195, 4345, 4460]);
   for (const [i, p] of roster.entries()) {
     const [spid, name, rating, pos, wage, flag, club] = source[i];
     assert.ok(spid.startsWith('845'), name);
@@ -47,18 +47,18 @@ test('151 thẻ CH khớp danh sách (spid 845, OVR = Garena + 3, vị trí, lư
     prices.slice(2).forEach((v, j) => assert.ok(v! > prices[j]!, name));
   }
   assert.deepEqual([roster[0].name, roster[0].ovr], ['L. Messi', 121]);
-  // Chân dung: đúng thẻ mùa 845 khi FC Online có ảnh (148/151); 3 thẻ không có ảnh ở mùa nào.
+  // Chân dung: đúng thẻ mùa 845 khi FC Online có ảnh (149/152); 3 thẻ không có ảnh ở mùa nào.
   const own = roster.filter(p => portraitOf(p.id)?.includes('/845'));
-  assert.equal(own.length, 148);
+  assert.equal(own.length, 149);
   assert.deepEqual(roster.filter(p => !portraitOf(p.id)).map(p => p.name).sort(), ['J. Seri', 'O. Pineda', 'Vieirinha']);
   // Lisandro (845239301) và Lautaro (845231478) Martínez: hai người khác nhau.
   const lm = roster.filter(p => p.name === 'L. Martínez');
   assert.deepEqual(lm.map(p => p.pos).sort(), ['CB', 'ST']);
 });
 
-test('Gói CH ra đủ 151 cầu thủ, mở được; 9 gói quà Top Đặc Huấn CH chỉ định (+11 từ 2026-11-19, mã gói vẫn -9)', () => {
+test('Gói CH ra đủ 152 cầu thủ, mở được; 9 gói quà Top Đặc Huấn CH chỉ định (+11 từ 2026-11-19, mã gói vẫn -9)', () => {
   assert.ok(isPackAvailable(base));
-  assert.equal(packOdds(base).pool.length, 151);
+  assert.equal(packOdds(base).pool.length, 152);
   for (const p of roster.slice(0, 20)) assert.equal(draw(base, rngFor(base, p.id)).playerId, p.id, p.name);
   for (const n of [1, 3, 5, 7, 10, 15, 20, 30, 40]) {
     const pack = packs.find(p => p.id === `tdh-ch${n}-9`)!;
@@ -69,7 +69,7 @@ test('Gói CH ra đủ 151 cầu thủ, mở được; 9 gói quà Top Đặc Hu
   }
 });
 
-test('Máy chủ biết mùa của 151 thẻ CH (fco_player_tiers, 202611180008)', () => {
-  const sql = readFileSync('supabase/migrations/202611180008_fco_season_ch.sql', 'utf8');
+test('Máy chủ biết mùa của 152 thẻ CH (fco_player_tiers, 202611180008 + 202611300001)', () => {
+  const sql = readFileSync('supabase/migrations/202611180008_fco_season_ch.sql', 'utf8') + readFileSync('supabase/migrations/202611300001_fco_add_missing_cards.sql', 'utf8');
   for (const p of roster) assert.match(sql, new RegExp(`\\(${p.id},'ch'\\)`), p.name);
 });
