@@ -9074,27 +9074,6 @@
       "choose": true
     },
     {
-      "id": "naruto-2",
-      "name": "Gói IP (+8) 130+",
-      "short": "IP",
-      "title": "INFINITE PRIME",
-      "seasons": [
-        "prime"
-      ],
-      "minOvr": 130,
-      "topPrice": null,
-      "levels": [
-        8,
-        8
-      ],
-      "price": 428000000,
-      "description": "",
-      "range": "145–151",
-      "back": "/assets/custom/naruto-2-back.webp",
-      "published": true,
-      "eventOnly": true
-    },
-    {
       "id": "eternal-legends",
       "name": "Gói EL All",
       "short": "ETERNAL",
