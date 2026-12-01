@@ -133,7 +133,15 @@ test('Mốc quà tích luỹ (202611250004): gói / BP / STP song song mốc FC,
   assert.equal(giftRewardText({ stp: 50 }), '50 STP');
   const state = { event: null, totalVnd: 60_000, tiers: [{ vnd: 50_000, rewards: [{ stp: 1 }], claimed: true }, { vnd: 100_000, rewards: [{ stp: 2 }], claimed: false }, { vnd: 300_000, rewards: [{ bp: 1 }], claimed: false }] };
   assert.deepEqual(giftsUnlockedBy(state, 50_000).map(t => t.vnd), [100_000]);
-  assert.deepEqual(giftsUnlockedBy(state, 300_000).map(t => t.vnd), [100_000, 300_000]);
+    // Theo vòng (202612010005): vòng dài bằng mốc cao nhất (300k); 60k + 300k = 360k → hết vòng 1 và qua mốc 50k của vòng 2.
+    assert.deepEqual(giftsUnlockedBy(state, 300_000).map(t => `${t.vnd}@${t.round}`), ['100000@1', '300000@1', '50000@2']);
+    // Đang ở vòng 2 (máy chủ gửi tiến độ trong vòng): mốc đã nhận của vòng 2 không tính lại, nạp đủ thì mở cả vòng 3.
+    const round2 = { ...state, totalVnd: 60_000, cumulativeVnd: 360_000, round: 2, cycleVnd: 300_000 };
+    assert.deepEqual(giftsUnlockedBy(round2, 300_000).map(t => `${t.vnd}@${t.round}`), ['100000@2', '300000@2', '50000@3']);
+    assert.deepEqual(giftsUnlockedBy(round2, 0), []);
+    const { giftTierLabel } = await import('../src/topup-orders.ts');
+    assert.equal(giftTierLabel({ vnd: 100_000, round: 1 }), '100k');
+    assert.equal(giftTierLabel({ vnd: 100_000, round: 2 }), '100k (vòng 2)');
 });
 
 test('Sự kiện nạp tích luỹ hết giờ là tắt hẳn (202611200008): không còn hạn nhận', () => {

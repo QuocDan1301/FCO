@@ -45,15 +45,33 @@ export type AdminTopupEvents = { claimDays: number; now: number; events: AdminTo
 // Mốc quà tích luỹ (migration 202611250004_fco_topup_gift_tiers.sql): chạy song song mốc FC, cùng sự kiện nạp tích luỹ.
 export type TopupGiftReward = { pack: string; count: number } | { bp: number } | { stp: number };
 export type TopupGiftTier = { vnd: number; rewards: TopupGiftReward[] };
-export type TopupGiftState = { event: TopupEvent | null; totalVnd: number; tiers: (TopupGiftTier & { claimed: boolean })[] };
+// Theo vòng (202612010005_fco_topup_gift_rounds.sql): một vòng dài bằng mốc cao nhất, qua hết mốc thì sang vòng mới và nhận lại từ đầu.
+// totalVnd = tiến độ trong vòng hiện tại, tiers[].claimed = đã nhận ở vòng hiện tại; cumulativeVnd = tổng cả sự kiện; recent = các lần trao gần nhất.
+export type TopupGiftClaim = { round: number; vnd: number; rewards: TopupGiftReward[]; at: number };
+export type TopupGiftState = { event: TopupEvent | null; totalVnd: number; tiers: (TopupGiftTier & { claimed: boolean })[];
+  cumulativeVnd?: number; round?: number; cycleVnd?: number | null; recent?: TopupGiftClaim[] };
 export type AdminTopupGifts = { event: { id: number; title: string } | null; tiers: (TopupGiftTier & { claims: number })[] };
 const groupDigits = (n: number) => n.toLocaleString('vi-VN');
 /** Chữ một phần quà: "2 × Gói CH (ALL)", "5.000.000.000 BP", "50 STP". packName: tên gói theo id (mặc định id). */
 export const giftRewardText = (r: TopupGiftReward, packName: (id: string) => string = id => id) =>
   'pack' in r ? `${r.count > 1 ? `${r.count} × ` : ''}${packName(r.pack)}` : 'bp' in r ? `${groupDigits(r.bp)} BP` : `${groupDigits(r.stp)} STP`;
-/** Mốc quà mới mở khi nạp thêm vnd (chưa nhận, đang dưới mốc, tổng + vnd ≥ mốc). */
-export const giftsUnlockedBy = (state: TopupGiftState, vnd: number) =>
-  state.tiers.filter(t => !t.claimed && state.totalVnd < t.vnd && state.totalVnd + vnd >= t.vnd);
+/** Mốc quà mới mở khi nạp thêm vnd, theo vòng: mốc m của vòng r (từ 1) nằm ở (r − 1) × chu kỳ + m trên tổng nạp cả sự kiện. */
+export function giftsUnlockedBy(state: TopupGiftState, vnd: number): (TopupGiftTier & { round: number })[] {
+  if (!state.tiers.length || !(vnd > 0)) return [];
+  const cycle = state.cycleVnd ?? Math.max(...state.tiers.map(t => t.vnd));
+  const round = state.round ?? 1;
+  const before = (round - 1) * cycle + state.totalVnd, after = before + vnd;
+  const out: (TopupGiftTier & { round: number })[] = [];
+  for (let r = round; r <= 200 && (r - 1) * cycle < after; r++) {
+    for (const t of [...state.tiers].sort((a, b) => a.vnd - b.vnd)) {
+      const at = (r - 1) * cycle + t.vnd;
+      if (at > before && at <= after && !(r === round && t.claimed)) out.push({ vnd: t.vnd, rewards: t.rewards, round: r });
+    }
+  }
+  return out;
+}
+/** Nhãn mốc kèm vòng: "100k", "100k (vòng 2)". */
+export const giftTierLabel = (t: { vnd: number; round?: number }) => `${shortVnd(t.vnd)}${t.round && t.round > 1 ? ` (vòng ${t.round})` : ''}`;
 /** Thời gian còn lại dạng "2 ngày 05:12:33". */
 export function leftText(ms: number) {
   const s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), pad = (n: number) => String(n).padStart(2, '0');

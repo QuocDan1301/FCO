@@ -109,7 +109,7 @@ export const adminTopupGiftEventSave = (id: number | null, title: string, starts
 export const adminTopupGiftEventEnd = (id: number) => call<AdminTopupEvents>('fco_admin_topup_gift_event_end', { p_id: id });
 // Mốc quà tích luỹ: gói / BP / STP, song song mốc FC (migration 202611250004_fco_topup_gift_tiers.sql).
 export const fetchTopupGiftsMe = () => call<TopupGiftState>('fco_topup_gifts_me');
-export const claimTopupGift = (vnd: number) => call<{ vnd: number; rewards: TopupGiftTier['rewards']; wallet: Wallet }>('fco_topup_gift_claim', { p_vnd: vnd });
+export const claimTopupGift = (vnd: number) => call<{ vnd: number; round?: number; rewards: TopupGiftTier['rewards']; wallet: Wallet }>('fco_topup_gift_claim', { p_vnd: vnd });
 export const adminTopupGiftTiers = () => call<AdminTopupGifts>('fco_admin_topup_gift_tiers');
 export const adminTopupGiftTiersSave = (tiers: TopupGiftTier[]) => call<AdminTopupGifts>('fco_admin_topup_gift_tiers_save', { p_tiers: tiers });
 // Mọi gói máy chủ đang có (fco_cat_packs, cập nhật khi đồng bộ dữ liệu) — bảng admin gộp với danh sách trong bản build (202612010002_fco_admin_pack_list.sql).

@@ -1,4 +1,5 @@
 // Mốc nạp tích luỹ nhận quà (gói / BP / STP) song song mốc FC — 202611250004_fco_topup_gift_tiers.sql trên PGlite, áp mọi migration theo thứ tự.
+// Sự kiện quà riêng (202612010003, kind = 'gift') + theo vòng (202612010005: vòng dài bằng mốc cao nhất, qua hết mốc thì nhận lại từ đầu).
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -29,7 +30,7 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 160)); try { await db.exec('rollback'); } catch {} }
 }
 let fails = 0; const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
-ok(!errs.some(e => e.startsWith('202611250004')), 'Migration 202611250004 chạy được ' + errs.filter(e => e.startsWith('202611250004')).join(' | '));
+for (const m of ['202611250004', '202612010003', '202612010005']) ok(!errs.some(e => e.startsWith(m)), `Migration ${m} chạy được ` + errs.filter(e => e.startsWith(m)).join(' | '));
 const as = uid => db.query(`select set_config('test.uid', $1, false)`, [uid]);
 const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0])[0];
 const A = '00000000-0000-0000-0000-0000000000a1', U = '00000000-0000-0000-0000-0000000000d1', V = '00000000-0000-0000-0000-0000000000d2';
@@ -55,7 +56,8 @@ const saved = await one(`select public.fco_admin_topup_gift_tiers_save($1::jsonb
   { vnd: 300000, rewards: [{ bp: 5000000000 }, { pack: 'ch', count: 2 }, { stp: 50 }] },
   { vnd: 50000, rewards: [{ pack: 'naruto', count: 1 }, { stp: 20 }] }])]);
 ok(saved.tiers.map(t => t.vnd).join() === '50000,300000', 'lưu 2 mốc quà, sắp theo số tiền');
-await db.query(`insert into public.fco_topup_events(title, starts_at, ends_at) values ('Đợt quà', now() - interval '1 hour', now() + interval '2 days')`);
+await db.query(`insert into public.fco_topup_events(title, starts_at, ends_at) values ('Đợt FC', now() - interval '1 hour', now() + interval '2 days'), ('Đợt quà', now() - interval '1 hour', now() + interval '2 days')`);
+await db.query(`update public.fco_topup_events set kind = 'gift' where title = 'Đợt quà'`);
 const E = Number(await one(`select id from public.fco_topup_events order by id desc limit 1`));
 const stp = async u => Number(await one(`select stp from public.fco_wallets where user_id = $1`, [u]));
 const gifts = async u => (await db.query(`select rewards from public.fco_admin_gifts where user_id = $1 order by id`, [u])).rows.map(r => r.rewards);
@@ -66,17 +68,21 @@ ok(await stp(U) === 20, `tự cộng 20 STP (STP ${await stp(U)})`);
 let g = await gifts(U);
 ok(g.length === 1 && JSON.stringify(g[0]) === JSON.stringify([{ pack: 'naruto', count: 1 }]), 'gói vào hàng chờ quà (game tự nhận) ' + JSON.stringify(g));
 ok(await kmFc(U) === 0, 'chưa tới mốc FC 100k thì chưa có FC KM');
-// Nạp thêm 60.000 FC (= 300.000đ) → tổng 360.000đ: mốc FC 100k + mốc quà 300k cùng lúc, mỗi cái 1 lần.
+// Nạp thêm 60.000 FC (= 300.000đ) → tổng 360.000đ: mốc FC 100k + mốc quà 300k cùng lúc; vòng dài 300k nên 360k còn qua mốc 50k của vòng 2.
 await db.query(`select public.fco_apply_fc($1, 60000, 'admin', '{}')`, [U]);
 ok(await kmFc(U) === 10000, `mốc FC 100k chạy song song: +10.000 FC KM (${await kmFc(U)})`);
-ok(await stp(U) === 70, `mốc quà 300k: +50 STP (STP ${await stp(U)})`);
+ok(await stp(U) === 90, `mốc quà 300k (+50 STP) + mốc 50k vòng 2 (+20 STP) (STP ${await stp(U)})`);
 g = await gifts(U);
-ok(g.length === 2 && JSON.stringify(g[1]) === JSON.stringify([{ bp: 5000000000 }, { pack: 'ch', count: 2 }]), 'mốc 300k: BP + gói vào hàng chờ ' + JSON.stringify(g[1]));
+ok(g.length === 3 && JSON.stringify(g[1]) === JSON.stringify([{ bp: 5000000000 }, { pack: 'ch', count: 2 }]), 'mốc 300k: BP + gói vào hàng chờ ' + JSON.stringify(g[1]));
+ok(JSON.stringify(g[2]) === JSON.stringify([{ pack: 'naruto', count: 1 }]), 'vòng 2: mốc 50k trao lại gói ' + JSON.stringify(g[2]));
+ok((await one(`select note from public.fco_admin_gifts where user_id = $1 order by id desc limit 1`, [U])).endsWith('50.000đ · vòng 2'), 'ghi chú quà ghi rõ vòng 2');
 await db.query(`select public.fco_apply_fc($1, 1000, 'admin', '{}')`, [U]);
-ok((await gifts(U)).length === 2 && await stp(U) === 70, 'nạp tiếp không trao lặp');
+ok((await gifts(U)).length === 3 && await stp(U) === 90, 'nạp tiếp chưa tới mốc kế (300k vòng 2 = 600k) thì không trao lặp');
 await as(U);
 const me = await one(`select public.fco_topup_gifts_me()`);
-ok(me.totalVnd === 365000 && me.tiers.every(t => t.claimed) && me.tiers[0].rewards.length === 2, 'thanh quà: tổng 365.000đ, 2 mốc đã nhận');
+ok(me.cumulativeVnd === 365000 && me.round === 2 && me.totalVnd === 65000 && me.cycleVnd === 300000, `thanh quà: vòng 2, 65.000đ trong vòng, tổng 365.000đ (${JSON.stringify([me.round, me.totalVnd, me.cumulativeVnd])})`);
+ok(me.tiers[0].claimed && !me.tiers[1].claimed && me.tiers[0].rewards.length === 2, 'vòng 2: mốc 50k đã nhận, mốc 300k chưa');
+ok(me.recent.length === 3 && me.recent[0].round === 2 && me.recent[0].vnd === 50000, 'recent: lần trao mới nhất là 50k vòng 2');
 bad = ''; try { await db.query(`select public.fco_topup_gift_claim(50000)`); } catch (e) { bad = e.message; }
 ok(bad.includes('FCO_MILESTONE_CLAIMED'), 'bấm Nhận lại mốc đã nhận bị chặn');
 // Đặt mốc giữa đợt: người đã vượt mốc bấm Nhận (dự phòng).
@@ -85,7 +91,7 @@ await db.query(`select public.fco_admin_topup_gift_tiers_save($1::jsonb)`, [JSON
   { vnd: 300000, rewards: [{ bp: 5000000000 }, { pack: 'ch', count: 2 }, { stp: 50 }] }, { vnd: 200000, rewards: [{ stp: 7 }] }])]);
 await as(U);
 const c = await one(`select public.fco_topup_gift_claim(200000)`);
-ok(c.vnd === 200000 && await stp(U) === 77, 'mốc mới đặt giữa đợt: bấm Nhận được +7 STP');
+ok(c.vnd === 200000 && c.round === 1 && await stp(U) === 97, 'mốc mới đặt giữa đợt: bấm Nhận được +7 STP (vòng 1)');
 // V chưa đạt mốc: bấm Nhận bị chặn.
 await as(V);
 bad = ''; try { await db.query(`select public.fco_topup_gift_claim(50000)`); } catch (e) { bad = e.message; }
@@ -97,5 +103,5 @@ ok(await stp(V) === 0 && (await gifts(V)).length === 0, 'hết sự kiện: nạ
 bad = ''; try { await db.query(`select public.fco_topup_gift_claim(50000)`); } catch (e) { bad = e.message; }
 ok(bad.includes('FCO_TOPUP_NO_EVENT'), 'hết sự kiện: không bấm Nhận được');
 // Sổ STP ghi lý do topup_milestone.
-ok(Number(await one(`select count(*) from public.fco_stp_ledger where user_id = $1 and reason = 'topup_milestone'`, [U])) === 3, 'sổ STP: 3 dòng topup_milestone');
+ok(Number(await one(`select count(*) from public.fco_stp_ledger where user_id = $1 and reason = 'topup_milestone'`, [U])) === 4, 'sổ STP: 4 dòng topup_milestone');
 console.log(fails ? `${fails} lỗi` : 'TẤT CẢ ĐẠT'); process.exit(fails ? 1 : 0);

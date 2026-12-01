@@ -10,7 +10,7 @@ import VietQr from './VietQr';
 import { dynamicVietQr } from './vietqr-payload';
 import { cancelTopupOrder, claimTopupGift, claimTopupTier, createTopupOrder, fetchFcStats, fetchMyTopupOrders, fetchTopupConfig, fetchTopupGiftsMe, fetchTopupTiersMe, markTopupPaid } from './wallet';
 import type { FcStats } from './wallet';
-import { giftRewardText, giftsUnlockedBy, isOpenOrder, leftText, milestoneTrack, parseVnd, shortVnd, tiersUnlockedBy, topupQuote, TOPUP_STATUS } from './topup-orders';
+import { giftRewardText, giftsUnlockedBy, giftTierLabel, isOpenOrder, leftText, milestoneTrack, parseVnd, shortVnd, tiersUnlockedBy, topupQuote, TOPUP_STATUS } from './topup-orders';
 import type { TopupConfig, TopupGiftState, TopupOrder, TopupTierState } from './topup-orders';
 
 // Trang nạp FC (nap.html; migration 202611200002_fco_topup_orders.sql + 202611200004_fco_topup_cumulative.sql):
@@ -25,15 +25,15 @@ export type TopUpApi = { config: () => Promise<TopupConfig>; orders: () => Promi
 const LIVE: TopUpApi = { config: fetchTopupConfig, orders: fetchMyTopupOrders, create: createTopupOrder, paid: markTopupPaid, cancel: cancelTopupOrder, stats: fetchFcStats,
   tiers: fetchTopupTiersMe, claim: claimTopupTier, gifts: fetchTopupGiftsMe, claimGift: claimTopupGift };
 const packName = (id: string) => packs.find(p => p.id === id)?.name ?? id;
-const giftText = (t: TopupGiftState['tiers'][number]) => t.rewards.map(r => giftRewardText(r, packName)).join(' + ');
+const giftText = (t: { rewards: TopupGiftState['tiers'][number]['rewards'] }) => t.rewards.map(r => giftRewardText(r, packName)).join(' + ');
 
 // Giao diện trang nạp (làm lại 2026-12-01, người dùng: "Nâng cấp giao diện trang nạp … đẹp và rõ ràng hơn"; kiểu ở src/standalone/nap.css):
 //   · Việc chính lên đầu: đơn đang dở (nếu có) → chọn số tiền → Tạo đơn. Ưu đãi sự kiện + quyền lợi tài khoản nằm cột bên (điện thoại: phía dưới).
 //   · Đơn đang xem là một "phiếu chuyển khoản": thanh 4 bước (Tạo đơn → Chuyển khoản → Admin duyệt → FC vào ví), mã QR, hai ô chép số tiền / nội dung.
 type MsItem = { vnd: number; claimed: boolean; body: ReactNode; hint?: string };
 // Bảng mốc dùng chung cho mốc FC khuyến mãi và mốc quà: tiêu đề + đồng hồ, tiến độ, danh sách mốc (thu gọn được).
-function MilestonePanel({ tone, title, intro, event, totalVnd, items, doneText, busy, onClaim }: { tone: 'fc' | 'gift'; title: string; intro: string; event: TopupTierState['event'];
-  totalVnd: number; items: MsItem[]; doneText: string; busy: boolean; onClaim: (vnd: number) => void }) {
+function MilestonePanel({ tone, title, intro, event, totalVnd, items, doneText, busy, onClaim, round }: { tone: 'fc' | 'gift'; title: string; intro: string; event: TopupTierState['event'];
+  totalVnd: number; items: MsItem[]; doneText: string; busy: boolean; onClaim: (vnd: number) => void; round?: { n: number; cumulative: number } }) {
   const track = milestoneTrack(totalVnd, items.map(t => t.vnd));
   const ready = items.filter(t => !t.claimed && totalVnd >= t.vnd).length;
   // Điện thoại: danh sách mốc thu gọn sẵn (trừ khi có mốc đang chờ nhận) để phần chọn số tiền không bị đẩy xa.
@@ -48,7 +48,7 @@ function MilestonePanel({ tone, title, intro, event, totalVnd, items, doneText, 
       {event && <span className={`np-ms-clock${running ? '' : ' is-ended'}`}>{running ? 'Còn' : 'Nhận quà trong'} <b>{leftText((running ? event.endsAt : event.claimUntil) - now)}</b></span>}
     </header>
     <p className="np-ms-intro">{intro}</p>
-    <p className="np-ms-total">Bạn đã nạp <b>{vnd(totalVnd)}</b>{track.next !== null ? <> · thêm <b>{vnd(track.need)}</b> để mở mốc {shortVnd(track.next)}</> : <> · đã qua mọi mốc</>}</p>
+    <p className="np-ms-total">{round && round.n > 1 ? <>Vòng <b>{round.n}</b> · đã nạp <b>{vnd(totalVnd)}</b> trong vòng (tổng {vnd(round.cumulative)})</> : <>Bạn đã nạp <b>{vnd(totalVnd)}</b></>}{track.next !== null ? <> · thêm <b>{vnd(track.need)}</b> để mở mốc {shortVnd(track.next)}</> : <> · đã qua mọi mốc</>}</p>
     <div className="np-ms-bar" role="progressbar" aria-valuemin={0} aria-valuemax={track.nodes[track.nodes.length - 1].fc} aria-valuenow={totalVnd}>
       <div className="np-ms-rail"><span style={{ width: `${track.fill}%` }}/></div>
       {track.nodes.map(n => { const t = items.find(x => x.vnd === n.fc);
@@ -71,7 +71,8 @@ function TierTrack({ data, onClaim, busy }: { data: TopupTierState; onClaim: (vn
 
 // Mốc quà (202611250004; sự kiện riêng từ 202612010003): quà là gói cầu thủ / BP / STP, tự trao khi admin duyệt đơn.
 function GiftTrack({ data, onClaim, busy }: { data: TopupGiftState; onClaim: (vnd: number) => void; busy: boolean }) {
-  return <MilestonePanel tone="gift" title={data.event?.title ?? 'Quà mốc nạp'} intro="Nạp đủ mốc nhận gói cầu thủ, BP, STP. Gói và BP vào kho khi bạn vào game, STP cộng ngay." event={data.event} totalVnd={data.totalVnd} busy={busy} onClaim={onClaim} doneText="Đã trao"
+  return <MilestonePanel tone="gift" title={data.event?.title ?? 'Quà mốc nạp'} intro="Nạp đủ mốc nhận gói cầu thủ, BP, STP. Qua hết mốc thì sang vòng mới, nạp tiếp được nhận lại từ mốc đầu. Gói và BP vào kho khi bạn vào game, STP cộng ngay." event={data.event} totalVnd={data.totalVnd} busy={busy} onClaim={onClaim} doneText="Đã trao"
+    round={data.round ? { n: data.round, cumulative: data.cumulativeVnd ?? data.totalVnd } : undefined}
     items={data.tiers.map(t => ({ vnd: t.vnd, claimed: t.claimed, hint: `${vnd(t.vnd)}: ${giftText(t)}`,
       body: <small className="np-gifts">{t.rewards.map((r, i) => <em key={i} className={`np-gift is-${'pack' in r ? 'pack' : 'bp' in r ? 'bp' : 'stp'}`}>{giftRewardText(r, packName)}</em>)}</small> }))}/>;
 }
@@ -119,8 +120,11 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
         setTiers(next);
       }).catch(() => {});
       void api.gifts?.().then(next => {
-        const fresh = next.tiers.filter(t => t.claimed && !giftsRef.current?.tiers.find(o => o.vnd === t.vnd)?.claimed);
-        if (fresh.length) setGiftMsg(`Đã trao quà mốc ${fresh.map(t => shortVnd(t.vnd)).join(', ')}: ${fresh.map(giftText).join(' · ')}.`);
+        // Theo vòng: so danh sách lần trao gần nhất (vòng + mốc); máy chủ cũ không có recent thì so cờ đã nhận như trước.
+        const prev = giftsRef.current, key = (c: { round: number; vnd: number }) => `${c.round}:${c.vnd}`;
+        const fresh = next.recent && prev?.recent ? next.recent.filter(c => !prev.recent!.some(o => key(o) === key(c))).reverse()
+          : next.tiers.filter(t => t.claimed && !prev?.tiers.find(o => o.vnd === t.vnd)?.claimed);
+        if (fresh.length) setGiftMsg(`Đã trao quà mốc ${fresh.map(giftTierLabel).join(', ')}: ${fresh.map(giftText).join(' · ')}.`);
         setGifts(next);
       }).catch(() => {});
     }
@@ -204,7 +208,7 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
             {tiers?.event && Date.now() < tiers.event.endsAt && (() => { const opened = tiersUnlockedBy(tiers, value), bonus = opened.reduce((n, t) => n + t.bonus, 0);
               return opened.length ? <small>Qua mốc {opened.map(t => shortVnd(t.vnd)).join(', ')}: thêm <b className="np-gold">{money(bonus)} FC khuyến mãi</b>, tự cộng khi admin duyệt.</small> : null; })()}
             {giftsOn && (() => { const opened = giftsUnlockedBy(gifts!, value);
-              return opened.length ? <small>Quà mốc {opened.map(t => shortVnd(t.vnd)).join(', ')}: <b className="np-gold">{opened.map(giftText).join(' · ')}</b>, tự trao khi admin duyệt.</small> : null; })()}</div>
+              return opened.length ? <small>Quà mốc {opened.map(giftTierLabel).join(', ')}: <b className="np-gold">{opened.map(giftText).join(' · ')}</b>, tự trao khi admin duyệt.</small> : null; })()}</div>
         : <p className="np-error">Số tiền từ {vnd(cfg.minVnd)} tới {vnd(cfg.maxVnd)}, chẵn nghìn.</p>)}
       <button type="button" className="np-cta" disabled={busy || !quote?.valid} onClick={() => void run(async () => { const o = await api.create(value); setAmount(''); await loadOrders(); setActive(o.id); })}>{quote?.valid ? `Tạo đơn nạp ${vnd(value)}` : 'Tạo đơn nạp'}</button>
       <p className="np-hint">Tạo đơn xong bạn nhận mã QR để chuyển khoản. FC vào ví khi admin duyệt đơn.</p>
@@ -222,9 +226,9 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
     })}/>}
     {claimed && <p className="np-claimed" role="status">{claimed}</p>}
     {giftsOn && <GiftTrack data={gifts!} busy={busy} onClaim={v => void run(async () => {
-      const t = gifts!.tiers.find(x => x.vnd === v); await api.claimGift?.(v); onCredited?.();
+      const t = gifts!.tiers.find(x => x.vnd === v); const res = await api.claimGift?.(v) as { round?: number } | undefined; onCredited?.();
       setGifts(await api.gifts!());
-      setGiftMsg(`Đã nhận quà mốc ${vnd(v)}: ${t ? giftText(t) : ''}. Gói / BP vào kho khi bạn vào game.`);
+      setGiftMsg(`Đã nhận quà mốc ${vnd(v)}${res?.round && res.round > 1 ? ` (vòng ${res.round})` : ''}: ${t ? giftText(t) : ''}. Gói / BP vào kho khi bạn vào game.`);
     })}/>}
     {giftMsg && <p className="np-claimed" role="status">{giftMsg}</p>}
     </aside>}
