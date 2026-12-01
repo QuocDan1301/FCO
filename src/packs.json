@@ -9239,6 +9239,27 @@
       "back": "/assets/custom/infinite-prime-8-back.webp",
       "published": true,
       "eventOnly": true
+    },
+    {
+      "id": "three-kingdoms-legend",
+      "name": "Gói TKL All",
+      "short": "THREE",
+      "title": "THREE KINGDOMS LEGEND",
+      "seasons": [
+        "tkl"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 608000,
+      "description": "Gói TKL.",
+      "range": "116–118",
+      "back": "/assets/custom/three-kingdoms-legend-back.webp",
+      "published": true,
+      "eventOnly": true
     }
   ]
 }
