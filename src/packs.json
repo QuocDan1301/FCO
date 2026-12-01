@@ -9075,13 +9075,13 @@
     },
     {
       "id": "eternal-legends",
-      "name": "Gói EL All",
+      "name": "Gói EL 133+",
       "short": "ETERNAL",
       "title": "ETERNAL LEGENDS",
       "seasons": [
         "el"
       ],
-      "minOvr": null,
+      "minOvr": 133,
       "topPrice": null,
       "levels": [
         1,
@@ -9089,7 +9089,7 @@
       ],
       "price": 226000000,
       "description": "Gói chỉ định EL: mở gói nhận ngẫu nhiên 1 trong tất cả cầu thủ, mọi cầu thủ cùng tỷ lệ.",
-      "range": "127–137",
+      "range": "133–137",
       "back": "/assets/custom/eternal-legends-back.webp",
       "published": true,
       "eventOnly": true,
