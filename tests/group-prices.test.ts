@@ -34,9 +34,9 @@ test('Mọi thẻ đều có nhóm và giá chuẩn đúng công thức', () => 
   assert.equal(marketQuote({ playerId: players.find(p => groups[p.name] === 3)!.id, level: 1 }).group, 3);
 });
 
-test('INFINITE PRIME và PRIME giá ×1,5, ICON TM (ITM) giá ×2 so với giá theo nhóm', () => {
-  assert.deepEqual(SEASON_PRICE_FACTOR, { prime: 1.5, prm: 1.5, eternal: 2 });
-  for (const [tier, factor] of [['prime', 1.5], ['prm', 1.5], ['eternal', 2]] as const) {
+test('INFINITE PRIME, PRIME và ETERNAL LEGENDS giá ×1,5, ICON TM (ITM) giá ×2 so với giá theo nhóm', () => {
+  assert.deepEqual(SEASON_PRICE_FACTOR, { prime: 1.5, prm: 1.5, eternal: 2, el: 1.5 });
+  for (const [tier, factor] of [['prime', 1.5], ['prm', 1.5], ['eternal', 2], ['el', 1.5]] as const) {
     const p = players.find(x => x.tier === tier)!;
     const base = groupPrice(groups[p.name], ovr({ playerId: p.id, level: 5 }));
     assert.equal(table[p.id][4], Math.round(base * factor), `${tier} ${p.name}`);

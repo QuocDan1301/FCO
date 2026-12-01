@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import { LogOut } from 'lucide-react';
 import { accountClient, accountError } from '../account-client';
 import { loginIdentity } from '../account-identity';
+import { LoginCard } from './pages';
 
 // Đăng nhập cho trang riêng (nap.html, quan-ly-nap.html). Cùng tên miền với game nên đã đăng nhập trong game là vào thẳng
 // (dùng chung phiên Supabase lưu trên trình duyệt). Người dùng tự gõ tài khoản / mật khẩu của mình.
@@ -30,11 +31,5 @@ export default function StandaloneAuth({ title, note, children }: { title: strin
       if (e) setError(accountError(e));
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   };
-  return <div className="sa-page"><form className="sa-card sa-login" onSubmit={e => { e.preventDefault(); void login(); }}>
-    <h1>{title}</h1><p>{note}</p>
-    <label><span>Gmail hoặc tên đăng nhập</span><input value={identifier} onChange={e => setIdentifier(e.target.value)} autoComplete="username" spellCheck={false}/></label>
-    <label><span>Mật khẩu</span><input type="password" value={password} onChange={e => setPassword(e.target.value)} autoComplete="current-password"/></label>
-    {error && <p className="sa-error" role="alert">{error}</p>}
-    <button type="submit" className="primary-button" disabled={busy || !identifier.trim() || !password}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
-  </form></div>;
+  return <LoginCard title={title} note={note} identifier={identifier} password={password} error={error} busy={busy} onIdentifier={setIdentifier} onPassword={setPassword} onSubmit={() => void login()}/>;
 }

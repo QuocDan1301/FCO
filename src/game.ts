@@ -877,9 +877,10 @@ export function materialGauge(targetOvr: number, materialOvr: number) {
   return { energy, bars: energy / 20, chance: Math.round(base * energy) / 100 };
 }
 // rng quyết định thành công / mức rớt; patternRng chọn cầu ngầm. Tách hai luồng để chuỗi roll kết quả giữ nguyên khi thêm bắt cầu.
-// protection: bảo vệ nâng cấp (thẻ từ +8) — pct% cơ hội giữ nguyên cấp khi thất bại, cost BP trả trước dù kết quả thế nào; tính phí ở insurance.ts.
+// protection: bảo vệ nâng cấp (thẻ từ PROTECT_MIN_LEVEL = +5) — pct% cơ hội giữ nguyên cấp khi thất bại, cost BP trả trước dù kết quả thế nào; tính phí ở insurance.ts.
 // restore: khôi phục khi thất bại (thẻ từ +2 — người dùng 2026-11-28, trước là +5; tính theo bậc phôi ở restore.ts) — chance% cơ hội; trúng thì thẻ không rớt dưới +floor.
-export const PROTECT_MIN_LEVEL = 8;
+// Bảo vệ nâng cấp bằng BP áp dụng cho thẻ từ +5 (người dùng 2026-12-01; trước +8). Máy chủ đọc rules.protectMin từ bộ dữ liệu → đồng bộ dữ liệu.
+export const PROTECT_MIN_LEVEL = 5;
 export const RESTORE_MIN_LEVEL = 2;
 export function upgrade(state: Save, targetId: string, materialIds: string[], rng: Rng = random, free = false, options: { role?: UpgradeRole; patternRng?: Rng; protection?: { pct: number; cost: number }; restore?: { chance: number; floor: number } } = {}) {
   const target = state.cards.find(c => c.uid === targetId);

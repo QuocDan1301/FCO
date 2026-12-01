@@ -1,6 +1,6 @@
 import { taxWithVoucher, spendVoucher, voucherCount, voucherName } from './stp';
 import type { TaxVoucher } from './stp';
-import { getPlayer, makeCard, money, ovr, players, MAX_LEVEL, uid } from './game';
+import { getPlayer, makeCard, money, ovr, players, MAX_LEVEL, PROTECT_MIN_LEVEL, uid } from './game';
 import type { Card, Entry, Save } from './game';
 import priceData from './player-prices.json';
 import { calculatePrice, insuranceRate, playerPricingOptions, playerClassification } from './pricing';
@@ -121,7 +121,7 @@ function quoteBase(card: Pick<Card, 'playerId' | 'level'>) {
 export function marketQuote(card: Pick<Card, 'playerId' | 'level'>, taxPercent = MARKET_FEE_PERCENT) {
   const { player, calculated, rate, classification, groupNote } = quoteBase(card);
   const price = priceAt(card);
-  const metadata = { groupNote, classification, asOfDate: PRICE_AS_OF, group: calculated.group, liquidityNote: calculated.liquidityNote, insuranceRate: rate, insuranceFee: price !== null && card.level >= 8 && card.level < MAX_LEVEL ? Math.round(price * rate) : null, feePercent: taxPercent };
+  const metadata = { groupNote, classification, asOfDate: PRICE_AS_OF, group: calculated.group, liquidityNote: calculated.liquidityNote, insuranceRate: rate, insuranceFee: price !== null && card.level >= PROTECT_MIN_LEVEL && card.level < MAX_LEVEL ? Math.round(price * rate) : null, feePercent: taxPercent };
   if (price === null) return { ...metadata, available: false as const, price: null, fee: null, proceeds: null, reason: `Chưa có giá ${player.name} +${card.level} trong bảng giá.` };
   const fee = saleFee(price, taxPercent);
   return { ...metadata, available: true as const, price, fee, proceeds: price - fee, reason: null };

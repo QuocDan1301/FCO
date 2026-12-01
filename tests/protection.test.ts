@@ -15,16 +15,17 @@ const setup = (level = 8, playerId = priced.id) => {
   return { target, material, state: { ...initialSave(), balance: 10_000_000_000_000, cards: [target, material] } };
 };
 
-test('Phí bảo vệ = phí bảo hiểm × mức %; 100% ≈ tối đa 95% giá thẻ; chỉ áp dụng từ +8 đến +12', () => {
+test('Phí bảo vệ = phí bảo hiểm × mức %; 100% ≈ tối đa 95% giá thẻ; chỉ áp dụng từ +5 đến +12 (2026-12-01; trước từ +8)', () => {
   const { target } = setup();
   const quote = marketQuote(target);
   assert.equal(protectionCost(target, 100), quote.insuranceFee);
   assert.ok(quote.insuranceFee! <= Math.round(quote.price! * .95));
   assert.equal(protectionCost(target, 50), Math.round(quote.insuranceFee! / 2));
   assert.equal(protectionCost(target, 0), 0);
-  assert.equal(protectionCost({ ...target, level: 7 }, 100), null);
+  assert.equal(protectionCost({ ...target, level: 4 }, 100), null);
+  assert.ok(protectionCost({ ...target, level: 5 }, 100) !== null, '+5 đã dùng được bảo vệ');
   assert.equal(protectionCost({ ...target, level: 13 }, 100), null);
-  assert.ok(protectionApplies({ level: 8 }) && protectionApplies({ level: 12 }) && !protectionApplies({ level: 7 }));
+  assert.ok(protectionApplies({ level: 5 }) && protectionApplies({ level: 7 }) && protectionApplies({ level: 12 }) && !protectionApplies({ level: 4 }));
 });
 
 test('Bảo vệ 100%: thất bại giữ nguyên cấp, phí bị trừ dù kết quả; dây cầu vẫn ghi mức rớt gốc', () => {
@@ -56,7 +57,7 @@ test('Cố định chi phí giữ mức cho lần sau; không cố định thì 
   const { target, material, state } = setup();
   const loose = setProtection(state, 60, false), fixed = setProtection(state, 60, true);
   assert.equal(activeProtection(loose, target), 60);
-  assert.equal(activeProtection(loose, { level: 5 }), 0, 'Thẻ dưới +8 không áp dụng');
+  assert.equal(activeProtection(loose, { level: 4 }), 0, 'Thẻ dưới +5 không áp dụng');
   const a = upgradeWithProtection(loose, target.uid, [material.uid], script(0), true, { pct: activeProtection(loose, target), patternRng: () => .5 });
   assert.deepEqual(a.state.protection, { pct: 0, fixed: false });
   const b = upgradeWithProtection(fixed, target.uid, [material.uid], script(0), true, { pct: activeProtection(fixed, target), patternRng: () => .5 });
@@ -69,10 +70,10 @@ test('Cố định chi phí giữ mức cho lần sau; không cố định thì 
   const ok = JSON.parse(JSON.stringify(fixed)); assert.ok(validateSave(ok)); assert.deepEqual(ok.protection, { pct: 60, fixed: true });
 });
 
-test('Chặn bảo vệ cho thẻ dưới +8, thẻ chưa có giá, hoặc không đủ BP', () => {
-  const low = setup(7);
-  assert.throws(() => upgradeWithProtection(low.state, low.target.uid, [low.material.uid], script(0), true, { pct: 50 }), /từ \+8/);
-  assert.throws(() => upgrade(low.state, low.target.uid, [low.material.uid], script(0), true, { protection: { pct: 50, cost: 1 } }), /từ \+8/);
+test('Chặn bảo vệ cho thẻ dưới +5, thẻ chưa có giá, hoặc không đủ BP', () => {
+  const low = setup(4);
+  assert.throws(() => upgradeWithProtection(low.state, low.target.uid, [low.material.uid], script(0), true, { pct: 50 }), /từ \+5/);
+  assert.throws(() => upgrade(low.state, low.target.uid, [low.material.uid], script(0), true, { protection: { pct: 50, cost: 1 } }), /từ \+5/);
   if (unpriced) { const u = setup(8, unpriced.id); assert.throws(() => upgradeWithProtection(u.state, u.target.uid, [u.material.uid], script(0), true, { pct: 50 }), /chưa có giá/); }
   const { target, material, state } = setup();
   const poor = { ...state, balance: protectionCost(target, 100)! - 1 };

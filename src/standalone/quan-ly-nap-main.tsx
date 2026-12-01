@@ -3,10 +3,9 @@ import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import TopupOrdersAdmin from '../admin/TopupOrdersAdmin';
 import StandaloneAuth from './StandaloneAuth';
+import { AdminPage } from './pages';
 import { adminTopupOrders } from '../wallet';
-import '../styles.css';
-import '../admin/pack-admin.css';
-import '../daily-gift.css';
+// Kiểu của bảng quản lý nạp nằm trong chính component (admin/topup-admin.css), trang chỉ cần khung chung.
 import './standalone.css';
 
 // Trang quản lý nạp riêng cho admin (quan-ly-nap.html): duyệt / từ chối đơn nạp, sửa mốc khuyến mãi (src/admin/TopupOrdersAdmin.tsx).
@@ -21,9 +20,6 @@ function AdminOnly({ children }: { children: ReactNode }) {
 
 createRoot(document.getElementById('root')!).render(<StrictMode>
   <StandaloneAuth title="Quản lý nạp · TFC VIP" note="Chỉ tài khoản admin vào được.">
-    {(session, logout) => <div className="sa-page sa-wide"><div className="sa-card pack-admin-lite">
-      <header className="sa-head"><div><h1>Quản lý nạp FC</h1><p>{session.user.email?.replace('@players.fco.invalid', '')}</p></div>{logout}</header>
-      <AdminOnly><TopupOrdersAdmin/></AdminOnly>
-    </div></div>}
+    {(session, logout) => <AdminPage email={session.user.email?.replace('@players.fco.invalid', '') ?? ''} logout={logout}><AdminOnly><TopupOrdersAdmin/></AdminOnly></AdminPage>}
   </StandaloneAuth>
 </StrictMode>);

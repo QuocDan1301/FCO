@@ -21,7 +21,7 @@ export function setProtection(state: Save, pct: number, fixed: boolean): Save {
   return { ...state, protection: { pct, fixed } };
 }
 
-// Mức đang áp dụng cho thẻ chính: 0 nếu thẻ dưới +8 hoặc chưa chọn.
+// Mức đang áp dụng cho thẻ chính: 0 nếu thẻ dưới +5 (PROTECT_MIN_LEVEL) hoặc chưa chọn.
 export const activeProtection = (state: Pick<Save, 'protection'>, card: Pick<Card, 'level'> | undefined) => card && protectionApplies(card) ? state.protection?.pct ?? 0 : 0;
 
 // Nâng cấp kèm bảo vệ: tính phí từ giá thị trường rồi gọi game.upgrade; chưa "cố định chi phí" thì mức tự về 0% sau lượt đập.

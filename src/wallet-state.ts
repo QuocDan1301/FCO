@@ -215,7 +215,7 @@ const MESSAGES: Record<string, string> = {
   FCO_MATERIAL_LOCKED: 'Có thẻ nguyên liệu đang bị khóa.',
   FCO_UNKNOWN_PLAYER: 'Không tìm thấy cầu thủ này trong dữ liệu máy chủ.',
   FCO_BAD_PROTECTION: 'Mức bảo vệ nâng cấp không hợp lệ.',
-  FCO_PROTECTION_LEVEL: 'Bảo vệ nâng cấp chỉ áp dụng cho thẻ từ +8.',
+  FCO_PROTECTION_LEVEL: 'Bảo vệ nâng cấp chỉ áp dụng cho thẻ từ +5.',
   FCO_NO_PRICE: 'Thẻ này chưa có giá.',
   FCO_NOT_ENOUGH_BP: 'Không đủ BP.',
   FCO_INVENTORY_FULL: 'Kho thẻ đã đầy (tối đa 500 thẻ). Hãy bán hoặc xoá bớt thẻ rồi thử lại, không mất gì.',

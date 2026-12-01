@@ -1,29 +1,23 @@
 import { StrictMode, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import TopUp from '../TopUp';
 import StandaloneAuth from './StandaloneAuth';
 import { fetchWallet } from '../wallet';
-import { money } from '../game';
-import { asset } from '../asset';
-import '../styles.css';
-import '../daily-gift.css';
+import { NapPage } from './pages';
 import './standalone.css';
-import '../topup-page.css';
+import './nap.css';
 
 // Trang nạp FC riêng (nap.html): đăng nhập → tạo đơn nạp / theo dõi đơn (src/TopUp.tsx, migration 202611200002_fco_topup_orders.sql).
-function Wallet() {
+function Wallet({ email, logout }: { email: string; logout: ReactNode }) {
   const [fc, setFc] = useState<number | null>(null);
   const load = () => { void fetchWallet(0).then(w => setFc(w.fc)).catch(() => {}); };
   useEffect(load, []);
-  return <><div className="sa-fc"><img src={asset('/assets/currency-fc.png')} alt=""/><span><small>FC hiện có</small><b>{fc === null ? '…' : money(fc)}</b></span></div>
-    <TopUp online onCredited={load}/></>;
+  return <NapPage email={email} logout={logout} fc={fc}><TopUp online onCredited={load}/></NapPage>;
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode>
   <StandaloneAuth title="Nạp FC · TFC VIP" note="Đăng nhập bằng tài khoản game để nạp FC.">
-    {(session, logout) => <div className="sa-page sa-nap"><div className="sa-card">
-      <header className="sa-head"><div><h1><img className="sa-logo" src={asset('/assets/tfc-vip-logo.webp')} alt=""/>Nạp FC</h1><p>{session.user.email?.replace('@players.fco.invalid', '')}</p></div>{logout}</header>
-      <Wallet/>
-    </div></div>}
+    {(session, logout) => <Wallet email={session.user.email?.replace('@players.fco.invalid', '') ?? ''} logout={logout}/>}
   </StandaloneAuth>
 </StrictMode>);
