@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { money, packs } from '../game';
-import { adminTopupDecide, adminTopupEventEnd, adminTopupEvents, adminTopupEventSave, adminTopupGiftTiers, adminTopupGiftTiersSave, adminTopupOrders, adminTopupTiersSave, fetchTopupConfig } from '../wallet';
+import { adminPackList, adminTopupDecide, adminTopupEventEnd, adminTopupEvents, adminTopupEventSave, adminTopupGiftTiers, adminTopupGiftTiersSave, adminTopupOrders, adminTopupTiersSave, fetchTopupConfig } from '../wallet';
 import { giftRewardText, TOPUP_STATUS } from '../topup-orders';
 import type { AdminTopupEvent, AdminTopupEvents, AdminTopupGifts, AdminTopupList, AdminTopupOrder, TopupConfig, TopupGiftReward, TopupGiftTier, TopupTier } from '../topup-orders';
 
@@ -14,9 +14,11 @@ const time = (ms: number | null) => ms ? new Date(ms).toLocaleString('vi-VN', { 
 export type TopupAdminApi = { list: (f: Filter, q: string) => Promise<AdminTopupList>; decide: (id: number, ok: boolean, note: string) => Promise<AdminTopupOrder>;
   config: () => Promise<TopupConfig>; saveTiers: (t: TopupTier[]) => Promise<TopupTier[]>;
   events: () => Promise<AdminTopupEvents>; saveEvent: (id: number | null, title: string, s: Date, e: Date) => Promise<AdminTopupEvents>; endEvent: (id: number) => Promise<AdminTopupEvents>;
-  gifts?: () => Promise<AdminTopupGifts>; saveGifts?: (t: TopupGiftTier[]) => Promise<AdminTopupGifts> };
+  gifts?: () => Promise<AdminTopupGifts>; saveGifts?: (t: TopupGiftTier[]) => Promise<AdminTopupGifts>;
+  // Gói máy chủ đang có (cập nhật sau mỗi lần đồng bộ dữ liệu): gói mới tạo không phải chờ build lại trang mới chọn được.
+  packs?: () => Promise<{ id: string; name: string }[]> };
 const LIVE: TopupAdminApi = { list: adminTopupOrders, decide: adminTopupDecide, config: fetchTopupConfig, saveTiers: adminTopupTiersSave,
-  events: adminTopupEvents, saveEvent: adminTopupEventSave, endEvent: adminTopupEventEnd, gifts: adminTopupGiftTiers, saveGifts: adminTopupGiftTiersSave };
+  events: adminTopupEvents, saveEvent: adminTopupEventSave, endEvent: adminTopupEventEnd, gifts: adminTopupGiftTiers, saveGifts: adminTopupGiftTiersSave, packs: adminPackList };
 
 // Sự kiện nạp tích luỹ (202611200005): ngoài thời gian sự kiện không có KM tích luỹ. Giờ nhập theo giờ máy admin (giờ Việt Nam).
 const localInput = (ms: number) => { const d = new Date(ms); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
@@ -92,13 +94,16 @@ function TierEditor({ api }: { api: TopupAdminApi }) {
 type GiftKind = 'pack' | 'bp' | 'stp';
 type GiftDraft = { kind: GiftKind; pack: string; amount: string };
 const toDraft = (r: TopupGiftReward): GiftDraft => 'pack' in r ? { kind: 'pack', pack: r.pack, amount: String(r.count) } : 'bp' in r ? { kind: 'bp', pack: '', amount: String(r.bp) } : { kind: 'stp', pack: '', amount: String(r.stp) };
-const packLabel = (id: string) => packs.find(p => p.id === id)?.name ?? id;
 function GiftTierEditor({ api }: { api: TopupAdminApi }) {
   const [rows, setRows] = useState<{ vnd: string; rewards: GiftDraft[]; claims: number }[] | null>(null);
   const [eventTitle, setEventTitle] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const apply = (d: AdminTopupGifts) => { setEventTitle(d.event?.title ?? ''); setRows(d.tiers.map(t => ({ vnd: String(t.vnd), rewards: t.rewards.map(toDraft), claims: t.claims }))); };
-  useEffect(() => { void api.gifts?.().then(apply).catch(e => setMsg({ ok: false, text: (e as Error).message })); }, []);
+  // Danh sách gói = gói máy chủ đang có (mới nhất, sau đồng bộ dữ liệu) gộp với gói trong bản build này; máy chủ chưa trả được thì dùng bản build.
+  const [serverPacks, setServerPacks] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => { void api.gifts?.().then(apply).catch(e => setMsg({ ok: false, text: (e as Error).message })); void api.packs?.().then(setServerPacks).catch(() => {}); }, []);
+  const packList = [...serverPacks, ...packs.filter(p => !serverPacks.some(s => s.id === p.id)).map(p => ({ id: p.id, name: p.name }))];
+  const packLabel = (id: string) => packList.find(p => p.id === id)?.name ?? id;
   if (!api.gifts || !api.saveGifts) return null;
   if (!rows) return msg ? <p className="pa-message is-error">{msg.text}</p> : null;
   const num = (s: string) => Number(s.replace(/[.\s]/g, ''));
@@ -108,13 +113,13 @@ function GiftTierEditor({ api }: { api: TopupAdminApi }) {
   const save = () => { setMsg(null);
     const tiers = rows.filter(r => r.vnd.trim()).map(r => ({ vnd: num(r.vnd), rewards: r.rewards.filter(g => g.kind === 'pack' ? g.pack.trim() : num(g.amount) > 0).map(toReward) }));
     if (tiers.some(t => !t.rewards.length)) return setMsg({ ok: false, text: 'Mỗi mốc cần ít nhất một phần quà.' });
-    const unknown = tiers.flatMap(t => t.rewards).filter((r): r is { pack: string; count: number } => 'pack' in r && !packs.some(p => p.id === r.pack));
+    const unknown = tiers.flatMap(t => t.rewards).filter((r): r is { pack: string; count: number } => 'pack' in r && !packList.some(p => p.id === r.pack));
     if (unknown.length) return setMsg({ ok: false, text: `Không có gói: ${unknown.map(r => r.pack).join(', ')}.` });
     void api.saveGifts!(tiers).then(d => { apply(d); setMsg({ ok: true, text: `Đã lưu ${d.tiers.length} mốc quà. Người chơi thấy ở trang nạp khi đang có sự kiện.` }); }).catch(e => setMsg({ ok: false, text: (e as Error).message })); };
   return <section className="tpa-tiers tpa-gifts" aria-label="Mốc quà tích luỹ">
     <h3>Mốc quà tích luỹ (gói / BP / STP)</h3>
     <p className="pa-gift-note">Chạy song song mốc FC khuyến mãi ở trên, cùng sự kiện nạp tích luỹ và cùng tổng tiền nạp trong sự kiện. Qua mốc nào máy chủ TỰ TRAO quà mốc đó ngay lúc duyệt đơn / nạp bill, mỗi mốc một lần mỗi sự kiện: gói + BP vào kho khi người chơi vào game, STP cộng thẳng. Ngoài sự kiện không có quà.{eventTitle && <> Số người đã nhận tính theo sự kiện gần nhất: <b>{eventTitle}</b>.</>}</p>
-    <datalist id="tpa-gift-packs">{packs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</datalist>
+    <datalist id="tpa-gift-packs">{packList.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</datalist>
     <div className="tpa-gift-rows">
       {rows.map((r, i) => <div key={i} className="tpa-gift-row">
         <div className="tpa-tier-row">

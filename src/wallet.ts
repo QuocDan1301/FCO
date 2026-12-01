@@ -108,6 +108,8 @@ export const fetchTopupGiftsMe = () => call<TopupGiftState>('fco_topup_gifts_me'
 export const claimTopupGift = (vnd: number) => call<{ vnd: number; rewards: TopupGiftTier['rewards']; wallet: Wallet }>('fco_topup_gift_claim', { p_vnd: vnd });
 export const adminTopupGiftTiers = () => call<AdminTopupGifts>('fco_admin_topup_gift_tiers');
 export const adminTopupGiftTiersSave = (tiers: TopupGiftTier[]) => call<AdminTopupGifts>('fco_admin_topup_gift_tiers_save', { p_tiers: tiers });
+// Mọi gói máy chủ đang có (fco_cat_packs, cập nhật khi đồng bộ dữ liệu) — bảng admin gộp với danh sách trong bản build (202612010002_fco_admin_pack_list.sql).
+export const adminPackList = () => call<{ id: string; name: string; shop: boolean }[]>('fco_admin_pack_list');
 // Code sai: máy chủ trả {error} thay vì báo lỗi để còn ghi lại lần thử (chống dò code, migration 202611140010).
 export const redeemGiftHash = async (hash: string) => {
   const result = await call<{ rewards: EventReward[]; wallet: Wallet; save?: ServerRecord | null } | { error: string }>('fco_redeem_gift', { p_hash: hash });
