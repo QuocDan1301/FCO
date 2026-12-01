@@ -54,15 +54,15 @@ ok(bot.w > .38 && bot.w < .6, `Gặp đội máy (hơn 3 OVR): cách tính cũ, 
 const far = await rate(40, 0, false);
 ok(Math.abs(far.w - .8) < .02 && far.mx <= 10, `Chênh rất xa (40 OVR): vẫn 80 % (thắng ${pc(far.w)} · hoà ${pc(far.d)} · thua ${pc(far.l)}), tỉ số cao nhất ${far.mx} bàn`);
 
-// 2) Điểm: thua trừ một nửa; thắng / hoà như cũ.
+// 2) Điểm: thua trừ một nửa rồi trừ thêm 5 (202612010004_fco_ranked_loss_extra5.sql); thắng / hoà như cũ.
 const U = '99999999-0000-0000-0000-000000000001';
 await db.query(`insert into auth.users(id, email) values ($1, 'glxh80@gmail.com')`, [U]);
 const settle = async (mine, opp, gf, ga) => {
   await db.query(`insert into public.fco_ranked(user_id, points) values ($1, $2) on conflict (user_id) do update set points = $2`, [U, mine]);
   return (await db.query(`select public.fco_ranked_settle($1, $2, $3, 'Thử', $4, null, null, null) r`, [U, gf, ga, opp])).rows[0].r.delta;
 };
-const cases = [['thua, cùng điểm', 1000, 1000, 0, 1, -8], ['thua đội hơn 200 điểm', 1000, 1200, 0, 2, -4], ['thua đội kém 200 điểm', 1200, 1000, 1, 3, -12], ['thua đội kém 800 điểm', 1800, 1000, 0, 1, -16],
-  ['thua đội hơn 800 điểm (ít nhất −3)', 1000, 1800, 0, 1, -3], ['thắng, cùng điểm', 1000, 1000, 2, 1, 16], ['thắng đội kém 800 điểm (ít nhất +5)', 1800, 1000, 1, 0, 5], ['hoà, cùng điểm', 1000, 1000, 1, 1, 0], ['hoà đội hơn 200 điểm', 1000, 1200, 2, 2, 4]];
+const cases = [['thua, cùng điểm', 1000, 1000, 0, 1, -13], ['thua đội hơn 200 điểm', 1000, 1200, 0, 2, -9], ['thua đội kém 200 điểm', 1200, 1000, 1, 3, -17], ['thua đội kém 800 điểm', 1800, 1000, 0, 1, -21],
+  ['thua đội hơn 800 điểm (nhẹ nhất −8)', 1000, 1800, 0, 1, -8], ['thắng, cùng điểm', 1000, 1000, 2, 1, 16], ['thắng đội kém 800 điểm (ít nhất +5)', 1800, 1000, 1, 0, 5], ['hoà, cùng điểm', 1000, 1000, 1, 1, 0], ['hoà đội hơn 200 điểm', 1000, 1200, 2, 2, 4]];
 for (const [name, mine, opp, gf, ga, want] of cases) { const got = await settle(mine, opp, gf, ga); ok(got === want, `${name}: ${got > 0 ? '+' : ''}${got} (mong ${want > 0 ? '+' : ''}${want})`); }
 console.log(fails ? `CÓ ${fails} LỖI` : 'ALL PASS');
 process.exit(fails ? 1 : 0);

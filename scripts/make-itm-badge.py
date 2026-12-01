@@ -7,9 +7,13 @@
       public/assets/update/khungIP.mp4, 1382×1080, 60 hình/giây, 554 khung ≈ 9,2 s: nền trắng vô cực vàng → nền đỏ, dải lụa bay → về nền trắng.
       Hai bên có dải đen (hình chỉ ở cột 69–1312, bị ép ngang ~10%) nên cắt bỏ rồi kéo về đúng tỉ lệ khung mùa.
 
-Thu về 76×60 (cỡ ảnh khung mùa ×2), 15 hình/giây, 6 khung cuối hoà về khung đầu để lặp liền mạch.
+  el (ETERNAL LEGENDS) — người dùng 2026-12-01: "thay khung mùa EL bằng khungEL.mp4".
+      public/assets/update/khungEL.mp4, 1382×1080, 120 hình/giây, 1044 khung ≈ 8,7 s: nền trắng huy hiệu vàng → nền tối → về nền trắng.
+      Dải đen hai bên như khungIP (hình ở cột 69–1312) nên cắt bỏ; thu về 70×60 như ảnh khung mùa EL cũ.
+
+Thu về 76×60 (cỡ ảnh khung mùa ×2; EL 70×60), 15 hình/giây, 6 khung cuối hoà về khung đầu để lặp liền mạch.
 Ra scripts/data/<tier>-badge-anim.webp (WebP động, lặp vô hạn); scripts/season-badges.py chép thành public/assets/seasons/<tier>-vN.webp.
-Chạy: python -I scripts/make-itm-badge.py [eternal|prime ...]   (không ghi mùa = dựng tất cả)
+Chạy: python -I scripts/make-itm-badge.py [eternal|prime|el ...]   (không ghi mùa = dựng tất cả)
 """
 import os
 import sys
@@ -22,17 +26,19 @@ SIZE, XFADE = (76, 60), 6
 SOURCES = {
     'eternal': ('khungITM.mp4', None, 8),
     'prime': ('khungIP.mp4', (69, 0, 1313, 1080), 4),
+    'el': ('khungEL.mp4', (69, 0, 1313, 1080), 8, (70, 60)),
 }
 
 for tier in sys.argv[1:] or SOURCES:
-    name, box, step = SOURCES[tier]
+    name, box, step, *rest = SOURCES[tier]
+    size = rest[0] if rest else SIZE
     cap = cv2.VideoCapture(os.path.join(ROOT, 'public', 'assets', 'update', name)); fps = cap.get(cv2.CAP_PROP_FPS); frames = []; i = 0
     while True:
         ok, f = cap.read()
         if not ok: break
         if i % step == 0:
             im = Image.fromarray(cv2.cvtColor(f, cv2.COLOR_BGR2RGB))
-            frames.append((im.crop(box) if box else im).resize(SIZE, Image.Resampling.LANCZOS))
+            frames.append((im.crop(box) if box else im).resize(size, Image.Resampling.LANCZOS))
         i += 1
     for j in range(XFADE):
         k = len(frames) - XFADE + j

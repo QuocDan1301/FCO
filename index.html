@@ -12,6 +12,19 @@
       (function () {
         // Điện thoại và máy bảng dùng đúng khung PC (cửa sổ 1536×826) để giao diện giống hệt máy tính.
         var W = 1536, H = 826;
+        // Chế độ khung (nút "Toàn màn hình & xoay ngang", script cuối trang): khi toàn màn hình, Chrome Android ép trang về đúng cỡ màn và tỉ lệ 1,
+        // bỏ qua thẻ viewport — khung PC thu nhỏ bên dưới mất tác dụng, giao diện vỡ (người dùng 2026-12-01). Lúc đó game chạy trong một iframe
+        // cỡ khung PC do trang ngoài thu nhỏ bằng transform. Trang TRONG khung: cỡ trang đã đúng, chỉ nhận tỉ lệ từ trang ngoài rồi thôi.
+        try {
+          var host = window.self !== window.top && window.frameElement;
+          if (host && host.id === "fs-frame") {
+            var fs = parseFloat(host.getAttribute("data-scale")) || 1;
+            window.__FCO_FIT_SCALE = fs;
+            document.documentElement.style.setProperty("--fit-inv", (1 / fs).toFixed(4));
+            document.documentElement.setAttribute("data-fs-frame", "inner");
+            return;
+          }
+        } catch (e) {}
         // Máy có màn cảm ứng: điện thoại / máy bảng (kể cả máy Samsung có bút S Pen, Samsung Internet, DeX báo "có rê chuột").
         // Máy tính có màn cảm ứng cũng khớp nhưng trình duyệt máy tính bỏ qua thẻ viewport nên không đổi gì.
         // Kiểm lại mỗi lần đo (không chỉ lúc tải trang): bật chế độ thiết bị của DevTools / nối màn cảm ứng SAU khi trang đã mở thì vẫn
@@ -20,6 +33,13 @@
         var meta = document.querySelector('meta[name="viewport"]'), last = "", original = meta && meta.getAttribute ? meta.getAttribute("content") : "width=device-width, initial-scale=1.0, viewport-fit=cover";
         if (!meta) return;
         function fit(recheck) {
+          // Trang NGOÀI đang chứa khung toàn màn hình: giữ cỡ thật của máy, tỉ lệ 1 (khung tự thu nhỏ bằng transform).
+          if (window.__FCO_FRAME_HOST) {
+            var plain = "width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover";
+            if (last !== plain) { last = plain; meta.setAttribute("content", plain); }
+            window.__FCO_FIT_SCALE = 1; document.documentElement.style.setProperty("--fit-inv", "1");
+            return;
+          }
           if (!isTouch()) {
             if (last) { last = ""; meta.setAttribute("content", original); window.__FCO_FIT_SCALE = 1; document.documentElement.style.setProperty("--fit-inv", "1"); }
             return;
@@ -189,6 +209,11 @@
         }
       }
 
+      /* Chế độ khung toàn màn hình (xem script nút "Toàn màn hình & xoay ngang"): trang ngoài chỉ còn nền + iframe chứa game. */
+      html[data-fs-frame="host"], html[data-fs-frame="host"] body { overflow: hidden; background: #000; }
+      html[data-fs-frame="host"] #root, html[data-fs-frame="host"] #startup { display: none !important; }
+      #fs-frame { position: fixed; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #080b10; z-index: 2147483000; }
+
       /* Điện thoại cầm dọc: game chỉ chơi ngang, che toàn bộ trang và nhắc xoay máy (máy tính bảng, máy tính không bị chặn). */
       #rotate-gate {
         display: none;
@@ -295,9 +320,56 @@
     </div>
     <script>
       // Android Chrome: vào toàn màn hình rồi khoá hướng ngang bằng một chạm. iPhone không hỗ trợ khoá hướng nên ẩn nút.
+      // Toàn màn hình làm Chrome bỏ qua thẻ viewport (trang về cỡ thật của máy, tỉ lệ 1) nên game được chạy lại trong iframe #fs-frame cỡ khung PC
+      // (rộng ≥ 1536, cao 826 như script screen-fit) và thu nhỏ bằng transform cho vừa vùng hiển thị (trừ tai thỏ / lỗ camera). Trang ngoài gỡ
+      // game của chính nó (main.tsx: __FCO_FRAME_HOST, __FCO_UNMOUNT). Thoát toàn màn hình thì tải lại trang về chế độ thường.
+      // Thử không cần toàn màn hình: thêm ?fsframe=1 vào địa chỉ.
       (function () {
         var gate = document.getElementById("rotate-gate"),
-          button = document.getElementById("rotate-lock");
+          button = document.getElementById("rotate-lock"),
+          W = 1536, H = 826, frame = null;
+        function insets() {
+          var d = document.createElement("div");
+          d.style.cssText = "position:fixed;left:env(safe-area-inset-left,0px);top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);visibility:hidden;pointer-events:none";
+          document.body.appendChild(d);
+          var r = d.getBoundingClientRect(), out = { l: Math.max(0, r.left), t: Math.max(0, r.top), r: Math.max(0, window.innerWidth - r.right), b: Math.max(0, window.innerHeight - r.bottom) };
+          d.remove();
+          return out;
+        }
+        function layout() {
+          if (!frame) return;
+          var pad = insets(), aw = Math.max(1, window.innerWidth - pad.l - pad.r), ah = Math.max(1, window.innerHeight - pad.t - pad.b);
+          // Còn dọc (đang chờ xoay): giữ khung theo cỡ ngang dự kiến để game không dựng lại lúc xoay xong.
+          if (aw < ah) { var swap = aw; aw = ah; ah = swap; }
+          var width = Math.max(W, Math.ceil((H * aw / ah) / 10) * 10), scale = aw / width, height = Math.round(ah / scale);
+          frame.style.left = pad.l + "px"; frame.style.top = pad.t + "px"; frame.style.width = width + "px"; frame.style.height = height + "px";
+          frame.style.transform = "scale(" + scale + ")";
+          frame.setAttribute("data-scale", scale.toFixed(4));
+          try {
+            var w = frame.contentWindow, root = w && w.document && w.document.documentElement;
+            if (root && root.getAttribute("data-fs-frame") === "inner") { w.__FCO_FIT_SCALE = scale; root.style.setProperty("--fit-inv", (1 / scale).toFixed(4)); }
+          } catch (e) {}
+        }
+        function enterFrame() {
+          if (frame) return;
+          window.__FCO_FRAME_HOST = true;
+          if (window.__FCO_UNMOUNT) window.__FCO_UNMOUNT();
+          document.documentElement.setAttribute("data-fs-frame", "host");
+          window.dispatchEvent(new Event("resize"));
+          frame = document.createElement("iframe");
+          frame.id = "fs-frame"; frame.title = "TFC VIP";
+          frame.setAttribute("allow", "fullscreen; autoplay; clipboard-write; screen-wake-lock");
+          document.body.appendChild(frame);
+          layout();
+          frame.src = location.pathname;
+          window.addEventListener("resize", layout);
+          window.addEventListener("orientationchange", function () { setTimeout(layout, 250); });
+          if (window.visualViewport) window.visualViewport.addEventListener("resize", layout);
+          setTimeout(layout, 300); setTimeout(layout, 1200);
+        }
+        // Thoát toàn màn hình (vuốt / nút Back): bỏ chế độ khung, tải lại về chế độ thường.
+        document.addEventListener("fullscreenchange", function () { if (!document.fullscreenElement && window.__FCO_FRAME_HOST && !/[?&]fsframe=1/.test(location.search)) location.reload(); });
+        if (window.self === window.top && /[?&]fsframe=1/.test(location.search)) enterFrame();
         if (
           !gate ||
           !button ||
@@ -312,8 +384,10 @@
             .then(function () {
               return screen.orientation.lock("landscape");
             })
+            .then(enterFrame)
             .catch(function () {
               gate.classList.remove("can-lock");
+              if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(function () {});
             });
         });
       })();

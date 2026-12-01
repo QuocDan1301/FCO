@@ -128,6 +128,104 @@ async function compose(cardFace: string, s: CardSwap): Promise<string> {
   return blob ? URL.createObjectURL(blob) : cv.toDataURL();
 }
 
+// Lớp riêng của thẻ ICON TM động (itm-over/<id>.webp: người, vị trí, lương, cờ… trên nền trong suốt, xếp trên khung động dùng chung) khi
+// đã đổi miniface (người dùng 2026-12-01: Pelé, Cruyff, Zidane, Iniesta, Rivaldo… đổi miniface thì thẻ ITM thành ảnh tĩnh): trong vùng người
+// của khung trống mùa (alpha blank, như blankPixels) xoá người cũ cho lộ nền khung động bên dưới, rồi đặt miniface mới cùng chỗ, cùng độ mờ viền.
+export function overPixels(over: Img, blank: Img, next: Img, box: { x: number; y: number; t: number }, soft: boolean): Uint8ClampedArray {
+  const { width: W, height: H } = over, c = over.data, b = blank.data, nx = next.data, out = new Uint8ClampedArray(c);
+  const edge = (d: number, f: number) => Math.min(1, Math.max(0, d / f));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = (y * W + x) * 4, z = b[i + 3] / 255;
+    if (z <= 0) continue;
+    const oa = c[i + 3] / 255 * (1 - z);
+    let ra = oa, r = [c[i] * oa, c[i + 1] * oa, c[i + 2] * oa];
+    const u = (x - box.x) / box.t, v = (y - box.y) / box.t;
+    if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+      const fade = soft ? Math.min(edge(u, .1), edge(1 - u, .1), edge(v, .06), edge(1 - v, .12)) : edge(1 - v, .12);
+      const a = nx[i + 3] / 255 * fade * z;
+      if (a > 0) { r = r.map((val, k) => nx[i + k] * a + val * (1 - a)); ra = a + oa * (1 - a); }
+    }
+    out[i + 3] = Math.round(ra * 255);
+    for (let k = 0; k < 3; k++) out[i + k] = ra > 0 ? Math.round(r[k] / ra) : 0;
+  }
+  return out;
+}
+
+// Mùa không có khung trống nhưng có chân dung cũ đúng mùa (IP / prime, người dùng 2026-12-01: "đổi miniface thì mất ảnh động ở mùa IP"):
+// người trên lớp riêng chính là alpha chân dung cũ đặt ở ô tf (scripts/make-ip-card-anim.py) → xoá vùng đó (nới + làm mềm như swapPixels, trừ
+// vùng thông tin của mùa) cho lộ khung động bên dưới, rồi đặt miniface mới cùng ô, chỉ trong viền thẻ (alpha ảnh thẻ tĩnh).
+export function overPixelsOld(over: Img, card: Img, old: Img, next: Img, box: { x: number; y: number; t: number }, soft: boolean, zone?: Zone): Uint8ClampedArray {
+  const { width: W, height: H } = over, n = W * H, c = over.data, o = old.data, nx = next.data, ca = card.data, out = new Uint8ClampedArray(c);
+  const hard = new Float32Array(n);
+  for (let i = 0; i < n; i++) hard[i] = o[i * 4 + 3] > 20 ? 1 : 0;
+  const HI = integral(hard, W, H), grow = Math.max(1, Math.round(H / 160));
+  const zm = zone ? zoneMasks(card, zone) : null;
+  const edge = (d: number, f: number) => Math.min(1, Math.max(0, d / f));
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x, p = i * 4;
+    let m = Math.min(1, boxSum(HI, W, H, x, y, grow) / ((2 * grow + 1) ** 2) * 3);
+    if (zm) m *= zm.base[i];
+    const oa = c[p + 3] / 255 * (1 - m);
+    let ra = oa, r0 = c[p] * oa, g0 = c[p + 1] * oa, b0 = c[p + 2] * oa;
+    const u = (x - box.x) / box.t, v = (y - box.y) / box.t;
+    if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+      const fade = soft ? Math.min(edge(u, .1), edge(1 - u, .1), edge(v, .06), edge(1 - v, .14)) : edge(1 - v, .16);
+      const a = nx[p + 3] / 255 * fade * ca[p + 3] / 255 * (zm ? zm.inner[i] : 1);
+      if (a > 0) { r0 = nx[p] * a + r0 * (1 - a); g0 = nx[p + 1] * a + g0 * (1 - a); b0 = nx[p + 2] * a + b0 * (1 - a); ra = a + oa * (1 - a); }
+    }
+    if (m <= 0 && ra === c[p + 3] / 255) continue;
+    out[p + 3] = Math.round(ra * 255);
+    out[p] = ra > 0 ? Math.round(r0 / ra) : 0; out[p + 1] = ra > 0 ? Math.round(g0 / ra) : 0; out[p + 2] = ra > 0 ? Math.round(b0 / ra) : 0;
+  }
+  return out;
+}
+
+async function composeOver(overSrc: string, s: CardSwap, cardFace: string): Promise<string> {
+  if (!s.blank && s.old) {
+    const [over, card, old, next] = await Promise.all([loadImage(overSrc), loadImage(cardFace), loadImage(s.old), loadImage(s.next)]);
+    const W = over.naturalWidth, H = over.naturalHeight, [k, fx, fy] = s.tf;
+    const box = { t: Math.round(k * H), x: Math.round(fx * W), y: Math.round(fy * H) };
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const g = cv.getContext('2d', { willReadFrequently: true })!;
+    const grab = (im: HTMLImageElement, full: boolean): Img => { g.clearRect(0, 0, W, H); if (full) g.drawImage(im, 0, 0, W, H); else g.drawImage(im, box.x, box.y, box.t, box.t); return g.getImageData(0, 0, W, H); };
+    const ov = grab(over, true), cd = grab(card, true), od = grab(old, false), nd = grab(next, false);
+    g.putImageData(new ImageData(overPixelsOld(ov, cd, od, nd, box, s.soft, s.zone), W, H), 0, 0);
+    const blob = await new Promise<Blob | null>(ok => cv.toBlob(ok, 'image/webp', .9));
+    return blob ? URL.createObjectURL(blob) : cv.toDataURL();
+  }
+  const [over, blank, next] = await Promise.all([loadImage(overSrc), loadImage(s.blank!), loadImage(s.next)]);
+  const W = over.naturalWidth, H = over.naturalHeight, t = Math.round(s.box![0] * H);
+  const box = { t, x: Math.round(s.box![1] * W - t / 2), y: Math.round(s.box![2] * H - t) };
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const g = cv.getContext('2d', { willReadFrequently: true })!;
+  const grab = (im: HTMLImageElement, full: boolean): Img => { g.clearRect(0, 0, W, H); if (full) g.drawImage(im, 0, 0, W, H); else g.drawImage(im, box.x, box.y, box.t, box.t); return g.getImageData(0, 0, W, H); };
+  const o = grab(over, true), bl = grab(blank, true), n = grab(next, false);
+  g.putImageData(new ImageData(overPixels(o, bl, n, box, s.soft), W, H), 0, 0);
+  const blob = await new Promise<Blob | null>(ok => cv.toBlob(ok, 'image/webp', .9));
+  return blob ? URL.createObjectURL(blob) : cv.toDataURL();
+}
+const overCache = new Map<string, Promise<string>>();
+
+// Lớp riêng thẻ ICON TM động để hiện: chưa đổi miniface → ảnh có sẵn; đã đổi → lớp ghép miniface mới (ghép xong mới trả, trước đó undefined
+// = giữ thẻ tĩnh). Mùa không có khung trống thì không ghép được → undefined (thẻ tĩnh như trước).
+export function useItmOver(p: Pick<Player, 'id' | 'name' | 'nation' | 'tier' | 'cardFace'>, overSrc: string, on: boolean): string | undefined {
+  const swap = on ? cardSwapOf(p) : null, key = swap ? `${swap.key}|over` : '';
+  // Ghép được khi mùa có khung trống (ITM) hoặc có chân dung cũ đúng mùa (IP); mặt nạ người tách riêng (mùa khác) thì giữ thẻ tĩnh.
+  const can = !!swap && ((!!swap.blank && !!swap.box) || (!!swap.old && !swap.mask));
+  const [done, setDone] = useState<{ key: string; src: string } | null>(null);
+  useEffect(() => {
+    if (!swap || !can) return;
+    let live = true;
+    let job = overCache.get(key);
+    if (!job) { job = composeOver(overSrc, swap, p.cardFace!); overCache.set(key, job); job.catch(() => overCache.delete(key)); }
+    job.then(src => { if (live) setDone({ key, src }); }, () => {});
+    return () => { live = false; };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!on) return undefined;
+  if (!swap) return overSrc;
+  return can && done?.key === key ? done.src : undefined;
+}
+
 // Ảnh thẻ để hiện: thẻ gốc, hoặc thẻ đã thay miniface (ghép xong mới đổi, lỗi thì giữ thẻ gốc).
 export function useCardFace(p: Pick<Player, 'id' | 'name' | 'nation' | 'tier' | 'cardFace'>): string | undefined {
   const swap = cardSwapOf(p), key = swap?.key ?? '';

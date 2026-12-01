@@ -100,17 +100,7 @@ css = ['/* EL (ETERNAL LEGENDS): tạo bởi scripts/import-el.py. Thẻ gốc (
        # Nhãn mùa vẽ trước tên (ảnh nhãn cắt từ thẻ gốc), cả cụm căn giữa như thẻ gốc; tên dài thì chạy chữ như các mùa khác.
        '.season-el .face-art-name{text-align:center}',
        '.season-el .face-art-name.is-long{text-align:left}',
-       f'.season-el .face-art-name>b::before{{content:"";display:inline-block;width:{LABEL_W / (CANVAS_W * .066):.3f}em;height:{(LABEL_Y1 - LABEL_Y0) / (CANVAS_W * .066):.3f}em;margin-right:.3em;vertical-align:{-(LABEL_Y1 - NAME_BASELINE) / (CANVAS_W * .066):.3f}em;background:url(/assets/el-label.webp) center/100% 100% no-repeat}}',
-       # Hạt vàng rơi chéo (trên phải → dưới trái) trong vùng nền tối sau OVR; mặt nạ riêng từng thẻ (App.tsx gắn --el-dust-mask).
-       '.el-dust{position:absolute;inset:0;pointer-events:none;z-index:1;-webkit-mask:var(--el-dust-mask) center/100% 100% no-repeat;mask:var(--el-dust-mask) center/100% 100% no-repeat}',
-       '.el-dust::before,.el-dust::after{content:"";position:absolute;inset:0;background-repeat:repeat}',
-       '.el-dust::before{background-image:radial-gradient(2.08cqw 2.08cqw at 18% 22%,#fffbe6,#ffd25acc 40%,transparent 72%),radial-gradient(1.44cqw 1.44cqw at 63% 8%,#fff3c4,#f0bd42cc 40%,transparent 72%),radial-gradient(2.4cqw 2.4cqw at 82% 57%,#fffbe6,#ffcf4ddd 40%,transparent 72%),radial-gradient(1.28cqw 1.28cqw at 37% 74%,#ffefb0,#e5b23fcc 40%,transparent 72%),radial-gradient(1.76cqw 1.76cqw at 8% 88%,#fff6d2,#f4c652cc 40%,transparent 72%),radial-gradient(1.12cqw 1.12cqw at 52% 40%,#fff1be,#e8b645bb 40%,transparent 72%);background-size:22cqw 29cqw;filter:drop-shadow(0 0 .9cqw #ffc94d);animation:el-dust-fall 3s linear infinite,el-dust-glint 1.4s ease-in-out infinite alternate}',
-       '.el-dust::after{background-image:radial-gradient(1.12cqw 1.12cqw at 30% 40%,#fff1bd,#e3b04499 40%,transparent 72%),radial-gradient(1.6cqw 1.6cqw at 75% 15%,#fff8db,#f0c25ab3 40%,transparent 72%),radial-gradient(0.96cqw 0.96cqw at 55% 85%,#ffe9a8,#d6a2379e 40%,transparent 72%),radial-gradient(1.28cqw 1.28cqw at 10% 60%,#fff4cc,#ecbd4ca8 40%,transparent 72%);background-size:32cqw 39cqw;opacity:.8;animation:el-dust-fall-far 5s linear infinite}',
-       '@keyframes el-dust-fall{from{background-position:0 0}to{background-position:-22cqw 29cqw}}',
-       '@keyframes el-dust-fall-far{from{background-position:0 0}to{background-position:-32cqw 39cqw}}',
-       '@keyframes el-dust-glint{from{opacity:.7}to{opacity:1}}',
-       '.reduced-motion .el-dust,.opening-reduced .el-dust,.still .el-dust{display:none}',
-       '@media (prefers-reduced-motion:reduce){.el-dust{display:none}}',
+       f'.season-el .face-art-name>b::before{{content:"";display:inline-block;width:{LABEL_W / (CANVAS_W * .066):.3f}em;height:{(LABEL_Y1 - LABEL_Y0) / (CANVAS_W * .066):.3f}em;margin-right:.3em;vertical-align:{-(LABEL_Y1 - NAME_BASELINE) / (CANVAS_W * .066):.3f}em;background:url(/assets/seasons/el-v3.webp) center/100% 100% no-repeat}}',
        '[data-tone=el]{--shop-tone:#d9bf7c;--shop-tone2:#2a2118}',
        '.season-tag-el{color:#e8cf8a}',
        '.reveal-el .reveal-panel{--led:#e8cf8a;--led2:#16110a;border-color:#f3ead466}',
@@ -205,8 +195,7 @@ for i, row in enumerate(ROWS, 1):
     report.append((i, row['name'], tag, round(best, 3)))
     path = f'/assets/el-{pid}-card.webp'
     cards.append((card, erase, ASSETS / Path(path).name))
-    if dark:
-        css.append(f'.face-{pid} .face-art-name>b::before{{background-image:url(/assets/el-label-dark.webp)}}')
+    # Nhãn mùa trước tên là huy hiệu EL động (seasons/el-v3.webp, khungEL.mp4, 2026-12-01) cho mọi thẻ — bỏ bản nhãn tối riêng.
     player = dict(id=pid, name=row['name'], ovr=int(row['ovr']), pos=row['pos'], nation=NATIONS[row['flag']], flag=row['flag'],
                   club=row['club'], tier='el', wage=int(row['wage']), cardFace=path)
     club = row['club']
@@ -233,7 +222,6 @@ for card, erase, out in cards:
     Image.fromarray(card).save(out, lossless=True)
 # Mặt nạ hạt vàng (el-<id>-fx.webp): vùng nền khán đài tối phía trên bên trái (sau OVR, cạnh cầu thủ). Nền giống nhau ở mọi thẻ nên
 # so từng thẻ với trung vị các thẻ: điểm gần trung vị là nền; giữ mảng nền lớn nhất (bỏ đốm trên người cầu thủ), trừ ô lục giác cấp
-# và chỗ cánh trang trí sáng. CSS (el-cards.css .el-dust) cho hạt vàng rơi chéo trong mặt nạ.
 finals = np.array([c for c, _, _ in cards]).astype(float)
 backdrop = np.median(finals[..., :3], 0)
 zone = np.zeros((CANVAS_H, CANVAS_W), np.uint8)

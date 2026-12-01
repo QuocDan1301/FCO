@@ -30,9 +30,9 @@ PACK_CROPS = {'tsubasa': ('tsubasa-back', (206, 2063, 406, 2213)), 'ch': ('ch-ba
 # Huy hiệu người dùng gửi thành file riêng (đã cắt sát, scripts/import-naruto.py).
 FILE_BADGES = {'naruto': os.path.join(ROOT, 'scripts', 'data', 'naruto-badge.png'), 'el': os.path.join(ROOT, 'scripts', 'data', 'el-badge.png'), 'tkl': os.path.join(ROOT, 'scripts', 'data', 'tkl-badge.png'), 'dr': os.path.join(ROOT, 'scripts', 'data', 'dr-badge-large.png'), 'ts25': os.path.join(ROOT, 'scripts', 'data', 'ts25-badge.png')}
 # Đổi ảnh huy hiệu đã phát hành thì tăng số bản ở đây để tên file đổi (người chơi không dính cache ảnh cũ).
-VERSIONS = {'el': 2, 'eternal': 2, 'prime': 2}
-# Khung mùa ảnh động (WebP động dựng sẵn, chép nguyên file): ICON TM và INFINITE PRIME từ scripts/make-itm-badge.py (người dùng 2026-11-30).
-ANIMATED = {tier: os.path.join(ROOT, 'scripts', 'data', f'{tier}-badge-anim.webp') for tier in ('eternal', 'prime')}
+VERSIONS = {'el': 3, 'eternal': 2, 'prime': 2}
+# Khung mùa ảnh động (WebP động dựng sẵn, chép nguyên file): ICON TM và INFINITE PRIME từ scripts/make-itm-badge.py (người dùng 2026-11-30), EL (2026-12-01).
+ANIMATED = {tier: os.path.join(ROOT, 'scripts', 'data', f'{tier}-badge-anim.webp') for tier in ('eternal', 'prime', 'el')}
 # Huy hiệu có góc bo trong suốt: giữ kênh alpha (DR, người dùng gửi 2026-11-30).
 KEEP_ALPHA = {'dr'}
 

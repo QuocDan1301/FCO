@@ -220,6 +220,9 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
   const pickSuggestion = (name: string) => { setQuery(name); setPage(0); setSugOpen(false); setSugIndex(-1); if (mode !== 'buy' && mode !== 'sell') switchMode('buy'); };
   const openSearch = () => { setSugOpen(false); setFiltersExpanded(false); if (mode !== 'buy' && mode !== 'sell') switchMode('buy'); };
   const hasOrders = !!((loadMine && onCancelOrder) || ordersNotice);
+  // Hai tab con Đội hình chính / Cầu thủ: hiện cả khi danh sách trống (người dùng 2026-12-01: chuyển sang tab con không có cầu thủ thì
+  // không còn nút quay lại — trước đây hai tab nằm trong khung danh sách, danh sách trống là mất luôn).
+  const mineSeg = <div className="mk-seg" role="tablist" aria-label="Cầu thủ của tôi"><button type="button" role="tab" aria-selected={mineView === 'lineup'} onClick={() => { setMineTab('lineup'); setPage(0); }}>Đội hình chính</button><button type="button" role="tab" aria-selected={mineView === 'outside'} onClick={() => { setMineTab('outside'); setPage(0); }}>Cầu thủ</button></div>;
   return <section className="workspace market-workspace" aria-labelledby="market-title">
     <h1 id="market-title" className="sr-only">Thị trường chuyển nhượng</h1>
     <div className="mk-top">
@@ -269,7 +272,7 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
     </div>
     <div className="market-count"><label className="market-unavailable-filter"><input type="checkbox" checked={unavailableOnly} onChange={event => { setUnavailableOnly(event.target.checked); setPage(0); }}/>Chỉ thẻ chưa có giá</label><span role="status">{filtered.length ? `${money(filtered.length)} thẻ` : '0 thẻ phù hợp'}</span><button className="text-action" onClick={reset}>Đặt lại bộ lọc</button></div>
     {visible.length ? <div className="market-layout"><div className={`market-list-panel${buying ? '' : ' is-mine'}`}>
-      {!buying && <div className="mk-seg" role="tablist" aria-label="Cầu thủ của tôi"><button type="button" role="tab" aria-selected={mineView === 'lineup'} onClick={() => { setMineTab('lineup'); setPage(0); }}>Đội hình chính</button><button type="button" role="tab" aria-selected={mineView === 'outside'} onClick={() => { setMineTab('outside'); setPage(0); }}>Cầu thủ</button></div>}
+      {!buying && mineSeg}
       <div className="market-columns">{column(['position', 'position-desc'], 'Vị trí')}{column(['name', 'name-desc'], 'Tên cầu thủ')}{column(['wage-desc', 'wage'], 'Lương', 'is-center')}{column(['level', 'level-asc'], 'Cấp thẻ', 'is-center')}{column(['ovr', 'ovr-asc'], 'OVR', 'is-center')}<span className="is-center">Chân thuận</span><span className="is-center">C.Số ẩn</span>{column(['price-desc', 'price'], buying ? 'Giá cầu thủ' : 'Nhận sau phí', 'is-end')}</div>
       <div ref={listRef} className="market-list" onScroll={loadMore}>{visible.map(card => {
         const player = getPlayer(card), rowQuote = marketQuote(card, taxPercent), unpriced = isUnpriced(rowQuote), shown = buying ? rowQuote.price : rowQuote.proceeds;
@@ -294,7 +297,7 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
         </article>;
       })}</div>
       {!buying && <div className="mk-foot"><b>{mineView === 'lineup' ? inTeam : save.cards.length - inTeam}</b> / {mineView === 'lineup' ? SQUAD_LIMIT : INVENTORY_CARD_CAP}</div>}
-    </div><MarketDetail loadBook={loadBook} card={panelCard} save={save} free={free} taxPercent={taxPercent} levelBadge={levelBadge} renderCard={renderCard} onDetail={onDetail} onTrade={onTrade} onLevel={setPanelLevel}/></div> : <div className="empty-state market-empty"><Search size={32}/><h2>{!buying && !save.cards.length ? 'Kho cầu thủ đang trống' : 'Không tìm thấy cầu thủ'}</h2><p>{!buying && !save.cards.length ? 'Mở gói hoặc mua cầu thủ để bổ sung vào kho.' : 'Thử đổi tên, vị trí, mùa thẻ hoặc cấp thẻ.'}</p><button className="secondary-button" onClick={!buying && !save.cards.length ? onOpenPacks : reset}>{!buying && !save.cards.length ? 'Mở gói cầu thủ' : 'Đặt lại bộ lọc'}</button></div>}
+    </div><MarketDetail loadBook={loadBook} card={panelCard} save={save} free={free} taxPercent={taxPercent} levelBadge={levelBadge} renderCard={renderCard} onDetail={onDetail} onTrade={onTrade} onLevel={setPanelLevel}/></div> : <>{!buying && save.cards.length > 0 && <div className="market-list-panel is-mine mk-empty-seg">{mineSeg}</div>}<div className="empty-state market-empty"><Search size={32}/><h2>{!buying && !save.cards.length ? 'Kho cầu thủ đang trống' : 'Không tìm thấy cầu thủ'}</h2><p>{!buying && !save.cards.length ? 'Mở gói hoặc mua cầu thủ để bổ sung vào kho.' : 'Thử đổi tên, vị trí, mùa thẻ hoặc cấp thẻ.'}</p><button className="secondary-button" onClick={!buying && !save.cards.length ? onOpenPacks : reset}>{!buying && !save.cards.length ? 'Mở gói cầu thủ' : 'Đặt lại bộ lọc'}</button></div></>}
     </>}
     </div>
   </section>;

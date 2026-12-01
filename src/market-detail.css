@@ -24,7 +24,14 @@
 .market-preview.md .md-row:hover:not(.md-head){background:#ffffff14}
 .market-preview.md .md-head{background:#2a2f37;color:#a5afbc;font-size:11px;padding-top:5px;padding-bottom:5px;cursor:default}
 .market-preview.md .md-row.is-on{background:#f4f1ea!important;color:#16191d}
-.market-preview.md .md-lv img{height:16px;width:auto;display:block;margin:auto}
+.market-preview.md .md-lv{display:flex;align-items:center;justify-content:center;gap:4px}
+/* Kính lúp: xem Thông tin cầu thủ đúng cấp của dòng (người dùng 2026-12-01). */
+.md-zoom{flex:none;display:grid;place-items:center;width:18px;height:18px;padding:0;border:0;border-radius:4px;background:#ffffff14;color:#c9d2dc;cursor:pointer}
+.md-zoom:hover,.md-zoom:focus-visible{background:#ffffff2e;color:#fff;outline:none}
+.md-row.is-on .md-zoom{background:#16191d1a;color:#16191d}
+.md-row.is-on .md-zoom:hover{background:#16191d33}
+.md-row:focus-visible{outline:2px solid #4f8dff;outline-offset:-2px}
+.md-lv img{height:16px;width:auto;display:block;margin:0}
 .market-preview.md .md-ovr{font-family:var(--display);font-size:15px;font-weight:700}
 .market-preview.md .md-buy{color:#ff6a3d;font-weight:700;text-align:right}
 .market-preview.md .md-row.is-on .md-buy{color:#e2461b}

@@ -157,3 +157,5 @@ html body .main-content>.workspace.market-workspace .market-preview.md .md-actio
 }
 @media(max-width:900px){.market-workspace .mk-pad .market-stat,.market-workspace .mk-pad .mk-stat-h{display:none}.mk-seg{margin-left:0;width:100%}.mk-foot{padding-left:14px}}
 html body .main-content>.workspace.market-workspace .market-preview.md .md-actions .md-btn-sell:not(:disabled){background:#2f63ee;color:#fff}
+/* Danh sách Cầu thủ của tôi trống: vẫn giữ hai tab con để quay lại (2026-12-01). */
+.mk-empty-seg{flex:none;overflow:visible}

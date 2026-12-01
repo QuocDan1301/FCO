@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ovrStyle } from './ovr-color';
+// OVR trang Đăng ký cầu thủ để màu trắng (người dùng 2026-12-01), không tô theo mức OVR (ovr-color) — màu ở squad.css .squad-ovr.
 import type { MouseEvent } from 'react';
 import { AlertTriangle, ArrowLeft, ArrowLeftRight, ArrowRight, ChevronDown, ChevronsDown, ChevronsUp, LayoutGrid, Lock, LockOpen, Search, Settings, ShoppingCart, Trash2 } from 'lucide-react';
 import { INVENTORY_CARD_CAP, getPlayer, money, ovr } from './game';
@@ -101,7 +101,7 @@ function Row({ card, lineup, sub, reserve, selected, locked, count, color, level
       <Name player={p} locked={locked} seasonShort={seasonShort}/>
       <span className="squad-stats">
         <span aria-label="Lương"><Wage player={p}/></span>
-        <span title={ovrNote} aria-label="OVR"><strong className="squad-ovr" style={ovrStyle(shownOvr)}>{shownOvr}</strong></span>
+        <span title={ovrNote} aria-label="OVR"><strong className="squad-ovr">{shownOvr}</strong></span>
         <span aria-label="Thẻ"><img className="squad-level-img" src={levelBadge(card.level)} alt={`+${card.level}`}/></span>
       </span>
     </div>
@@ -115,7 +115,7 @@ function Row({ card, lineup, sub, reserve, selected, locked, count, color, level
     <Face player={p} onDetail={act.onDetail}/>
     <span className="squad-name-cell" role="cell"><Name player={p} locked={locked} count={count} seasonShort={seasonShort}/></span>
     <span className="squad-stat" role="cell"><Wage player={p}/></span>
-    <strong className="squad-stat squad-ovr" role="cell" style={ovrStyle(ovr(card))}>{ovr(card)}</strong>
+    <strong className="squad-stat squad-ovr" role="cell">{ovr(card)}</strong>
     <span className="squad-stat squad-level" role="cell"><img className="squad-level-img" src={levelBadge(card.level)} alt={`+${card.level}`}/></span>
     <span className={`squad-stat squad-price ${unpriced ? 'is-unpriced' : ''}`} role="cell">{priceText(card)}</span>
     {actions}

@@ -356,3 +356,10 @@
 .lu-detail-meta img{height:14.3px}
 .lu-detail-phys{font-size:15.4px}
 .lu-detail-phys .squad-wage{width:28px;height:28px;font-size:13px}
+/* Cài đặt "Khung mùa trên sân" (2026-12-01): ô cầu thủ hiện thẻ có khung mùa (PlayerCard compact) thay vì ảnh mặt. */
+.lu-token-card{display:block;width:calc(var(--face) * 1.6)}
+.lu-token-card>.player-card{width:100%;margin:0;filter:drop-shadow(0 3px 6px #000a)}
+.lu-token.is-card{transform:translate(-50%,-57%) scale(var(--k,1))}
+.lu-token.is-card:hover .lu-token-card>.player-card{filter:drop-shadow(0 0 0 #fff) drop-shadow(0 4px 10px #000c)}
+.lu-token.is-card.is-picked .lu-token-card>.player-card{filter:drop-shadow(0 0 3px #1fe36b) drop-shadow(0 0 12px #1fe36b99)}
+.lu-token.is-card.is-drop .lu-token-card>.player-card{filter:drop-shadow(0 0 3px #1fe36b80)}

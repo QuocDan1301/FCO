@@ -30,6 +30,9 @@ type Props = {
   coachName?: string;
   levelBadge: (level: number) => string;
   seasonShort: (tier: Tier) => string;
+  // Cài đặt "Khung mùa trên sân" (người dùng 2026-12-01): cầu thủ trên sân hiện cả thẻ có khung mùa (PlayerCard, miniface đã đổi vẫn áp lên thẻ)
+  // thay vì chỉ ảnh mặt. bonus = OVR đang hiện trên sân − OVR thẻ (team color, lệch vị trí) để số trên thẻ khớp số trên sân.
+  renderPitchCard?: (card: Card, bonus: number) => ReactNode;
 };
 // Ô đang chọn: một vị trí trên sân (kể cả ô trống) hoặc một cầu thủ dự bị.
 type Pick = { slot: number } | { uid: string };
@@ -148,7 +151,7 @@ function ComparePanel({ a, b, levelBadge, seasonShort, onClose }: { a: Card; b: 
   </div>;
 }
 
-export default function LineupBoard({ save, onUpdate, onDetail, onUpgrade, onLock, onManage, coachName, levelBadge, seasonShort }: Props) {
+export default function LineupBoard({ save, onUpdate, onDetail, onUpgrade, onLock, onManage, coachName, levelBadge, seasonShort, renderPitchCard }: Props) {
   const lineups = getLineups(save), index = lineups.active, set = lineups.sets[index], slots = lineupSlots(set);
   const squad = setCards(save, set), byUid = new Map(squad.map(c => [c.uid, c]));
   const starters = set.slots.map(uid => uid ? byUid.get(uid) ?? null : null);
@@ -295,10 +298,13 @@ export default function LineupBoard({ save, onUpdate, onDetail, onUpgrade, onLoc
           const card = starters[i], p = card && getPlayer(card), [left, top] = project(slot.x, slot.y), target = { slot: i };
           const value = card ? shownOvr(card, slot.role) : 0, penalty = p ? playerPenalty(p, slot.role) : 0, off = penalty > 0, applied = card ? buffs.get(card.uid)?.applied ?? [] : [];
           const moving = move?.slot === i;
-          return <button key={`${set.formation}-${i}`} className={`lu-token pos-${positionGroup(slot.role)} ${card ? '' : 'is-empty'} ${isPicked(target) ? 'is-picked' : ''} ${dragging && !same(dragging, target) ? 'is-drop' : ''} ${moving ? 'is-origin' : ''} ${move?.target === i ? 'is-swap' : ''}`} style={{ left: `${left}%`, top: `${top}%`, '--k': depth(slot.y) } as CSSProperties}
+          return <button key={`${set.formation}-${i}`} className={`lu-token pos-${positionGroup(slot.role)} ${card ? '' : 'is-empty'} ${card && renderPitchCard ? 'is-card' : ''} ${isPicked(target) ? 'is-picked' : ''} ${dragging && !same(dragging, target) ? 'is-drop' : ''} ${moving ? 'is-origin' : ''} ${move?.target === i ? 'is-swap' : ''}`} style={{ left: `${left}%`, top: `${top}%`, '--k': depth(slot.y) } as CSSProperties}
             onClick={() => { if (justDragged.current) { justDragged.current = false; return; } choose(target); }} {...dragProps(target, false)} {...(card && slot.role !== 'GK' ? tokenPointer(i) : {})} aria-pressed={isPicked(target)} aria-label={card ? `${slot.label}: ${p!.name}, OVR ${value}` : `${slot.label}: trống`}>
             {isPicked(target) && !moving && <svg className="lu-ring" viewBox="0 0 240 100" preserveAspectRatio="none" aria-hidden="true"><ellipse cx="120" cy="50" rx="117" ry="47" pathLength="100"/></svg>}
-            {moving ? <span className="lu-token-top"><span className="lu-face lu-face-ghost"><img src={asset('/assets/silhouette.svg')} alt="" draggable={false}/></span></span> : card ? <>
+            {moving ? <span className="lu-token-top"><span className="lu-face lu-face-ghost"><img src={asset('/assets/silhouette.svg')} alt="" draggable={false}/></span></span> : card && renderPitchCard ? <>
+              <span className="lu-token-top lu-token-card">{renderPitchCard(card, value - ovr(card))}</span>
+              <span className="lu-token-name"><b className={`squad-season season-tag-${p!.tier}`}>{seasonShort(p!.tier)}</b>{p!.name}</span>
+            </> : card ? <>
               <span className="lu-token-top"><Wage card={card}/><Face card={card} className="lu-face"/><strong className={off ? 'is-off' : ''}>{value}</strong></span>
               <span className="lu-token-name"><b className={`squad-season season-tag-${p!.tier}`}>{seasonShort(p!.tier)}</b>{p!.name}</span>
             </> : <>

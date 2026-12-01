@@ -102,3 +102,45 @@ test('Bật chế độ cảm ứng SAU khi trang đã mở (DevTools / nối m�
   assert.equal(content, 'width=device-width, initial-scale=1.0', 'tắt cảm ứng → trả thẻ viewport gốc');
   assert.equal(win.__FCO_FIT_SCALE, 1);
 });
+// Chế độ khung toàn màn hình (nút "Toàn màn hình & xoay ngang"): Chrome Android toàn màn hình bỏ qua thẻ viewport nên game chạy trong iframe
+// #fs-frame cỡ khung PC, trang ngoài thu nhỏ bằng transform.
+function runFrame({ inner, host }: { inner?: string; host?: boolean }) {
+  let content = initial, sets = 0;
+  const vars: Record<string, string> = {}, attrs: Record<string, string> = {}, listeners: Record<string, () => void> = {};
+  const top = {};
+  const win: Record<string, unknown> = { innerWidth: 780, innerHeight: 360, addEventListener: (type: string, fn: () => void) => { listeners[type] = fn; } };
+  win.self = win; win.top = inner ? top : win;
+  if (inner) win.frameElement = { id: 'fs-frame', getAttribute: () => inner };
+  if (host) win.__FCO_FRAME_HOST = true;
+  const documentElement = { style: { setProperty: (k: string, v: string) => { vars[k] = v; } }, setAttribute: (k: string, v: string) => { attrs[k] = v; } };
+  const doc = { documentElement, querySelector: () => ({ getAttribute: () => initial, setAttribute: (_: string, value: string) => { content = value; sets++; } }), activeElement: { tagName: 'BODY' } };
+  const matchMedia = (query: string) => ({ matches: query.includes('orientation') ? true : true });
+  new Function('window', 'document', 'screen', 'matchMedia', script)(win, doc, { width: 780, height: 360 }, matchMedia);
+  return { get content() { return content; }, get sets() { return sets; }, win, vars, attrs, listeners };
+}
+
+test('Trang TRONG khung toàn màn hình không đổi thẻ viewport, lấy tỉ lệ thu nhỏ từ trang ngoài', () => {
+  const r = runFrame({ inner: '0.4358' });
+  assert.equal(r.sets, 0);
+  assert.equal(r.win.__FCO_FIT_SCALE, .4358);
+  assert.equal(r.vars['--fit-inv'], (1 / .4358).toFixed(4));
+  assert.equal(r.attrs['data-fs-frame'], 'inner');
+  assert.equal(r.listeners.resize, undefined);
+});
+
+test('Trang NGOÀI đang chứa khung giữ cỡ thật của máy, tỉ lệ 1', () => {
+  const r = runFrame({ host: true });
+  assert.match(r.content, /^width=device-width, initial-scale=1\.0,/);
+  assert.equal(r.win.__FCO_FIT_SCALE, 1);
+  assert.equal(r.vars['--fit-inv'], '1');
+});
+
+test('Nút toàn màn hình vào chế độ khung sau khi khoá ngang; thoát toàn màn hình thì tải lại', () => {
+  const html = readFileSync('index.html', 'utf8');
+  assert.match(html, /\.then\(enterFrame\)/);
+  assert.match(html, /fullscreenchange[\s\S]{0,200}location\.reload\(\)/);
+  assert.match(html, /html\[data-fs-frame="host"\] #root/);
+  const main = readFileSync('src/main.tsx', 'utf8');
+  assert.match(main, /if \(window\.__FCO_FRAME_HOST\) return;/);
+  assert.match(main, /window\.__FCO_UNMOUNT = \(\) => root\.unmount\(\);/);
+});

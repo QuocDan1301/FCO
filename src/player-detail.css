@@ -431,3 +431,12 @@ span.pd-season-check{background:none}
 .pd-modal.pd-itm .pd-stats li{height:29px;padding:0 4px;font-size:14px;line-height:1}.pd-modal.pd-itm .pd-stats b{font-size:19px;line-height:1}
 @media(max-width:900px){.pd-modal.pd-itm .modal-panel{aspect-ratio:auto;background:#f6efdf;border:2px solid #cbb98c}.pd-modal.pd-itm .modal-panel::before{display:none}}
 
+/* Khung Thông tin cầu thủ mùa NARUTO (người dùng 2026-12-01 gửi nền mây kem cam / xanh ngọc 1376×768): nền của cả bảng như khung ITM.
+   Ảnh rộng hơn tỉ lệ bảng nên phủ kiểu cover (cắt bớt hai bên, không bóp mây). Nguồn scripts/data/pd-naruto-frame-src.png → public/assets/pd-naruto-frame.webp. */
+.pd-modal.pd-nar .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;box-shadow:none}
+.pd-modal.pd-nar .modal-panel::before{content:'';position:absolute;z-index:0;inset:0;border-radius:6px;background:url(/assets/pd-naruto-frame.webp) center/cover no-repeat;box-shadow:0 0 0 1px #e8c9a2,0 18px 50px #000a;pointer-events:none}
+.pd-modal.pd-nar .pd{position:relative;z-index:1;height:100%}
+.pd-modal.pd-nar .pd-tabs{background:#0000000f}
+.pd-modal.pd-nar .pd-stats{align-content:start;max-height:480px;overflow-y:auto;padding-right:4px}
+.pd-modal.pd-nar .pd-stats li{height:29px;padding:0 4px;font-size:14px;line-height:1}.pd-modal.pd-nar .pd-stats b{font-size:19px;line-height:1}
+@media(max-width:900px){.pd-modal.pd-nar .modal-panel{aspect-ratio:auto;background:#fdf6ea;border:2px solid #e8c9a2}.pd-modal.pd-nar .modal-panel::before{display:none}}

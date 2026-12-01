@@ -112,7 +112,11 @@ async function start() {
     if (tooManyFailed(failed.length, urls.length)) throw new Error(`Còn ${failed.length} tài nguyên chưa tải được. Kiểm tra kết nối rồi thử lại.`);
     status.textContent = 'Đang chuẩn bị giao diện…';
     await document.fonts.ready;
-    ReactDOM.createRoot(document.getElementById('root')!).render(<React.StrictMode><ReadyGame /></React.StrictMode>);
+    // Chế độ khung toàn màn hình (index.html, nút "Toàn màn hình & xoay ngang"): game chạy trong iframe, trang ngoài không dựng game của mình.
+    if (window.__FCO_FRAME_HOST) return;
+    const root = ReactDOM.createRoot(document.getElementById('root')!);
+    window.__FCO_UNMOUNT = () => root.unmount();
+    root.render(<React.StrictMode><ReadyGame /></React.StrictMode>);
     // Vào game rồi mới tải dần ảnh gói, hầm, hiệu ứng; lỗi ở đây không ảnh hưởng gì (trình duyệt tự tải lại khi cần).
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     if (!window.__FCO_STANDALONE__ && canLoadInBackground(connection) && !isConstrainedDevice()) {

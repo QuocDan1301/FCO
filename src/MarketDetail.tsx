@@ -6,6 +6,7 @@ import { hasSystemSale, isTradeLocked, marketQuote, marketNow, priceAt, PRICE_PE
 import type { BookLevel } from './inventory-server';
 import type { MarketTrade } from './market';
 import type { ReactNode } from 'react';
+import { Search } from 'lucide-react';
 import './market-detail.css';
 
 // Khung chi tiết cầu thủ bên phải TTCN, bố cục kiểu FC Online (người dùng 2026-11-17):
@@ -98,14 +99,17 @@ export default function MarketDetail({ card, save, free, taxPercent, levelBadge,
         const sysLeft = b ? b.sysLeft ?? null : null;
         const playerCheaper = !!b?.ask && (sys === null || b.ask < sys);
         const ask = playerCheaper ? b!.ask : sys !== null && sys > 0 ? sys : null;
-        return <button type="button" role="row" key={level} className={`md-row${level === card.level ? ' is-on' : ''}`} aria-pressed={level === card.level} onClick={() => onLevel(level)}>
-          <span role="cell" className="md-lv"><img src={levelBadge(level)} alt={`+${level}`}/></span>
+        // Kính lúp bên trái ô cấp (người dùng 2026-12-01): xem Thông tin cầu thủ đúng cấp đó. Dòng là div (không lồng nút trong nút).
+        return <div role="row" tabIndex={0} key={level} className={`md-row${level === card.level ? ' is-on' : ''}`} aria-selected={level === card.level} onClick={() => onLevel(level)}
+          onKeyDown={e => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onLevel(level); } }}>
+          <span role="cell" className="md-lv">{onDetail && <button type="button" className="md-zoom" title={`Xem thông tin ${player.name} +${level}`} aria-label={`Xem thông tin ${player.name} +${level}`}
+            onClick={e => { e.stopPropagation(); onDetail({ playerId: card.playerId, level, uid: `market-${card.playerId}-${level}`, received: 0 }); }}><Search size={13} strokeWidth={2.6}/></button>}<img src={levelBadge(level)} alt={`+${level}`}/></span>
           <span role="cell" className="md-ovr">{ovr(row)}</span>
           <span role="cell" className="md-buy">{b?.bid ? money(b.bid) : '-'}</span>
           <span role="cell" className="md-cnt is-bid">{b?.bids || '-'}</span>
           <span role="cell" className="md-sell">{ask ? money(ask) : '-'}</span>
           <span role="cell" className="md-cnt is-ask" title={!playerCheaper && sys ? (sysLeft === null ? 'Hệ thống bán không giới hạn' : 'Hệ thống còn bán trong phút này — sang phút mới hệ thống treo thêm lượt mới') : undefined}>{playerCheaper ? b!.asks : sys ? (sysLeft === null ? '∞' : sysLeft) : '-'}</span>
-        </button>;
+        </div>;
       })}
     </div>
     <div className="md-actions">

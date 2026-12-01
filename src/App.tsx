@@ -83,7 +83,7 @@ import DraftPicker, { DraftSummary } from './DraftPicker';
 import Inventory from './Inventory';
 import PackShop from './PackShop';
 import PackPreview from './PackPreview';
-import { useCardFace } from './card-swap';
+import { useCardFace, useItmOver } from './card-swap';
 import { personKey, setMinifaces } from './portraits';
 import { goldExtras, goldTraitName } from './gold-traits';
 import type { GoldSlot } from './gold-traits';
@@ -210,25 +210,37 @@ const MEGA_MENU = [
 
 // bonus: OVR team color khi cầu thủ đang đá chính, cộng thẳng vào số OVR trên thẻ.
 // Khung thẻ ICON TM động (người dùng 2026-11-30, scripts/make-itm-card-anim.py): khung động dùng chung + lớp riêng từng thẻ (itm-over/<id>.webp) xếp chồng
-// lên ảnh thẻ tĩnh; ảnh tĩnh chỉ ẩn khi cả hai lớp đã tải xong (lỗi tải → vẫn là thẻ tĩnh). Thẻ đã đổi miniface / bật Giảm chuyển động: giữ thẻ tĩnh.
+// lên ảnh thẻ tĩnh; ảnh tĩnh chỉ ẩn khi cả hai lớp đã tải xong (lỗi tải → vẫn là thẻ tĩnh). Thẻ đã đổi miniface: lớp riêng ghép lại với miniface mới
+// (useItmOver, 2026-12-01) nên vẫn động. Bật Giảm chuyển động: giữ thẻ tĩnh.
 // Điện thoại cũng chạy khung động (người dùng 2026-12-01: "mở game trên điện thoại thì các thẻ mùa ITM là ảnh tĩnh"): mọi thẻ dùng CHUNG một ảnh
 // khung động (0,9 MB, trình duyệt giải mã một lần cho mọi thẻ), lớp riêng từng thẻ là ảnh tĩnh nhỏ chỉ tải khi thẻ hiện — không nặng thêm đáng kể.
-const ITM_ANIM_FRAME = asset('/assets/itm-frame-anim.webp');
+// Mùa IP (tier 'prime', người dùng 2026-12-01: "Thêm ảnh động cho mùa IP tại khungtheIP.mp4", scripts/make-ip-card-anim.py): cùng cách,
+// khung ip-frame-anim.webp + lớp riêng ip-over/<id>.webp.
+const CARD_ANIM: Partial<Record<string, { frame: string; over: string }>> = {
+  eternal: { frame: asset('/assets/itm-frame-anim.webp'), over: '/assets/itm-over/' },
+  prime: { frame: asset('/assets/ip-frame-anim.webp'), over: '/assets/ip-over/' },
+  // Mùa EL (người dùng 2026-12-01: "thay ảnh thẻ cầu thủ mùa EL bằng khungtheEL.mp4", scripts/make-el-card-anim.py).
+  el: { frame: asset('/assets/el-frame-anim.webp'), over: '/assets/el-over/' },
+};
 const ITM_ANIM_ON = typeof navigator !== 'undefined';
 function PlayerCard({ card, className = '', compact = false, bonus = 0 }: { card: Card; className?: string; compact?: boolean; bonus?: number }) {
   const player = getPlayer(card), shownOvr = ovr(card) + bonus;
   const cardTeam = player.tier === 'eternal' || player.tier === 'prime' || player.tier === 'vietnam' ? player.nation : player.club;
   const [failed, setFailed] = useState(false);
   const face = useCardFace(player);
-  const itmAnim = ITM_ANIM_ON && player.tier === 'eternal' && !!player.cardFace && face === player.cardFace;
+  // Thẻ đã đổi miniface: lớp riêng được ghép lại với miniface mới (useItmOver) nên vẫn chạy khung động; ghép xong mới bật.
+  const anim = CARD_ANIM[player.tier];
+  const itmOver = useItmOver(player, anim ? asset(`${anim.over}${player.id}.webp`) : '', ITM_ANIM_ON && !!anim && !!player.cardFace);
+  const itmAnim = !!itmOver;
   const [itmLoaded, setItmLoaded] = useState(0);   // bit 1 = khung động, bit 2 = lớp riêng của thẻ
+  useEffect(() => { setItmLoaded(v => v & 1); }, [itmOver]);
   const itmLive = itmAnim && itmLoaded === 3;
   const theme = card.level >= 5 ? 'enhanced' : card.level > 1 ? 'upgraded' : player.tier;
   // Thẻ ICON TM không còn vệt sáng quét ngang (người dùng 2026-11-30: "xóa vệt sáng trên thẻ đi") — khung thẻ đã tự chuyển động.
   const sheen = player.tier === 'prime' || player.tier === 'el' ? <span className={`itm-sheen ${player.cardFace ? 'itm-sheen-masked' : ''}`} aria-hidden="true" style={{ '--itm-sheen-mask': player.cardFace ? `url("${player.cardFace}")` : undefined, '--itm-sheen-delay': `${-(player.id % 11) * .47}s` } as CSSProperties}><span className="itm-sheen-streak"/></span> : null;
   // Thẻ có ảnh mặt trước riêng: OVR và cấp thẻ vẽ đè lên ảnh để đổi theo mỗi lần nâng cấp; tên vẽ lại bằng chữ (tên in trên ảnh đã xoá).
   if (player.cardFace) return <div data-level={card.level} className={`player-card face-art season-${player.tier} face-${player.id} ${itmLive ? 'itm-live' : ''} ${compact ? 'compact' : ''} ${className}`} aria-label={`${player.name}, OVR ${shownOvr}, ${player.pos}, ${seasons[player.tier]}, cộng ${card.level}`}>
-    <img className="face-art-img" src={face} alt="" loading={compact ? 'lazy' : 'eager'}/>{itmAnim && <span className="itm-anim" aria-hidden="true"><img className="itm-anim-frame" src={ITM_ANIM_FRAME} alt="" onLoad={() => setItmLoaded(v => v | 1)} onError={() => setItmLoaded(0)}/><img className="itm-anim-over" src={asset(`/assets/itm-over/${player.id}.webp`)} alt="" onLoad={() => setItmLoaded(v => v | 2)} onError={() => setItmLoaded(0)}/></span>}{(player.tier === 'eternal' || player.tier === 'prime') && face === player.cardFace && <i className={player.tier === 'prime' ? 'itm-badge ip-badge' : 'itm-badge'} aria-hidden="true"/>}{player.tier === 'tsubasa' && <span className="tsu-fx" aria-hidden="true" style={{ '--tsu-mask': `url("${player.cardFace}")`, '--tsu-delay': `${-(player.id % 7) * .5}s` } as CSSProperties}><i className="tsu-star s1"/><i className="tsu-star s2"/><i className="tsu-star s3"/><i className="tsu-star s4"/></span>}{player.tier === 'el' && <span className="el-dust" aria-hidden="true" style={{ '--el-dust-mask': `url("${player.cardFace.replace('-card.webp', '-fx.webp')}")` } as CSSProperties}/>}{sheen}<strong className="face-art-ovr">{shownOvr}</strong><img className="face-art-level" src={levelBadge(card.level)} alt={`+${card.level}`}/><span className="face-art-name" ref={watchName} aria-hidden="true"><b>{player.name}</b></span>
+    <img className="face-art-img" src={face} alt="" loading={compact ? 'lazy' : 'eager'}/>{itmAnim && <span className="itm-anim" aria-hidden="true"><img className="itm-anim-frame" src={anim?.frame} alt="" onLoad={() => setItmLoaded(v => v | 1)} onError={() => setItmLoaded(0)}/><img className="itm-anim-over" src={itmOver} alt="" onLoad={() => setItmLoaded(v => v | 2)} onError={() => setItmLoaded(0)}/></span>}{(player.tier === 'eternal' || player.tier === 'prime') && face === player.cardFace && <i className={player.tier === 'prime' ? 'itm-badge ip-badge' : 'itm-badge'} aria-hidden="true"/>}{player.tier === 'tsubasa' && <span className="tsu-fx" aria-hidden="true" style={{ '--tsu-mask': `url("${player.cardFace}")`, '--tsu-delay': `${-(player.id % 7) * .5}s` } as CSSProperties}><i className="tsu-star s1"/><i className="tsu-star s2"/><i className="tsu-star s3"/><i className="tsu-star s4"/></span>}{sheen}<strong className="face-art-ovr">{shownOvr}</strong><img className="face-art-level" src={levelBadge(card.level)} alt={`+${card.level}`}/><span className="face-art-name" ref={watchName} aria-hidden="true"><b>{player.name}</b></span>
     {player.tier === 'el' && Number.isInteger(card.serial) && <span className="card-serial" title={`Thẻ ${player.name} thứ ${card.serial} được mở trong game`}>#{card.serial}</span>}
   </div>;
   return <div className={`player-card ${theme} ${compact ? 'compact' : ''} ${className}`} aria-label={`${player.name}, OVR ${shownOvr}, ${player.pos}, ${seasons[player.tier]}, cộng ${card.level}`}>
@@ -262,8 +274,8 @@ function PackArt({ pack, small = false }: { pack: Pack; small?: boolean }) {
 }
 
 // Khung Thông tin cầu thủ: mùa INFINITE PRIME (tier prime) có nền riêng — cẩm thạch kem, viền đỏ, cánh + lụa đỏ (player-detail.css, pd-ip; người dùng 2026-11-25).
-// TSUBASA: khung riêng pd-tsu; EL: pd-el (2026-11-25). ICON TM (eternal): nền lụa kem pd-itm (2026-11-30).
-const detailModalClass = (card: Pick<Card, 'playerId'>) => { const t = getPlayer(card).tier; return t === 'prime' ? 'pd-modal pd-ip' : t === 'tsubasa' ? 'pd-modal pd-tsu' : t === 'el' ? 'pd-modal pd-el' : t === 'eternal' ? 'pd-modal pd-itm' : 'pd-modal'; };
+// TSUBASA: khung riêng pd-tsu; EL: pd-el (2026-11-25). ICON TM (eternal): nền lụa kem pd-itm (2026-11-30). NARUTO: nền mây kem pd-nar (2026-12-01).
+const detailModalClass = (card: Pick<Card, 'playerId'>) => { const t = getPlayer(card).tier; return t === 'prime' ? 'pd-modal pd-ip' : t === 'tsubasa' ? 'pd-modal pd-tsu' : t === 'el' ? 'pd-modal pd-el' : t === 'eternal' ? 'pd-modal pd-itm' : t === 'naruto' ? 'pd-modal pd-nar' : 'pd-modal'; };
 function Modal({ children, onClose, onSkip, label, className = '' }: { children: ReactNode; onClose: () => void; onSkip?: () => void; label: string; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose); closeRef.current = onClose;
@@ -434,7 +446,6 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     try {
       if (serverMode) adoptRecord((await serverOpen(items.map(p => p.id), null)).save);
       else if (!commit(openSelectedPacks(latest.current, items).state)) return;
-      notify(`Đã nhận ${text} — dùng khi bán cầu thủ.`);
     } catch (e) { notify((e as Error).message); }
     finally { busy.current = false; }
   };
@@ -469,7 +480,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   // Logo CLB tự chọn: avatar trên thanh trên cùng, Thông tin HLV, BXH, đội GLXH (máy chủ lưu, migration 202611120004).
   const [clubLogo, setClubLogoState] = useState<string | null>(null);
   const chooseClub = async (club: string | null) => {
-    try { const wallet = await setClubLogo(club); noteWallet(wallet); notify(club ? `Đã chọn logo ${club}.` : 'Đã bỏ logo CLB.'); return true; }
+    try { const wallet = await setClubLogo(club); noteWallet(wallet); return true; }
     catch (e) { notify((e as Error).message); return false; }
   };
   // Đổi tên HLV (migration 202611160004): hiện tên mới ngay, làm mới FC, làm mới phiên để tên còn sau khi tải lại.
@@ -478,14 +489,13 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   const renameCoachName = async (name: string) => {
     try {
       const r = await renameCoach(name); setRenamed(r.name);
-      notify(r.cost > 0 ? `Đã đổi tên thành ${r.name} (−${r.cost} FC).` : `Đã đổi tên thành ${r.name}.`);
       if (r.cost > 0) void refreshWallet();
       void accountClient?.auth.refreshSession().catch(() => { /* lần đăng nhập sau sẽ có tên mới */ });
       return true;
     } catch (e) { notify((e as Error).message); return false; }
   };
   const chooseEffect = async (effect: NameEffect | null) => {
-    try { const wallet = await setNameEffectOnServer(effect); noteWallet(wallet); notify(effect ? 'Đã đổi hiệu ứng avatar và tên.' : 'Đã tắt hiệu ứng avatar và tên.'); return true; }
+    try { const wallet = await setNameEffectOnServer(effect); noteWallet(wallet); return true; }
     catch (e) { notify((e as Error).message); return false; }
   };
   const [musicType, setMusicType] = useState<MusicType>(() => {
@@ -602,6 +612,8 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   }, [online]);
   const playLevel = playSeconds === null ? null : Math.floor(playSeconds / 3600);
   const playProgress = playSeconds === null ? 0 : (playSeconds % 3600) / 3600;
+  // Thông báo nổi góc dưới (người dùng 2026-12-01: "bỏ tất cả các thông báo này ngoại trừ thông báo liên quan đến admin", giữ thông báo lỗi):
+  // chỉ gọi cho LỖI / lý do không làm được và thông báo Admin (quà Admin, đồng bộ dữ liệu); thao tác thành công không báo — kết quả hiện ngay trên màn.
   const notify = (message: string) => setToast(message);
   useEffect(() => { if (!toast) return; const timer = setTimeout(() => setToast(''), 5500); return () => clearTimeout(timer); }, [toast]);
   useEffect(() => {
@@ -644,7 +656,6 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       if (ids.has(targetId)) { setTargetId(''); setMaterialIds([]); }
       const what = sold.length === 1 ? `${getPlayer(sold[0]).name} +${sold[0].level}` : `${result.placed} cầu thủ`;
       const bySystem = result.placed - result.matched;
-      notify(`Đã bán ${what}.${result.matched ? ` ${result.matched} thẻ khớp lệnh mua của người chơi.` : ''}${bySystem && result.matched ? ` ${bySystem} thẻ hệ thống mua ngay.` : ''} BP chờ nhận ở TTCN › Lịch sử chuyển nhượng.`);
       playSound('success', latest.current.sound);
       return true;
     } catch (error) { notify((error as Error).message); return false; }
@@ -662,7 +673,6 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       setMaterialIds(list => list.filter(id => !ids.has(id)));
       if (ids.has(targetId)) { setTargetId(''); setMaterialIds([]); }
       const what = result.sold.length === 1 ? `${getPlayer(result.sold[0]).name} +${result.sold[0].level}` : `${result.sold.length} cầu thủ`;
-      notify(`Đã bán ${what}.${UNLIMITED_COINS ? ' Chế độ thử: không đổi số dư.' : ` Nhận ${money(result.proceeds)} BP sau phí.`}`);
       playSound('success', latest.current.sound);
       return true;
     } catch (error) { notify((error as Error).message); return false; }
@@ -719,7 +729,6 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       adoptRecord(result.save);
       if ((result.system || result.matched) && !direct) setMarketPending(p => ({ ...p, cards: p.cards + 1 }));
       const where = direct ? 'Thẻ đã vào kho.' : 'Thẻ chờ nhận ở TTCN › Lịch sử chuyển nhượng.';
-      if (!(direct && (result.system || result.matched))) notify(result.system ? `Đã mua ${getPlayer(card).name} +${card.level} của hệ thống giá ${money(result.price)} BP. ${where}` : result.matched ? `Đã mua ${getPlayer(card).name} +${card.level} từ người chơi khác giá ${money(result.price)} BP. ${where}` : `Đã đặt mua ${getPlayer(card).name} +${card.level} giá ${money(price)} BP (đang giữ BP). Lệnh treo tới khi khớp, huỷ ở Lịch sử chuyển nhượng thì trả lại BP.`);
       playSound('success', latest.current.sound);
       return true;
     } catch (e) { notify((e as Error).message); return false; }
@@ -743,7 +752,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       if (bought && !direct) setMarketPending(p => ({ ...p, cards: p.cards + bought }));
       const name = `${getPlayer(card).name} +${card.level}`;
       const parts = [bought && `đã mua ${bought} × ${name} (${money(spent)} BP, ${direct ? 'thẻ đã vào kho' : 'thẻ chờ nhận ở TTCN › Lịch sử chuyển nhượng'})`, ordered && `đã đặt mua ${ordered} lệnh giá ${money(price)} BP (đang giữ BP, treo tới khi khớp; huỷ thì trả lại)`].filter(Boolean);
-      if (parts.length) { notify(`${parts.join('; ')}${error ? `. Dừng ở lệnh ${bought + ordered + 1}: ${error}` : '.'}`.replace(/^./, c => c.toUpperCase())); playSound('success', latest.current.sound); }
+      if (parts.length) { if (error) notify(`${parts.join('; ')}${error ? `. Dừng ở lệnh ${bought + ordered + 1}: ${error}` : '.'}`.replace(/^./, c => c.toUpperCase())); playSound('success', latest.current.sound); }
       else if (error) notify(error);
       return !error;
     } finally { busy.current = false; }
@@ -751,7 +760,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   const cancelMarketOrder = async (orderId: number) => {
     if (busy.current) return false;
     busy.current = true;
-    try { const result = await serverMarketCancel(orderId); adoptRecord(result.save); notify('Đã huỷ lệnh. Thẻ / BP đã trả về.'); return true; }
+    try { const result = await serverMarketCancel(orderId); adoptRecord(result.save); return true; }
     catch (e) { notify((e as Error).message); return false; }
     finally { busy.current = false; }
   };
@@ -765,7 +774,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       const claimed = await serverMarketClaim();
       if (claimed.save && !busy.current) adoptRecord(claimed.save);
       if (claimed.pending) setMarketPending(claimed.pending);
-      if (claimed.texts.length) { notify(`TTCN: ${claimed.texts.join(' · ')}`); playSound('success', latest.current.sound); }
+      if (claimed.texts.length) { playSound('success', latest.current.sound); }
     } catch { /* Lượt sau thử lại. */ }
     finally { claimingMarket.current = false; }
   };
@@ -781,7 +790,6 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       // Nhận cả nghìn dòng một lần: thông báo gọn bằng tổng máy chủ trả về (gotBp / gotCards), không nối hết từng dòng.
       if (result.texts.length) {
         const cards = result.gotCards ?? result.texts.filter(t => t.startsWith('Nhận thẻ')).length;
-        notify(kind === 'buy' ? `Đã nhận ${money(cards)} thẻ vào kho.` : result.gotBp !== undefined ? `Đã nhận ${money(result.gotBp)} BP từ ${money(result.count ?? result.texts.length)} lần bán.` : `Đã nhận BP: ${result.texts.slice(0, 5).join(' · ')}${result.texts.length > 5 ? ` · … (${result.texts.length} lần)` : ''}`);
         playSound('success', latest.current.sound);
       }
       else notify('Không còn gì để nhận.');
@@ -808,7 +816,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       // Mua thẳng vào kho (màn nâng cấp): về ngay tab Cầu thủ đang sở hữu, trước khi nạp bản lưu (lỗi nạp không giữ người chơi ở tab mua).
       if (direct && result.bought > 0) setMatTab('owned');
       adoptRecord(result.save);
-      if (!direct || result.bought < count) notify(`Đã mua ${result.bought}${result.bought < count ? `/${count}` : ''} × ${getPlayer(card).name} +${card.level}, tổng ${money(result.spent)} BP. ${direct ? 'Thẻ đã vào kho.' : 'Thẻ chờ nhận ở TTCN › Lịch sử chuyển nhượng.'}${result.bought < count ? ' Không còn ai bán thêm trong mức giá tối đa.' : ''}`); playSound('success', latest.current.sound);
+      if (result.bought < count) notify(`Đã mua ${result.bought}${result.bought < count ? `/${count}` : ''} × ${getPlayer(card).name} +${card.level}, tổng ${money(result.spent)} BP. ${direct ? 'Thẻ đã vào kho.' : 'Thẻ chờ nhận ở TTCN › Lịch sử chuyển nhượng.'}${result.bought < count ? ' Không còn ai bán thêm trong mức giá tối đa.' : ''}`); playSound('success', latest.current.sound);
       if (!direct) setMarketPending(p => ({ ...p, cards: p.cards + result.bought }));
       return true;
     } catch (e) { notify((e as Error).message); return false; }
@@ -844,7 +852,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
         const next = applyWallet(buyPacks(latest.current, pack, count, true), wallet);
         if (!commit(next)) return false;
       }
-      if (!quiet) { notify(`Đã mua ${count} ${pack.name}. Gói đã được thêm vào kho vật phẩm.`); playSound('success', latest.current.sound); }
+      if (!quiet) { playSound('success', latest.current.sound); }
       return true;
     } catch (error) { notify((error as Error).message); return false; }
     finally { busy.current = false; }
@@ -859,7 +867,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       const wallet = await buyMembership(id);
       const entry = { id: uid(), time: Date.now(), type: 'shop' as const, title: `Mua ${item.name}`, detail: `${MEMBERSHIP_DAYS} ngày · Giảm ${item.discount}% thuế bán · −${money(item.price)} FC` };
       commit(applyWallet({ ...latest.current, history: [entry, ...latest.current.history].slice(0, 200) }, wallet));
-      notify(`Đã kích hoạt ${item.name} thêm ${MEMBERSHIP_DAYS} ngày. Thuế bán cầu thủ được giảm ${item.discount}%.`); playSound('success', latest.current.sound);
+      playSound('success', latest.current.sound);
       return true;
     } catch (error) { notify((error as Error).message); return false; }
     finally { busy.current = false; }
@@ -881,7 +889,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       if (result.save) adoptRecord(result.save);
       const next = result.save ? latest.current : grantStp(latest.current, pkg);
       if (!commit(applyWallet(next, result.wallet))) return false;
-      notify(`Đã mua ${pkg.name}: ${stpSummary(pkg)}. Gói cầu thủ đã vào kho vật phẩm.`); playSound('success', latest.current.sound);
+      playSound('success', latest.current.sound);
       return true;
     } catch (error) { notify((error as Error).message); return false; }
     finally { busy.current = false; }
@@ -905,7 +913,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       const result = await claimStpMission(id);
       commit(applyWallet(latest.current, result.wallet));
       setMissions(result.state);
-      notify(`Đã nhận ${result.reward} Star Point từ nhiệm vụ.`); playSound('success', latest.current.sound);
+      playSound('success', latest.current.sound);
       return true;
     } catch (error) { notify((error as Error).message); refreshMissions(); return false; }
   };
@@ -916,7 +924,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       if (result.save) adoptRecord(result.save);
       setGrind(result.state);
       const names = result.rewards.map(r => 'pack' in r && typeof r.pack === 'string' ? findPack(r.pack)?.name ?? r.pack : '').filter(Boolean).join(', ');
-      notify(result.save ? `Đã nhận ${names} vào Kho vật phẩm.` : `Đã gửi ${names} vào Quà từ Admin.`); playSound('success', latest.current.sound);
+      playSound('success', latest.current.sound);
       return true;
     } catch (error) { notify((error as Error).message); refreshMissions(); return false; }
   };
@@ -926,9 +934,9 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     if (!UNLIMITED_COINS || busy.current) return;
     const count = getPackStock(latest.current, selectedPack);
     if (!Number.isSafeInteger(count + 10)) return;
-    if (commit({ ...latest.current, unopened: { ...defaultUnopened(), ...latest.current.unopened, [selectedPack.id]: count + 10 } })) notify(`Đã nhận thêm 10 ${selectedPack.name.toLowerCase()} để thử.`);
+    commit({ ...latest.current, unopened: { ...defaultUnopened(), ...latest.current.unopened, [selectedPack.id]: count + 10 } });
   };
-  const updateSetting = (key: 'sound' | 'reduced' | 'quick' | 'light', value: boolean) => { if (commit({ ...latest.current, [key]: value }) && key === 'sound' && value) playSound('click', true); };
+  const updateSetting = (key: 'sound' | 'reduced' | 'quick' | 'light' | 'pitchCards', value: boolean) => { if (commit({ ...latest.current, [key]: value }) && key === 'sound' && value) playSound('click', true); };
   useEffect(() => {
     // Gói chỉ định không tự mở: người chơi phải lập danh sách cầu thủ trước (DraftPicker).
     if (!packPrepared || !readyPack || packAnimation || readyPack.choose) return;
@@ -955,7 +963,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     try {
       const result = selection ? await serverOpen(selection.map(p => p.id), null) : await serverOpen([pack.id], count);
       adoptRecord(result.save);
-      if (!result.cards.length) { busy.current = false; fastEntry.current = false; notify('Đã nhận phiếu giảm thuế — dùng khi bán cầu thủ.'); return; }
+      if (!result.cards.length) { busy.current = false; fastEntry.current = false; return; }
       startPackAnimation(result.cards, pack, fastEntry.current);
     } catch (e) { notify((e as Error).message); busy.current = false; fastEntry.current = false; }
   };
@@ -967,7 +975,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     try {
       const result = selection ? openSelectedPacks(latest.current, selection) : openPacks(latest.current, pack, count);
       if (!commit(result.state)) { busy.current = false; return; }
-      if (!result.cards.length) { busy.current = false; fastEntry.current = false; notify('Đã nhận phiếu giảm thuế — dùng khi bán cầu thủ.'); return; }
+      if (!result.cards.length) { busy.current = false; fastEntry.current = false; return; }
       prefetchCards(result.cards);
       unlockCinemaAudio(latest.current.sound);
       const id = uid(); fastEntryId.current = fastEntry.current ? id : null; fastEntry.current = false;
@@ -1020,7 +1028,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   const swapSquad = (a: string, b: string) => { if (busy.current) return false; try { const s = latest.current; return commit(swapPositions(s, getLineups(s).active, a, b)); } catch (e) { notify((e as Error).message); return false; } };
   const reserveSquad = (uid: string, on: boolean) => { if (busy.current) return; try { const s = latest.current; commit(setReserve(s, getLineups(s).active, uid, on)); } catch (e) { notify((e as Error).message); } };
   const updateLineup = (update: (state: Save) => Save) => { if (busy.current) return; try { commit(update(latest.current)); } catch (e) { notify((e as Error).message); } };
-  const lockCard = (uid: string) => { if (busy.current) return; try { if (commit(toggleLock(latest.current, uid))) notify(isLocked(latest.current, uid) ? 'Đã khóa thẻ. Thẻ khóa không thể xóa, bán hay dùng làm nguyên liệu.' : 'Đã mở khóa thẻ.'); } catch (e) { notify((e as Error).message); } };
+  const lockCard = (uid: string) => { if (busy.current) return; try { commit(toggleLock(latest.current, uid)); } catch (e) { notify((e as Error).message); } };
   const deleteOnServer = async (cardId: string) => {
     const gate = inventoryGate(); if (gate) { notify(gate); return; }
     busy.current = true;
@@ -1030,14 +1038,13 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       adoptRecord(result.save);
       commit({ ...latest.current, squad: (latest.current.squad ?? []).filter(id => id !== cardId) });
       setMaterialIds(ids => ids.filter(id => id !== cardId)); if (targetId === cardId) setTargetId('');
-      notify('Đã xóa cầu thủ khỏi kho.');
     } catch (e) { notify((e as Error).message); }
     finally { busy.current = false; }
   };
   const deleteCard = (uid: string) => {
     if (busy.current) return;
     if (serverMode || inventoryGate()) { void deleteOnServer(uid); return; }
-    try { if (commit(releaseCard(latest.current, uid))) { setMaterialIds(ids => ids.filter(id => id !== uid)); if (targetId === uid) setTargetId(''); notify('Đã xóa cầu thủ khỏi kho.'); } } catch (e) { notify((e as Error).message); }
+    try { if (commit(releaseCard(latest.current, uid))) { setMaterialIds(ids => ids.filter(id => id !== uid)); if (targetId === uid) setTargetId(''); } } catch (e) { notify((e as Error).message); }
   };
   // Nâng cấp một cầu thủ cụ thể (Quản lí CT / chi tiết cầu thủ): vào thẳng màn nâng cấp với thẻ đó làm thẻ chính, không sổ danh sách chọn cầu thủ.
   // Gọi sau switchView vì switchView để trống thẻ chính và mở danh sách khi mới vào màn nâng cấp.
@@ -1142,7 +1149,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       // Máy chủ giữ kho: BP / gói đã vào kho trên máy chủ (save), chỉ cần nhận bản lưu mới.
       if (redeemed.save) adoptRecord(redeemed.save);
       const result = redeemed.save ? { text: redeemed.rewards.map(giftRewardText).join(', '), state: applyWallet(latest.current, redeemed.wallet) } : applyGiftRewards(applyWallet(latest.current, redeemed.wallet), found.code, redeemed.rewards);
-      if (commit(result.state)) { setGiftInput(''); setGiftMessage({ ok: true, text: `Đã nhận ${result.text}.` }); notify(`Đổi gift code thành công! Đã nhận ${result.text}.`); playSound('success', latest.current.sound); }
+      if (commit(result.state)) { setGiftInput(''); setGiftMessage({ ok: true, text: `Đã nhận ${result.text}.` }); playSound('success', latest.current.sound); }
     } catch (e) { setGiftMessage({ ok: false, text: (e as Error).message }); }
     finally { setGiftBusy(false); }
   };
@@ -1159,7 +1166,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       let state: Save = wallet.save ? latest.current : { ...latest.current, history: [{ id: uid(), time: Date.now(), type: 'gift' as const, title: day ? `Điểm danh ngày ${day}` : 'Quà điểm danh mỗi ngày', detail: `+${money(DAILY_FC)} FC${bonusText}` }, ...latest.current.history].slice(0, 200) };
       if (!wallet.save && bonus && 'pack' in bonus) state = grantRewards(state, [bonus]);
       if (wallet.checkin) setCheckin(wallet.checkin);
-      if (commit(applyWallet(state, wallet, today))) { notify(`Điểm danh thành công! Đã nhận ${money(DAILY_FC)} FC${bonusText}.`); playSound('success', latest.current.sound); }
+      if (commit(applyWallet(state, wallet, today))) { playSound('success', latest.current.sound); }
     } catch (e) { notify((e as Error).message); }
   };
   // Lượt sự kiện: máy chủ trừ FC / lượt miễn phí, quay hũ, góp vào quỹ Giải Đặc Biệt chung và thử trúng; FC trúng máy chủ cộng vào ví.
@@ -1184,7 +1191,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       const wallet = await claimMissionFc(id);
       const next = applyWallet({ ...latest.current, history: [{ id: uid(), time: Date.now(), type: 'event' as const, title: `Nhiệm vụ sự kiện · ${mission.title}`, detail: `+${mission.free} lượt chơi miễn phí` }, ...latest.current.history].slice(0, 200) }, wallet);
       if (!commit(next)) return false;
-      notify('Đã nhận lượt chơi miễn phí.'); return true;
+      return true;
     } catch (e) { notify((e as Error).message); return false; }
   };
   // Ví FC: tải khi vào game (lần đầu tạo ví thì điểm sự kiện lấy từ bản lưu), và mỗi khi quay lại tab (admin có thể vừa cộng FC).
@@ -1252,9 +1259,8 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   // Đổi miniface một cầu thủ (mọi mùa): value null = về mặc định. Lưu trong bản lưu (đồng bộ máy chủ như cài đặt khác).
   // CSA vàng thêm (+7 / +11): kho máy chủ → fco_inv_gold; kho cục bộ → sửa thẻ trong bản lưu (cùng luật, src/gold-traits.ts).
   const chooseGold = async (cardUid: string, slot: GoldSlot, trait: string | null) => {
-    const label = trait ? `Đã chọn CSA vàng ${goldTraitName(trait)} cho ô +${slot}.` : `Đã bỏ CSA vàng ô +${slot}.`;
     if (serverMode) {
-      try { const r = await serverGold(cardUid, slot, trait); adoptRecord(r.save); setDetail(r.card); notify(label); }
+      try { const r = await serverGold(cardUid, slot, trait); adoptRecord(r.save); setDetail(r.card); }
       catch (e) { notify((e as Error).message); }
       return;
     }
@@ -1265,7 +1271,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     const next: Card = { ...cur, gold };
     if (trait && !goldExtras(next, p.tier, p.pos).includes(trait)) { notify('Không chọn được CSA vàng này cho thẻ (chưa đủ cấp, sai mùa, sai nhóm GK hoặc trùng CSA khác).'); return; }
     if (!Object.keys(gold).length) delete next.gold;
-    if (commit({ ...latest.current, cards: latest.current.cards.map(c => c.uid === cardUid ? next : c) })) { setDetail(next); notify(label); }
+    if (commit({ ...latest.current, cards: latest.current.cards.map(c => c.uid === cardUid ? next : c) })) { setDetail(next); }
   };
   const chooseMiniface = (key: string, value: string | null) => {
     const m = { ...(latest.current.minifaces ?? {}) };
@@ -1510,7 +1516,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       </section>}
       {(view === 'collection' || view === 'lineup') && <nav className="squad-tabs" aria-label="Quản lý đội"><button type="button" className={view === 'collection' ? 'active' : undefined} aria-current={view === 'collection' ? 'page' : undefined} onClick={() => switchView('collection')}>Đăng ký cầu thủ</button><button type="button" className={view === 'lineup' ? 'active' : undefined} aria-current={view === 'lineup' ? 'page' : undefined} onClick={() => switchView('lineup')}>Đội hình</button><button type="button" onClick={() => notify('Chiến thuật đội sắp ra mắt.')}>Chiến thuật đội</button><button type="button" onClick={() => notify('Vai trò cầu thủ sắp ra mắt.')}>Vai trò cầu thủ</button><button type="button" onClick={() => notify('Team color sắp ra mắt.')}>Team color</button></nav>}
       {view === 'collection' && <SquadManager save={save} onAdd={addSquad} onRemove={removeSquad} onReserve={reserveSquad} onSelectSet={selectSquadSet} onSwap={swapSquad} onDetail={setDetail} onDelete={deleteCard} onSell={card => requestTrade({ kind: 'sell', card })} onUpgrade={upgradeCard} onLock={lockCard} onLineup={() => switchView('lineup')} onBulkSell={() => setSellOpen({ tab: 'bulk' })} levelBadge={levelBadge} seasonShort={seasonShort}/>}
-          {view === 'lineup' && <LineupBoard save={save} coachName={coachName} onUpdate={updateLineup} onDetail={setDetail} onUpgrade={upgradeCard} onLock={lockCard} onManage={() => switchView('collection')} levelBadge={levelBadge} seasonShort={seasonShort}/>}
+          {view === 'lineup' && <LineupBoard save={save} coachName={coachName} onUpdate={updateLineup} onDetail={setDetail} onUpgrade={upgradeCard} onLock={lockCard} onManage={() => switchView('collection')} levelBadge={levelBadge} seasonShort={seasonShort} renderPitchCard={save.pitchCards ? (card, bonus) => <PlayerCard card={card} compact bonus={bonus}/> : undefined}/>}
       {view === 'shop' && <PackShop save={save} packs={shopPacks} free={UNLIMITED_COINS} onBuy={(pack, count) => purchasePacks(pack, count)} onBuyMembership={purchaseMembership} onBuyStp={purchaseStp} stpBought={stpBought} online={online} onOpenNow={buyAndOpen} onPreview={(pack, count) => setPackPreview({ pack, count })} onInventory={() => switchView('inventory')} renderArt={pack => <PackArt pack={pack}/>}/>}
       {view === 'inventory' && <Inventory save={save} packs={packs} onUse={pack => prepareOpening(pack)} onShop={() => switchView('shop')} onUseSelected={selection => { const lead = selection.find(p => !p.voucher) ?? selection[0]; if (lead) prepareOpening(lead, selection); }} onClose={() => switchView('packs')} renderArt={pack => <PackArt pack={pack}/>} testMode={UNLIMITED_COINS} onReceiveTest={receiveTestPacks}/>}
       {view === 'market' && <TransferMarket favorites={save.favorites} onFavorite={toggleFavorite} loadBook={serverMode ? fetchMarketBook : undefined} loadMine={serverMode ? fetchMyOrders : undefined} ordersNotice={online && !serverMode ? (invMode === 'loading' ? INVENTORY_LOADING : 'Kho thẻ đang chạy trên máy bạn vì bản game khác dữ liệu trên máy chủ, nên chợ giữa người chơi tạm dừng. Hãy tải lại trang; nếu vẫn vậy, chờ admin đồng bộ dữ liệu.') : undefined} onCancelOrder={cancelMarketOrder} onRefreshClaims={() => claimMarketRef.current()} pending={serverMode ? marketPending : undefined} onTake={takeMarket} onRelist={() => setSellOpen({ tab: 'bulk' })} loadTopViewed={online ? fetchTopViewed : undefined} save={save} free={UNLIMITED_COINS} onTrade={requestTrade} onHistory={() => { setHistoryType('market'); switchView('history'); }} onOpenPacks={() => switchView('inventory')} renderCard={card => <PlayerCard card={card}/>} levelBadge={levelBadge} onDetail={card => save.cards.some(c => c.uid === card.uid) ? setDetail(card) : setPreviewCard(card)}/>}
@@ -1559,9 +1565,9 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       {sellOpen && <SellDialog key={`${sellOpen.tab}-${sellOpen.uid ?? ''}`} loadDepth={serverMode ? fetchMarketDepth : undefined} loadQuotes={serverMode ? fetchMarketQuotes : undefined} save={save} initial={sellOpen} free={UNLIMITED_COINS} renderCard={card => <PlayerCard card={card}/>} levelBadge={levelBadge} seasonShort={seasonShort} onSell={sellFromDialog} onClose={() => setSellOpen(null)}/>}
       {packPreview && <Modal key="pack-preview" className="pack-preview-modal" label={`Xem trước ${packPreview.pack.name}`} onClose={() => { if (!previewCard) setPackPreview(null); }}><PackPreview onPlayer={setPreviewCard} pack={packPreview.pack} count={packPreview.count} free={UNLIMITED_COINS} balance={save.fc ?? 0} onClose={() => setPackPreview(null)} onBuy={() => { const target = packPreview; void purchasePacks(target.pack, target.count).then(ok => { if (ok) setPackPreview(null); }); }} onOpenNow={() => { setPackPreview(null); void buyAndOpen(packPreview.pack, packPreview.count); }}/></Modal>}
       {previewCard && <Modal key="preview-player" className={detailModalClass(previewCard)} label="Thông tin cầu thủ" onClose={() => setPreviewCard(null)}><PlayerDetail lineupName={LINEUP_NAMES[getLineups(save).active]} card={previewCard} maxLevel={MAX_LEVEL} levelBadge={levelBadge} renderCard={card => <PlayerCard card={card} compact/>} onClose={() => setPreviewCard(null)}/></Modal>}
-      {profileOpen && <Modal label="Thông tin HLV" onClose={() => setProfileOpen(false)}><ProfileCard save={save} accountId={coachName} accountEmail={accountEmail} club={clubLogo} onClub={online ? chooseClub : undefined} joined={joined} tier={accountTier} effect={nameEffect} onEffect={chooseEffect} loadRename={online ? fetchRenameInfo : undefined} onRename={online ? renameCoachName : undefined} cursorOn={fxCursor} onCursor={toggleFxCursor} onClose={() => setProfileOpen(false)} onSettings={() => { setProfileOpen(false); setSettings(true); }} onSave={profile => { if (commit({ ...latest.current, profile: { ...profile, ...latest.current.profile } })) notify('Đã lưu thông tin HLV.'); }}/></Modal>}
+      {profileOpen && <Modal label="Thông tin HLV" onClose={() => setProfileOpen(false)}><ProfileCard save={save} accountId={coachName} accountEmail={accountEmail} club={clubLogo} onClub={online ? chooseClub : undefined} joined={joined} tier={accountTier} effect={nameEffect} onEffect={chooseEffect} loadRename={online ? fetchRenameInfo : undefined} onRename={online ? renameCoachName : undefined} cursorOn={fxCursor} onCursor={toggleFxCursor} onClose={() => setProfileOpen(false)} onSettings={() => { setProfileOpen(false); setSettings(true); }} onSave={profile => { commit({ ...latest.current, profile: { ...profile, ...latest.current.profile } }); }}/></Modal>}
       {topupOpen && topupRace && <Modal label="Top Đặc Huấn" className="tr-modal" onClose={() => setTopupOpen(false)}><TopupRaceBoard race={topupRace} onClose={() => setTopupOpen(false)}/></Modal>}
-      {settings && <Modal label="Cài đặt trò chơi" onClose={() => setSettings(false)}><div className="modal-heading"><h2>Cài đặt trò chơi</h2><button className="icon-button" aria-label="Đóng cài đặt" onClick={() => setSettings(false)}><X/></button></div>{([{ key: 'sound' as const, title: 'Âm thanh', description: AUDIO_ENABLED ? 'Âm thanh điện tử khi mở gói và nâng cấp.' : 'Âm thanh đã tắt trong phiên bản này.' }, { key: 'reduced' as const, title: 'Giảm chuyển động', description: 'Bỏ hoạt cảnh dài, khói và hạt sáng chuyển động.' }, { key: 'quick' as const, title: 'Mở thẻ nhanh', description: 'Rút hoạt cảnh từ khoảng 10 giây xuống 3,5 giây.' }, { key: 'light' as const, title: 'Hiệu ứng nhẹ', description: 'Dùng đường hầm 2D nhẹ, phù hợp khi máy nóng hoặc hình chuyển động chậm.' }]).map(s => <label className="setting-row" key={s.key}><span><b>{s.title}</b><small>{s.description}</small></span><input type="checkbox" disabled={s.key === 'sound' && !AUDIO_ENABLED} checked={s.key === 'sound' ? AUDIO_ENABLED && !!save.sound : !!save[s.key]} onChange={e => updateSetting(s.key, e.target.checked)}/></label>)}<label className="setting-row"><span><b>Nhạc nền</b><small>Bật để phát nhạc trong trò chơi; tự tạm dừng ở Penalty, trận GLXH và khi đập thẻ có nhạc riêng.</small></span><input type="checkbox" aria-label="Bật nhạc nền" checked={musicOn} onChange={e => setMusicOn(e.target.checked)}/></label><label className="setting-row"><span><b>Loại nhạc nền</b><small>Chọn loại nhạc phát trong trò chơi.</small></span><select aria-label="Loại nhạc nền" value={musicType} onChange={e => changeMusicType(e.target.value as MusicType)}><option value="instrumental">1. Nhạc không lời</option><option value="vocals">2. Nhạc có lời</option></select></label>{coachName && <div className="account-settings"><div><strong>{coachName}</strong><small role="status">{syncStatus}</small></div>{onLogout && <button disabled={signingOut} onClick={onLogout}>{signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</button>}</div>}<div className="storage-notice"><Shield size={20}/><p>Tiến trình được đồng bộ cùng tài khoản. Hãy chờ trạng thái Đã đồng bộ trước khi đóng trang hoặc chuyển thiết bị.</p></div>{isAdmin && <button className="settings-help" onClick={() => { setSettings(false); setFcAdminOpen(true); }}><Coins size={17}/>Quản trị FC · nạp FC, gift code<ChevronRight size={16}/></button>}<button className="settings-help" onClick={() => { setSettings(false); setHelp(true); }}><CircleHelp size={17}/>Thông tin & nguồn ảnh<ChevronRight size={16}/></button><button className="settings-help" onClick={() => { setSettings(false); setTerms(true); }}><FileText size={17}/>Điều khoản dịch vụ<ChevronRight size={16}/></button>{import.meta.env.DEV && <button className="settings-help" onClick={() => { setSettings(false); setAdminOpen(true); }}><PackagePlus size={17}/>Quản trị gói · chỉ máy dev<ChevronRight size={16}/></button>}{onDeleteAccount && <div className="account-danger-zone"><h3>Xóa tài khoản</h3><p>Xóa vĩnh viễn tài khoản cùng toàn bộ kho thẻ và tiến trình.</p><button disabled={signingOut} onClick={() => { setSettings(false); onDeleteAccount(); }}>Xóa tài khoản</button></div>}</Modal>}
+      {settings && <Modal label="Cài đặt trò chơi" onClose={() => setSettings(false)}><div className="modal-heading"><h2>Cài đặt trò chơi</h2><button className="icon-button" aria-label="Đóng cài đặt" onClick={() => setSettings(false)}><X/></button></div>{([{ key: 'sound' as const, title: 'Âm thanh', description: AUDIO_ENABLED ? 'Âm thanh điện tử khi mở gói và nâng cấp.' : 'Âm thanh đã tắt trong phiên bản này.' }, { key: 'reduced' as const, title: 'Giảm chuyển động', description: 'Bỏ hoạt cảnh dài, khói và hạt sáng chuyển động.' }, { key: 'quick' as const, title: 'Mở thẻ nhanh', description: 'Rút hoạt cảnh từ khoảng 10 giây xuống 3,5 giây.' }, { key: 'light' as const, title: 'Hiệu ứng nhẹ', description: 'Dùng đường hầm 2D nhẹ, phù hợp khi máy nóng hoặc hình chuyển động chậm.' }, { key: 'pitchCards' as const, title: 'Khung mùa trên sân', description: 'Cầu thủ trên sân Đội hình hiện thẻ có khung mùa thay vì chỉ ảnh mặt. Miniface đã đổi vẫn hiện trên thẻ.' }]).map(s => <label className="setting-row" key={s.key}><span><b>{s.title}</b><small>{s.description}</small></span><input type="checkbox" disabled={s.key === 'sound' && !AUDIO_ENABLED} checked={s.key === 'sound' ? AUDIO_ENABLED && !!save.sound : !!save[s.key]} onChange={e => updateSetting(s.key, e.target.checked)}/></label>)}<label className="setting-row"><span><b>Nhạc nền</b><small>Bật để phát nhạc trong trò chơi; tự tạm dừng ở Penalty, trận GLXH và khi đập thẻ có nhạc riêng.</small></span><input type="checkbox" aria-label="Bật nhạc nền" checked={musicOn} onChange={e => setMusicOn(e.target.checked)}/></label><label className="setting-row"><span><b>Loại nhạc nền</b><small>Chọn loại nhạc phát trong trò chơi.</small></span><select aria-label="Loại nhạc nền" value={musicType} onChange={e => changeMusicType(e.target.value as MusicType)}><option value="instrumental">1. Nhạc không lời</option><option value="vocals">2. Nhạc có lời</option></select></label>{coachName && <div className="account-settings"><div><strong>{coachName}</strong><small role="status">{syncStatus}</small></div>{onLogout && <button disabled={signingOut} onClick={onLogout}>{signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</button>}</div>}<div className="storage-notice"><Shield size={20}/><p>Tiến trình được đồng bộ cùng tài khoản. Hãy chờ trạng thái Đã đồng bộ trước khi đóng trang hoặc chuyển thiết bị.</p></div>{isAdmin && <button className="settings-help" onClick={() => { setSettings(false); setFcAdminOpen(true); }}><Coins size={17}/>Quản trị FC · nạp FC, gift code<ChevronRight size={16}/></button>}<button className="settings-help" onClick={() => { setSettings(false); setHelp(true); }}><CircleHelp size={17}/>Thông tin & nguồn ảnh<ChevronRight size={16}/></button><button className="settings-help" onClick={() => { setSettings(false); setTerms(true); }}><FileText size={17}/>Điều khoản dịch vụ<ChevronRight size={16}/></button>{import.meta.env.DEV && <button className="settings-help" onClick={() => { setSettings(false); setAdminOpen(true); }}><PackagePlus size={17}/>Quản trị gói · chỉ máy dev<ChevronRight size={16}/></button>}{onDeleteAccount && <div className="account-danger-zone"><h3>Xóa tài khoản</h3><p>Xóa vĩnh viễn tài khoản cùng toàn bộ kho thẻ và tiến trình.</p><button disabled={signingOut} onClick={() => { setSettings(false); onDeleteAccount(); }}>Xóa tài khoản</button></div>}</Modal>}
       {isAdmin && fcAdminOpen && <AdminPanel initialTab={adminTab} onClose={() => { setFcAdminOpen(false); setAdminTab(undefined); void refreshWallet(); reloadInventory.current(); }}/>}
       {import.meta.env.DEV && PackAdmin && adminOpen && <Suspense fallback={null}><PackAdmin renderArt={pack => <PackArt pack={pack}/>} onClose={() => { setAdminOpen(false); history.replaceState(null, '', location.pathname + location.search); }}/></Suspense>}
       {confirm && <UpgradeConfirm onMusicActiveChange={setUpgradeMusicActive} target={confirm.target} materials={confirm.materials} energy={upgradeInfo(confirm.target, confirm.materials).energy} restore={restoreApplies(confirm.target) ? evaluateRestore(confirm.target, confirm.materials) : null} protection={protectionApplies(confirm.target) ? { pct: activeProtection(save, confirm.target), cost: protectionCost(confirm.target, activeProtection(save, confirm.target)) } : null} reduced={save.reduced} renderCard={(card, compact) => <PlayerCard card={card} compact={compact}/>} seasonShort={seasonShort} onBack={closeConfirm} onReveal={success => playSound(success ? 'success' : 'fail', latest.current.sound)} levelBadge={levelBadge} onConfirm={async () => { const result = await enhance(true); if (!result) { setConfirm(null); return null; } return { success: result.success, card: result.result, before: confirm.target.level, restored: result.restoredLevel !== null, dropped: result.droppedLevel ?? undefined }; }}/>}

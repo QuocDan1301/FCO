@@ -8,3 +8,5 @@
 .reduced-motion .player-card.itm-live>.itm-anim{opacity:0}
 .reduced-motion .player-card.itm-live>.face-art-img{opacity:1}
 @media(prefers-reduced-motion:reduce){.player-card.itm-live>.itm-anim{opacity:0}.player-card.itm-live>.face-art-img{opacity:1}}
+/* Thẻ IP / EL đã chạy khung động: bỏ vệt sáng quét ngang (khung đã tự chuyển động, như thẻ ITM). */
+.player-card.itm-live~.itm-sheen,.player-card.itm-live .itm-sheen{display:none}
