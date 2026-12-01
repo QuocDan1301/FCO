@@ -9218,6 +9218,27 @@
       "back": "/assets/custom/derby-rival-6-7-back.webp",
       "published": true,
       "eventOnly": true
+    },
+    {
+      "id": "infinite-prime-8",
+      "name": "Gói IP 130+ (+8)",
+      "short": "INFINITE",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": 130,
+      "topPrice": null,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 225000000000,
+      "description": "Gói IP, cầu thủ OVR từ 130, thẻ +8.",
+      "range": "145–151",
+      "back": "/assets/custom/infinite-prime-8-back.webp",
+      "published": true,
+      "eventOnly": true
     }
   ]
 }
