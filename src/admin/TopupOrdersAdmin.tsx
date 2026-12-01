@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { money, packs } from '../game';
-import { adminPackList, adminTopupDecide, adminTopupEventEnd, adminTopupEvents, adminTopupEventSave, adminTopupGiftTiers, adminTopupGiftTiersSave, adminTopupOrders, adminTopupTiersSave, fetchTopupConfig } from '../wallet';
+import { adminPackList, adminTopupDecide, adminTopupGiftEventEnd, adminTopupGiftEvents, adminTopupGiftEventSave, adminTopupEventEnd, adminTopupEvents, adminTopupEventSave, adminTopupGiftTiers, adminTopupGiftTiersSave, adminTopupOrders, adminTopupTiersSave, fetchTopupConfig } from '../wallet';
 import { giftRewardText, TOPUP_STATUS } from '../topup-orders';
 import type { AdminTopupEvent, AdminTopupEvents, AdminTopupGifts, AdminTopupList, AdminTopupOrder, TopupConfig, TopupGiftReward, TopupGiftTier, TopupTier } from '../topup-orders';
 
@@ -16,43 +16,49 @@ export type TopupAdminApi = { list: (f: Filter, q: string) => Promise<AdminTopup
   events: () => Promise<AdminTopupEvents>; saveEvent: (id: number | null, title: string, s: Date, e: Date) => Promise<AdminTopupEvents>; endEvent: (id: number) => Promise<AdminTopupEvents>;
   gifts?: () => Promise<AdminTopupGifts>; saveGifts?: (t: TopupGiftTier[]) => Promise<AdminTopupGifts>;
   // Gói máy chủ đang có (cập nhật sau mỗi lần đồng bộ dữ liệu): gói mới tạo không phải chờ build lại trang mới chọn được.
-  packs?: () => Promise<{ id: string; name: string }[]> };
+  packs?: () => Promise<{ id: string; name: string }[]>;
+  // Sự kiện quà mốc riêng (202612010003): giờ bắt đầu / kết thúc và tổng tiền nạp tính riêng với sự kiện FC khuyến mãi.
+  giftEvents?: () => Promise<AdminTopupEvents>; saveGiftEvent?: (id: number | null, title: string, s: Date, e: Date) => Promise<AdminTopupEvents>; endGiftEvent?: (id: number) => Promise<AdminTopupEvents> };
 const LIVE: TopupAdminApi = { list: adminTopupOrders, decide: adminTopupDecide, config: fetchTopupConfig, saveTiers: adminTopupTiersSave,
-  events: adminTopupEvents, saveEvent: adminTopupEventSave, endEvent: adminTopupEventEnd, gifts: adminTopupGiftTiers, saveGifts: adminTopupGiftTiersSave, packs: adminPackList };
+  events: adminTopupEvents, saveEvent: adminTopupEventSave, endEvent: adminTopupEventEnd, gifts: adminTopupGiftTiers, saveGifts: adminTopupGiftTiersSave, packs: adminPackList,
+  giftEvents: adminTopupGiftEvents, saveGiftEvent: adminTopupGiftEventSave, endGiftEvent: adminTopupGiftEventEnd };
 
 // Sự kiện nạp tích luỹ (202611200005): ngoài thời gian sự kiện không có KM tích luỹ. Giờ nhập theo giờ máy admin (giờ Việt Nam).
 const localInput = (ms: number) => { const d = new Date(ms); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
 const dt = (ms: number) => new Date(ms).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-function EventEditor({ api }: { api: TopupAdminApi }) {
+function EventEditor({ api, kind = 'fc' }: { api: TopupAdminApi; kind?: 'fc' | 'gift' }) {
+  const gift = kind === 'gift';
+  const ops = gift ? { list: api.giftEvents, save: api.saveGiftEvent, end: api.endGiftEvent } : { list: api.events, save: api.saveEvent, end: api.endEvent };
   const [data, setData] = useState<AdminTopupEvents | null>(null);
   const [form, setForm] = useState<{ id: number | null; title: string; start: string; end: string } | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  const load = () => api.events().then(setData).catch(e => setMsg({ ok: false, text: (e as Error).message }));
+  const load = () => ops.list?.().then(setData).catch(e => setMsg({ ok: false, text: (e as Error).message }));
   useEffect(() => { void load(); }, []);
+  if (!ops.list || !ops.save || !ops.end) return null;
   if (!data) return msg ? <p className="pa-message is-error">{msg.text}</p> : null;
   const now = Date.now(), graceMs = data.claimDays * 86_400_000;
   const status = (e: AdminTopupEvent) => now < e.startsAt ? ['Sắp diễn ra', 'is-soon'] : now < e.endsAt ? ['Đang diễn ra', 'is-live'] : graceMs > 0 && now < e.endsAt + graceMs ? [`Đã kết thúc · nhận quà tới ${dt(e.endsAt + graceMs)}`, 'is-grace'] : ['Đã kết thúc', 'is-closed'];
-  const startNew = () => { const s = Date.now(); setForm({ id: null, title: 'Nạp tích luỹ', start: localInput(s), end: localInput(s + 3 * 86_400_000) }); setMsg(null); };
+  const startNew = () => { const s = Date.now(); setForm({ id: null, title: gift ? 'Quà nạp tích luỹ' : 'Nạp tích luỹ', start: localInput(s), end: localInput(s + 3 * 86_400_000) }); setMsg(null); };
   const save = () => { if (!form) return; const s = new Date(form.start), e = new Date(form.end);
     if (!(e > s)) return setMsg({ ok: false, text: 'Giờ kết thúc phải sau giờ bắt đầu.' });
-    void api.saveEvent(form.id, form.title, s, e).then(d => { setData(d); setForm(null); setMsg({ ok: true, text: 'Đã lưu sự kiện. Người chơi thấy thanh tích luỹ khi tới giờ bắt đầu.' }); }).catch(err => setMsg({ ok: false, text: (err as Error).message })); };
-  const end = (e: AdminTopupEvent) => { if (!confirm(now < e.startsAt ? `Xoá sự kiện "${e.title}" (chưa bắt đầu)?` : `Kết thúc ngay "${e.title}"? Sự kiện tắt hẳn: không còn khuyến mãi tích luỹ, đơn chưa duyệt sẽ không được tính.`)) return;
-    void api.endEvent(e.id).then(d => { setData(d); setMsg({ ok: true, text: 'Đã cập nhật sự kiện.' }); }).catch(err => setMsg({ ok: false, text: (err as Error).message })); };
-  return <section className="tpa-tiers tpa-events" aria-label="Sự kiện nạp tích luỹ">
-    <div className="pa-row"><h3>Sự kiện nạp tích luỹ</h3>{!form && <button type="button" className="primary-button" onClick={startNew}><Plus size={15}/>Tạo sự kiện</button>}</div>
-    <p className="pa-gift-note">Chỉ trong thời gian sự kiện người chơi mới thấy thanh và được tự cộng FC khuyến mãi theo tổng tiền nạp (mốc ở phần dưới). Hết giờ là sự kiện tắt hẳn: nhớ duyệt các đơn của người chơi TRƯỚC giờ kết thúc để họ được tính khuyến mãi. Mỗi sự kiện tính lại từ đầu.</p>
+    void ops.save!(form.id, form.title, s, e).then(d => { setData(d); setForm(null); setMsg({ ok: true, text: gift ? 'Đã lưu sự kiện quà mốc. Người chơi thấy thanh quà mốc khi tới giờ bắt đầu.' : 'Đã lưu sự kiện. Người chơi thấy thanh tích luỹ khi tới giờ bắt đầu.' }); }).catch(err => setMsg({ ok: false, text: (err as Error).message })); };
+  const end = (e: AdminTopupEvent) => { if (!confirm(now < e.startsAt ? `Xoá sự kiện "${e.title}" (chưa bắt đầu)?` : `Kết thúc ngay "${e.title}"? Sự kiện tắt hẳn: ${gift ? 'không còn quà mốc' : 'không còn khuyến mãi tích luỹ'}, đơn chưa duyệt sẽ không được tính.`)) return;
+    void ops.end!(e.id).then(d => { setData(d); setMsg({ ok: true, text: 'Đã cập nhật sự kiện.' }); }).catch(err => setMsg({ ok: false, text: (err as Error).message })); };
+  return <section className="tpa-tiers tpa-events" aria-label={gift ? 'Sự kiện quà mốc nạp' : 'Sự kiện nạp tích luỹ'}>
+    <div className="pa-row"><h3>{gift ? 'Sự kiện quà mốc nạp' : 'Sự kiện nạp tích luỹ (FC khuyến mãi)'}</h3>{!form && <button type="button" className="primary-button" onClick={startNew}><Plus size={15}/>Tạo sự kiện</button>}</div>
+    <p className="pa-gift-note">{gift ? 'Riêng với sự kiện FC khuyến mãi ở trên: quà mốc chỉ chạy trong giờ của sự kiện này và tính tổng tiền nạp trong chính khung giờ này (mốc quà ở phần dưới). Có thể chạy cùng lúc, lệch giờ hoặc chỉ một trong hai loại. Hết giờ là tắt hẳn: nhớ duyệt các đơn TRƯỚC giờ kết thúc. Mỗi sự kiện tính lại từ đầu.' : 'Chỉ trong thời gian sự kiện người chơi mới thấy thanh và được tự cộng FC khuyến mãi theo tổng tiền nạp (mốc ở phần dưới). Quà mốc (gói / BP / STP) có sự kiện riêng ở phần dưới. Hết giờ là sự kiện tắt hẳn: nhớ duyệt các đơn của người chơi TRƯỚC giờ kết thúc để họ được tính khuyến mãi. Mỗi sự kiện tính lại từ đầu.'}</p>
     {form && <div className="tpa-event-form">
       <label className="pa-field"><span>Tên sự kiện</span><input value={form.title} maxLength={60} onChange={e => setForm({ ...form, title: e.target.value })}/></label>
       <label className="pa-field"><span>Bắt đầu</span><input type="datetime-local" value={form.start} onChange={e => setForm({ ...form, start: e.target.value })}/></label>
       <label className="pa-field"><span>Kết thúc</span><input type="datetime-local" value={form.end} onChange={e => setForm({ ...form, end: e.target.value })}/></label>
       <div className="pa-row"><button type="button" className="primary-button" onClick={save}>{form.id ? 'Lưu thay đổi' : 'Tạo sự kiện'}</button><button type="button" className="secondary-button" onClick={() => setForm(null)}>Huỷ</button></div>
     </div>}
-    {!data.events.length && !form && <p className="pa-empty">Chưa có sự kiện nào. Hiện người chơi không thấy khuyến mãi tích luỹ.</p>}
+    {!data.events.length && !form && <p className="pa-empty">{gift ? 'Chưa có sự kiện quà mốc nào. Hiện người chơi không nhận quà mốc nạp.' : 'Chưa có sự kiện nào. Hiện người chơi không thấy khuyến mãi tích luỹ.'}</p>}
     {data.events.map(e => { const [label, cls] = status(e);
       return <div key={e.id} className="tpa-event">
         <div><b>{e.title}</b><small>{dt(e.startsAt)} → {dt(e.endsAt)}</small></div>
         <span className={`tpa-event-status ${cls}`}>{label}</span>
-        <small>{money(e.players)} người nhận · {money(e.claims)} lượt · {money(e.bonusFc)} FC KM</small>
+        <small>{money(e.players)} người nhận · {money(e.claims)} lượt{gift ? ' quà' : ` · ${money(e.bonusFc)} FC KM`}</small>
         {now < e.endsAt && <div className="tpa-actions"><button type="button" className="secondary-button" onClick={() => setForm({ id: e.id, title: e.title, start: localInput(e.startsAt), end: localInput(e.endsAt) })}>Sửa</button>
           <button type="button" className="secondary-button" onClick={() => end(e)}>{now < e.startsAt ? 'Xoá' : 'Kết thúc ngay'}</button></div>}
       </div>; })}
@@ -99,10 +105,11 @@ function GiftTierEditor({ api }: { api: TopupAdminApi }) {
   const [eventTitle, setEventTitle] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const apply = (d: AdminTopupGifts) => { setEventTitle(d.event?.title ?? ''); setRows(d.tiers.map(t => ({ vnd: String(t.vnd), rewards: t.rewards.map(toDraft), claims: t.claims }))); };
-  // Danh sách gói = gói máy chủ đang có (mới nhất, sau đồng bộ dữ liệu) gộp với gói trong bản build này; máy chủ chưa trả được thì dùng bản build.
+  // Danh sách gói = gói trong bản build này (tên mới nhất theo src/packs.json) + gói chỉ máy chủ có (tạo sau lần build trang này).
+  // Tên lấy theo bản build trước: máy chủ chỉ đổi tên khi đồng bộ dữ liệu, chưa đồng bộ thì còn tên cũ (vd. "Gói EL All" đã đổi thành "Gói EL 133+").
   const [serverPacks, setServerPacks] = useState<{ id: string; name: string }[]>([]);
   useEffect(() => { void api.gifts?.().then(apply).catch(e => setMsg({ ok: false, text: (e as Error).message })); void api.packs?.().then(setServerPacks).catch(() => {}); }, []);
-  const packList = [...serverPacks, ...packs.filter(p => !serverPacks.some(s => s.id === p.id)).map(p => ({ id: p.id, name: p.name }))];
+  const packList = [...packs.map(p => ({ id: p.id, name: p.name })), ...serverPacks.filter(s => !packs.some(p => p.id === s.id))];
   const packLabel = (id: string) => packList.find(p => p.id === id)?.name ?? id;
   if (!api.gifts || !api.saveGifts) return null;
   if (!rows) return msg ? <p className="pa-message is-error">{msg.text}</p> : null;
@@ -118,7 +125,7 @@ function GiftTierEditor({ api }: { api: TopupAdminApi }) {
     void api.saveGifts!(tiers).then(d => { apply(d); setMsg({ ok: true, text: `Đã lưu ${d.tiers.length} mốc quà. Người chơi thấy ở trang nạp khi đang có sự kiện.` }); }).catch(e => setMsg({ ok: false, text: (e as Error).message })); };
   return <section className="tpa-tiers tpa-gifts" aria-label="Mốc quà tích luỹ">
     <h3>Mốc quà tích luỹ (gói / BP / STP)</h3>
-    <p className="pa-gift-note">Chạy song song mốc FC khuyến mãi ở trên, cùng sự kiện nạp tích luỹ và cùng tổng tiền nạp trong sự kiện. Qua mốc nào máy chủ TỰ TRAO quà mốc đó ngay lúc duyệt đơn / nạp bill, mỗi mốc một lần mỗi sự kiện: gói + BP vào kho khi người chơi vào game, STP cộng thẳng. Ngoài sự kiện không có quà.{eventTitle && <> Số người đã nhận tính theo sự kiện gần nhất: <b>{eventTitle}</b>.</>}</p>
+    <p className="pa-gift-note">Theo SỰ KIỆN QUÀ MỐC ở trên (riêng với sự kiện FC khuyến mãi): tổng tiền nạp trong giờ sự kiện quà qua mốc nào thì máy chủ TỰ TRAO quà mốc đó ngay lúc duyệt đơn / nạp bill, mỗi mốc một lần mỗi sự kiện: gói + BP vào kho khi người chơi vào game, STP cộng thẳng. Ngoài sự kiện quà mốc không có quà.{eventTitle && <> Số người đã nhận tính theo sự kiện gần nhất: <b>{eventTitle}</b>.</>}</p>
     <datalist id="tpa-gift-packs">{packList.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</datalist>
     <div className="tpa-gift-rows">
       {rows.map((r, i) => <div key={i} className="tpa-gift-row">
@@ -197,6 +204,7 @@ export default function TopupOrdersAdmin({ api = LIVE, onChanged }: { api?: Topu
     </div>
     <EventEditor api={api}/>
     <TierEditor api={api}/>
+    <EventEditor api={api} kind="gift"/>
     <GiftTierEditor api={api}/>
   </section>;
 }

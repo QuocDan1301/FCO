@@ -103,6 +103,10 @@ export const claimTopupTier = (vnd: number) => call<{ vnd: number; bonus: number
 export const adminTopupEvents = () => call<AdminTopupEvents>('fco_admin_topup_events');
 export const adminTopupEventSave = (id: number | null, title: string, startsAt: Date, endsAt: Date) => call<AdminTopupEvents>('fco_admin_topup_event_save', { p_id: id, p_title: title, p_starts: startsAt.toISOString(), p_ends: endsAt.toISOString() });
 export const adminTopupEventEnd = (id: number) => call<AdminTopupEvents>('fco_admin_topup_event_end', { p_id: id });
+// Sự kiện quà mốc nạp — riêng với sự kiện FC khuyến mãi (202612010003_fco_topup_gift_events.sql).
+export const adminTopupGiftEvents = () => call<AdminTopupEvents>('fco_admin_topup_gift_events');
+export const adminTopupGiftEventSave = (id: number | null, title: string, startsAt: Date, endsAt: Date) => call<AdminTopupEvents>('fco_admin_topup_gift_event_save', { p_id: id, p_title: title, p_starts: startsAt.toISOString(), p_ends: endsAt.toISOString() });
+export const adminTopupGiftEventEnd = (id: number) => call<AdminTopupEvents>('fco_admin_topup_gift_event_end', { p_id: id });
 // Mốc quà tích luỹ: gói / BP / STP, song song mốc FC (migration 202611250004_fco_topup_gift_tiers.sql).
 export const fetchTopupGiftsMe = () => call<TopupGiftState>('fco_topup_gifts_me');
 export const claimTopupGift = (vnd: number) => call<{ vnd: number; rewards: TopupGiftTier['rewards']; wallet: Wallet }>('fco_topup_gift_claim', { p_vnd: vnd });
