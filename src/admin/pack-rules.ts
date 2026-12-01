@@ -13,6 +13,8 @@ const isText = (value: unknown, max: number) => typeof value === 'string' && val
 /** Lỗi đầu tiên của phần ghép ảnh (mã gói, chữ in trên ảnh, mùa, OVR tối thiểu — null = không giới hạn, top price), hoặc null nếu hợp lệ. */
 export function artError(input: Record<string, unknown>): string | null {
   if (typeof input.id !== 'string' || !PACK_ID.test(input.id)) return 'Mã gói chỉ gồm chữ thường, số, gạch nối (2–32 ký tự).';
+  // Phiếu giảm thuế (2026-12-01): chỉ cần mức giảm nguyên 1–100 %, không có mùa / OVR / chữ in tuỳ ý.
+  if (input.voucher !== undefined) return isInt(input.voucher, 1, 100) ? null : 'Mức giảm thuế là số nguyên 1–100 (%).';
   if (!isText(input.title, 24)) return 'Chữ in trên ảnh cần 1–24 ký tự.';
   const seasons = input.seasons;
   if (!Array.isArray(seasons) || !seasons.length || seasons.length > SEASON_IDS.length || new Set(seasons).size !== seasons.length || !seasons.every(s => (SEASON_IDS as readonly string[]).includes(s))) return 'Chọn ít nhất một mùa, không trùng.';

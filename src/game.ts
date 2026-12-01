@@ -109,8 +109,11 @@ const isProfileBirthday = (value: unknown) => typeof value === 'string' && /^\d{
 // tone = id gói mùa có màu Shop dùng chung; draft = gói nháp của trang quản trị (chỉ hiện khi chạy npm run dev).
 // eventOnly = gói chỉ nhận từ sự kiện: không bán trong Shop.
 // choose = gói chỉ định: mở gói thì người chơi tự chọn 1 trong topPrice cầu thủ giá cao nhất (openChosen), không rút ngẫu nhiên.
+// voucher = vật phẩm PHIẾU GIẢM THUẾ (người dùng 2026-12-01: "tạo như tạo gói"): mua / tặng / nhận như gói, "Dùng" thì cộng phiếu voucher % vào
+// taxVouchers thay vì rút thẻ (không có cầu thủ, không có màn mở gói).
+// uniform = gói chỉ định để trống số cầu thủ (người dùng 2026-12-01): mở như gói thường, rút ngẫu nhiên 1 trong TẤT CẢ cầu thủ của gói, mọi người cùng tỷ lệ.
 // seasonLevels = cấp cố định theo mùa trong gói hỗn hợp (vd. { el: 1 }: thẻ EL luôn +1, mùa khác theo levels). Máy chủ nhận qua fixedLevels.
-export type Pack = { id: string; name: string; short: string; price: number; weights: [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number]; levels?: [number, number]; seasons?: Tier[]; minOvr?: number; topPrice?: number; eventOnly?: boolean; choose?: boolean; seasonLevels?: Partial<Record<Tier, number>>; description: string; range: string; color: string; back?: string; tunnel?: string; accent?: string; stage?: { top: string; ring: string; led?: string }; tone?: string; draft?: boolean };
+export type Pack = { id: string; name: string; short: string; price: number; weights: [number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number, number]; levels?: [number, number]; seasons?: Tier[]; minOvr?: number; topPrice?: number; eventOnly?: boolean; choose?: boolean; uniform?: boolean; voucher?: number; seasonLevels?: Partial<Record<Tier, number>>; description: string; range: string; color: string; back?: string; tunnel?: string; accent?: string; stage?: { top: string; ring: string; led?: string }; tone?: string; draft?: boolean };
 const no7TeamLogo = asset('/assets/no7-team.webp');
 export const seasons: Record<Tier, string> = { origin: 'NO.7', stellar: '26TS', eternal: 'ICON TM', prime: 'INFINITE PRIME', vietnam: 'VIETNAM', prm: 'PRIME', mdl: 'MEDALIST', amb: 'FC AMBASSADOR', uc: 'UC', wg: 'WG', ut: 'UT', cu: 'CU', gru: 'GRU', rtn: 'RTN', dc: 'DC', cc: 'CC', bld: 'BLD', wb: 'WB', spt: 'SPT', bdo: 'BDO', hw23: '23HW', ep24: '24EP', ptg: 'PTG', le: 'LE', hg: 'HG', spl: 'SPL', ln: 'LN', fa: 'FA', lol: 'LOL', cap: 'CAP', boe21: 'BOE21', btb: 'BTB', ebs: 'EBS', juventus: 'JUVENTUS', jnm: 'JNM', hr25: '25HR', up26: '26UP', live: 'LIVE', hr24: '24HR', chelsea: 'CHELSEA', hr26: '26HR', ld: 'LD', ws: 'WS', el: 'EL', tsubasa: 'TSUBASA', ch: 'CH', naruto: 'NARUTO', dcb: 'DCB', tkl: 'TKL', dr: 'DR', ts25: '25TS' };
 export const players: Player[] = [
@@ -571,10 +574,10 @@ export const defaultPacks: Pack[] = [
 ];
 // Mỗi gói trong src/packs.json: màu, đường hầm, sân khấu và màu Shop lấy theo gói gốc của mùa đầu tiên;
 // back = ảnh ghép ở trang quản trị (/assets/custom/…), null = ảnh gói gốc của mùa đầu tiên. title = chữ in khi ghép ảnh.
-export type CustomPackData = { id: string; name: string; short: string; title: string; seasons: Tier[]; minOvr: number | null; topPrice?: number | null; levels: [number, number]; price: number; description: string; range: string; back: string | null; published: boolean; eventOnly?: boolean; choose?: boolean; seasonLevels?: Partial<Record<Tier, number>> };
+export type CustomPackData = { id: string; name: string; short: string; title: string; seasons: Tier[]; minOvr: number | null; topPrice?: number | null; levels: [number, number]; price: number; description: string; range: string; back: string | null; published: boolean; eventOnly?: boolean; choose?: boolean; voucher?: number; seasonLevels?: Partial<Record<Tier, number>> };
 export function customPack(data: CustomPackData): Pack {
   const theme = defaultPacks.find(p => p.weights[TIERS.indexOf(data.seasons[0])] === 100 && !p.levels) ?? defaultPacks[0];
-  return { id: data.id, name: data.name, short: data.short, price: data.price, weights: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], levels: data.levels, seasons: data.seasons, minOvr: data.minOvr ?? undefined, topPrice: data.topPrice ?? undefined, description: data.description, range: data.range, color: theme.color, back: data.back ? asset(data.back) : theme.back, tunnel: theme.tunnel ?? theme.back, accent: theme.accent, stage: theme.stage, tone: theme.tone ?? theme.id, draft: !data.published, ...(data.eventOnly ? { eventOnly: true } : {}), ...(data.choose ? { choose: true } : {}), ...(data.seasonLevels ? { seasonLevels: data.seasonLevels } : {}) };
+  return { id: data.id, name: data.name, short: data.short, price: data.price, weights: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], levels: data.levels, seasons: data.seasons, minOvr: data.minOvr ?? undefined, topPrice: data.topPrice ?? undefined, description: data.description, range: data.range, color: theme.color, back: data.back ? asset(data.back) : data.voucher ? asset('/assets/coupon-tax.webp') : theme.back, tunnel: theme.tunnel ?? theme.back, accent: theme.accent, stage: theme.stage, tone: theme.tone ?? theme.id, draft: !data.published, ...(data.eventOnly ? { eventOnly: true } : {}), ...(data.choose ? (data.topPrice == null ? { uniform: true } : { choose: true }) : {}), ...(data.voucher ? { voucher: data.voucher } : {}), ...(data.seasonLevels ? { seasonLevels: data.seasonLevels } : {}) };
 }
 // Gói nháp chỉ hiện khi chạy npm run dev; bản build còn bỏ hẳn gói nháp khỏi JSON (publishedPacksOnly trong scripts/pack-admin.ts).
 const showDrafts = (import.meta as { env?: { DEV?: boolean } }).env?.DEV === true;
@@ -584,6 +587,7 @@ export const packs: Pack[] = allPacks.filter(pack => !pack.draft || showDrafts);
 export const shopPacks: Pack[] = packs.filter(pack => !pack.eventOnly);
 
 export function isPackAvailable(pack: Pack): boolean {
+  if (pack.voucher) return true;
   if (pack.seasons) return mixedPool(pack).length > 0;
   return TIERS.every((tier, i) => pack.weights[i] === 0 || players.some(player => player.tier === tier));
 }
@@ -701,10 +705,10 @@ function cachedPool(key: string, build: () => PoolEntry[]) {
 const tierPool = (tier: Tier, alpha: number = PACK_ODDS.priceAlpha, groupWeights: readonly number[] | null = null, decay: number = PACK_ODDS.ovrDecay) => cachedPool(`${tier}|a${alpha}|g${groupWeights ?? ''}|d${decay}`, () => weightedPool(players.filter(p => p.tier === tier), alpha, groupWeights, decay));
 // Gói hỗn hợp: gộp cầu thủ các mùa có OVR +1 ≥ minOvr rồi tính trọng số như một mùa (sàn OVR, giá rẻ nhất lấy trên cả nhóm gộp).
 // Gói top price: sau khi lọc mùa / OVR chỉ giữ topPrice cầu thủ giá +1 cao nhất (bằng giá thì OVR cao hơn trước; chưa có giá xếp cuối).
-const mixedPool = (pack: Pack) => cachedPool(`${pack.seasons}|${pack.minOvr ?? 0}|${pack.topPrice ?? ''}|a${priceAlphaOf(pack)}|g${groupWeightsOf(pack) ?? ''}|d${ovrDecayOf(pack)}|l${isRankPrizePack(pack) ? `${JSON.stringify(pack.seasonLevels ?? {})}${(pack.levels ?? PACK_LEVELS)[1]}` : ''}`, () => {
+const mixedPool = (pack: Pack) => cachedPool(`${pack.seasons}|${pack.minOvr ?? 0}|${pack.topPrice ?? ''}|u${pack.uniform ? 1 : 0}|a${priceAlphaOf(pack)}|g${groupWeightsOf(pack) ?? ''}|d${ovrDecayOf(pack)}|l${isRankPrizePack(pack) ? `${JSON.stringify(pack.seasonLevels ?? {})}${(pack.levels ?? PACK_LEVELS)[1]}` : ''}`, () => {
   const eligible = players.filter(p => pack.seasons!.includes(p.tier) && ovr({ playerId: p.id, level: 1 }) >= (pack.minOvr ?? 0));
   const price = (p: Player) => basePrices[String(p.id)]?.[0] ?? 0;
-  return weightedPool(pack.topPrice ? [...eligible].sort((a, b) => price(b) - price(a) || ovr({ playerId: b.id, level: 1 }) - ovr({ playerId: a.id, level: 1 }) || a.id - b.id).slice(0, pack.topPrice) : eligible, priceAlphaOf(pack), groupWeightsOf(pack), ovrDecayOf(pack), isRankPrizePack(pack) ? player => fixedLevel(pack, player) ?? (pack.levels ?? PACK_LEVELS)[1] : undefined);
+  return weightedPool(pack.topPrice ? [...eligible].sort((a, b) => price(b) - price(a) || ovr({ playerId: b.id, level: 1 }) - ovr({ playerId: a.id, level: 1 }) || a.id - b.id).slice(0, pack.topPrice) : eligible, pack.uniform ? 0 : priceAlphaOf(pack), pack.uniform ? null : groupWeightsOf(pack), pack.uniform ? 1 : ovrDecayOf(pack), isRankPrizePack(pack) ? player => fixedLevel(pack, player) ?? (pack.levels ?? PACK_LEVELS)[1] : undefined);
 });
 // Các mùa của gói kèm tỷ lệ mùa (0–1) và trọng số từng cầu thủ trong mùa. Gói một mùa lấy tỷ lệ mùa từ weights;
 // gói hỗn hợp lấy theo phần trọng số của mùa trong nhóm gộp (mùa không có ai đủ OVR thì bỏ), giữ thứ tự seasons.
@@ -739,6 +743,7 @@ export function packOdds(pack: Pack) {
   return { pool, levels: levelOdds(pack).map(({ level, chance }) => ({ level, chance })) };
 }
 export function draw(pack: Pack, rng = random): Card {
+  if (pack.voucher) throw new Error(`${pack.name} là phiếu giảm thuế, không có cầu thủ.`);
   if (!isPackAvailable(pack)) throw new Error(`${pack.name} chưa có cầu thủ. Vui lòng chờ cập nhật.`);
   // Lượt 1 chọn mùa theo tỷ lệ mùa, lượt 2 chọn cầu thủ trong mùa, lượt 3 chọn cấp.
   const player = pick(pick(seasonPools(pack), rng()).members, rng()).player;
@@ -783,7 +788,7 @@ export function openSelectedPacks(state: Save, selected: Pack[], rng = random): 
     const result = openPacks(next, pack, count, rng);
     next = result.state;
     cards.push(...result.cards);
-    openingPack ??= pack;
+    if (!pack.voucher || !openingPack) openingPack = !openingPack || openingPack.voucher ? pack : openingPack;
     if (cards.length === MAX_INVENTORY_OPEN) break;
   }
   if (!openingPack) throw new Error('Hãy chọn vật phẩm còn trong kho để mở.');
@@ -795,6 +800,11 @@ export function openPacks(state: Save, pack: Pack, count: number, rng = random):
   if (!Number.isInteger(count) || count < 1 || count > MAX_INVENTORY_OPEN) throw new Error(`Hãy chọn từ 1 đến ${MAX_INVENTORY_OPEN} thẻ.`);
   const available = getPackStock(state, pack);
   if (count > available) throw new Error(`Chỉ còn ${available} gói chưa mở. Hãy nhận thêm gói trước khi mở tiếp.`);
+  // Phiếu giảm thuế: cộng count phiếu vào taxVouchers, không có thẻ (máy chủ: fco_inv_open, 202612010001_fco_voucher_packs.sql).
+  if (pack.voucher) {
+    const key = `${pack.voucher}`, entry: Entry = { id: uid(), time: Date.now(), type: 'pack', title: `Dùng ${count} ${pack.name.toLowerCase()}`, detail: `+${count} phiếu giảm giá thuế ${pack.voucher}%` };
+    return { state: { ...state, unopened: { ...defaultUnopened(), ...state.unopened, [pack.id]: available - count }, taxVouchers: { ...state.taxVouchers, [key]: (state.taxVouchers?.[key] ?? 0) + count }, history: [entry, ...state.history].slice(0, 200) }, cards: [] };
+  }
   const cards = Array.from({ length: count }, () => draw(pack, rng));
   const best = [...cards].sort((a, b) => ovr(b) - ovr(a))[0];
   const entry: Entry = { id: uid(), time: Date.now(), type: 'pack', title: `Mở ${count} ${pack.name.toLowerCase()}`, detail: `${getPlayer(best).name} +${best.level} · OVR ${ovr(best)}` };
@@ -985,11 +995,12 @@ export function validateSave(data: unknown): data is Save {
   if (s.premiumUntil !== undefined && s.premiumUntil !== null && !Number.isSafeInteger(s.premiumUntil)) delete s.premiumUntil;
   if (s.luxuryUntil !== undefined && s.luxuryUntil !== null && !Number.isSafeInteger(s.luxuryUntil)) delete s.luxuryUntil;
   if (s.royal !== undefined && typeof s.royal !== 'boolean') delete s.royal;
-  // Phiếu giảm thuế (src/stp.ts TAX_VOUCHERS): chỉ giữ mức 10 / 20 / 30 / 35 / 40 với số nguyên dương. 35 / 40 % là quà mốc đặc biệt Cờ tỷ phú —
-  // trước 2026-11-30 danh sách ở đây thiếu hai mức này nên phiếu vừa nhận bị bỏ khỏi bản lưu trên máy (máy chủ vẫn giữ), người chơi không thấy để dùng.
+  // Phiếu giảm thuế (src/stp.ts cleanVouchers): giữ mọi mức nguyên 1–100 % với số lượng nguyên dương. Trước 2026-11-30 chỉ giữ 10 / 20 / 30 nên
+  // phiếu 35 / 40 % của Cờ tỷ phú bị bỏ khỏi bản lưu trên máy; từ 2026-12-01 admin tạo được phiếu mức bất kỳ (gói loại phiếu).
+  // (Cùng luật với cleanVouchers ở src/stp.ts; viết lại ở đây để game.ts không nhập stp.ts — stp.ts đã nhập game.ts.)
   if (s.taxVouchers !== undefined) {
     const raw = s.taxVouchers as unknown, out: TaxVouchers = {};
-    if (raw && typeof raw === 'object' && !Array.isArray(raw)) for (const key of ['10', '20', '30', '35', '40'] as const) { const n = (raw as Record<string, unknown>)[key]; if (Number.isSafeInteger(n) && (n as number) > 0) out[key] = n as number; }
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) for (const [key, n] of Object.entries(raw)) { const pct = Number(key); if (/^\d{1,3}$/.test(key) && Number.isInteger(pct) && pct >= 1 && pct <= 100 && Number.isSafeInteger(n) && (n as number) > 0) out[`${pct}`] = n as number; }
     s.taxVouchers = out;
   }
   if (s.membership !== undefined && !(s.membership && typeof s.membership === 'object' && Object.values(s.membership).every(until => until === null || Number.isSafeInteger(until)))) delete s.membership;

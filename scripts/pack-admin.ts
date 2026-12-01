@@ -20,9 +20,10 @@ async function body(req: Connect.IncomingMessage) {
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
 }
 
-function compose(root: string, input: { id: string; title: string; seasons: string[]; minOvr: number | null; topPrice?: number | null; choose?: boolean }) {
+function compose(root: string, input: { id: string; title: string; seasons: string[]; minOvr: number | null; topPrice?: number | null; choose?: boolean; voucher?: number }) {
   const out = path.join(root, CUSTOM_ART_DIR, `${input.id}-back.webp`);
-  const args = ['scripts/compose-pack.py', '--id', input.id, '--title', input.title, '--seasons', input.seasons.join(','), ...(input.minOvr === null ? [] : ['--min-ovr', String(input.minOvr)]), ...(input.topPrice == null ? [] : [input.choose ? '--draft' : '--top-price', String(input.topPrice)]), '--out', out];
+  // Phiếu giảm thuế: ảnh = thẻ coupon in số % (scripts/compose-voucher.py); gói cầu thủ: ghép khung mùa (compose-pack.py).
+  const args = input.voucher !== undefined ? ['scripts/compose-voucher.py', '--pct', String(input.voucher), '--out', out] : ['scripts/compose-pack.py', '--id', input.id, '--title', input.title, '--seasons', input.seasons.join(','), ...(input.minOvr === null ? [] : ['--min-ovr', String(input.minOvr)]), ...(input.topPrice == null ? [] : [input.choose ? '--draft' : '--top-price', String(input.topPrice)]), '--out', out];
   return new Promise<string>((resolve, reject) => {
     // Không qua shell: tham số đi thẳng vào python, không chèn lệnh được.
     const child = spawn(process.env.PYTHON || 'python', args, { cwd: root, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });

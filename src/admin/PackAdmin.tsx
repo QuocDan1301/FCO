@@ -60,16 +60,21 @@ function defaultEntry(pack: Pack): CustomPackData {
 }
 
 // eventOnly: không bán trong Shop (chỉ làm quà / sự kiện / gift code). choose: gói chỉ định, topPrice = số cầu thủ người chơi chọn vào danh sách.
-type Form = { id: string; title: string; name: string; short: string; seasons: Tier[]; minOvr: string; topPrice: string; levels: [number, number]; price: string; description: string; published: boolean; eventOnly: boolean; choose: boolean; seasonLevels?: CustomPackData['seasonLevels'] };
+type Form = { id: string; title: string; name: string; short: string; seasons: Tier[]; minOvr: string; topPrice: string; levels: [number, number]; price: string; description: string; published: boolean; eventOnly: boolean; choose: boolean; voucher: string; seasonLevels?: CustomPackData['seasonLevels'] };
 type Touched = Partial<Record<'id' | 'name' | 'short' | 'description', boolean>>;
-const emptyForm = (): Form => ({ id: '', title: '', name: '', short: '', seasons: [], minOvr: '', topPrice: '', levels: [1, 1], price: '', description: '', published: false, eventOnly: false, choose: false });
-const toForm = (data: CustomPackData): Form => ({ ...data, minOvr: data.minOvr === null ? '' : String(data.minOvr), topPrice: data.topPrice == null ? '' : String(data.topPrice), price: String(data.price), eventOnly: !!data.eventOnly, choose: !!data.choose });
+const emptyForm = (): Form => ({ id: '', title: '', name: '', short: '', seasons: [], minOvr: '', topPrice: '', levels: [1, 1], price: '', description: '', published: false, eventOnly: false, choose: false, voucher: '' });
+const toForm = (data: CustomPackData): Form => ({ ...data, minOvr: data.minOvr === null ? '' : String(data.minOvr), topPrice: data.topPrice == null ? '' : String(data.topPrice), price: String(data.price), eventOnly: !!data.eventOnly, choose: !!data.choose, voucher: data.voucher ? String(data.voucher) : '' });
 // Ô OVR để trống = không giới hạn OVR (ảnh gói không in góc ▲OVR).
 const parseMinOvr = (text: string) => text.trim() === '' ? null : Number(text);
-const artKey = (form: Form) => JSON.stringify([form.id, form.title.trim().toUpperCase(), form.seasons, form.minOvr, form.topPrice]);
+const artKey = (form: Form) => JSON.stringify([form.id, form.title.trim().toUpperCase(), form.seasons, form.minOvr, form.topPrice, form.voucher]);
 
 function Editor({ data, config, renderArt, status, setStatus, persist, onDone }: { data: CustomPackData | null; config: Config; renderArt: Props['renderArt']; status: Status; setStatus: (status: Status) => void; persist: Persist; onDone: (id: string | null) => void }) {
   const [form, setForm] = useState<Form>(() => data ? toForm(data) : emptyForm());
+  // Loại vật phẩm (người dùng 2026-12-01: "Cho phép tạo phiếu giảm giá thuế … tạo như tạo gói", admin tự nhập %): gói cầu thủ hoặc phiếu giảm thuế.
+  // Phiếu: chỉ cần mức giảm (1–100 %), tên, giá; ảnh = thẻ coupon in số % (scripts/compose-voucher.py). Mua / tặng / gift code như gói,
+  // người chơi bấm Dùng ở Vật phẩm thì nhận phiếu vào phiếu bán cầu thủ.
+  const [kind, setKind] = useState<'pack' | 'voucher'>(() => data?.voucher ? 'voucher' : 'pack');
+  const isVoucher = kind === 'voucher';
   const [touched, setTouched] = useState<Touched>(() => data ? { id: true, name: true, short: true, description: true } : {});
   // Ảnh đang xem: ảnh đã lưu (ảnh gốc của mùa hoặc ảnh đã ghép, kèm ?v để không dùng bản cũ trong bộ nhớ đệm) hoặc ảnh vừa ghép thử.
   const [art, setArt] = useState<{ url: string; key: string; composed: boolean } | null>(() => data ? { url: `${customPack(data).back}?v=${Date.now()}`, key: artKey(toForm(data)), composed: data.back !== null } : null);
@@ -78,9 +83,19 @@ function Editor({ data, config, renderArt, status, setStatus, persist, onDone }:
   const isDefault = !!data && defaultIds.has(data.id);
 
   // Ô chưa sửa tay tự điền theo chữ in / mùa / OVR / cấp (chỉ gói mới).
-  const update = (patch: Partial<Form>, edited?: keyof Touched) => {
+  const update = (patch: Partial<Form>, edited?: keyof Touched, asVoucher = isVoucher) => {
     const next = { ...form, ...patch }, mark = edited ? { ...touched, [edited]: true } : touched;
     if (edited) setTouched(mark);
+    if (asVoucher) {
+      const pct = next.voucher;
+      next.title = pct ? `${pct}%` : '';
+      if (!mark.name) next.name = pct ? `Phiếu giảm thuế ${pct}%` : '';
+      if (!mark.short) next.short = pct ? `Phiếu ${pct}%` : '';
+      if (!mark.id && !data) { const base = pct ? `phieu-thue-${pct}` : ''; let id = base, n = 2; while (id && taken(id)) id = `${base}-${n++}`; next.id = id; }
+      if (!mark.description) next.description = pct ? `Phiếu giảm giá thuế các mùa ${pct}%: bấm Dùng ở Vật phẩm để nhận phiếu, khi bán cầu thủ thuế bán giảm ${pct}% (một lần bán).` : '';
+      setForm({ ...next, seasons: [], minOvr: '', topPrice: '', levels: [1, 1], choose: false });
+      return;
+    }
     const title = next.title.trim().toUpperCase(), minOvr = parseMinOvr(next.minOvr), topPrice = parseMinOvr(next.topPrice);
     if (!mark.name) next.name = title ? `${title}${next.choose ? ` chỉ định${topPrice ? ` ${topPrice}` : ''}` : topPrice ? ` ${topPrice}` : minOvr ? ` ${minOvr}+` : ''}${levelLabel(next.levels)}` : '';
     if (!mark.short) next.short = title.split(/\s+/)[0]?.slice(0, 12) ?? '';
@@ -90,23 +105,31 @@ function Editor({ data, config, renderArt, status, setStatus, persist, onDone }:
       while (id && taken(id)) id = `${base}-${n++}`;
       next.id = id;
     }
-    if (!mark.description) next.description = !next.seasons.length ? '' : next.choose
+    if (!mark.description) next.description = !next.seasons.length ? '' : next.choose && topPrice === null
+      ? `Gói chỉ định ${next.seasons.map(seasonShort).join(' · ')}: mở gói nhận ngẫu nhiên 1 trong tất cả cầu thủ${minOvr ? ` OVR từ ${minOvr}` : ''}, mọi cầu thủ cùng tỷ lệ${levelText(next.levels)}.`
+      : next.choose
       ? `Gói chỉ định ${next.seasons.map(seasonShort).join(' · ')}: tự chọn ${topPrice ?? 'N'} cầu thủ${minOvr ? ` OVR từ ${minOvr}` : ''}, mở gói nhận ngẫu nhiên 1 người trong danh sách${levelText(next.levels)}.`
       : `Gói ${next.seasons.length > 1 ? 'hỗn hợp ' : ''}${next.seasons.map(seasonShort).join(' · ')}${topPrice ? `, ${topPrice} cầu thủ giá cao nhất` : ''}${minOvr ? `, cầu thủ OVR từ ${minOvr}` : ''}${levelText(next.levels)}.`;
     setForm(next);
   };
 
   const minOvr = parseMinOvr(form.minOvr), topPrice = parseMinOvr(form.topPrice);
-  const stats = useMemo(() => form.seasons.length && (minOvr === null || Number.isInteger(minOvr)) ? packStats(customPack({ ...form, minOvr, topPrice, price: 0, range: '', back: null, published: false })) : null, [form.seasons, form.levels, minOvr, topPrice, form.choose, form.eventOnly]);
+  const stats = useMemo(() => !isVoucher && form.seasons.length && (minOvr === null || Number.isInteger(minOvr)) ? packStats(customPack({ ...form, voucher: undefined, minOvr, topPrice, price: 0, range: '', back: null, published: false })) : null, [form.seasons, form.levels, minOvr, topPrice, form.choose, form.eventOnly, isVoucher]);
   const suggested = stats ? round3(stats.ev * PRICE_RATIO) : 0;
-  const problems = [
+  const pct = Number(form.voucher);
+  const problems = isVoucher ? [
+    !(Number.isInteger(pct) && pct >= 1 && pct <= 100) && 'Nhập mức giảm thuế: số nguyên 1–100 (%).',
+    !form.name.trim() && 'Nhập tên phiếu.', !form.short.trim() && 'Nhập tên ngắn.',
+    !PACK_ID.test(form.id) && 'Mã chỉ gồm chữ thường, số, gạch nối (2–32 ký tự).',
+    !data && taken(form.id) && 'Mã đã có, hãy đổi mã khác.',
+    !/^\d+$/.test(form.price) && 'Nhập giá FC (số nguyên).',
+  ].filter(Boolean) as string[] : [
     !form.title.trim() && 'Nhập chữ in trên ảnh.',
     !form.name.trim() && 'Nhập tên gói.', !form.short.trim() && 'Nhập tên ngắn.',
     !PACK_ID.test(form.id) && 'Mã gói chỉ gồm chữ thường, số, gạch nối (2–32 ký tự).',
     !data && taken(form.id) && 'Mã gói đã có (hoặc là mã gói mặc định), hãy đổi mã khác.',
     !form.seasons.length && 'Chọn ít nhất một mùa.',
     minOvr !== null && !(Number.isInteger(minOvr) && minOvr >= 0 && minOvr <= 200) && 'OVR tối thiểu là số nguyên 0–200 hoặc để trống.',
-    form.choose && topPrice === null && 'Nhập số cầu thủ chỉ định (người chơi chọn bao nhiêu cầu thủ vào danh sách).',
     topPrice !== null && !(Number.isInteger(topPrice) && topPrice >= 1 && topPrice <= 9999) && (form.choose ? 'Số cầu thủ chỉ định là số nguyên 1–9999.' : 'Top price là số nguyên 1–9999 hoặc để trống.'),
     form.choose && stats && topPrice !== null && stats.count > 0 && topPrice > stats.count && `Gói chỉ có ${stats.count} cầu thủ hợp lệ: số cầu thủ chỉ định tối đa ${stats.count}.`,
     !/^\d+$/.test(form.price) && 'Nhập giá FC (số nguyên).',
@@ -118,19 +141,19 @@ function Editor({ data, config, renderArt, status, setStatus, persist, onDone }:
   const compose = async () => {
     setBusy('compose'); setStatus(null);
     try {
-      const result = await call<{ url: string }>('/compose', { method: 'POST', body: JSON.stringify({ id: form.id, title: form.title.trim().toUpperCase(), seasons: form.seasons, minOvr, topPrice, choose: form.choose }) });
+      const result = await call<{ url: string }>('/compose', { method: 'POST', body: JSON.stringify(isVoucher ? { id: form.id, title: `${pct}%`, voucher: pct } : { id: form.id, title: form.title.trim().toUpperCase(), seasons: form.seasons, minOvr, topPrice, choose: form.choose }) });
       setArt({ url: result.url, key: artKey(form), composed: true });
       return true;
     } catch (error) { setStatus({ kind: 'error', text: `Ghép ảnh lỗi: ${(error as Error).message}` }); return false; }
     finally { setBusy(''); }
   };
   const save = async () => {
-    if (problems.length || !stats) return;
+    if (problems.length || (!stats && !isVoucher)) return;
     // Đổi chữ in / mùa / OVR tối thiểu thì ghép lại ảnh; chỉ đổi tên, giá, cấp… thì giữ ảnh đang có.
     if (!artFresh && !(await compose())) return;
     setBusy('save');
     const composed = artFresh ? !!art?.composed : true;
-    const entry: CustomPackData = { id: form.id, name: form.name.trim(), short: form.short.trim(), title: form.title.trim().toUpperCase(), seasons: form.seasons, minOvr, topPrice, levels: form.levels, price: Number(form.price), description: form.description.trim(), range: stats.range, back: composed ? customArtPath(form.id) : null, published: form.published, ...(form.eventOnly ? { eventOnly: true } : {}), ...(form.choose ? { choose: true } : {}), ...(form.seasonLevels ? { seasonLevels: form.seasonLevels } : {}) };
+    const entry: CustomPackData = { id: form.id, name: form.name.trim(), short: form.short.trim(), title: form.title.trim().toUpperCase(), seasons: form.seasons, minOvr, topPrice, levels: form.levels, price: Number(form.price), description: form.description.trim(), range: stats?.range ?? '', back: composed ? customArtPath(form.id) : null, published: form.published, ...(form.eventOnly ? { eventOnly: true } : {}), ...(isVoucher ? { voucher: pct } : form.choose ? { choose: true } : {}), ...(form.seasonLevels ? { seasonLevels: form.seasonLevels } : {}) };
     const packs = data ? config.packs.map(pack => pack.id === data.id ? entry : pack) : [...config.packs, entry];
     const ok = await persist({ packs }, entry.published ? `Đã lưu ${entry.name}.${data ? '' : ' Gói đã vào danh sách gói có sẵn.'} Người chơi thấy sau khi đưa lên git.` : `Đã lưu ${entry.name} ở dạng nháp: chỉ thấy khi chạy npm run dev.`);
     setBusy('');
@@ -148,18 +171,24 @@ function Editor({ data, config, renderArt, status, setStatus, persist, onDone }:
     [next[index], next[index + delta]] = [next[index + delta], next[index]];
     update({ seasons: next });
   };
-  const preview = stats && art ? customPack({ ...form, minOvr, topPrice, price: Number(form.price) || 0, range: stats.range, back: art.url, published: form.published }) : null;
+  const preview = isVoucher ? (art ? customPack({ ...form, minOvr: null, topPrice: null, voucher: pct, price: Number(form.price) || 0, range: '', back: art.url, published: form.published }) : null)
+    : stats && art ? customPack({ ...form, voucher: undefined, minOvr, topPrice, price: Number(form.price) || 0, range: stats.range, back: art.url, published: form.published }) : null;
 
   return <>
     <section className="pa-form" aria-label="Thông tin gói">
       <p className="pa-kind">{!data ? 'Gói mới' : isDefault ? 'Gói mặc định' : 'Gói tự tạo'} · {art?.composed ? 'ảnh ghép từ khung mùa đầu tiên' : data ? 'ảnh gốc của mùa (đổi chữ in / mùa / OVR thì ghép lại)' : 'ảnh ghép từ khung mùa đầu tiên'}{data && <> · mã <code>{data.id}</code></>}</p>
-      <label className="pa-field"><span>Chữ in trên ảnh</span><input value={form.title} maxLength={24} placeholder="VD: MULTI CLASS" onChange={e => update({ title: e.target.value })}/></label>
+      {!data && <div className="pa-type" role="radiogroup" aria-label="Loại vật phẩm">{([['pack', 'Gói cầu thủ'], ['voucher', 'Phiếu giảm thuế']] as const).map(([k, label]) =>
+        <button key={k} type="button" role="radio" aria-checked={kind === k} className={kind === k ? 'is-on' : ''} onClick={() => { if (kind === k) return; setKind(k); setTouched({}); setArt(null); setForm(emptyForm()); }}>{label}</button>)}</div>}
+      {isVoucher
+        ? <label className="pa-field"><span>Mức giảm thuế (%) <small>· 1–100, giảm theo % của thuế bán (thuế 40% + phiếu 30% → 28%); 100 = miễn thuế một lần bán</small></span><input inputMode="numeric" placeholder="VD: 50" value={form.voucher} onChange={e => update({ voucher: e.target.value.replace(/\D/g, '').slice(0, 3) })}/></label>
+        : <label className="pa-field"><span>Chữ in trên ảnh</span><input value={form.title} maxLength={24} placeholder="VD: MULTI CLASS" onChange={e => update({ title: e.target.value })}/></label>}
       <div className="pa-row">
         <label className="pa-field"><span>Tên gói trong Shop</span><input value={form.name} maxLength={60} onChange={e => update({ name: e.target.value }, 'name')}/></label>
         <label className="pa-field pa-narrow"><span>Tên ngắn</span><input value={form.short} maxLength={12} onChange={e => update({ short: e.target.value }, 'short')}/></label>
       </div>
       {!data && <label className="pa-field"><span>Mã gói <small>(không đổi được sau khi tạo)</small></span><input value={form.id} maxLength={32} onChange={e => update({ id: e.target.value.toLowerCase() }, 'id')}/></label>}
 
+      {!isVoucher && <>
       <fieldset className="pa-field pa-seasons">
         <legend>Mùa <small>· mùa đầu tiên làm khung ảnh, huy hiệu xếp từ dưới lên theo thứ tự</small></legend>
         <ol>{form.seasons.map((tier, index) => <li key={tier}>
@@ -174,17 +203,18 @@ function Editor({ data, config, renderArt, status, setStatus, persist, onDone }:
       <div className="pa-row">
         <label className="pa-field"><span>OVR tối thiểu (theo +1) <small>· để trống = không giới hạn</small></span><input inputMode="numeric" placeholder="Không giới hạn" value={form.minOvr} onChange={e => update({ minOvr: e.target.value.replace(/\D/g, '').slice(0, 3) })}/></label>
         <label className="pa-field">{form.choose
-          ? <span>Số cầu thủ chỉ định <small>· người chơi chọn ngần ấy cầu thủ, mở gói nhận ngẫu nhiên 1 người</small></span>
-          : <span>Top price <small>· số cầu thủ giá cao nhất, trống = gói thường</small></span>}<input inputMode="numeric" placeholder={form.choose ? 'vd. 30' : 'Không'} value={form.topPrice} onChange={e => update({ topPrice: e.target.value.replace(/\D/g, '').slice(0, 4) })}/></label>
+          ? <span>Số cầu thủ chỉ định <small>· người chơi chọn ngần ấy cầu thủ, mở gói nhận ngẫu nhiên 1 người; để trống = ngẫu nhiên 1 trong tất cả cầu thủ, cùng tỷ lệ</small></span>
+          : <span>Top price <small>· số cầu thủ giá cao nhất, trống = gói thường</small></span>}<input inputMode="numeric" placeholder={form.choose ? 'Trống = tất cả' : 'Không'} value={form.topPrice} onChange={e => update({ topPrice: e.target.value.replace(/\D/g, '').slice(0, 4) })}/></label>
         <label className="pa-field"><span>Cấp thẻ từ</span><select value={form.levels[0]} onChange={e => { const min = Number(e.target.value); update({ levels: [min, Math.max(min, form.levels[1])] }); }}>{levelOptions.map(l => <option key={l} value={l}>+{l}</option>)}</select></label>
         <label className="pa-field"><span>đến</span><select value={form.levels[1]} onChange={e => { const max = Number(e.target.value); update({ levels: [Math.min(form.levels[0], max), max] }); }}>{levelOptions.map(l => <option key={l} value={l}>+{l}</option>)}</select></label>
       </div>
+      </>}
       <div className="pa-row pa-price">
         <label className="pa-field"><span>Giá (FC)</span><input inputMode="numeric" value={form.price} placeholder={suggested ? String(suggested) : ''} onChange={e => update({ price: e.target.value.replace(/\D/g, '').slice(0, 13) })}/></label>
         {suggested > 0 && <button className="pa-suggest" onClick={() => update({ price: String(suggested) })}>Dùng giá gợi ý {money(suggested)}</button>}
       </div>
       <label className="pa-field"><span>Mô tả</span><textarea rows={2} maxLength={160} value={form.description} onChange={e => update({ description: e.target.value }, 'description')}/></label>
-      <label className="pa-publish"><input type="checkbox" checked={form.choose} onChange={e => update({ choose: e.target.checked })}/><span><b>Gói chỉ định</b><small>Người chơi tự chọn danh sách cầu thủ (đúng số ở ô "Số cầu thủ chỉ định", lấy từ mọi cầu thủ hợp lệ của gói); mở gói nhận ngẫu nhiên 1 người trong danh sách.</small></span></label>
+      {!isVoucher && <label className="pa-publish"><input type="checkbox" checked={form.choose} onChange={e => update({ choose: e.target.checked })}/><span><b>Gói chỉ định</b><small>Có số ở ô "Số cầu thủ chỉ định": người chơi tự chọn đúng ngần ấy cầu thủ (từ mọi cầu thủ hợp lệ của gói), mở gói nhận ngẫu nhiên 1 người trong danh sách. Để trống ô đó: không phải chọn, mở gói nhận ngẫu nhiên 1 trong tất cả cầu thủ của gói, mọi cầu thủ cùng tỷ lệ.</small></span></label>}
       <label className="pa-publish"><input type="checkbox" checked={form.eventOnly} onChange={e => update({ eventOnly: e.target.checked })}/><span><b>Không bán trong Shop</b><small>Gói chỉ dùng làm quà: admin tặng, gift code, quà sự kiện / mốc. Người chơi không mua được ở Shop.</small></span></label>
       <label className="pa-publish"><input type="checkbox" checked={form.published} onChange={e => update({ published: e.target.checked })}/><span><b>Hiện cho người chơi</b><small>Tắt = gói nháp, chỉ thấy khi chạy npm run dev. Bật rồi đưa lên git thì người chơi mới thấy gói.</small></span></label>
 

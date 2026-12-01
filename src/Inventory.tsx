@@ -32,7 +32,8 @@ const categories = [
 ];
 const sorts: { id: Sort; label: string }[] = [{ id: 'new', label: 'Mới nhất' }, { id: 'old', label: 'Cũ nhất' }, { id: 'desc', label: 'Giảm dần' }, { id: 'asc', label: 'Tăng dần' }];
 // Mọi gói trong game đều là gói cầu thủ; các nhóm còn lại chưa có vật phẩm.
-const categoryOf = (_: Pack) => ['pack', 'player'];
+// Phiếu giảm thuế (gói loại phiếu) nằm ở mục Coupon giảm giá; còn lại là gói cầu thủ.
+const categoryOf = (pack: Pack) => pack.voucher ? ['coupon'] : ['pack', 'player'];
 
 // Kho vật phẩm kiểu FC Online: khung giữa màn (thanh tiêu đề + nút đóng), tab Kho / Vật phẩm, bộ lọc thu gọn được, lưới gói 4 cột.
 export default function Inventory({ save, packs, onUse, onShop, onUseSelected, renderArt }: Props) {

@@ -66,7 +66,7 @@ SEASONS = {
     # DR: ảnh gói người dùng gửi 848×1264 (2026-11-30), phóng lên 1696 rộng — hộp tiêu đề DERBY RIVALS / DR và nhãn DR góc dưới trái, đo lại khi có file.
     # 25TS: ảnh gói người dùng gửi 848×1264 (2026-11-30, nền trắng đã bỏ → ts25-back.png 780×1218). Tiêu đề hai dòng TEAM OF THE SEASON / 25 TOTS chữ kem.
     'ts25': dict(art='ts25-back.png', badge=(52, 1005, 163, 1093), title=[(148, 122, 632, 172), (232, 190, 557, 270)], ink=lambda r, g, b: (r > 200) & (g > 180) & (b > 130)),
-    'dr': dict(art='dr-back.png', badge=(220, 1950, 470, 2160), title=[(300, 260, 1400, 430), (650, 430, 1060, 690)], ink=lambda r, g, b: np.minimum(np.minimum(r, g), b) > 175),
+    'dr': dict(art='dr-back.png', shadow=34, badge=(220, 1950, 470, 2160), title=[(300, 260, 1400, 430), (650, 430, 1060, 690)], ink=lambda r, g, b: ((np.minimum(np.minimum(r, g), b) > 195) & (r - b > 8)) | ((r > 150) & (r - b > 30) & (g > r * .72))),  # chữ kem trên → vàng nâu dưới (ảnh gói người dùng gửi 2026-12-01)
     'dcb': dict(art='dcb-back.png', badge=(150, 2060, 385, 2228), title=[(290, 330, 1330, 425), (615, 440, 990, 640)], ink=lambda r, g, b: np.minimum(np.minimum(r, g), b) > 175),
     'ch': dict(art='ch-back.png', badge=(205, 2068, 420, 2240), title=[(330, 330, 1370, 640)], ink=lambda r, g, b: (r > 205) & (g > 205) & (b > 205)),
     'tsubasa': dict(art='tsubasa-back.png', badge=(206, 2063, 406, 2213), title=[(225, 405, 1450, 610)], ink=lambda r, g, b: (np.maximum(np.maximum(r, g), b) - np.minimum(np.minimum(r, g), b) > 110) & (np.minimum(np.minimum(r, g), b) < 120)),
@@ -197,7 +197,7 @@ def fill_vertical(rgb, mask):
     return out.astype(np.uint8), trust
 
 
-def erase_title(img, title, ink):
+def erase_title(img, title, ink, shadow=0):
     """Xoá chữ tiêu đề gốc: nhận điểm chữ trong vùng, nới rộng (ăn cả bóng / viền chữ) rồi vá bằng inpaint, làm mịn chỗ vá.
     Trả về ảnh đã xoá, màu chữ gốc (trung vị nửa trên, nửa dưới), hộp bao chữ gốc, chiều cao dòng chữ gốc cao nhất và số dòng chữ gốc."""
     rgba = np.asarray(img).copy()
@@ -217,6 +217,10 @@ def erase_title(img, title, ink):
         mask[y0:y1, x0:x1] |= hit.astype(np.uint8) * 255
     top, bottom = colors[0], colors[-1]
     ys, xs = np.nonzero(mask)
+    # shadow (px, theo ảnh gốc): chữ có bóng đổ tối đậm (vd. DR) — thêm điểm tối (kênh sáng nhất < 95) cách chữ không quá shadow px vào vùng xoá.
+    if shadow:
+        near = cv2.dilate(mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * shadow + 1, 2 * shadow + 1)))
+        mask |= ((near > 0) & (a.max(2) < 95)).astype(np.uint8) * 255
     ink_box = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
     k = max(5, round(9 * img.width / 462)) | 1
     mask = cv2.dilate(mask, np.ones((k, k), np.uint8))
@@ -349,7 +353,7 @@ def compose(title, seasons, min_ovr=None, top_price=None, draft=None):
     cfg = SEASONS[first]
     img = Image.open(os.path.join(ASSETS, cfg['art'])).convert('RGBA')
     if ' '.join(title.upper().split()) != KEEP_TITLES.get(first):
-        img, top, bottom, ink_box = erase_title(img, cfg['title'], cfg['ink'])
+        img, top, bottom, ink_box = erase_title(img, cfg['title'], cfg['ink'], cfg.get('shadow', 0))
         draw_title(img, title, top, bottom, ink_box)
     stack_badges(img, first, seasons[1:])
     # Gói top price ghi số cầu thủ ở góc thay cho ▲OVR (OVR tối thiểu vẫn lọc cầu thủ nhưng không in).

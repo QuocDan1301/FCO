@@ -13,12 +13,17 @@ import { findPack, grantRewards } from './event';
 
 // Phiếu giảm giá thuế các mùa: giảm theo % CỦA THUẾ bán của MỘT lần bán (1 thẻ hoặc 1 lượt bán hàng loạt): thuế 40% + phiếu 30% → 28%.
 // 35 / 40 %: quà mốc đặc biệt Cờ tỷ phú (202611220002_fco_ctp_milestones.sql, máy chủ nhận ở fco_mkt_sell).
+// Admin tự tạo phiếu mức bất kỳ 1–100 % ở trang quản trị gói (người dùng 2026-12-01, gói loại "Phiếu giảm thuế"): mọi mức nguyên 1–100 đều hợp lệ;
+// TAX_VOUCHERS chỉ còn là các mức có sẵn (Star Point, quà mốc). Máy chủ nhận mọi mức 1–100 (202612010001_fco_voucher_packs.sql).
 export const TAX_VOUCHERS = [40, 35, 30, 20, 10] as const;
-export type TaxVoucher = typeof TAX_VOUCHERS[number];
-export type TaxVouchers = Partial<Record<`${TaxVoucher}`, number>>;
-export const isTaxVoucher = (value: unknown): value is TaxVoucher => TAX_VOUCHERS.includes(value as TaxVoucher);
+export type TaxVoucher = number;
+export type TaxVouchers = Partial<Record<string, number>>;
+export const isTaxVoucher = (value: unknown): value is TaxVoucher => Number.isInteger(value) && (value as number) >= 1 && (value as number) <= 100;
 export const voucherCount = (state: Pick<Save, 'taxVouchers'>, pct: TaxVoucher) => state.taxVouchers?.[`${pct}`] ?? 0;
-export const voucherTotal = (state: Pick<Save, 'taxVouchers'>) => TAX_VOUCHERS.reduce((sum, pct) => sum + voucherCount(state, pct), 0);
+// Các mức phiếu đang có (số lượng > 0), mức cao trước.
+export const voucherLevels = (state: Pick<Save, 'taxVouchers'>): TaxVoucher[] => Object.entries(state.taxVouchers ?? {})
+  .filter(([pct, n]) => isTaxVoucher(Number(pct)) && Number.isSafeInteger(n) && (n as number) > 0).map(([pct]) => Number(pct)).sort((a, b) => b - a);
+export const voucherTotal = (state: Pick<Save, 'taxVouchers'>) => voucherLevels(state).reduce((sum, pct) => sum + voucherCount(state, pct), 0);
 export const voucherName = (pct: number) => `Phiếu giảm giá thuế các mùa ${pct}%`;
 // Phiếu giảm theo phần trăm CỦA THUẾ (202611240011_fco_voucher_percent_of_tax.sql): thuế 40% + phiếu 30% → 40 × 70% = 28%.
 export const taxWithVoucher = (tax: number, voucher: TaxVoucher | null | undefined) => voucher ? tax * (100 - voucher) / 100 : tax;
@@ -79,10 +84,10 @@ export function grantStp(state: Save, pkg: StpPackage, count = 1): Save {
   return { ...granted, taxVouchers: vouchers, history: [entry, ...state.history].slice(0, 200) };
 }
 
-// Phiếu trong bản lưu: chỉ giữ các mức trong TAX_VOUCHERS với số nguyên dương (validateSave ở game.ts phải liệt kê đủ các mức này).
+// Phiếu trong bản lưu: chỉ giữ mức nguyên 1–100 với số lượng nguyên dương (validateSave ở game.ts dùng hàm này).
 export function cleanVouchers(value: unknown): TaxVouchers | undefined {
   if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
   const out: TaxVouchers = {};
-  for (const pct of TAX_VOUCHERS) { const n = (value as Record<string, unknown>)[`${pct}`]; if (Number.isSafeInteger(n) && (n as number) > 0) out[`${pct}`] = n as number; }
+  for (const [key, n] of Object.entries(value as Record<string, unknown>)) if (/^\d{1,3}$/.test(key) && isTaxVoucher(Number(key)) && Number.isSafeInteger(n) && (n as number) > 0) out[`${Number(key)}`] = n as number;
   return out;
 }

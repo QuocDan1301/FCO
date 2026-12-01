@@ -118,7 +118,8 @@ test('Danh sách quà Bi Lắc: trọng số theo nhóm giá làm cầu thủ nh
 
 test('Tỷ lệ gói: OVR cao hơn sàn và giá +1 đắt hơn thì hiếm hơn; gói (ALL) chỉ ra +1, gói ghi khoảng cấp mỗi cấp hiếm hơn ~5 lần', () => {
   const prices: Record<string, (number | null)[]> = priceData.players;
-  for (const pack of packs.filter(isPackAvailable)) {
+  // Phiếu giảm thuế (không có cầu thủ) và gói chỉ định để trống số (mọi cầu thủ cùng tỷ lệ) kiểm riêng ở tests/custom-packs.test.ts.
+  for (const pack of packs.filter(isPackAvailable).filter(p => !p.voucher && !p.uniform)) {
     const { pool, levels } = packOdds(pack);
     assert.ok(Math.abs(pool.reduce((sum, row) => sum + row.chance, 0) - 1) < 1e-9, pack.name);
     assert.ok(pool.every(row => row.chance > 0), `${pack.name}: mọi cầu thủ đều có thể ra`);

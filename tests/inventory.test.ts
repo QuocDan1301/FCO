@@ -24,6 +24,8 @@ test('Bộ dữ liệu đồng bộ: đủ cầu thủ / gói, tỷ lệ mỗi g
   }
   for (const pack of catalog.packs.filter(p => p.available)) {
     assert.ok(pack.players.every(id => ids.has(id)), pack.id);
+    // Phiếu giảm thuế: không có cầu thủ, máy chủ cộng phiếu voucher % khi Dùng (202612010001_fco_voucher_packs.sql).
+    if (pack.voucher !== undefined) { assert.ok(Number.isInteger(pack.voucher) && pack.voucher >= 1 && pack.voucher <= 100 && !pack.players.length && !pack.choose, pack.id); continue; }
     if (!pack.choose) assert.ok(Math.abs(pack.weights.reduce((s, w) => s + w, 0) - 1) < 1e-9, pack.id);
     assert.ok(Math.abs(pack.levelWeights.reduce((s, w) => s + w, 0) - 1) < 1e-9, pack.id);
     if (pack.choose) assert.ok(pack.draftSize >= 1 && pack.draftSize <= pack.draft.length && pack.draft.every(id => ids.has(id)), pack.id);

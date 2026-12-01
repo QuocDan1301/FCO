@@ -44,7 +44,7 @@ test('Gói PRIME mở được, mỗi thẻ đều rút được, gói khác kh�
   const result = openPacks(initialSave(), pack, 15, Math.random);
   assert.ok(result.cards.every(c => getPlayer(c).tier === 'prm'));
   assert.ok(validateSave(JSON.parse(JSON.stringify(result.state))));
-  for (const other of packs.filter(p => p.id !== 'prm' && !p.seasons?.includes('prm') && isPackAvailable(p))) for (let i = 0; i < 50; i++) { const card = draw(other); assert.notEqual(getPlayer(card).tier, 'prm'); }
+  for (const other of packs.filter(p => p.id !== 'prm' && !p.seasons?.includes('prm') && !p.voucher && isPackAvailable(p))) for (let i = 0; i < 50; i++) { const card = draw(other); assert.notEqual(getPlayer(card).tier, 'prm'); }
 });
 test('Logo đội mùa PRIME theo logo in ở góc dưới phải từng thẻ', () => {
   const logo = (name: string) => getTeamLogo(roster.find(p => p.name === name)!);

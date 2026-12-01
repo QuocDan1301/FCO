@@ -1,12 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { PACK_LEVELS, TIERS, allPacks, random, buyPacks, customPack, defaultPacks, draw, getPackStock, getPlayer, isPackAvailable, openPacks, ovr, packOdds, fixedLevel, packs, players, shopPacks, openChosen, choosePool, openDraft, draftCandidates, draftSize, defaultDraft, validateSave } from '../src/game.ts';
+import { PACK_LEVELS, TIERS, allPacks, random, buyPacks, customPack, defaultPacks, draw, getPackStock, getPlayer, isPackAvailable, openPacks, openSelectedPacks, ovr, packOdds, fixedLevel, packs, players, shopPacks, openChosen, choosePool, openDraft, draftCandidates, draftSize, defaultDraft, validateSave } from '../src/game.ts';
 import { initialSave } from './stocked-save.ts';
-import type { CustomPackData, Pack } from '../src/game.ts';
+import type { CustomPackData, Pack, Tier } from '../src/game.ts';
 import { SEASON_IDS, customArtPath, packError } from '../src/admin/pack-rules.ts';
 import { publishedPacksOnly } from '../scripts/pack-admin.ts';
 import { rngFor, seeded } from './pack-rng.ts';
+import { catalogPack } from '../src/inventory-catalog.ts';
 import data from '../src/packs.json';
 import priceData from '../src/player-prices.json';
 
@@ -31,12 +32,13 @@ test('Gói trong src/packs.json: dữ liệu hợp lệ, mã không trùng, có 
   for (const pack of all) {
     assert.equal(packError(pack), null, pack.id);
     assert.ok(pack.back === null || existsSync(`public${pack.back}`), `thiếu ảnh ${pack.back}`);
-    assert.equal(pack.range, rangeOf(customPack(pack)), `${pack.id}: khoảng OVR cũ, mở trang quản trị và lưu lại`);
+    if (!pack.voucher) assert.equal(pack.range, rangeOf(customPack(pack)), `${pack.id}: khoảng OVR cũ, mở trang quản trị và lưu lại`);
   }
 });
 
 test('Gói rút đúng: chỉ mùa đã chọn, đủ OVR +1 tối thiểu, đúng khoảng cấp, tỷ lệ mùa khớp bảng công bố; mua, mở, lưu được', () => {
   for (const data of [...all, sample]) {
+    if (data.voucher) continue;  // phiếu giảm thuế: test riêng bên dưới
     const pack = customPack(data), { pool } = packOdds(pack), [low, high] = data.levels;
     // Gói chưa có cầu thủ (vd. mùa mới chưa thêm thẻ): Shop hiện "Sắp ra mắt", không mở / mua được.
     if (!pool.length) { assert.equal(isPackAvailable(pack), false, data.id); assert.throws(() => draw(pack)); continue; }
@@ -66,6 +68,7 @@ test('Gói rút đúng: chỉ mùa đã chọn, đủ OVR +1 tối thiểu, đú
 
 test('Gói lấy màu / đường hầm / màu Shop (và ảnh khi chưa ghép) của gói gốc mùa đầu tiên; không nhập OVR = không lọc; gói nháp không vào Shop ngoài npm run dev', () => {
   for (const data of [...all, sample]) {
+    if (data.voucher) continue;
     const pack = customPack(data), theme = defaultPacks.find(p => p.weights[TIERS.indexOf(data.seasons[0])] === 100 && !p.levels)!;
     assert.equal(pack.tone, theme.tone ?? theme.id, data.id);
     assert.equal(pack.color, theme.color);
@@ -173,4 +176,52 @@ test('Gói chỉ định: danh sách mặc định là N người giá cao nhấ
   assert.throws(() => openDraft(many, pack, custom, random, 13), /Chỉ còn 12/);
   assert.throws(() => openDraft(many, pack, custom, random, 0), /từ 1 đến/);
   assert.throws(() => openDraft(many, pack, custom, random, 1.5), /từ 1 đến/);
+});
+
+// Gói chỉ định để trống số cầu thủ (người dùng 2026-12-01): không phải chọn danh sách, mở như gói thường và nhận ngẫu nhiên 1 trong TẤT CẢ
+// cầu thủ của gói, mọi cầu thủ cùng tỷ lệ (không ưu tiên rẻ / OVR thấp như gói thường).
+test('Gói chỉ định để trống số cầu thủ: ngẫu nhiên 1 trong tất cả cầu thủ, cùng tỷ lệ', () => {
+  const data = { id: 'cd-tat-ca', name: 'ITM chỉ định', short: 'ITM', title: 'ITM', seasons: ['eternal', 'prime'] as Tier[], minOvr: null, topPrice: null, levels: [1, 1] as [number, number], price: 1000, description: '', range: '', back: null, published: true, choose: true };
+  const pack = customPack(data);
+  assert.equal(pack.choose, undefined, 'không bắt người chơi chọn cầu thủ');
+  assert.equal(pack.uniform, true);
+  const { pool } = packOdds(pack), all = players.filter(p => data.seasons.includes(p.tier));
+  assert.equal(pool.length, all.length, 'đủ mọi cầu thủ của các mùa');
+  for (const row of pool) assert.ok(Math.abs(row.chance - 1 / all.length) < 1e-9, `${row.player.name}: ${row.chance}`);
+  const normal = packOdds(customPack({ ...data, id: 'thuong-tat-ca', choose: false })).pool;
+  assert.ok(Math.max(...normal.map(r => r.chance)) > 2 / all.length, 'gói thường vẫn giữ tỷ lệ cũ (không cùng tỷ lệ)');
+  const stocked = { ...initialSave(), unopened: { [pack.id]: 3 } };
+  const opened = openPacks(stocked, pack, 3);
+  assert.equal(opened.cards.length, 3);
+  assert.ok(opened.cards.every(c => all.some(p => p.id === c.playerId)));
+  assert.equal(packOdds(customPack({ ...data, topPrice: 5 })).pool.length, 5, 'có số thì vẫn là gói chỉ định cũ');
+  assert.equal(customPack({ ...data, topPrice: 5 }).choose, true);
+});
+
+// Phiếu giảm thuế admin tạo như gói (người dùng 2026-12-01; máy chủ 202612010001_fco_voucher_packs.sql): mua / có trong kho như gói,
+// Dùng thì cộng phiếu mức bất kỳ 1–100 % vào taxVouchers, bán cầu thủ dùng được phiếu đó.
+test('Phiếu giảm thuế tạo như gói: hợp lệ, có trong Shop, Dùng cộng phiếu, bán được với phiếu 50 % / 100 %', () => {
+  const data: CustomPackData = { id: 'phieu-thu-test', name: 'Phiếu giảm thuế 50%', short: 'Phiếu 50%', title: '50%', seasons: [], minOvr: null, levels: [1, 1], price: 500, description: '', range: '', back: customArtPath('phieu-thu-test'), published: true, voucher: 50 };
+  assert.equal(packError(data), null);
+  assert.notEqual(packError({ ...data, voucher: 0 }), null);
+  assert.notEqual(packError({ ...data, voucher: 101 }), null);
+  assert.notEqual(packError({ ...data, voucher: 12.5 }), null);
+  const pack = customPack(data);
+  assert.equal(pack.voucher, 50);
+  assert.equal(isPackAvailable(pack), true, 'không cần cầu thủ vẫn bán được');
+  assert.equal(catalogPack(pack).voucher, 50, 'máy chủ nhận mức phiếu qua bộ dữ liệu');
+  assert.equal('voucher' in catalogPack(customPack(sample)), false, 'gói thường không có trường voucher (giữ nguyên mã bộ dữ liệu)');
+  const bought = buyPacks({ ...initialSave(), fc: 10_000 }, pack, 3, false, [pack]);
+  assert.equal(getPackStock(bought, pack), 3);
+  const used = openPacks(bought, pack, 3);
+  assert.deepEqual(used.cards, []);
+  assert.equal(getPackStock(used.state, pack), 0);
+  assert.equal(used.state.taxVouchers?.['50'], 3);
+  const roundTrip = JSON.parse(JSON.stringify({ ...used.state, taxVouchers: { ...used.state.taxVouchers, 100: 1, 0: 2, 101: 1, x: 1 } }));
+  assert.equal(validateSave(roundTrip), true);
+  assert.deepEqual(roundTrip.taxVouchers, { 50: 3, 100: 1 }, 'bản lưu giữ mọi mức 1–100, bỏ mức sai');
+  const mixed = openSelectedPacks({ ...used.state, unopened: { ...used.state.unopened, [pack.id]: 2, [customPack(sample).id]: 1 } }, [pack, customPack(sample)]);
+  assert.equal(mixed.pack.id, sample.id, 'mở chung với gói thường: màn mở gói dùng gói thường');
+  assert.equal(mixed.cards.length, 1);
+  assert.equal(mixed.state.taxVouchers?.['50'], 5);
 });

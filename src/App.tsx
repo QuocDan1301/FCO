@@ -424,7 +424,22 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   // Ảnh thẻ không tải trước khi vào game: tải sẵn ảnh thẻ vừa rút lúc bắt đầu mở gói, hầm chạy vài giây là đủ để về kịp màn lật thẻ.
   // Mở tới 500 gói một lượt: chỉ tải trước ảnh ~60 thẻ (đủ thẻ chính + dải thẻ phụ đầu), phần còn lại tải khi cuộn tới.
   const prefetchCards = (cards: Card[]) => prefetchImages([...new Set(cards.flatMap(card => { const p = getPlayer(card); return [p.cardFace, getTeamLogo(p)]; }))].slice(0, 120));
+  // Phiếu giảm thuế (gói loại phiếu, tạo ở trang quản trị gói): "Dùng" cộng hết số phiếu đang có vào phiếu bán cầu thủ, không có màn mở gói.
+  const redeemVouchers = async (list: Pack[]) => {
+    const items = list.filter(p => p.voucher && getPackStock(latest.current, p) > 0);
+    if (busy.current || !items.length) return;
+    const gate = inventoryGate(); if (gate) { notify(gate); return; }
+    const text = items.map(p => `${getPackStock(latest.current, p)} phiếu giảm thuế ${p.voucher}%`).join(', ');
+    busy.current = true;
+    try {
+      if (serverMode) adoptRecord((await serverOpen(items.map(p => p.id), null)).save);
+      else if (!commit(openSelectedPacks(latest.current, items).state)) return;
+      notify(`Đã nhận ${text} — dùng khi bán cầu thủ.`);
+    } catch (e) { notify((e as Error).message); }
+    finally { busy.current = false; }
+  };
   const prepareOpening = (pack: Pack, selection?: Pack[]) => {
+    if (pack.voucher) { void redeemVouchers(selection ?? [pack]); return; }
     if (busy.current || !isPackAvailable(pack)) return;
     inventoryBatch.current = selection ?? null;
     autoBatch.current = !!selection;
@@ -940,6 +955,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     try {
       const result = selection ? await serverOpen(selection.map(p => p.id), null) : await serverOpen([pack.id], count);
       adoptRecord(result.save);
+      if (!result.cards.length) { busy.current = false; fastEntry.current = false; notify('Đã nhận phiếu giảm thuế — dùng khi bán cầu thủ.'); return; }
       startPackAnimation(result.cards, pack, fastEntry.current);
     } catch (e) { notify((e as Error).message); busy.current = false; fastEntry.current = false; }
   };
@@ -951,6 +967,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     try {
       const result = selection ? openSelectedPacks(latest.current, selection) : openPacks(latest.current, pack, count);
       if (!commit(result.state)) { busy.current = false; return; }
+      if (!result.cards.length) { busy.current = false; fastEntry.current = false; notify('Đã nhận phiếu giảm thuế — dùng khi bán cầu thủ.'); return; }
       prefetchCards(result.cards);
       unlockCinemaAudio(latest.current.sound);
       const id = uid(); fastEntryId.current = fastEntry.current ? id : null; fastEntry.current = false;
@@ -1495,7 +1512,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       {view === 'collection' && <SquadManager save={save} onAdd={addSquad} onRemove={removeSquad} onReserve={reserveSquad} onSelectSet={selectSquadSet} onSwap={swapSquad} onDetail={setDetail} onDelete={deleteCard} onSell={card => requestTrade({ kind: 'sell', card })} onUpgrade={upgradeCard} onLock={lockCard} onLineup={() => switchView('lineup')} onBulkSell={() => setSellOpen({ tab: 'bulk' })} levelBadge={levelBadge} seasonShort={seasonShort}/>}
           {view === 'lineup' && <LineupBoard save={save} coachName={coachName} onUpdate={updateLineup} onDetail={setDetail} onUpgrade={upgradeCard} onLock={lockCard} onManage={() => switchView('collection')} levelBadge={levelBadge} seasonShort={seasonShort}/>}
       {view === 'shop' && <PackShop save={save} packs={shopPacks} free={UNLIMITED_COINS} onBuy={(pack, count) => purchasePacks(pack, count)} onBuyMembership={purchaseMembership} onBuyStp={purchaseStp} stpBought={stpBought} online={online} onOpenNow={buyAndOpen} onPreview={(pack, count) => setPackPreview({ pack, count })} onInventory={() => switchView('inventory')} renderArt={pack => <PackArt pack={pack}/>}/>}
-      {view === 'inventory' && <Inventory save={save} packs={packs} onUse={pack => prepareOpening(pack)} onShop={() => switchView('shop')} onUseSelected={selection => selection[0] && prepareOpening(selection[0], selection)} onClose={() => switchView('packs')} renderArt={pack => <PackArt pack={pack}/>} testMode={UNLIMITED_COINS} onReceiveTest={receiveTestPacks}/>}
+      {view === 'inventory' && <Inventory save={save} packs={packs} onUse={pack => prepareOpening(pack)} onShop={() => switchView('shop')} onUseSelected={selection => { const lead = selection.find(p => !p.voucher) ?? selection[0]; if (lead) prepareOpening(lead, selection); }} onClose={() => switchView('packs')} renderArt={pack => <PackArt pack={pack}/>} testMode={UNLIMITED_COINS} onReceiveTest={receiveTestPacks}/>}
       {view === 'market' && <TransferMarket favorites={save.favorites} onFavorite={toggleFavorite} loadBook={serverMode ? fetchMarketBook : undefined} loadMine={serverMode ? fetchMyOrders : undefined} ordersNotice={online && !serverMode ? (invMode === 'loading' ? INVENTORY_LOADING : 'Kho thẻ đang chạy trên máy bạn vì bản game khác dữ liệu trên máy chủ, nên chợ giữa người chơi tạm dừng. Hãy tải lại trang; nếu vẫn vậy, chờ admin đồng bộ dữ liệu.') : undefined} onCancelOrder={cancelMarketOrder} onRefreshClaims={() => claimMarketRef.current()} pending={serverMode ? marketPending : undefined} onTake={takeMarket} onRelist={() => setSellOpen({ tab: 'bulk' })} loadTopViewed={online ? fetchTopViewed : undefined} save={save} free={UNLIMITED_COINS} onTrade={requestTrade} onHistory={() => { setHistoryType('market'); switchView('history'); }} onOpenPacks={() => switchView('inventory')} renderCard={card => <PlayerCard card={card}/>} levelBadge={levelBadge} onDetail={card => save.cards.some(c => c.uid === card.uid) ? setDetail(card) : setPreviewCard(card)}/>}
       {view === 'locker' && <LockerRoom effect={paidTier(accountTier) && avatarEffectClass(nameEffect) ? nameEffect ?? undefined : undefined} save={save} onUpdate={updateLineup} onExit={() => switchView('packs')} onManage={() => switchView('collection')} seasonShort={seasonShort} minifaceOf={p => save.minifaces?.[personKey(p)] ?? null} onMiniface={(p, value) => chooseMiniface(personKey(p), value)}/>}
       {view === 'missions' && <section className="workspace missions-page" aria-label="Trung tâm nhiệm vụ"><StpMissions key={missionsTab} initialTab={missionsTab} localUpgrade={online && invMode === 'local'} state={missions} grind={grind} onClaimGrind={claimGrindMission} error={missionsError} stp={save.stp ?? 0} onClaim={claimMission} onClose={() => switchView('packs')}/></section>}

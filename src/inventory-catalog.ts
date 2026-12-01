@@ -37,6 +37,8 @@ export type CatalogPlayer = [number, string, number[], (number | null)[], boolea
 // Gói: tỷ lệ từng cầu thủ và từng cấp đúng như packOdds; gói chỉ định giữ danh sách cầu thủ được chọn.
 export type CatalogPack = {
   id: string; name: string; label: string; price: number; shop: boolean; choose: boolean; available: boolean;
+  // Phiếu giảm thuế (vật phẩm tạo ở trang quản trị gói): mở = cộng phiếu voucher % (máy chủ: cột fco_cat_packs.voucher). Chỉ có ở gói phiếu.
+  voucher?: number;
   players: number[]; weights: number[]; levels: number[]; levelWeights: number[];
   draft: number[]; draftSize: number; draftLevel: number;
   // Cấp cố định từng cầu thủ (cùng thứ tự players, 0 = theo levels); rỗng khi gói không có seasonLevels (202611140006).
@@ -105,6 +107,7 @@ export function catalogPack(pack: Pack): CatalogPack {
     levels: odds.levels.map(row => row.level), levelWeights: odds.levels.map(row => row.chance),
     draft, draftSize: available && pack.choose ? draftSize(pack) : 0, draftLevel: (pack.levels ?? PACK_LEVELS)[1],
     fixedLevels: pack.seasonLevels ? odds.pool.map(row => fixedLevel(pack, row.player) ?? 0) : [],
+    ...(pack.voucher ? { voucher: pack.voucher } : {}),
   };
 }
 

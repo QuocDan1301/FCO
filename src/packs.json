@@ -9075,22 +9075,168 @@
     },
     {
       "id": "naruto-2",
-      "name": "NARUTO SHIPPUDEN All",
+      "name": "Gói IP (+8) 130+",
+      "short": "IP",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": 130,
+      "topPrice": null,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 428000000,
+      "description": "",
+      "range": "145–151",
+      "back": "/assets/custom/naruto-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "eternal-legends",
+      "name": "Gói EL All",
+      "short": "ETERNAL",
+      "title": "ETERNAL LEGENDS",
+      "seasons": [
+        "el"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 226000000,
+      "description": "Gói chỉ định EL: mở gói nhận ngẫu nhiên 1 trong tất cả cầu thủ, mọi cầu thủ cùng tỷ lệ.",
+      "range": "127–137",
+      "back": "/assets/custom/eternal-legends-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "naruto-shippuden-5",
+      "name": "Gói NARUTO 134+ (+5)",
+      "short": "NARUTO",
+      "title": "NARUTO SHIPPUDEN",
+      "seasons": [
+        "naruto"
+      ],
+      "minOvr": 134,
+      "topPrice": null,
+      "levels": [
+        5,
+        5
+      ],
+      "price": 3720000000,
+      "description": "Gói NARUTO, cầu thủ OVR từ 134, thẻ +5.",
+      "range": "140–142",
+      "back": "/assets/custom/naruto-shippuden-5-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "phieu-thue-30",
+      "name": "Phiếu giảm thuế 30%",
+      "short": "Phiếu 30%",
+      "title": "30%",
+      "seasons": [],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 1,
+      "description": "Phiếu giảm giá thuế các mùa 30%: bấm Dùng ở Vật phẩm để nhận phiếu, khi bán cầu thủ thuế bán giảm 30% (một lần bán).",
+      "range": "",
+      "back": "/assets/custom/phieu-thue-30-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "voucher": 30
+    },
+    {
+      "id": "phieu-thue-40",
+      "name": "Phiếu giảm thuế 40%",
+      "short": "Phiếu 40%",
+      "title": "40%",
+      "seasons": [],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 1,
+      "description": "Phiếu giảm giá thuế các mùa 40%: bấm Dùng ở Vật phẩm để nhận phiếu, khi bán cầu thủ thuế bán giảm 40% (một lần bán).",
+      "range": "",
+      "back": "/assets/custom/phieu-thue-40-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "voucher": 40
+    },
+    {
+      "id": "phieu-thue-50",
+      "name": "Phiếu giảm thuế 50%",
+      "short": "Phiếu 50%",
+      "title": "50%",
+      "seasons": [],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 1,
+      "description": "Phiếu giảm giá thuế các mùa 50%: bấm Dùng ở Vật phẩm để nhận phiếu, khi bán cầu thủ thuế bán giảm 50% (một lần bán).",
+      "range": "",
+      "back": "/assets/custom/phieu-thue-50-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "voucher": 50
+    },
+    {
+      "id": "naruto-shippuden-7",
+      "name": "Gói NARUTO chỉ định 1 (+7)",
       "short": "NARUTO",
       "title": "NARUTO SHIPPUDEN",
       "seasons": [
         "naruto"
       ],
       "minOvr": null,
+      "topPrice": 1,
+      "levels": [
+        7,
+        7
+      ],
+      "price": 1,
+      "description": "Gói chỉ định NARUTO: tự chọn 1 cầu thủ, mở gói nhận ngẫu nhiên 1 người trong danh sách, thẻ +7.",
+      "range": "147–147",
+      "back": "/assets/custom/naruto-shippuden-7-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "derby-rival-6-7",
+      "name": "Gói DR 125+ (6~7)",
+      "short": "DERBY",
+      "title": "DERBY RIVAL",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": 125,
       "topPrice": null,
       "levels": [
-        5,
-        5
+        6,
+        7
       ],
-      "price": 428000000,
-      "description": "Gói NARUTO.",
-      "range": "138–142",
-      "back": "/assets/custom/naruto-2-back.webp",
+      "price": 721000000,
+      "description": "Gói DR, cầu thủ OVR từ 125, thẻ +6 đến +7.",
+      "range": "133–137",
+      "back": "/assets/custom/derby-rival-6-7-back.webp",
       "published": true,
       "eventOnly": true
     }

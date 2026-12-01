@@ -6,7 +6,7 @@ import { getPlayer, money, ovr } from './game';
 import type { Card, Save, Tier } from './game';
 import { MAX_BULK_SELL, MARKET_FEE_PERCENT, SELL_BAND_PERCENT, marketNow, premiumActive, priceAt, saleFee, saleTaxPercent, sellRange, taxFor, voucherHelps, isTradeLocked, TRADE_LOCKED } from './market';
 import type { SellItem } from './market';
-import { TAX_VOUCHERS, voucherCount } from './stp';
+import { voucherCount, voucherLevels } from './stp';
 import type { TaxVoucher } from './stp';
 import { usePricePeriod } from './use-price-period';
 import { asset } from './asset';
@@ -81,7 +81,7 @@ export default function SellDialog({ save, initial, free, renderCard, levelBadge
   // Phiếu giảm thuế (gói Star Point): giảm theo % của thuế lượt bán này (thuế × (100 − phiếu)%); hết phiếu đang chọn thì bỏ chọn.
   const [chosenVoucher, setVoucher] = useState<TaxVoucher | null>(null);
   // Phiếu không cộng dồn với hạng tài khoản / gói thành viên (202611270002): chỉ hiện phiếu cho thuế thấp hơn thuế đang có.
-  const usable = TAX_VOUCHERS.filter(pct => voucherCount(save, pct) > 0 && voucherHelps(save, pct, undefined, feeBase));
+  const usable = voucherLevels(save).filter(pct => voucherHelps(save, pct, undefined, feeBase));
   const voucher = chosenVoucher && usable.includes(chosenVoucher) ? chosenVoucher : null;
   const baseTax = saleTaxPercent(save, undefined, feeBase);
   const pctText = (n: number) => (Math.round(n * 100) / 100).toLocaleString('vi-VN');

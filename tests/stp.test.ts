@@ -87,7 +87,8 @@ test('Phiếu giảm thuế do máy chủ giữ: gộp bản lưu lấy phiếu 
   assert.deepEqual(mergeProtected(local, { ...server, taxVouchers: undefined }).taxVouchers, {});
   const dirty = JSON.parse(JSON.stringify({ ...initialSave(), stp: -5, taxVouchers: { 30: 2, 25: 1, 10: -1, 20: 1.5 } }));
   assert.ok(validateSave(dirty));
-  assert.deepEqual(dirty.taxVouchers, { 30: 2 });
+  // Từ 2026-12-01 mọi mức nguyên 1–100 % đều hợp lệ (phiếu admin tạo như gói) nên 25 % được giữ; số lượng âm / lẻ vẫn bị bỏ.
+  assert.deepEqual(dirty.taxVouchers, { 25: 1, 30: 2 });
   assert.equal(dirty.stp, undefined);
 });
 

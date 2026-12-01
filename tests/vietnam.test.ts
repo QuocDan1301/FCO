@@ -43,5 +43,5 @@ test('Gói VIETNAM mở được và chỉ ra thẻ VIETNAM; mỗi thẻ đều 
   const result = openPacks(initialSave(), pack, 15, Math.random);
   assert.ok(result.cards.every(c => getPlayer(c).tier === 'vietnam'));
   assert.ok(validateSave(JSON.parse(JSON.stringify(result.state))));
-  for (const other of packs.filter(p => p.id !== 'vietnam' && !p.seasons?.includes('vietnam') && isPackAvailable(p))) for (let i = 0; i < 50; i++) { const card = draw(other); assert.notEqual(getPlayer(card).tier, 'vietnam'); }
+  for (const other of packs.filter(p => p.id !== 'vietnam' && !p.seasons?.includes('vietnam') && !p.voucher && isPackAvailable(p))) for (let i = 0; i < 50; i++) { const card = draw(other); assert.notEqual(getPlayer(card).tier, 'vietnam'); }
 });

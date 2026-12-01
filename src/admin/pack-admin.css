@@ -31,6 +31,10 @@
 .pa-kind{margin:0;font-size:12px;color:var(--muted)}
 .pa-kind b{color:#c5ccd6;font-weight:600}
 .pa-kind code{padding:1px 5px;border-radius:3px;background:#1a2230;color:var(--gold)}
+/* Chọn loại vật phẩm khi tạo mới: gói cầu thủ / phiếu giảm thuế (2026-12-01). */
+.pa-type{display:flex;gap:6px}
+.pa-type button{flex:1;padding:8px 10px;border:1px solid #2c3644;border-radius:6px;background:#0f141c;color:#c5ccd6;font-weight:600;cursor:pointer}
+.pa-type button.is-on{border-color:var(--gold);background:#1a2230;color:var(--gold)}
 .pa-row{display:flex;gap:12px;align-items:flex-end}
 .pa-row>.pa-field{flex:1;min-width:0}
 .pa-row>.pa-narrow{flex:0 0 120px}

@@ -43,5 +43,5 @@ test('Gói MEDALIST mở được, mỗi thẻ đều rút được, gói khác 
   const result = openPacks(initialSave(), pack, 15, Math.random);
   assert.ok(result.cards.every(c => getPlayer(c).tier === 'mdl'));
   assert.ok(validateSave(JSON.parse(JSON.stringify(result.state))));
-  for (const other of packs.filter(p => p.id !== 'mdl' && !p.seasons?.includes('mdl') && isPackAvailable(p))) for (let i = 0; i < 50; i++) { const card = draw(other); assert.notEqual(getPlayer(card).tier, 'mdl'); }
+  for (const other of packs.filter(p => p.id !== 'mdl' && !p.seasons?.includes('mdl') && !p.voucher && isPackAvailable(p))) for (let i = 0; i < 50; i++) { const card = draw(other); assert.notEqual(getPlayer(card).tier, 'mdl'); }
 });
