@@ -210,9 +210,11 @@ const MEGA_MENU = [
 
 // bonus: OVR team color khi cầu thủ đang đá chính, cộng thẳng vào số OVR trên thẻ.
 // Khung thẻ ICON TM động (người dùng 2026-11-30, scripts/make-itm-card-anim.py): khung động dùng chung + lớp riêng từng thẻ (itm-over/<id>.webp) xếp chồng
-// lên ảnh thẻ tĩnh; ảnh tĩnh chỉ ẩn khi cả hai lớp đã tải xong (lỗi tải → vẫn là thẻ tĩnh). Điện thoại yếu / thẻ đã đổi miniface: giữ thẻ tĩnh.
+// lên ảnh thẻ tĩnh; ảnh tĩnh chỉ ẩn khi cả hai lớp đã tải xong (lỗi tải → vẫn là thẻ tĩnh). Thẻ đã đổi miniface / bật Giảm chuyển động: giữ thẻ tĩnh.
+// Điện thoại cũng chạy khung động (người dùng 2026-12-01: "mở game trên điện thoại thì các thẻ mùa ITM là ảnh tĩnh"): mọi thẻ dùng CHUNG một ảnh
+// khung động (0,9 MB, trình duyệt giải mã một lần cho mọi thẻ), lớp riêng từng thẻ là ảnh tĩnh nhỏ chỉ tải khi thẻ hiện — không nặng thêm đáng kể.
 const ITM_ANIM_FRAME = asset('/assets/itm-frame-anim.webp');
-const ITM_ANIM_ON = typeof navigator !== 'undefined' && !isConstrainedDevice();
+const ITM_ANIM_ON = typeof navigator !== 'undefined';
 function PlayerCard({ card, className = '', compact = false, bonus = 0 }: { card: Card; className?: string; compact?: boolean; bonus?: number }) {
   const player = getPlayer(card), shownOvr = ovr(card) + bonus;
   const cardTeam = player.tier === 'eternal' || player.tier === 'prime' || player.tier === 'vietnam' ? player.nation : player.club;
