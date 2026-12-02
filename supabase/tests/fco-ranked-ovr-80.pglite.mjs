@@ -13,7 +13,7 @@ await db.exec(`
   create table auth.sessions (id uuid primary key default gen_random_uuid(), user_id uuid references auth.users(id) on delete cascade);
   create table auth.refresh_tokens (id bigserial primary key, user_id text, token text);
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
-  create function auth.jwt() returns jsonb language sql stable as $$ select '{}'::jsonb $$;
+  create function auth.jwt() returns jsonb language sql stable as $$ select '{"aal":"aal2"}'::jsonb $$;
   grant usage on schema auth to anon, authenticated; grant execute on all functions in schema auth to anon, authenticated;
   grant usage on schema public to anon, authenticated;
   alter default privileges in schema public grant all on tables to anon, authenticated, service_role;

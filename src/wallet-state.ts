@@ -58,6 +58,10 @@ export const canMarkGift = (row: LedgerRow) => row.id !== undefined && row.admin
 export type GiftCodeRow = { hash: string; hint: string; rewards: EventReward[]; expires: string | null; created: string; used: number };
 // Sổ nghi vấn gian lận (fco_admin_cheat_flags, migration 202611140010): mỗi HLV một dòng, mỗi loại một mục.
 export type CheatKind = { kind: string; hits: number; last: number; detail: Record<string, unknown> | null; fresh: boolean };
+// Nhật ký an ninh (202612020003): acc bị xoá + lệnh admin gần đây.
+export type DeletedAccount = { user: string; login: string; name: string | null; how: string; by: string | null; ip: string | null; fc: number | null; bp: number | null; cards: number | null; at: number };
+export type AdminAction = { admin: string | null; fn: string; aal: string | null; ip: string | null; at: number };
+export type SecurityLog = { deleted: DeletedAccount[]; actions: AdminAction[] };
 export type CheatSuspect = { user: string; login: string; name: string; locked: boolean; fresh: boolean; last: number; kinds: CheatKind[] };
 export type GuardSummary = { suspects: number; anomalies: number; enforced: boolean; version: string | null };
 export type AnomalyRow = { id: number; time: number; login: string; flags: string[]; bpBefore: number | null; bpAfter: number; cardsBefore: number | null; cardsAfter: number; packsBefore: number | null; packsAfter: number; history: string[]; reviewed: boolean };

@@ -126,3 +126,18 @@ test('Admin cần mã xác thực 2 lớp (202612020002): fco_require_admin ch�
   const { walletMessage } = await import('../src/wallet-state.ts');
   assert.match(walletMessage(new Error('FCO_ADMIN_MFA')), /mã xác thực 2 lớp/);
 });
+// Lớp bảo mật 202612020003: nhật ký admin, nhật ký xoá acc, mua bán giữa acc chung máy, đặc quyền xem trước cần aal2.
+test('Lớp bảo mật (202612020003): ghi lệnh admin, chụp acc bị xoá, ghi sổ mua bán giữa acc chung máy', () => {
+  const sql = readFileSync('supabase/migrations/202612020003_fco_security_layers.sql', 'utf8');
+  assert.match(sql, /perform public\.fco_admin_audit_note\(uid\)/);
+  assert.match(sql, /'FCO_ADMIN_MFA'/, 'vẫn giữ bắt mã 2 lớp khi định nghĩa lại fco_require_admin');
+  assert.match(sql, /create trigger fco_log_account_delete before delete on auth\.users/);
+  assert.match(sql, /create trigger fco_mkt_linked_check after update of status on public\.fco_mkt_orders/);
+  assert.match(sql, /fco_flag\(new\.user_id, 'linked_trade'/);
+  for (const t of ['fco_admin_audit', 'fco_deleted_accounts']) {
+    assert.match(sql, new RegExp(`alter table public\\.${t} enable row level security`));
+    assert.match(sql, new RegExp(`revoke all on public\\.${t} from public, anon, authenticated`));
+  }
+  assert.match(sql, /exception when others then null; -- không bao giờ chặn việc xoá/);
+  assert.match(sql, /exception when others then null; -- không bao giờ chặn khớp lệnh/);
+});

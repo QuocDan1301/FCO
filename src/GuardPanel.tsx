@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Check, Eye, Lock, RefreshCw, ShieldAlert, ShieldCheck, ShieldOff, Unlock, UploadCloud } from 'lucide-react';
 import { money } from './game';
-import { adminAccountLock, adminCheatFlags, adminCheatReview, adminCloneGroups, adminGuardSummary } from './wallet';
-import type { CheatKind, CheatSuspect, GuardSummary } from './wallet-state';
+import { adminAccountLock, adminCheatFlags, adminCheatReview, adminCloneGroups, adminGuardSummary, adminSecurityLog } from './wallet';
+import type { CheatKind, CheatSuspect, GuardSummary, SecurityLog } from './wallet-state';
 import { adminInventoryEnforce, adminSyncCatalog } from './inventory-server';
 import { catalogVersion } from './inventory-catalog';
 import { checkForUpdate } from './update-check';
@@ -13,7 +13,7 @@ import './guard.css';
 // kho máy chủ), số việc cần xem, và sổ nghi vấn (fco_cheat_flags, migration 202611140010) với nút Khoá / Xem tài khoản / Đã xem.
 type Tab = 'audit' | 'clones';
 // api: thay lệnh máy chủ (chụp kiểm tra giao diện bằng dữ liệu mẫu); bỏ trống = máy chủ thật.
-const REAL_API = { stale: checkForUpdate, summary: adminGuardSummary, flags: adminCheatFlags, review: adminCheatReview, clones: adminCloneGroups, lock: adminAccountLock, sync: adminSyncCatalog, enforce: adminInventoryEnforce, version: catalogVersion };
+const REAL_API = { stale: checkForUpdate, log: adminSecurityLog, summary: adminGuardSummary, flags: adminCheatFlags, review: adminCheatReview, clones: adminCloneGroups, lock: adminAccountLock, sync: adminSyncCatalog, enforce: adminInventoryEnforce, version: catalogVersion };
 export type GuardApi = typeof REAL_API;
 type Props = { onOpenTab: (tab: Tab) => void; onFind: (text: string) => void; api?: Partial<GuardApi> };
 type Status = { kind: 'ok' | 'error'; text: string } | null;
@@ -26,6 +26,7 @@ export const CHEAT_KINDS: Record<string, { label: string; tone: 'danger' | 'warn
   squad_value: { label: 'Khai khống giá trị đội hình', tone: 'danger', hint: 'Gửi giá trị đội hình cao hơn hẳn số máy chủ tự tính (BXH dùng số thật).' },
   gift_guess: { label: 'Dò gift code', tone: 'warn', hint: 'Nhập sai gift code; sai 10 lần / 10 phút bị khoá thử 10 phút.' },
   views_spam: { label: 'Spam lượt xem thẻ', tone: 'warn', hint: 'Gửi lượt xem dồn dập để đẩy thẻ lên Tâm điểm (máy chủ không tính).' },
+  linked_trade: { label: 'Mua bán với acc chung máy', tone: 'danger', hint: 'Khớp lệnh chợ với acc từng dùng chung thiết bị hoặc IP: dấu hiệu chuyển thẻ từ acc phụ / clone.' },
 };
 const time = (ms: number) => new Date(ms).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false });
 const num = (v: unknown) => typeof v === 'number' ? money(v) : typeof v === 'string' && v ? money(Number(v)) : '?';
@@ -35,6 +36,7 @@ function detailText(k: CheatKind) {
   if (k.kind === 'ranked_ovr') return `khai OVR ${num(d.claimed)} · tối đa ${num(d.max)}`;
   if (k.kind === 'save_tamper') return `gửi ${num(d.bp)} BP / ${num(d.cards)} thẻ · máy chủ ${num(d.serverBp)} BP / ${num(d.serverCards)} thẻ`;
   if (k.kind === 'views_spam') return `cách lần trước ${num(d.gapMs)} ms`;
+  if (k.kind === 'linked_trade') return `${d.side === 'sell' ? 'bán cho' : 'mua của'} ${String(d.other ?? '?')} · ${String(d.player ?? '')} · ${num(d.price)} BP · chung ${String(d.shared ?? '').startsWith('ip') ? String(d.shared) : 'thiết bị'}`;
   return '';
 }
 
@@ -44,13 +46,15 @@ export default function GuardPanel({ onOpenTab, onFind, api: custom }: Props) {
   const [local, setLocal] = useState<string | null>(null);
   const [clones, setClones] = useState<number | null>(null);
   const [rows, setRows] = useState<CheatSuspect[] | null>(null);
+  const [log, setLog] = useState<SecurityLog | null>(null);
   const [all, setAll] = useState(false);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState<[number, number] | null>(null);
   const [status, setStatus] = useState<Status>(null);
   const load = useCallback(async () => {
     setStatus(null);
-    const [s, list, c] = await Promise.allSettled([api.summary(), api.flags(all), api.clones()]);
+    const [s, list, c, l] = await Promise.allSettled([api.summary(), api.flags(all), api.clones(), api.log()]);
+    if (l.status === 'fulfilled') setLog(l.value);
     if (s.status === 'fulfilled') setSummary(s.value); else setStatus({ kind: 'error', text: (s.reason as Error).message });
     if (list.status === 'fulfilled') setRows(list.value);
     if (c.status === 'fulfilled') setClones(c.value.filter(g => !g.allowed).length);
@@ -94,6 +98,8 @@ export default function GuardPanel({ onOpenTab, onFind, api: custom }: Props) {
     { ok: summary ? synced : null, title: 'Dữ liệu game đồng bộ', text: synced ? 'Máy chủ dùng đúng giá, gói, OVR của bản đang mở.' : 'Lệch với bản game đang mở: cần đồng bộ.' },
     { ok: true, title: 'Khoá API sự kiện đã ẩn', text: 'Bi Lắc, Nâng Cấp Siêu Sao không chơi được qua API (202611140009).' },
     { ok: true, title: 'BXH tính trên máy chủ', text: 'Giá trị đội hình, đập +8 và OVR từng cầu thủ GLXH do máy chủ tự tính.' },
+    { ok: true, title: 'Admin cần mã 2 lớp', text: 'Mọi lệnh admin cần mã Google Authenticator: lộ mật khẩu cũng không dùng được quyền admin (202612020002).' },
+    { ok: true, title: 'Nhật ký admin + xoá tài khoản', text: 'Ghi lệnh admin (IP, mức xác thực) và chụp lại thẻ / BP của mọi acc bị xoá (202612020003).' },
     { ok: true, title: 'Ghi sổ nghi vấn + chống dò code', text: 'Mọi hành vi lạ được ghi bên dưới; sai gift code 10 lần bị khoá thử 10 phút.' },
   ];
   const fresh = rows?.filter(r => r.fresh).length ?? 0;
@@ -138,6 +144,18 @@ export default function GuardPanel({ onOpenTab, onFind, api: custom }: Props) {
         {row.fresh && <button type="button" className="icon-button" title="Đã xem" aria-label={`Đã xem nghi vấn của ${row.login}`} disabled={busy} onClick={() => void act(() => api.review(row.user), `Đã đánh dấu xem ${row.login}.`)}><Check size={16}/></button>}
       </span>
     </div>)}
+    <div className="pa-row pa-guard-listhead"><h3>Tài khoản bị xoá gần đây</h3></div>
+    {log && !log.deleted.length && <p className="pa-empty">Chưa có tài khoản nào bị xoá từ khi bật nhật ký.</p>}
+    {log?.deleted.map(d => <div key={`${d.user}-${d.at}`} className="pa-gift-item pa-guard-suspect"><div>
+      <b>{d.name ?? d.login}{d.name && d.name !== d.login && <small className="pa-guard-login"> · {d.login}</small>}</b>
+      <small>{d.how}{d.by ? ` bởi ${d.by}` : ''} · {time(d.at)}{d.ip ? ` · IP ${d.ip}` : ''}</small>
+      <small>Lúc xoá còn {num(d.cards)} thẻ · {num(d.bp)} BP · {num(d.fc)} FC</small>
+    </div></div>)}
+    <div className="pa-row pa-guard-listhead"><h3>Lệnh admin gần đây</h3></div>
+    {log && !log.actions.length && <p className="pa-empty">Chưa có lệnh admin nào được ghi.</p>}
+    {log && log.actions.length > 0 && <ul className="pa-guard-audit">{log.actions.map(a => <li key={`${a.at}-${a.fn}`}>
+      <b>{a.fn.replace(/^fco_admin_/, '').replace(/^fco_/, '')}</b><span>{a.admin ?? '?'}</span><small>{time(a.at)}{a.ip ? ` · IP ${a.ip}` : ''}{a.aal !== 'aal2' ? ' · CHƯA QUA MÃ 2 LỚP' : ''}</small>
+    </li>)}</ul>}
     <p className="pa-gift-note">Máy chủ luôn tự sửa lại số sai (giữ thẻ / BP thật, BXH dùng số thật); sổ này để admin biết ai đang thử gian lận và khoá khi cần.</p>
   </section>;
 }

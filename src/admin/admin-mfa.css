@@ -1,5 +1,8 @@
 /* Màn xác thực 2 lớp trước khi vào Quản trị (src/AdminMfaGate.tsx). */
-.amfa{align-items:center;justify-content:center;padding:24px;overflow:auto}
+.amfa{position:fixed;inset:0;z-index:210;display:flex;align-items:center;justify-content:center;padding:24px;overflow:auto;background:#080b10f7;color:#f0f1f3;font-family:var(--display,system-ui,sans-serif)}
+.amfa .primary-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border:0;border-radius:10px;background:linear-gradient(180deg,#46e585,#1fae5c);color:#05200f;font-weight:700;cursor:pointer}
+.amfa .primary-button:disabled{background:#26384c;color:#6f8399;cursor:not-allowed}
+.amfa .icon-button{display:inline-grid;place-items:center;width:36px;height:36px;border:0;border-radius:8px;background:#ffffff10;color:inherit;cursor:pointer}
 .amfa-card{position:relative;width:min(440px,100%);display:flex;flex-direction:column;align-items:center;gap:14px;padding:32px 28px 28px;border:1px solid #2a3342;border-radius:14px;background:#10151d;text-align:center}
 .amfa-card h1{margin:0;font-size:1.4rem}
 .amfa-card p{margin:0;color:#c6cbd3;line-height:1.5}

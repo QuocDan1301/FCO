@@ -18,7 +18,7 @@ import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 import type { PenaltyKeep, PenaltyShot, PenaltyStart, ShotKind } from './penalty';
-import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, BilacConfig, BilacResult, BilacReward, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
+import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacResult, BilacReward, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
 import { checkForUpdate, requestReload } from './update-check';
 export * from './wallet-state';
 
@@ -137,6 +137,8 @@ export const adminGiftDelete = (hash: string) => call<GiftCodeRow[]>('fco_admin_
 export const adminCheatFlags = (all = false) => call<CheatSuspect[]>('fco_admin_cheat_flags', { p_all: all });
 export const adminCheatReview = (user: string, kind: string | null = null) => call<CheatSuspect[]>('fco_admin_cheat_review', { p_user: user, p_kind: kind });
 export const adminGuardSummary = () => call<GuardSummary>('fco_admin_guard_summary');
+// Nhật ký an ninh: acc bị xoá (ai xoá, còn bao nhiêu thẻ / BP) + lệnh admin gần đây (202612020003).
+export const adminSecurityLog = (limit = 50) => call<SecurityLog>('fco_admin_security_log', { p_limit: limit });
 export const adminAnomalies = () => call<AnomalyRow[]>('fco_admin_anomalies', { p_limit: 200, p_include_reviewed: false });
 export const adminAnomalyReview = (id: number, all = false) => call<AnomalyRow[]>('fco_admin_anomaly_review', { p_id: id, p_all: all });
 // views: lượt xem thẻ gom trên máy (src/player-views.ts), gửi kèm để khỏi thêm lệnh máy chủ.

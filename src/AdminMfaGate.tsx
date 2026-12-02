@@ -6,7 +6,7 @@ import type { AdminMfaStep } from './admin-mfa';
 import './admin/admin-mfa.css';
 
 // Cửa vào trang Quản trị: phải nhập mã Google Authenticator (lần đầu thì cài mã bằng QR) mới hiện các mục admin.
-export default function AdminMfaGate({ children, onClose }: { children: ReactNode; onClose: () => void }) {
+export default function AdminMfaGate({ children, onClose }: { children: ReactNode; onClose?: () => void }) {
   const [step, setStep] = useState<AdminMfaStep | null>(null);
   const [enroll, setEnroll] = useState<{ factorId: string; qr: string; secret: string } | null>(null);
   const [code, setCode] = useState('');
@@ -18,7 +18,7 @@ export default function AdminMfaGate({ children, onClose }: { children: ReactNod
     adminMfaStep().then(s => { if (alive) setStep(s); }).catch(e => { if (alive) { setError(adminMfaError(e)); setStep({ kind: 'enroll' }); } });
     return () => { alive = false; };
   }, []);
-  useEffect(() => { const key = (event: KeyboardEvent) => event.key === 'Escape' && onClose(); addEventListener('keydown', key); return () => removeEventListener('keydown', key); }, [onClose]);
+  useEffect(() => { if (!onClose) return; const key = (event: KeyboardEvent) => event.key === 'Escape' && onClose(); addEventListener('keydown', key); return () => removeEventListener('keydown', key); }, [onClose]);
 
   if (step?.kind === 'ok') return <>{children}</>;
 
@@ -38,9 +38,9 @@ export default function AdminMfaGate({ children, onClose }: { children: ReactNod
     <button type="submit" className="primary-button" disabled={busy}>{busy ? 'Đang kiểm tra…' : 'Xác nhận'}</button>
   </form>;
 
-  return <div className="pack-admin amfa" role="dialog" aria-modal="true" aria-label="Xác thực 2 lớp cho admin">
+  return <div className="amfa" role="dialog" aria-modal="true" aria-label="Xác thực 2 lớp cho admin">
     <div className="amfa-card">
-      <button className="icon-button amfa-close" onClick={onClose} aria-label="Đóng"><X/></button>
+      {onClose && <button className="icon-button amfa-close" onClick={onClose} aria-label="Đóng"><X/></button>}
       <ShieldCheck size={36} className="amfa-icon" aria-hidden="true"/>
       <h1>Xác thực 2 lớp</h1>
       {!step ? <p>Đang kiểm tra…</p>

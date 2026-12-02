@@ -43,3 +43,10 @@
 .topbar-guard.is-ok{color:#4ade80}
 .topbar-guard.is-alert{color:#ff7a7a}
 .topbar-guard-badge{position:absolute;top:-2px;right:-4px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#e5484d;color:#fff;font:800 10px/16px system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 2px #0b0f16}
+
+/* Nhật ký lệnh admin (202612020003). */
+.pa-guard-audit{list-style:none;margin:0 0 12px;padding:0;display:flex;flex-direction:column;gap:4px;max-height:320px;overflow:auto}
+.pa-guard-audit li{display:grid;grid-template-columns:minmax(140px,1.2fr) minmax(120px,1fr) 2fr;gap:10px;align-items:baseline;padding:6px 10px;border-radius:8px;background:#ffffff08;font-size:.85rem}
+.pa-guard-audit li b{font-family:ui-monospace,monospace;font-weight:600;color:#f2c14e;overflow-wrap:anywhere}
+.pa-guard-audit li span{color:#d6dae0;overflow-wrap:anywhere}
+.pa-guard-audit li small{color:#9aa3ae}

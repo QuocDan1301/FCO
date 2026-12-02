@@ -19,7 +19,7 @@ await db.exec(`
   create table auth.refresh_tokens (id bigserial primary key, user_id text, token text);
   create schema extensions; create extension pgcrypto schema extensions;
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
-  create function auth.jwt() returns jsonb language sql stable as $$ select '{}'::jsonb $$;
+  create function auth.jwt() returns jsonb language sql stable as $$ select '{"aal":"aal2"}'::jsonb $$;
   grant usage on schema auth to anon, authenticated; grant execute on all functions in schema auth to anon, authenticated;
   grant usage on schema public to anon, authenticated;
 `);

@@ -11,7 +11,7 @@ await db.exec(`
   create schema auth;
   create table auth.users (id uuid primary key, email text unique, created_at timestamptz not null default now());
   create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('test.uid', true), '')::uuid $$;
-  create function auth.jwt() returns jsonb language sql stable as $$ select '{}'::jsonb $$;
+  create function auth.jwt() returns jsonb language sql stable as $$ select '{"aal":"aal2"}'::jsonb $$;
   grant usage on schema auth to anon, authenticated; grant execute on all functions in schema auth to anon, authenticated;
   grant usage on schema public to anon, authenticated;
 `);
