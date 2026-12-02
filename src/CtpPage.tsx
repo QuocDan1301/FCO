@@ -595,7 +595,7 @@ export default function CtpPage({ preview = false, fc = 0, ctp = null, loadJackp
             : <p className="ctp-empty">Không có quà.</p>}
           <button type="button" className="ctp-btn" disabled={busy} onClick={() => void pick(i)}>Chọn bộ {i ? 'B' : 'A'}</button>
         </section>; })}</div>
-      <p className="ctp-hint">Quà Ultimate / Mini Prize (nếu có) tính theo quỹ lúc bấm chọn. Đóng hộp này thì lượt vẫn chờ: bấm nút chơi bất kỳ để mở lại.</p>
+      <p className="ctp-hint">Quà Ultimate / Mini Prize (nếu có) nhận đúng số FC đang hiện. Đóng hộp này thì lượt vẫn chờ: bấm nút chơi bất kỳ để mở lại.</p>
     </Modal>}
     {modal === 'mission' && <Modal title="Nhiệm vụ hằng ngày" onClose={() => setModal(null)}>
       <div className="ctp-mission-box">
