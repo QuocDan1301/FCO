@@ -9,6 +9,9 @@ import { NOT_CLUBS, positionGroup } from './squad';
 import { SeasonBadge } from './badges';
 import TeamColorPicker from './TeamColorPicker';
 import SearchPicker, { normalizeSearch } from './SearchPicker';
+import SeasonDialog from './SeasonDialog';
+import type { SeasonChoice } from './SeasonDialog';
+import { EXCLUSIVE_LABEL, EXCLUSIVE_SEASONS } from './season-names';
 import type { Tier } from './game';
 import './market-advanced.css';
 
@@ -113,24 +116,19 @@ function PositionPicker({ value, onChange, positions }: { value: string; onChang
   </div>;
 }
 
-// Mùa chọn nhiều (người dùng 2026-11-24): nút "Mùa" có biểu tượng ≡, bấm xổ danh sách mùa kèm huy hiệu và ô tích. Giá trị lưu dạng "wg,cc,uc".
-function SeasonPicker({ value, onChange, list }: { value: string; onChange: (v: string) => void; list: { value: string; text: string }[] }) {
+// Mùa chọn nhiều (người dùng 2026-11-24): nút "Mùa" có biểu tượng ≡. Giá trị lưu dạng "wg,cc,uc".
+// Từ 2026-12-01 bấm nút mở bảng chọn mùa kiểu FC Online (SeasonDialog: ô tìm, lưới 3 cột, Tạo lại / Xác nhận) thay cho danh sách xổ xuống.
+// Hai nút dùng chung một bộ lọc mùa: "Mùa" (mùa FC Online) và "Mùa thẻ độc quyền TFC VIP" (EXCLUSIVE_SEASONS). Mỗi nút chỉ sửa các mùa trong
+// list của mình, mùa đã chọn ở nút kia giữ nguyên; thứ tự theo all để bộ lọc đã lưu không đổi theo thứ tự bấm.
+function SeasonPicker({ value, onChange, list, all, label, vip }: { value: string; onChange: (v: string) => void; list: SeasonChoice[]; all: SeasonChoice[]; label: string; vip?: boolean }) {
   const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!open) return;
-    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
-    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } };
-    document.addEventListener('pointerdown', away); document.addEventListener('keydown', key, true);
-    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', key, true); };
-  }, [open]);
   const chosen = value ? value.split(',') : [];
-  const place = useDropPlace(open, box);
-  const toggle = (id: string, on: boolean) => onChange((on ? [...chosen, id] : chosen.filter(x => x !== id)).join(','));
-  return <div className="mka-pos mka-season" ref={box}>
-    <button type="button" className={`mka-pos-head is-menu${chosen.length ? ' has' : ''}`} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(o => !o)}><Marq>{chosen.length ? `Mùa (${chosen.length})` : 'Mùa'}</Marq><i aria-hidden="true"/></button>
-    {open && <div className="mka-season-list" style={place} role="listbox" aria-multiselectable="true" aria-label="Mùa thẻ">{list.map(o => <label className="mka-pos-row" key={o.value}><span><SeasonBadge tier={o.value as Tier}/><Marq>{o.text}</Marq></span>
-      <input type="checkbox" checked={chosen.includes(o.value)} onChange={e => toggle(o.value, e.target.checked)}/><i aria-hidden="true"/></label>)}</div>}
+  const mine = chosen.filter(id => list.some(o => o.value === id));
+  const only = mine.length === 1 ? list.find(o => o.value === mine[0])?.text : undefined;
+  const confirm = (v: string) => { const keep = new Set([...chosen.filter(id => !mine.includes(id)), ...(v ? v.split(',') : [])]); onChange(all.filter(o => keep.has(o.value)).map(o => o.value).join(',')); };
+  return <div className={`mka-pos mka-season${vip ? ' is-vip' : ''}`}>
+    <button type="button" className={`mka-pos-head is-menu${mine.length ? ' has' : ''}`} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}><Marq>{only ?? (mine.length ? `${label} (${mine.length})` : label)}</Marq><i aria-hidden="true"/></button>
+    {open && <SeasonDialog title={label} value={mine.join(',')} list={list} onConfirm={confirm} onClose={() => setOpen(false)}/>}
   </div>;
 }
 
@@ -204,7 +202,7 @@ type Props = {
   adv: Adv; onAdv: (a: Adv) => void;
   position: string; onPosition: (v: string) => void; positions: string[];
   ovrMin: string; ovrMax: string; onOvrMin: (v: string) => void; onOvrMax: (v: string) => void; ovrs: number[];
-  season: string; onSeason: (v: string) => void; seasonList: { value: string; text: string }[];
+  season: string; onSeason: (v: string) => void; seasonList: SeasonChoice[];
   level: string; onLevel: (v: string) => void; levelAll: boolean; levelMax: string; onLevelMax: (v: string) => void; levelBadge: (level: number) => string;
   teamColor: string; onTeamColor: (v: string) => void;
   slot: number; onSlot: (i: number) => void; savedSlots: boolean[]; onSave: () => void; onReset: () => void;
@@ -225,7 +223,8 @@ export default function MarketAdvanced(p: Props) {
           <div className="mka-field"><span className="mka-label">Vị trí</span><PositionPicker value={p.position} onChange={p.onPosition} positions={p.positions}/></div>
           <Pair label="OVR" lo={p.ovrMin} hi={p.ovrMax} onLo={p.onOvrMin} onHi={p.onOvrMax} typed/>
           <Pair label="Lương" lo={a.wageMin} hi={a.wageMax} onLo={set('wageMin')} onHi={set('wageMax')} typed/>
-          <div className="mka-field"><span className="mka-label">Mùa</span><SeasonPicker value={p.season} onChange={p.onSeason} list={p.seasonList}/></div>
+          <div className="mka-field"><span className="mka-label">Mùa</span><SeasonPicker label="Mùa" value={p.season} onChange={p.onSeason} all={p.seasonList} list={p.seasonList.filter(o => !EXCLUSIVE_SEASONS.has(o.value))}/>
+            <SeasonPicker vip label={EXCLUSIVE_LABEL} value={p.season} onChange={p.onSeason} all={p.seasonList} list={p.seasonList.filter(o => EXCLUSIVE_SEASONS.has(o.value))}/></div>
           <div className="mka-field"><span className="mka-label">Nâng cấp</span><div className="mka-pair"><LevelDrop label="Cấp thẻ từ" value={p.level} onChange={p.onLevel} badge={p.levelBadge} allowAny={p.levelAll}/><em>~</em><LevelDrop label="Cấp thẻ đến" value={p.levelMax || (p.levelAll ? '' : p.level)} onChange={p.onLevelMax} badge={p.levelBadge} allowAny={p.levelAll}/></div></div>
         </div>
         <div className="mka-col">

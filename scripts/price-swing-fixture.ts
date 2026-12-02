@@ -1,4 +1,4 @@
-// Bộ số để so giá dao động 1–3% của game với máy chủ (supabase/tests/fco-price-swing.pglite.mjs).
+// Bộ số để so giá dao động (priceSwing / priceSwingMin) của game với máy chủ (supabase/tests/fco-price-swing.pglite.mjs).
 // Chạy: npx tsx scripts/price-swing-fixture.ts <ra.json>
 import { writeFileSync, readFileSync } from 'node:fs';
 import { MAX_LEVEL, players } from '../src/game.ts';

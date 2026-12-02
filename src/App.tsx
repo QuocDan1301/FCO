@@ -37,6 +37,8 @@ import { applyAdminGifts, applyGiftRewards, giftRewardText, prepareGiftCode } fr
 import { viewLineup, adminGuardSummary } from './wallet';
 import { LOGIN_FOR_FC, pvpAccess, setClubLogo, fetchMyPlaySeconds, fetchTopupRace, fetchRanked, finishRanked, abandonRanked, playRanked, buyStpPackage, claimStpMission, fetchStpMissions, fetchGrind, claimGrind, fetchStpToday, penaltyShoot, penaltyStart, penaltyKeep, setNameEffect as setNameEffectOnServer, fetchRenameInfo, renameCoach, ackMyGifts, applyWallet, claimBilac, claimDailyFc, claimMissionFc, fetchBilacConfig, fetchVqtgConfig, playCtp, ctpMissionAccept, ctpMissionClaim, fetchCtpConfig, claimCtp, fetchCtpPending, pickCtp, ctpDraft, fetchCtpTop, fetchVqtgTop, fetchTopViewed, fetchPlus8Board, fetchPlus8History, fetchRankRound, playVqtg, claimVqtg, claimVqtgMany, fetchJackpot, fetchLeaderboard, fetchMyGifts, fetchServerNow, fetchWallet, heartbeat, playBilac, playEventFc, redeemGiftHash, reportSquadRank, reportUpgradeRank, spendFc, buyMembership } from './wallet';
 import AdminPanel from './AdminPanel';
+import AdminMfaGate from './AdminMfaGate';
+import { ADMIN_MFA_EVENT, adminHasAal2 } from './admin-mfa';
 import type { GuardSummary } from './wallet-state';
 import type { AdminTab } from './AdminPanel';
 import { CHECKIN_REWARDS, checkinReward } from './checkin';
@@ -98,7 +100,7 @@ import type { MembershipId } from './membership';
 import { usePricePeriod } from './use-price-period';
 import type { MarketTrade, SellItem } from './market';
 import SellDialog from './SellDialog';
-import TopupRaceBoard, { useTopupRace } from './TopupRaceBoard';
+import TopupRaceBoard, { TopupRaceBanner, useTopupRace } from './TopupRaceBoard';
 import PenaltyPvp from './PenaltyPvp';
 import AssetProgressRing from './AssetProgress';
 import type { MarketPending } from './inventory-server';
@@ -461,8 +463,9 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   const [help, setHelp] = useState(false);
   const [terms, setTerms] = useState(false);   // Cài đặt → Điều khoản dịch vụ (src/Terms.tsx)
   const [settings, setSettings] = useState(false);
-  // Top Đặc Huấn: banner dưới avatar ở trang chủ, bấm mở bảng (TopupRaceBoard.tsx).
-  const topupRace = useTopupRace(fetchTopupRace, online);
+  // Top Đặc Huấn: banner dưới avatar ở trang chủ, bấm mở bảng (TopupRaceBoard.tsx). Banner chỉ hiện khi máy chủ đã chạy bản hàng tháng
+  // (202612020001: có stage) — đợt cũ đã kết thúc thì không hiện lại.
+  const topupRace = useTopupRace(() => fetchTopupRace(), online);
   const [topupOpen, setTopupOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   // Loại tài khoản Classic / Premium do admin đặt (ví trên máy chủ), hiện ở Thông tin HLV.
@@ -1197,6 +1200,16 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   // Ví FC: tải khi vào game (lần đầu tạo ví thì điểm sự kiện lấy từ bản lưu), và mỗi khi quay lại tab (admin có thể vừa cộng FC).
   const [isAdmin, setIsAdmin] = useState(false);
   const [fcAdminOpen, setFcAdminOpen] = useState(false);
+  // Phiên đã qua mã 2 lớp (aal2): máy chủ chỉ nhận lệnh admin khi có (202612020002). Chưa có thì không tự gọi lệnh admin nền.
+  const [adminMfa, setAdminMfa] = useState(false);
+  useEffect(() => {
+    if (!isAdmin) return;
+    let alive = true;
+    void adminHasAal2().then(ok => { if (alive) setAdminMfa(ok); });
+    const unlocked = () => setAdminMfa(true);
+    addEventListener(ADMIN_MFA_EVENT, unlocked);
+    return () => { alive = false; removeEventListener(ADMIN_MFA_EVENT, unlocked); };
+  }, [isAdmin]);
   // Nút khiên Chống gian lận (chỉ admin, người dùng 2026-11-14): mở thẳng mục Chống gian lận; tóm tắt hỏi máy chủ 3 phút / lần khi đang mở game.
   const [adminTab, setAdminTab] = useState<AdminTab | undefined>();
   const [guard, setGuard] = useState<GuardSummary | null>(null);
@@ -1206,20 +1219,20 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   useEffect(() => {
     // Bản chạy thử (npm run dev) và tab đang chạy bản CŨ (đã có bản mới hơn trên web) không được tự đồng bộ: ghi đè dữ liệu cũ lên máy chủ
     // sẽ chặn mọi người chơi đang dùng bản mới (sự cố 2026-11-14).
-    if (import.meta.env.DEV || !isAdmin || !online || !inventory || !catalogId || inventory.version === catalogId || autoSynced.current === catalogId) return;
+    if (import.meta.env.DEV || !isAdmin || !adminMfa || !online || !inventory || !catalogId || inventory.version === catalogId || autoSynced.current === catalogId) return;
     autoSynced.current = catalogId;
     void checkForUpdate().then(newer => {
       if (newer) { notify('Tab này đang chạy bản game cũ nên không tự đồng bộ. Hãy tải lại trang.'); return; }
       return adminSyncCatalog().then(state => { setInventory(state); notify('Đã tự đồng bộ dữ liệu kho thẻ của bản game mới lên máy chủ.'); });
     }).catch(e => notify(`Chưa tự đồng bộ được dữ liệu kho thẻ: ${(e as Error).message}`));
-  }, [isAdmin, online, inventory?.version, catalogId]);
+  }, [isAdmin, adminMfa, online, inventory?.version, catalogId]);
   useEffect(() => {
-    if (!isAdmin) return;
+    if (!isAdmin || !adminMfa) return;
     let alive = true;
     const load = () => { if (document.visibilityState === 'visible') void adminGuardSummary().then(g => { if (alive) setGuard(g); }).catch(() => { /* lần sau thử lại */ }); };
     load(); const id = setInterval(load, 180_000);
     return () => { alive = false; clearInterval(id); };
-  }, [isAdmin, fcAdminOpen]);
+  }, [isAdmin, adminMfa, fcAdminOpen]);
   const [bilac, setBilac] = useState<BilacState | null>(null);
   const [vqtg, setVqtg] = useState<VqtgState | null>(null);
   const [ctp, setCtp] = useState<CtpState | null>(null);
@@ -1459,7 +1472,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     {unsafe ? <ShieldAlert size={20}/> : <ShieldCheck size={20}/>}{(unsafe || todo > 0) && <i className="topbar-guard-badge" aria-hidden="true">{unsafe ? '!' : todo > 99 ? '99+' : todo}</i>}</button>; })()}<AssetProgressRing/><button className={`topbar-gift ${dailyClaimed ? '' : 'has-gift'}`} onClick={daily} aria-label={dailyClaimed ? 'Quà mỗi ngày · đã điểm danh hôm nay' : `Quà mỗi ngày · nhận ${money(DAILY_FC)} FC`} title={dailyClaimed ? 'Quà mỗi ngày · đã nhận hôm nay' : `Quà mỗi ngày · nhận ${money(DAILY_FC)} FC`}><Gift size={22}/>{!dailyClaimed && <i className="topbar-gift-dot" aria-hidden="true"/>}</button><BackgroundMusic enabled={musicOn} showButton={false} suspended={upgradeMusicActive || view === 'penalty' || (view === 'ranked' && rankedMatchActive)} musicType={musicType}/></div></header>
     <main ref={mainRef} className={`main-content view-${view}`}>
       {view === 'packs' && <>
-        <section className="hero" aria-label="Trang chủ"><Stadium reduced={save.reduced}/><div className="hero-content"><motion.div initial={save.reduced ? false : { opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .5 }} className="hero-modes-wrap"><HomeModes onRanked={() => switchView('ranked')} onPenalty={() => switchView('penalty')} onUpgrade={() => switchView('upgrade')} onRanks={() => switchView('ranks')} onPlus8={() => switchView('plus8')}/></motion.div>
+        <section className="hero" aria-label="Trang chủ"><Stadium reduced={save.reduced}/>{topupRace?.stage && <TopupRaceBanner race={topupRace} onOpen={() => setTopupOpen(true)}/>}<div className="hero-content"><motion.div initial={save.reduced ? false : { opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .5 }} className="hero-modes-wrap"><HomeModes onRanked={() => switchView('ranked')} onPenalty={() => switchView('penalty')} onUpgrade={() => switchView('upgrade')} onRanks={() => switchView('ranks')} onPlus8={() => switchView('plus8')}/></motion.div>
           <div className="hero-cards"><div className="hero-orbit"/><div className="hero-card-back back-left"><PlayerCard card={preview(4178)}/></div><div className="hero-card-back back-right"><PlayerCard card={preview(4179)}/></div><motion.div className="hero-card-front" initial={save.reduced ? false : { opacity: 0, y: 40, rotateY: -25 }} animate={{ opacity: 1, y: 0, rotateY: -8 }} transition={{ duration: 1, delay: .15 }}><PlayerCard card={preview(4177)}/></motion.div><div className="card-pedestal"/></div>
         </div></section>
       </>}
@@ -1566,9 +1579,9 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       {packPreview && <Modal key="pack-preview" className="pack-preview-modal" label={`Xem trước ${packPreview.pack.name}`} onClose={() => { if (!previewCard) setPackPreview(null); }}><PackPreview onPlayer={setPreviewCard} pack={packPreview.pack} count={packPreview.count} free={UNLIMITED_COINS} balance={save.fc ?? 0} onClose={() => setPackPreview(null)} onBuy={() => { const target = packPreview; void purchasePacks(target.pack, target.count).then(ok => { if (ok) setPackPreview(null); }); }} onOpenNow={() => { setPackPreview(null); void buyAndOpen(packPreview.pack, packPreview.count); }}/></Modal>}
       {previewCard && <Modal key="preview-player" className={detailModalClass(previewCard)} label="Thông tin cầu thủ" onClose={() => setPreviewCard(null)}><PlayerDetail lineupName={LINEUP_NAMES[getLineups(save).active]} card={previewCard} maxLevel={MAX_LEVEL} levelBadge={levelBadge} renderCard={card => <PlayerCard card={card} compact/>} onClose={() => setPreviewCard(null)}/></Modal>}
       {profileOpen && <Modal label="Thông tin HLV" onClose={() => setProfileOpen(false)}><ProfileCard save={save} accountId={coachName} accountEmail={accountEmail} club={clubLogo} onClub={online ? chooseClub : undefined} joined={joined} tier={accountTier} effect={nameEffect} onEffect={chooseEffect} loadRename={online ? fetchRenameInfo : undefined} onRename={online ? renameCoachName : undefined} cursorOn={fxCursor} onCursor={toggleFxCursor} onClose={() => setProfileOpen(false)} onSettings={() => { setProfileOpen(false); setSettings(true); }} onSave={profile => { commit({ ...latest.current, profile: { ...profile, ...latest.current.profile } }); }}/></Modal>}
-      {topupOpen && topupRace && <Modal label="Top Đặc Huấn" className="tr-modal" onClose={() => setTopupOpen(false)}><TopupRaceBoard race={topupRace} onClose={() => setTopupOpen(false)}/></Modal>}
+      {topupOpen && topupRace && <Modal label="Top Đặc Huấn" className="tr-modal" onClose={() => setTopupOpen(false)}><TopupRaceBoard race={topupRace} loadStage={fetchTopupRace} onClose={() => setTopupOpen(false)}/></Modal>}
       {settings && <Modal label="Cài đặt trò chơi" onClose={() => setSettings(false)}><div className="modal-heading"><h2>Cài đặt trò chơi</h2><button className="icon-button" aria-label="Đóng cài đặt" onClick={() => setSettings(false)}><X/></button></div>{([{ key: 'sound' as const, title: 'Âm thanh', description: AUDIO_ENABLED ? 'Âm thanh điện tử khi mở gói và nâng cấp.' : 'Âm thanh đã tắt trong phiên bản này.' }, { key: 'reduced' as const, title: 'Giảm chuyển động', description: 'Bỏ hoạt cảnh dài, khói và hạt sáng chuyển động.' }, { key: 'quick' as const, title: 'Mở thẻ nhanh', description: 'Rút hoạt cảnh từ khoảng 10 giây xuống 3,5 giây.' }, { key: 'light' as const, title: 'Hiệu ứng nhẹ', description: 'Dùng đường hầm 2D nhẹ, phù hợp khi máy nóng hoặc hình chuyển động chậm.' }, { key: 'pitchCards' as const, title: 'Khung mùa trên sân', description: 'Cầu thủ trên sân Đội hình hiện thẻ có khung mùa thay vì chỉ ảnh mặt. Miniface đã đổi vẫn hiện trên thẻ.' }]).map(s => <label className="setting-row" key={s.key}><span><b>{s.title}</b><small>{s.description}</small></span><input type="checkbox" disabled={s.key === 'sound' && !AUDIO_ENABLED} checked={s.key === 'sound' ? AUDIO_ENABLED && !!save.sound : !!save[s.key]} onChange={e => updateSetting(s.key, e.target.checked)}/></label>)}<label className="setting-row"><span><b>Nhạc nền</b><small>Bật để phát nhạc trong trò chơi; tự tạm dừng ở Penalty, trận GLXH và khi đập thẻ có nhạc riêng.</small></span><input type="checkbox" aria-label="Bật nhạc nền" checked={musicOn} onChange={e => setMusicOn(e.target.checked)}/></label><label className="setting-row"><span><b>Loại nhạc nền</b><small>Chọn loại nhạc phát trong trò chơi.</small></span><select aria-label="Loại nhạc nền" value={musicType} onChange={e => changeMusicType(e.target.value as MusicType)}><option value="instrumental">1. Nhạc không lời</option><option value="vocals">2. Nhạc có lời</option></select></label>{coachName && <div className="account-settings"><div><strong>{coachName}</strong><small role="status">{syncStatus}</small></div>{onLogout && <button disabled={signingOut} onClick={onLogout}>{signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</button>}</div>}<div className="storage-notice"><Shield size={20}/><p>Tiến trình được đồng bộ cùng tài khoản. Hãy chờ trạng thái Đã đồng bộ trước khi đóng trang hoặc chuyển thiết bị.</p></div>{isAdmin && <button className="settings-help" onClick={() => { setSettings(false); setFcAdminOpen(true); }}><Coins size={17}/>Quản trị FC · nạp FC, gift code<ChevronRight size={16}/></button>}<button className="settings-help" onClick={() => { setSettings(false); setHelp(true); }}><CircleHelp size={17}/>Thông tin & nguồn ảnh<ChevronRight size={16}/></button><button className="settings-help" onClick={() => { setSettings(false); setTerms(true); }}><FileText size={17}/>Điều khoản dịch vụ<ChevronRight size={16}/></button>{import.meta.env.DEV && <button className="settings-help" onClick={() => { setSettings(false); setAdminOpen(true); }}><PackagePlus size={17}/>Quản trị gói · chỉ máy dev<ChevronRight size={16}/></button>}{onDeleteAccount && <div className="account-danger-zone"><h3>Xóa tài khoản</h3><p>Xóa vĩnh viễn tài khoản cùng toàn bộ kho thẻ và tiến trình.</p><button disabled={signingOut} onClick={() => { setSettings(false); onDeleteAccount(); }}>Xóa tài khoản</button></div>}</Modal>}
-      {isAdmin && fcAdminOpen && <AdminPanel initialTab={adminTab} onClose={() => { setFcAdminOpen(false); setAdminTab(undefined); void refreshWallet(); reloadInventory.current(); }}/>}
+      {isAdmin && fcAdminOpen && <AdminMfaGate onClose={() => { setFcAdminOpen(false); setAdminTab(undefined); }}><AdminPanel initialTab={adminTab} onClose={() => { setFcAdminOpen(false); setAdminTab(undefined); void refreshWallet(); reloadInventory.current(); }}/></AdminMfaGate>}
       {import.meta.env.DEV && PackAdmin && adminOpen && <Suspense fallback={null}><PackAdmin renderArt={pack => <PackArt pack={pack}/>} onClose={() => { setAdminOpen(false); history.replaceState(null, '', location.pathname + location.search); }}/></Suspense>}
       {confirm && <UpgradeConfirm onMusicActiveChange={setUpgradeMusicActive} target={confirm.target} materials={confirm.materials} energy={upgradeInfo(confirm.target, confirm.materials).energy} restore={restoreApplies(confirm.target) ? evaluateRestore(confirm.target, confirm.materials) : null} protection={protectionApplies(confirm.target) ? { pct: activeProtection(save, confirm.target), cost: protectionCost(confirm.target, activeProtection(save, confirm.target)) } : null} reduced={save.reduced} renderCard={(card, compact) => <PlayerCard card={card} compact={compact}/>} seasonShort={seasonShort} onBack={closeConfirm} onReveal={success => playSound(success ? 'success' : 'fail', latest.current.sound)} levelBadge={levelBadge} onConfirm={async () => { const result = await enhance(true); if (!result) { setConfirm(null); return null; } return { success: result.success, card: result.result, before: confirm.target.level, restored: result.restoredLevel !== null, dropped: result.droppedLevel ?? undefined }; }}/>}
       {protectOpen && target && protectionApplies(target) && <Modal label="Bảo vệ nâng cấp" onClose={() => setProtectOpen(false)}><UpgradeProtection card={target} pct={save.protection?.pct ?? 0} fixed={save.protection?.fixed ?? false} balance={save.balance} free={UNLIMITED_COINS} onChange={(pct, fixed) => { try { commit(setProtection(latest.current, pct, fixed)); } catch (e) { notify((e as Error).message); } }} onClose={() => setProtectOpen(false)}/></Modal>}

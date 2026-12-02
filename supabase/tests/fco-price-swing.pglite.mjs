@@ -1,4 +1,4 @@
-// Giá dao động 1–3% (202611300003_fco_price_swing_1_3.sql): máy chủ tính đúng từng số như priceAt của game.
+// Giá dao động theo priceSwing / priceSwingMin của game (202611300003_fco_price_swing_1_3.sql; từ 2026-12-02 là 0–1%): máy chủ tính đúng từng số như priceAt của game.
 // Chuẩn bị: npx tsx scripts/price-swing-fixture.ts <fixture.json>
 // Chạy:     node fco-price-swing.pglite.mjs <thư mục dự án> <fixture.json>   (đặt cạnh node_modules có PGlite)
 import { PGlite } from '@electric-sql/pglite';
@@ -39,14 +39,15 @@ const one = async (sql, params = []) => { const r = await db.query(sql, params);
 let bad = [];
 for (let i = 0; i < rows.length && bad.length === 0; i += 20000) {
   bad = await one(`select coalesce(jsonb_agg(x), '[]') from (select r from jsonb_array_elements($1::jsonb) r
-    where public.fco_inv_swung_min((r->>3)::bigint, public.fco_inv_spread(public.fco_inv_swing((r->>0)::bigint, (r->>1)::bigint, (r->>2)::bigint), $2, $3), $2, $3) <> (r->>4)::bigint limit 5) x`,
+    where (case when $3 <= 0 then public.fco_inv_swung((r->>3)::bigint, public.fco_inv_swing((r->>0)::bigint, (r->>1)::bigint, (r->>2)::bigint), $2)
+      else public.fco_inv_swung_min((r->>3)::bigint, public.fco_inv_spread(public.fco_inv_swing((r->>0)::bigint, (r->>1)::bigint, (r->>2)::bigint), $2, $3), $2, $3) end) <> (r->>4)::bigint limit 5) x`,
     [JSON.stringify(rows.slice(i, i + 20000)), rules.priceSwing, rules.priceSwingMin]);
 }
 ok(bad.length === 0, `giá máy chủ = giá game (${rows.length} giá) ${bad.length ? JSON.stringify(bad) : ''}`);
-let lo = Infinity, hi = 0, up = 0;
-for (const r of rows) { const d = Math.abs(r[4] / r[3] - 1) * 100; lo = Math.min(lo, d); hi = Math.max(hi, d); if (r[4] > r[3]) up++; }
-ok(lo >= 1 - 1e-9 && hi <= 3 + 1e-9, `mọi giá lệch 1–3% (nhỏ nhất ${lo.toFixed(3)}%, lớn nhất ${hi.toFixed(3)}%)`);
-ok(up / rows.length > .45 && up / rows.length < .55, `tăng / giảm gần đều (${(up / rows.length * 100).toFixed(1)}% tăng)`);
+let lo = Infinity, hi = 0, up = 0, down = 0;
+for (const r of rows) { const d = Math.abs(r[4] / r[3] - 1) * 100; lo = Math.min(lo, d); hi = Math.max(hi, d); if (r[4] > r[3]) up++; else if (r[4] < r[3]) down++; }
+ok(lo >= rules.priceSwingMin - 1e-9 && hi <= rules.priceSwing + 1e-9, `mọi giá lệch ${rules.priceSwingMin}–${rules.priceSwing}% (nhỏ nhất ${lo.toFixed(3)}%, lớn nhất ${hi.toFixed(3)}%)`);
+ok(up / (up + down) > .45 && up / (up + down) < .55, `tăng / giảm gần đều (${up} tăng / ${down} giảm / ${rows.length - up - down} đứng giá)`);
 
 // 2. fco_inv_price đầy đủ: trước đồng bộ (priceSwing 0) = giá chuẩn; sau đồng bộ = priceAt của game.
 for (const p of sample) await db.query(`insert into public.fco_cat_players (id, name, ovrs, prices, fixed, insurance) values ($1, $2, $3, $4, $5, 0) on conflict (id) do nothing`,

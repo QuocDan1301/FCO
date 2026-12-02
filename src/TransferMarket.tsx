@@ -21,6 +21,8 @@ import MarketHome from './MarketHome';
 import { physicalOf } from './physical';
 import { Foot } from './PlayerDetail';
 import MarketAdvanced, { EMPTY_ADV, advCount, matchAdv } from './MarketAdvanced';
+import { seasonFullName } from './season-names';
+import type { SeasonChoice } from './SeasonDialog';
 import type { Adv } from './MarketAdvanced';
 import type { BookLevel, MarketPending, MyOrder } from './inventory-server';
 
@@ -88,6 +90,9 @@ const seasonOptions = () => seasonOptionsCache ??= (() => {
     value: id, label: name, key: normalizeSearch(`${name} ${seasonShort(id)} ${id}`), hint: money(count.get(id) ?? 0), icon: <SeasonBadge tier={id}/>,
   }));
 })();
+// Bảng chọn mùa (SeasonDialog): tên đầy đủ nếu có (season-names.ts), gõ tìm theo tên đầy đủ / tên trong game / tên viết tắt / mã mùa.
+let seasonChoicesCache: SeasonChoice[] | null = null;
+const seasonChoices = () => seasonChoicesCache ??= seasonOptions().map(o => { const full = seasonFullName(o.value as Tier); return { value: o.value, text: full ?? o.label, key: full ? `${normalizeSearch(full)} ${o.key}` : o.key }; });
 const OVR_OPTIONS: PickerOption[] = MARKET_OVRS.map(o => ({ value: String(o), label: String(o), key: String(o) }));
 
 // Tô xanh chữ đang gõ trong tên gợi ý (lần khớp đầu tiên, không phân biệt hoa thường / dấu).
@@ -251,7 +256,7 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
     </div>
     {filtersExpanded && <MarketAdvanced adv={adv} onAdv={a => { setAdv(a); setPage(0); }} position={position} onPosition={v => { setPosition(v); setPage(0); }} positions={[...new Set(players.map(p => p.pos))].sort()}
       ovrMin={ovrMin} ovrMax={ovrMax} onOvrMin={v => { setOvrMin(v); if (v && ovrMax && Number(ovrMax) < Number(v)) setOvrMax(v); setPage(0); }} onOvrMax={v => { setOvrMax(v); setPage(0); }} ovrs={MARKET_OVRS}
-      season={season} onSeason={v => { setSeason(v); setPage(0); }} seasonList={seasonOptions().map(o => ({ value: o.value, text: o.label }))}
+      season={season} onSeason={v => { setSeason(v); setPage(0); }} seasonList={seasonChoices()}
       level={buying ? buyLevel : sellLevel} onLevel={v => { buying ? setBuyLevel(v || '1') : setSellLevel(v); if (v && levelMax && Number(levelMax) < Number(v)) setLevelMax(v); setPage(0); setPanelLevel(null); }} levelAll={!buying}
       levelMax={levelMax} onLevelMax={v => { setLevelMax(v); setPage(0); setPanelLevel(null); }} levelBadge={levelBadge}
       teamColor={teamColor} onTeamColor={v => { setTeamColor(v); setPage(0); }}

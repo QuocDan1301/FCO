@@ -92,3 +92,24 @@ test('BP admin nạp: 1.000đ = 1.500 điểm Top Đặc Huấn, tính lại c�
   assert.match(sql, /alter column bp_per_fc set default 10000000;/);
   assert.match(sql, /Chưa chạy 202611180015_fco_topup_race_bp\.sql/);
 });
+
+test('Top Đặc Huấn hàng tháng 3 chặng (202612020001): Khởi động 1–10, Tăng tốc 11–21, Tổng kết 22–cuối tháng, giờ VN, mỗi chặng bảng riêng', () => {
+  const m = readFileSync('supabase/migrations/202612020001_fco_topup_race_monthly.sql', 'utf8');
+  assert.match(m, /when m\.d <= 10 then 1 when m\.d <= 21 then 2 else 3/, 'ngày 1–10 / 11–21 / 22–cuối tháng');
+  assert.match(m, /p_at at time zone 'Asia\/Ho_Chi_Minh'/, 'tính ngày theo giờ VN');
+  assert.match(m, /select case p_idx when 1 then 'Khởi động' when 2 then 'Tăng tốc' else 'Tổng kết' end/);
+  assert.match(m, /timestamp '2026-12-01 00:00'/, 'bắt đầu từ tháng 12/2026');
+  assert.match(m, /fco_topup_race_rows_in\(st\.starts_at, st\.ends_at\)/, 'bảng của chặng chỉ tính điểm trong khung giờ chặng');
+  assert.match(m, /not exists \(select 1 from public\.fco_sub_accounts s where s\.user_id = x\.user_id\)/, 'bỏ acc phụ');
+  assert.match(m, /primary key \(stage_key, user_id\)/, 'mỗi người mỗi chặng nhận quà 1 lần');
+  assert.match(m, /grant execute on function public\.fco_topup_top\(integer\) to authenticated/);
+});
+
+test('Game cũ / máy chủ cũ: thiếu trường chặng thì để trống, không vỡ bảng', () => {
+  const base = { startsAt: 0, endsAt: 1, ended: false, topN: 50, rewards: [], awarded: false, top: [], me: { rank: null, points: 0 } };
+  const old = normalizeTopupRace(base as never);
+  assert.deepEqual([old.stage, old.stages, old.current, old.month, old.upcoming], [null, [], null, '', false]);
+  const now = normalizeTopupRace({ ...base, upcoming: true, stage: { index: 2, name: 'Tăng tốc', key: '202612-2' }, current: 1, month: '12/2026',
+    stages: [{ index: 1, name: 'Khởi động', startsAt: 0, endsAt: 1 }] } as never);
+  assert.equal(now.stage?.name, 'Tăng tốc'); assert.equal(now.current, 1); assert.equal(now.upcoming, true); assert.equal(now.stages.length, 1);
+});

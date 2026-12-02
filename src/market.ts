@@ -9,15 +9,17 @@ import { FLAT_PRICE } from './group-price';
 
 // player-prices.json giữ giá chuẩn theo nhóm và OVR (group-price.ts). Giá thật dao động quanh giá chuẩn và đổi mỗi 5 giờ.
 // 2026-11-27 tắt dao động (±10% đủ để mua thấp bán cao có lãi với tài khoản thuế thấp); 2026-11-30 người dùng bật lại 1–3%:
-// mỗi kỳ giá lệch 1–3% lên hoặc xuống. Chênh tối đa 3% + 3% vẫn thấp hơn thuế bán thấp nhất (Royal 6%) nên không lãi được.
+// mỗi kỳ giá lệch 1–3% lên hoặc xuống. 2026-12-02 người dùng: "chỉ giao động 0-1%" → lệch 0–1%, không còn mức lệch tối thiểu.
+// Chênh tối đa 1% + 1% thấp hơn thuế bán thấp nhất (Royal 6%) nên không lãi được.
 export const PRICE_AS_OF = priceData.updatedAt;
 const recordedPrices: Record<string, (number | null)[]> = priceData.players;
 export const formatMarketPrice = (price: number | null) => price === null ? 'Chưa có giá' : `${money(price)} BP`;
 
 export const PRICE_PERIOD_HOURS = 5;
-export const PRICE_SWING_PERCENT = 3;
-// Lệch tối thiểu mỗi kỳ (%): giá không đứng sát giá chuẩn. Máy chủ đọc priceSwingMin trong bộ dữ liệu (migration 202611300003).
-export const PRICE_SWING_MIN_PERCENT = 1;
+export const PRICE_SWING_PERCENT = 1;
+// Lệch tối thiểu mỗi kỳ (%), 0 = được đứng sát giá chuẩn. Máy chủ đọc priceSwingMin trong bộ dữ liệu (migration 202611300003):
+// 0 thì dùng fco_inv_swung như swungPrice khi bỏ qua bước đẩy giá ra ngoài.
+export const PRICE_SWING_MIN_PERCENT: number = 0;
 export const PRICE_PERIOD_MS = PRICE_PERIOD_HOURS * 3_600_000;
 // Mốc tính kỳ giá: 00:00 ngày 9/11/2026 giờ Việt Nam. Máy chủ dùng cùng mốc (src/inventory-catalog.ts gửi lên).
 export const PRICE_EPOCH = Date.UTC(2026, 10, 8, 17);
@@ -39,7 +41,7 @@ function priceSwing(playerId: number, level: number, period: number) {
   hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
   return ((hash ^ (hash >>> 16)) >>> 0) / 0x7fffffff - 1;
 }
-// Dời độ lệch −1…1 ra khỏi vùng quanh 0: |lệch| từ MIN / SWING tới 1, tức giá lệch 1–3%. Đúng fco_inv_spread trên máy chủ.
+// Dời độ lệch −1…1 ra khỏi vùng quanh 0: |lệch| từ MIN / SWING tới 1, tức giá lệch MIN–SWING %. Đúng fco_inv_spread trên máy chủ.
 export const spreadSwing = (swing: number) => Math.sign(swing) * (PRICE_SWING_MIN_PERCENT + (PRICE_SWING_PERCENT - PRICE_SWING_MIN_PERCENT) * Math.abs(swing)) / PRICE_SWING_PERCENT;
 // Giữ 3 chữ số có nghĩa cho dễ đọc nhưng không để làm tròn đẩy giá ra ngoài biên độ.
 export function swungPrice(base: number, swing: number) {
@@ -48,7 +50,8 @@ export function swungPrice(base: number, swing: number) {
   const unit = 10 ** Math.max(0, Math.floor(Math.log10(raw)) - 2);
   let price = Math.round(raw / unit) * unit;
   // Làm tròn không được kéo giá về sát giá chuẩn hơn mức lệch tối thiểu (1%): đẩy ra ngoài theo bước làm tròn.
-  if (swing > 0) price = Math.max(price, Math.ceil(base * (100 + PRICE_SWING_MIN_PERCENT) / 100 / unit) * unit);
+  if (PRICE_SWING_MIN_PERCENT <= 0) { /* máy chủ: fco_inv_swung, không đẩy */ }
+  else if (swing > 0) price = Math.max(price, Math.ceil(base * (100 + PRICE_SWING_MIN_PERCENT) / 100 / unit) * unit);
   else if (swing < 0) price = Math.min(price, Math.floor(base * (100 - PRICE_SWING_MIN_PERCENT) / 100 / unit) * unit);
   return Math.min(max, Math.max(min, price));
 }

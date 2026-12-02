@@ -49,10 +49,12 @@
 /* Nút Mùa có biểu tượng ≡ (không phải mũi tên) và danh sách mùa 2 cột cuộn được. */
 .mka-pos-head.is-menu{background:#4a4a4a;color:#c8c8c8}
 .mka-pos-head.is-menu.has,.mka-pos-head.is-menu[aria-expanded=true]{color:#1fe36b}
+/* Nút "Mùa thẻ độc quyền TFC VIP": viền + chữ vàng thương hiệu, vạch ≡ vàng; đang lọc thì chữ xanh như các nút khác. */
+.mka-season.is-vip .mka-pos-head{background:#3a3220;color:#f0cf7a;box-shadow:inset 0 0 0 1px #c9a24a}
+.mka-season.is-vip .mka-pos-head:hover{background:#463c26}
+.mka-season.is-vip .mka-pos-head.has{color:#1fe36b}
+.mka-season.is-vip .mka-pos-head i{background:#f0cf7a;box-shadow:0 -6px 0 #f0cf7a,0 6px 0 #f0cf7a}
 .mka-pos-head.is-menu i{width:16px;height:2px;border:0;background:#f2f2f2;box-shadow:0 -6px 0 #f2f2f2,0 6px 0 #f2f2f2;transform:translateY(-50%)}
-.mka-season-list{position:absolute;z-index:70;left:0;top:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:480px;max-height:340px;overflow-y:auto;padding:6px 0;background:#2b2b2b;box-shadow:0 14px 34px #000a;scrollbar-width:none}
-.mka-season-list::-webkit-scrollbar{display:none}
-.mka-season-list .mka-pos-row span{display:flex;align-items:center;gap:10px;min-width:0;font-size:16px}
 /* Cấp thẻ từ ~ đến: nút huy hiệu + mũi tên, lưới huy hiệu 5 cột xổ xuống (không cuộn, ô chọn có dấu tích xanh). */
 .mka-lv{position:relative;flex:1;min-width:0}
 .mka-lv-head{position:relative;display:grid;place-items:center;width:100%;height:38px;padding:0 30px 0 10px;border:0;background:#383838;color:#ececec;font-family:var(--display);font-size:17px;font-weight:700;cursor:pointer}

@@ -185,6 +185,7 @@ const MESSAGES: Record<string, string> = {
   FCO_MILESTONE_LOCKED: 'Chưa đủ điểm để nhận quà mốc này.',
   FCO_MILESTONE_CHOICE: 'Hãy chọn một phần quà.',
   FCO_ADMIN_ONLY: 'Chỉ admin mới dùng được chức năng này.',
+  FCO_ADMIN_MFA: 'Cần nhập mã xác thực 2 lớp (Google Authenticator) trước khi dùng quyền admin. Đóng rồi mở lại trang Quản trị để nhập mã.',
   FCO_USER_NOT_FOUND: 'Không tìm thấy tài khoản này.',
   FCO_MAINTENANCE: 'Game đang bảo trì. Vui lòng quay lại sau.',
   FCO_ACCOUNT_PAUSED: `.`,

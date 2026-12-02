@@ -114,3 +114,15 @@ test('Chặn bản game mở từ file tải về (202611200009): pre-request t�
   assert.match(sql, /notify pgrst, 'reload config';/);
 });
 
+
+// Mã 2 lớp cho admin (2026-12-02, sau vụ acc Admin bị đăng nhập trên máy lạ): mọi lệnh admin cần phiên aal2.
+test('Admin cần mã xác thực 2 lớp (202612020002): fco_require_admin chặn aal1, game mở màn nhập mã trước Quản trị', async () => {
+  const sql = readFileSync('supabase/migrations/202612020002_fco_admin_mfa.sql', 'utf8');
+  assert.match(sql, /create or replace function public\.fco_require_admin\(\)/);
+  assert.match(sql, /coalesce\(auth\.jwt\(\)->>'aal', 'aal1'\) <> 'aal2' then raise exception 'FCO_ADMIN_MFA'/);
+  const app = readFileSync('src/App.tsx', 'utf8');
+  assert.match(app, /<AdminMfaGate onClose=\{[^}]*\}[^>]*><AdminPanel /, 'Trang Quản trị phải nằm trong AdminMfaGate');
+  assert.match(app, /!isAdmin \|\| !adminMfa \|\| !online/, 'Không tự đồng bộ dữ liệu khi chưa nhập mã');
+  const { walletMessage } = await import('../src/wallet-state.ts');
+  assert.match(walletMessage(new Error('FCO_ADMIN_MFA')), /mã xác thực 2 lớp/);
+});
