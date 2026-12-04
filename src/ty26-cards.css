@@ -1,0 +1,14 @@
+/* 26TY (26 TEAM OF THE YEAR): tạo bởi scripts/import-ty26.py. Thẻ dựng từ khung trống + chân dung; OVR / tên / cấp vẽ bằng HTML. */
+.rarity-dot.ty26{background:#2f6bff}
+.player-card.face-art.season-ty26{aspect-ratio:483/537}
+.player-card.face-art.season-ty26>.face-art-img{filter:drop-shadow(0 0 5px #4f8dff40)}
+.season-ty26 .face-art-ovr{left:20.75%;top:19.93%;width:14.91%;height:8.19%;font-size:9.4cqw;color:#fff6d8;background:none;transform:none;display:flex;align-items:center;justify-content:center;letter-spacing:-.02em;line-height:1;text-shadow:0 .03em .14em #020a2c}
+.season-ty26 .face-art-level{left:22.61%;top:49.16%;width:11.18%;height:6.15%;transform:none;object-fit:fill}
+.season-ty26{--name-size:6.00cqw;--name-color:#ffffff;--nx:37.27%;--nw:43.48%;--ny:77.73%}
+.season-ty26 .face-art-name{text-align:left;text-shadow:0 .05em .14em #000c}
+[data-tone=ty26]{--shop-tone:#2f6bff;--shop-tone2:#0a1a52}
+.season-tag-ty26{color:#8fb4ff}
+.reveal-ty26 .reveal-panel{--led:#8fb4ff;--led2:#060f33;border-color:#e6cf8a66}
+.reveal-ty26 .reveal-stats dt{color:#ffffff}
+.reveal-ty26 .reveal-podium{background:linear-gradient(180deg,#152c7a,#070f33);border-top-color:#e6cf8a}
+.reveal-ty26 .reveal-podium span{color:#ffffff}

@@ -120,6 +120,27 @@ function posePoint(track: readonly (readonly [number, number, number])[], fps: n
   const f = Math.max(0, Math.min(track.length - 1, tv * fps)), i = Math.floor(f), a = track[i], b = track[Math.min(track.length - 1, i + 1)], u = f - i;
   return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
 }
+// Màn loá trắng khi ra kết quả (người dùng 2026-12-03, ảnh máy tính bảng): khung đầu video kết quả / thẻ rớt / khôi phục là thẻ loé trắng.
+// Máy không phát được (iPhone Chế độ nguồn điện thấp, Android yếu hoặc hết bộ giải mã vì nhiều video cùng mở, trình duyệt chặn phát)
+// thì video đứng mãi ở khung trắng đó. Phát rồi canh: play() bị từ chối, video lỗi, hoặc sau ms mà thời gian video không chạy → onStuck
+// (ẩn lớp video đó, quay về sân khấu / hiệu ứng thường). Không xét paused: video có thể bị dừng chủ ý (sang video khôi phục) trước mốc canh.
+const STUCK_MS = 1200;
+function playOrFallback(v: HTMLVideoElement, onStuck: () => void, ms = STUCK_MS) {
+  const start = v.currentTime;
+  let done = false;
+  const finish = (stuck: boolean) => {
+    if (done) return;
+    done = true;
+    window.clearTimeout(timer);
+    v.removeEventListener("error", onError);
+    if (stuck) onStuck();
+  };
+  const onError = () => finish(true);
+  const timer = window.setTimeout(() => finish(v.currentTime - start < 0.1), ms);
+  v.addEventListener("error", onError);
+  // AbortError = tự dừng / tua giữa chừng, không phải máy không phát được.
+  void v.play().catch((e: unknown) => { if ((e as { name?: string } | null)?.name !== "AbortError") finish(true); });
+}
 
 
 
@@ -1007,7 +1028,8 @@ export default function UpgradeConfirm({
     const t = window.setTimeout(() => {
       const r = restoreVideo.current;
       if (!r || restoreOn.current) return;
-      failVideo.current?.pause(); r.currentTime = 0; void r.play().catch(() => {});
+      failVideo.current?.pause(); r.currentTime = 0;
+      playOrFallback(r, () => { r.pause(); restoreOn.current = false; restoreReady.current = false; setRestorePlaying(false); setRestoreHold(false); if (failOn.current) void failVideo.current?.play().catch(() => {}); });
       restoreOn.current = true; setRestorePlaying(true);
     }, 500);
     return () => window.clearTimeout(t);
@@ -1057,7 +1079,7 @@ export default function UpgradeConfirm({
     const r = resultVideo.current;
     if (prepared?.success && r && resultReady.current) {
       r.currentTime = 0;
-      void r.play().catch(() => {});
+      playOrFallback(r, () => { r.pause(); resultOn.current = false; resultReady.current = false; setResultPlaying(false); });
       resultOn.current = true;
       setResultPlaying(true);
     }
@@ -1065,7 +1087,7 @@ export default function UpgradeConfirm({
     const fv = failVideo.current;
     if (prepared && !prepared.success && fv && failReady.current) {
       fv.currentTime = 0;
-      void fv.play().catch(() => {});
+      playOrFallback(fv, () => { fv.pause(); failOn.current = false; failReady.current = false; setFailPlaying(false); });
       failOn.current = true;
       setFailPlaying(true);
       // Không chờ video khôi phục tải xong: nó tải sẵn khi có cơ hội khôi phục, play() tự đợi; lỗi / quá lâu thì bỏ giữ (effect trên).

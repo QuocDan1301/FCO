@@ -13,6 +13,7 @@ import { clearAccountCache, loginIdentity, normalizeGmail } from './account-iden
 import DeleteAccountDialog from './DeleteAccountDialog';
 import { deleteAccount } from './account-deletion';
 import { useMaintenance } from './maintenance';
+import { OTHER_DEVICE_EVENT, OTHER_DEVICE_MESSAGE, takeOtherDevice } from './session-guard';
 import { ACCOUNT_PAUSED_MESSAGE, maintenanceBlocks, maintenanceText } from './maintenance-state';
 import type { MaintenanceState } from './maintenance-state';
 import ZaloIcon from './ZaloIcon';
@@ -250,7 +251,8 @@ function SavedGame({ user, maintenance, onSignOut, onDeleted }: { user: User; ma
 export default function AccountApp() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(!!accountClient);
-  const [error, setError] = useState('');
+  // Vừa bị out vì tài khoản đăng nhập trên thiết bị khác (1 tài khoản – 1 thiết bị, src/session-guard.ts): hiện lý do ở màn đăng nhập.
+  const [error, setError] = useState(() => (takeOtherDevice() ? OTHER_DEVICE_MESSAGE : ''));
   const { state: maintenance, checked } = useMaintenance(user?.id ?? null);
   // Đặt lại mật khẩu: nhập mã làm phát sinh phiên đăng nhập trước khi kịp đổi mật khẩu; giữ màn đăng nhập tới khi đổi xong.
   const hold = useRef(false);
@@ -266,14 +268,17 @@ export default function AccountApp() {
     const { data: { subscription } } = client.auth.onAuthStateChange((_event, session) => {
       if (!active) return;
       if (hold.current) { held.current = session?.user ?? null; return; }
+      if (_event === 'SIGNED_IN') setError('');
       setUser(session?.user ?? null); setLoading(false);
     });
+    const kicked = () => { takeOtherDevice(); setError(OTHER_DEVICE_MESSAGE); };
+    window.addEventListener(OTHER_DEVICE_EVENT, kicked);
     void client.auth.getSession().then(({ data, error }) => {
       if (!active) return;
       if (error) setError(accountError(error));
       setUser(data.session?.user ?? null); setLoading(false);
     }).catch(() => { if (active) { setError('Không đọc được phiên đăng nhập. Hãy tải lại trang.'); setLoading(false); } });
-    return () => { active = false; subscription.unsubscribe(); };
+    return () => { active = false; subscription.unsubscribe(); window.removeEventListener(OTHER_DEVICE_EVENT, kicked); };
   }, []);
   if (loading) return <AccountFrame><h2>Đang kiểm tra đăng nhập…</h2><p>Vui lòng chờ trong giây lát.</p></AccountFrame>;
   // Chờ kiểm tra bảo trì xong mới mở game (tối đa vài giây; lỗi thì vẫn mở), kẻo người chơi thấy game lóe lên rồi bị đưa ra.

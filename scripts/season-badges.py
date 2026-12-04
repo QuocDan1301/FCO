@@ -28,7 +28,7 @@ TIER_CELLS = {
 # Mùa bảng chưa có: cắt từ ảnh gói (ảnh, hộp x0 y0 x1 y1). NARUTO: huy hiệu người dùng gửi riêng, xem FILE_BADGES. EL: huy hiệu người dùng gửi 2026-11-25 (FILE_BADGES). Ô 2.17 "UP" khác huy hiệu 26UP in trên thẻ nên không dùng.
 PACK_CROPS = {'tsubasa': ('tsubasa-back', (206, 2063, 406, 2213)), 'ch': ('ch-back', (205, 2068, 420, 2240)), 'up26': ('up26-back', (136, 2094, 358, 2278)), 'live': ('live-back', (259, 2032, 461, 2202))}
 # Huy hiệu người dùng gửi thành file riêng (đã cắt sát, scripts/import-naruto.py).
-FILE_BADGES = {'naruto': os.path.join(ROOT, 'scripts', 'data', 'naruto-badge.png'), 'el': os.path.join(ROOT, 'scripts', 'data', 'el-badge.png'), 'tkl': os.path.join(ROOT, 'scripts', 'data', 'tkl-badge.png'), 'dr': os.path.join(ROOT, 'scripts', 'data', 'dr-badge-large.png'), 'ts25': os.path.join(ROOT, 'scripts', 'data', 'ts25-badge.png')}
+FILE_BADGES = {'naruto': os.path.join(ROOT, 'scripts', 'data', 'naruto-badge.png'), 'el': os.path.join(ROOT, 'scripts', 'data', 'el-badge.png'), 'tkl': os.path.join(ROOT, 'scripts', 'data', 'tkl-badge.png'), 'dr': os.path.join(ROOT, 'scripts', 'data', 'dr-badge-large.png'), 'ts25': os.path.join(ROOT, 'scripts', 'data', 'ts25-badge.png'), 'ty26': os.path.join(ROOT, 'scripts', 'data', 'ty26-badge.png'), 'ml': os.path.join(ROOT, 'scripts', 'data', 'ml-badge.png')}
 # Đổi ảnh huy hiệu đã phát hành thì tăng số bản ở đây để tên file đổi (người chơi không dính cache ảnh cũ).
 VERSIONS = {'el': 3, 'eternal': 2, 'prime': 2}
 # Khung mùa ảnh động (WebP động dựng sẵn, chép nguyên file): ICON TM và INFINITE PRIME từ scripts/make-itm-badge.py (người dùng 2026-11-30), EL (2026-12-01).

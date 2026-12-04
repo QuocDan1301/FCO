@@ -1,0 +1,15 @@
+/* ML (MYTHICAL LEGEND): tạo bởi scripts/import-ml.py. Ảnh thẻ người dùng gửi (đã xoá OVR, vị trí, tên chữ Trung); OVR / tên / cấp vẽ bằng HTML. */
+.rarity-dot.ml{background:#e2531c}
+.player-card.face-art.season-ml{aspect-ratio:756/822}
+.player-card.face-art.season-ml>.face-art-img{filter:drop-shadow(0 0 5px #e2531c33)}
+.season-ml[data-level="1"] .face-art-level{visibility:hidden}
+.season-ml .face-art-ovr{left:30.75%;top:18.86%;font-size:11.51cqw;color:#1a0d08;letter-spacing:-.02em;text-shadow:none}
+.season-ml .face-art-level{left:21.03%;top:60.22%;width:17.06%;height:9.49%;transform:none;object-fit:fill}
+.season-ml{--name-size:5.75cqw;--name-color:#f3dcae;--nx:48.81%;--nw:29.76%;--ny:78.26%}
+.season-ml .face-art-name{text-align:left;text-shadow:0 .05em .14em #000c}
+[data-tone=ml]{--shop-tone:#e2531c;--shop-tone2:#3a0c06}
+.season-tag-ml{color:#f4b060}
+.reveal-ml .reveal-panel{--led:#f6c25a;--led2:#2a0906;border-color:#e2531c66}
+.reveal-ml .reveal-stats dt{color:#ffffff}
+.reveal-ml .reveal-podium{background:linear-gradient(180deg,#7a1d0e,#24070a);border-top-color:#f6c25a}
+.reveal-ml .reveal-podium span{color:#ffffff}

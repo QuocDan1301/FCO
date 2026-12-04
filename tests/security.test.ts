@@ -141,3 +141,36 @@ test('Lớp bảo mật (202612020003): ghi lệnh admin, chụp acc bị xoá, 
   assert.match(sql, /exception when others then null; -- không bao giờ chặn việc xoá/);
   assert.match(sql, /exception when others then null; -- không bao giờ chặn khớp lệnh/);
 });
+// 1 tài khoản – 1 thiết bị 202612030002: phiên đăng nhập mới nhất được chơi, phiên cũ bị máy chủ từ chối và game tự đăng xuất.
+test('1 tài khoản – 1 thiết bị (202612030002): máy chủ chặn phiên cũ bằng FCO_OTHER_DEVICE, game tự đăng xuất máy cũ', async () => {
+  const sql = readFileSync('supabase/migrations/202612030002_fco_single_device.sql', 'utf8');
+  assert.match(sql, /create or replace function public\.fco_require_account\(\)/);
+  assert.match(sql, /'FCO_ACCOUNT_LOCKED'/, 'vẫn giữ chặn tài khoản bị khoá khi định nghĩa lại fco_require_account');
+  assert.match(sql, /if public\.fco_session_superseded\(\) then raise exception 'FCO_OTHER_DEVICE'/);
+  assert.match(sql, /delete from auth\.sessions where user_id = uid and id <> sid/);
+  assert.match(sql, /revoke all on function public\.fco_session_superseded\(\), public\.fco_session_claim\(\) from public, anon/);
+  const { createSessionGuard, sessionIdOf, OTHER_DEVICE_MESSAGE } = await import('../src/session-guard.ts');
+  const token = `x.${Buffer.from(JSON.stringify({ sub: 'u', name: 'Đội bóng', session_id: 'abc' })).toString('base64url')}.y`;
+  assert.equal(sessionIdOf(token), 'abc');
+  assert.equal(sessionIdOf('rác'), null);
+  assert.equal(sessionIdOf(null), null);
+  const reply = (status: number, body: unknown) => (async () => new Response(JSON.stringify(body), { status })) as typeof fetch;
+  let kicks = 0;
+  const guard = createSessionGuard(() => { kicks++; });
+  const res = await guard.fetch(reply(403, { code: '42501', message: 'FCO_OTHER_DEVICE' }))('https://x.supabase.co/rest/v1/rpc/fco_wallet_state');
+  assert.equal((await res.json()).message, 'FCO_OTHER_DEVICE', 'thân lỗi vẫn đọc được ở chỗ gọi');
+  await guard.fetch(reply(403, { message: 'FCO_OTHER_DEVICE' }))(new URL('https://x.supabase.co/rest/v1/rpc/fco_inv_open'));
+  assert.equal(kicks, 1, 'mỗi phiên chỉ báo out một lần');
+  kicks = 0;
+  const calm = createSessionGuard(() => { kicks++; });
+  await calm.fetch(reply(400, { message: 'FCO_NOT_ENOUGH_FC' }))('https://x.supabase.co/rest/v1/rpc/fco_wallet_spend');
+  await calm.fetch(reply(200, 'FCO_OTHER_DEVICE'))('https://x.supabase.co/rest/v1/rpc/fco_live_feed');
+  await calm.fetch(reply(403, { message: 'FCO_OTHER_DEVICE' }))('https://x.supabase.co/auth/v1/logout');
+  assert.equal(kicks, 0, 'lỗi khác, trả lời thành công và yêu cầu không phải RPC thì không đăng xuất');
+  const { walletMessage } = await import('../src/wallet-state.ts');
+  assert.equal(walletMessage(new Error('FCO_OTHER_DEVICE')), OTHER_DEVICE_MESSAGE);
+  const client = readFileSync('src/account-client.ts', 'utf8');
+  assert.match(client, /global: \{ fetch: sessionGuard\.fetch\(/, 'mọi yêu cầu của supabase-js đi qua lớp bọc');
+  assert.match(client, /sessionGuard\.watch\(accountClient\)/);
+  assert.match(readFileSync('src/AccountApp.tsx', 'utf8'), /addEventListener\(OTHER_DEVICE_EVENT, kicked\)/);
+});

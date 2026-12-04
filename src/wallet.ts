@@ -18,7 +18,7 @@ import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 import type { PenaltyKeep, PenaltyShot, PenaltyStart, ShotKind } from './penalty';
-import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacResult, BilacReward, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
+import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacResult, BilacReward, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, DcssResult, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
 import { checkForUpdate, requestReload } from './update-check';
 export * from './wallet-state';
 
@@ -229,6 +229,9 @@ export const fetchCtpTop = () => call<CtpTop>('fco_ctp_top');
 export const ctpMissionAccept = () => call<{ wallet: Wallet }>('fco_ctp_mission_accept');
 export const ctpMissionClaim = () => call<{ wallet: Wallet }>('fco_ctp_mission_claim');
 export const fetchCtpConfig = () => call<CtpConfig>('fco_ctp_config');
+// Đường chuyền siêu sao (202612040002_fco_dcss.sql): 1 hoặc 10 lượt bằng FC.
+export const playDcss = (count: number) => call<DcssResult>('fco_dcss_play', { p_count: count });
+export const fetchDcssConfig = () => call<DcssConfig>('fco_dcss_config');
 export const claimCtp = (index: number, choices: number[]) => call<{ rewards: CtpReward[]; count: number; wallet: Wallet; save?: ServerRecord | null }>('fco_ctp_claim', { p_index: index, p_choices: choices });
 export const playVqtg = (count: number, mode: 'fc' | 'free', pick?: number) => call<VqtgResult>('fco_vqtg_play', { p_count: count, p_mode: mode, ...(pick ? { p_pick: pick } : {}) });
 export const fetchVqtgTop = () => call<VqtgTop>('fco_vqtg_top');

@@ -2,13 +2,24 @@ import { createClient } from '@supabase/supabase-js';
 import { validateSave } from './game';
 import { SaveConflict } from './cloud-save';
 import { ACCOUNT_LOCKED_MESSAGE } from './account-identity';
+import { createSessionGuard, markOtherDevice, OTHER_DEVICE_CODE, OTHER_DEVICE_EVENT, OTHER_DEVICE_MESSAGE } from './session-guard';
 import type { CloudRecord, SaveRemote } from './cloud-save';
 
 // import.meta.env không có khi chạy test bằng node (ProfileCard → LinkGmail nạp file này): coi như chưa kết nối.
 const env: Partial<Record<string, string>> = (import.meta as { env?: Record<string, string> }).env ?? {};
 const url = env.VITE_SUPABASE_URL?.trim();
 const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
-export const accountClient = url && key ? createClient(url, key) : null;
+// 1 tài khoản – 1 thiết bị (src/session-guard.ts): máy chủ báo FCO_OTHER_DEVICE → đăng xuất máy này, màn đăng nhập hiện lý do.
+function otherDevice() {
+  if (typeof window === 'undefined') return;
+  markOtherDevice();
+  window.dispatchEvent(new Event(OTHER_DEVICE_EVENT));
+  // Lùi một nhịp: không gọi lại thư viện đăng nhập ngay trong yêu cầu vừa bị từ chối. Phiên trên máy chủ đã bị xoá nên chỉ cần xoá phiên trên máy.
+  setTimeout(() => { void accountClient?.auth.signOut({ scope: 'local' }).catch(() => {}); }, 0);
+}
+const sessionGuard = createSessionGuard(otherDevice);
+export const accountClient = url && key ? createClient(url, key, { global: { fetch: sessionGuard.fetch((input, init) => fetch(input, init)) } }) : null;
+if (accountClient && typeof window !== 'undefined') sessionGuard.watch(accountClient);
 
 function record(value: unknown): CloudRecord {
   const row = value as CloudRecord | null;
@@ -41,6 +52,7 @@ export function saveRemote(userId: string): SaveRemote {
       const result = await client.rpc('fco_commit_save', { p_data: data, p_revision: revision, ...(merge ? { p_merge: true } : {}) }).abortSignal(AbortSignal.timeout(20000));
       if (result.error?.message.includes('FCO_SAVE_CONFLICT')) throw new SaveConflict();
       if (result.error?.message.includes('FCO_ACCOUNT_LOCKED')) throw new Error(ACCOUNT_LOCKED_MESSAGE);
+      if (result.error?.message.includes(OTHER_DEVICE_CODE)) throw new Error(OTHER_DEVICE_MESSAGE);
       if (result.error) throw new Error('Chưa gửi được tiến trình lên máy chủ. Bản lưu vẫn còn trên máy này.');
       return record(result.data);
     },

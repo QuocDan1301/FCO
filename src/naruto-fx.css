@@ -1,0 +1,69 @@
+/* Hiệu ứng thẻ NARUTO (NARUTO SHIPPUDEN, người dùng 2026-12-03: "thêm hiệu ứng đẹp cho thẻ mùa Naruto"). Gắn ở PlayerCard (App.tsx), cùng cách
+   với tsubasa-fx.css. Thẻ 555×684: khung cam vàng x 12–88 %, y 7–93 %; biểu tượng Làng Lá / đồng hồ cát ở (50 %, 7 %); vệt chakra xanh ngọc ở bốn góc.
+   · .nar-aura   — hào quang chakra cam + xanh ngọc "thở" SAU thẻ (lộ ra ở phần trong suốt quanh khung).
+   · .nar-fx     — mặt nạ = chính ảnh thẻ (--nar-mask): vệt chakra quét chéo, lửa chakra bập bùng ở đáy + biểu tượng phát sáng,
+                   vệt chakra xanh ngọc nháy ở bốn góc, tàn lửa bay lên.
+   · .nar-leaves — lá Làng Lá bay chéo từ góc trên phải xuống góc dưới trái (không mặt nạ: lá bay cả ngoài khung như lá in sẵn trên thẻ).
+   Chỉ dùng transform / opacity (nhẹ); tắt ở thẻ nhỏ trong danh sách (.compact) và khi giảm chuyển động. */
+.player-card.face-art.season-naruto{isolation:isolate}
+.nar-aura{position:absolute;inset:1% 2%;z-index:-1;pointer-events:none;filter:blur(2.2cqw);
+  background:
+    radial-gradient(ellipse 46% 50% at 50% 50%,transparent 62%,#ff8a1f8c 80%,#ff8a1f00 100%),
+    radial-gradient(ellipse 30% 24% at 16% 14%,#4fe6ff80,transparent 72%),
+    radial-gradient(ellipse 30% 24% at 86% 87%,#4fe6ff73,transparent 72%),
+    radial-gradient(ellipse 26% 20% at 88% 40%,#ffb84d66,transparent 72%),
+    radial-gradient(ellipse 26% 20% at 12% 68%,#ffb84d66,transparent 72%);
+  animation:nar-breathe 3.4s ease-in-out infinite;animation-delay:var(--nar-delay,0s)}
+@keyframes nar-breathe{0%,100%{opacity:.45;transform:scale(.985)}50%{opacity:1;transform:scale(1.03)}}
+
+.nar-fx{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;
+  -webkit-mask:var(--nar-mask) center/contain no-repeat;mask:var(--nar-mask) center/contain no-repeat}
+/* Vệt chakra quét chéo: cam → vàng → trắng → xanh ngọc, nghỉ giữa các lần quét. */
+.nar-fx::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:42%;opacity:.6;
+  background:linear-gradient(105deg,transparent 0 12%,#ff7a1880 30%,#ffd27ab3 44%,#ffffffd0 50%,#aef4ffb0 57%,#35d6ff70 70%,transparent 88%);
+  mix-blend-mode:screen;transform:translateX(-120%) skewX(-12deg);animation:nar-sweep 4.4s cubic-bezier(.45,.05,.35,1) infinite;animation-delay:var(--nar-delay,0s)}
+@keyframes nar-sweep{0%{transform:translateX(-120%) skewX(-12deg)}50%,100%{transform:translateX(250%) skewX(-12deg)}}
+/* Lửa chakra bập bùng ở đáy khung + biểu tượng trên đỉnh phát sáng. */
+.nar-fx::after{content:"";position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 20% 9% at 50% 7.5%,#fff1c4e6,#ffb84d80 50%,transparent 78%),
+    radial-gradient(ellipse 62% 22% at 50% 97%,#ff6a1aa6,#ff9a2f40 55%,transparent 82%);
+  mix-blend-mode:screen;animation:nar-flicker 2.6s ease-in-out infinite;animation-delay:var(--nar-delay,0s)}
+@keyframes nar-flicker{0%,100%{opacity:.35}18%{opacity:.85}32%{opacity:.5}55%{opacity:1}74%{opacity:.6}}
+/* Vệt chakra xanh ngọc ở bốn góc nháy như tia điện. */
+.nar-chakra{position:absolute;inset:0;mix-blend-mode:screen;opacity:0;
+  background:
+    radial-gradient(ellipse 22% 14% at 15% 13%,#7af3ffd9,transparent 70%),
+    radial-gradient(ellipse 16% 20% at 88% 43%,#7af3ffb3,transparent 70%),
+    radial-gradient(ellipse 22% 14% at 13% 70%,#7af3ffb3,transparent 70%),
+    radial-gradient(ellipse 24% 13% at 84% 88%,#7af3ffd9,transparent 70%);
+  animation:nar-zap 3.1s linear infinite;animation-delay:var(--nar-delay,0s)}
+@keyframes nar-zap{0%,38%,100%{opacity:0}42%{opacity:.95}46%{opacity:.25}50%{opacity:1}58%{opacity:.4}72%{opacity:.7}86%{opacity:.1}}
+/* Tàn lửa chakra bay lên từ đáy thẻ. */
+.nar-ember{position:absolute;bottom:5%;width:2.2cqw;aspect-ratio:1;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fff6d0 0 26%,#ffb347 46%,#ff6a1a00 74%);animation:nar-rise 3.4s linear infinite}
+.nar-ember.is-teal{background:radial-gradient(circle,#f1feff 0 26%,#62e8ff 46%,#18b6e600 74%)}
+.nar-ember.e1{left:20%;--dx:5cqw;animation-delay:-.3s}
+.nar-ember.e2{left:34%;--dx:-4cqw;animation-delay:-1.5s;animation-duration:3.9s;width:1.7cqw}
+.nar-ember.e3{left:48%;--dx:7cqw;animation-delay:-2.4s;animation-duration:3s}
+.nar-ember.e4{left:61%;--dx:-6cqw;animation-delay:-.9s;animation-duration:4.2s;width:2.6cqw}
+.nar-ember.e5{left:73%;--dx:3cqw;animation-delay:-2s;width:1.7cqw}
+.nar-ember.e6{left:82%;--dx:-5cqw;animation-delay:-3s;animation-duration:3.7s}
+@keyframes nar-rise{0%{transform:translate(0,0) scale(.6);opacity:0}10%{opacity:1}65%{opacity:.85}100%{transform:translate(var(--dx,5cqw),-104cqw) scale(1.15);opacity:0}}
+/* Lá Làng Lá bay chéo, vừa rơi vừa xoay. */
+.nar-leaves{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.nar-leaf{position:absolute;left:96%;top:-5%;width:5cqw;height:2.7cqw;border-radius:100% 0 100% 0;opacity:0;
+  background:linear-gradient(135deg,#e2fff0,#63f0b4 42%,#12a877);box-shadow:0 0 1.4cqw #63f0b499;animation:nar-leaf 7s linear infinite;animation-delay:var(--nar-delay,0s)}
+.nar-leaf.l2{left:70%;width:3.8cqw;height:2cqw;animation-duration:8.6s;animation-delay:calc(var(--nar-delay,0s) - 2.9s)}
+.nar-leaf.l3{left:112%;top:22%;width:4.4cqw;height:2.3cqw;animation-duration:7.8s;animation-delay:calc(var(--nar-delay,0s) - 5.2s)}
+@keyframes nar-leaf{
+  0%{transform:translate(0,0) rotate(0);opacity:0}
+  8%{opacity:.95}
+  25%{transform:translate(-22cqw,36cqw) rotate(150deg)}
+  50%{transform:translate(-60cqw,60cqw) rotate(280deg)}
+  75%{transform:translate(-82cqw,100cqw) rotate(420deg)}
+  90%{opacity:.9}
+  100%{transform:translate(-118cqw,132cqw) rotate(560deg);opacity:0}}
+.season-naruto .face-art-ovr,.season-naruto .face-art-level,.season-naruto .face-art-name{z-index:2}
+.player-card.compact :is(.nar-aura,.nar-fx,.nar-leaves),.reduced-motion :is(.nar-aura,.nar-fx,.nar-leaves),.opening-reduced :is(.nar-aura,.nar-fx,.nar-leaves),.still :is(.nar-aura,.nar-fx,.nar-leaves){display:none}
+@media (prefers-reduced-motion:reduce){.nar-aura,.nar-fx,.nar-leaves{display:none}}

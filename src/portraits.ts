@@ -83,7 +83,7 @@ const maskTf = (maskData as { cards: Record<string, number[]> }).cards;
 const blankOf = (blankData as { tiers: Record<string, { box: number[] }> }).tiers;
 // zone: vùng an toàn của mùa (portrait-zones.json) — không xoá / đặt miniface lên thông tin in trên thẻ, không tràn viền.
 const zoneOf = (zoneData as { tiers: Record<string, { level: number[]; info: number[]; cut: number; inset: number }> }).tiers;
-const NO_CARD_SWAP = new Set<string>(['tsubasa', 'naruto', 'tkl']); // NARUTO: thẻ vẽ chung nhân vật Naruto, không đổi miniface
+const NO_CARD_SWAP = new Set<string>(['tsubasa', 'naruto', 'tkl', 'ml']); // NARUTO: thẻ vẽ chung nhân vật Naruto, không đổi miniface
 export type CardSwap = { key: string; old?: string; mask?: string; blank?: string; box?: [number, number, number]; zone?: { level: number[]; info: number[]; cut: number; inset: number }; next: string; tf: [number, number, number]; soft: boolean };
 export function cardSwapOf(p: Pick<Player, 'id' | 'name' | 'nation' | 'tier' | 'cardFace'>): CardSwap | null {
   const key = personKey(p), pick = chosen[key], own = cards[String(p.id)];

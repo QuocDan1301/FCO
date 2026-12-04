@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js';
 import { LogOut } from 'lucide-react';
 import { accountClient, accountError } from '../account-client';
 import { loginIdentity } from '../account-identity';
+import { OTHER_DEVICE_EVENT, OTHER_DEVICE_MESSAGE, takeOtherDevice } from '../session-guard';
 import { LoginCard } from './pages';
 
 // Đăng nhập cho trang riêng (nap.html, quan-ly-nap.html). Cùng tên miền với game nên đã đăng nhập trong game là vào thẳng
@@ -13,12 +14,15 @@ export default function StandaloneAuth({ title, note, children }: { title: strin
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState(() => (takeOtherDevice() ? OTHER_DEVICE_MESSAGE : ''));
   useEffect(() => {
     if (!accountClient) { setSession(null); return; }
     void accountClient.auth.getSession().then(({ data }) => setSession(data.session));
     const { data } = accountClient.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
+    // 1 tài khoản – 1 thiết bị: bị out vì đăng nhập ở thiết bị khác thì hiện lý do ở ô đăng nhập.
+    const kicked = () => { takeOtherDevice(); setError(OTHER_DEVICE_MESSAGE); };
+    window.addEventListener(OTHER_DEVICE_EVENT, kicked);
+    return () => { data.subscription.unsubscribe(); window.removeEventListener(OTHER_DEVICE_EVENT, kicked); };
   }, []);
   if (!accountClient) return <div className="sa-page"><div className="sa-card"><h1>{title}</h1><p className="sa-error">Chưa cấu hình máy chủ.</p></div></div>;
   if (session === undefined) return <div className="sa-page"><div className="sa-card"><p>Đang tải…</p></div></div>;

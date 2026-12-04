@@ -1,5 +1,6 @@
 import { ACCOUNT_LOCKED_MESSAGE } from './account-identity';
 import { ACCOUNT_PAUSED_MESSAGE } from './maintenance-state';
+import { OTHER_DEVICE_MESSAGE } from './session-guard';
 import { dayKey } from './game';
 import type { EventReward, Save } from './game';
 import { eventState } from './event';
@@ -102,6 +103,11 @@ export type CtpPlay = { roll: number; steps: number; from: number; to: number; k
 export type CtpOutcome = { plays: CtpPlay[]; pos: number; ptsWon: number; freeWon: number };
 export type CtpPending = { count: number; mode: 'fc' | 'free'; paid: number; exclude: string[] | null; outcomes: CtpOutcome[] };
 export type CtpPendingResult = { pending: CtpPending; paid: number; wallet: Wallet };
+// Đường chuyền siêu sao (202612040002_fco_dcss.sql): máy chủ quyết xu sút (disc) + ô quà (slot 0..5 = mức 1, 2, 3, 5, 10, 20 điểm).
+export type DcssShot = { disc: import('./dcss-prizes').DcssDiscId; slot: number; points: number; reward: EventReward };
+export type DcssState = { points: number; plays: number; firstDone: boolean };
+export type DcssConfig = { open: boolean; state: DcssState };
+export type DcssResult = { plays: DcssShot[]; paid: number; state: DcssState; wallet: Wallet; save?: ServerRecord | null };
 export type CtpResult = { plays: CtpPlay[]; paid: number; pos: number; points: number; free: number; lucky: number; jackpot: ServerJackpot; wallet: Wallet; save?: ServerRecord | null };
 export type VqtgResult = { plays: VqtgPlay[]; paid: number; picks: number; pos: number; tickets: number; bpPool: number; jackpot: ServerJackpot; wallet: Wallet; save?: ServerRecord | null; miniFeed?: VqtgMiniWin[] };
 export const LOGIN_FOR_FC = 'Hãy đăng nhập tài khoản để dùng FC.';
@@ -196,6 +202,7 @@ const MESSAGES: Record<string, string> = {
   FCO_NO_ACCOUNTS: 'Chưa chọn tài khoản nào.',
   FCO_ADMIN_PROTECTED: 'Không thể khoá hoặc xoá tài khoản admin.',
   FCO_ACCOUNT_LOCKED: ACCOUNT_LOCKED_MESSAGE,
+  FCO_OTHER_DEVICE: OTHER_DEVICE_MESSAGE,
   FCO_BAD_AMOUNT: 'Số FC không hợp lệ.',
   FCO_LEDGER_NOT_FOUND: 'Không tìm thấy dòng sổ cái này.',
   FCO_LEDGER_NOT_ADMIN_CREDIT: 'Chỉ đổi được lần cộng FC do admin thực hiện.',

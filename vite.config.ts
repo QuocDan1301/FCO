@@ -3,6 +3,7 @@ import type { Plugin, UserConfig } from "vite";
 import { execFile, execFileSync } from "node:child_process";
 import path from "node:path";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { readdir } from "node:fs/promises";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { packAdmin, publishedPacksOnly } from "./scripts/pack-admin.ts";
@@ -52,6 +53,60 @@ function preloadAssets(): Plugin {
       const inGroup = (group: AssetGroup) => list.filter(file => assetGroup(file) === group).sort();
       const background = inGroup('background').sort((a, b) => backgroundRank(a) - backgroundRank(b));
       return `export const critical = ${JSON.stringify(inGroup('critical'))};\nexport const background = ${JSON.stringify(background)};`;
+    },
+  };
+}
+
+// Bản dev: Vite quét thư mục public/ MỘT lần lúc khởi động rồi trông vào watcher để biết file mới; file không có trong danh sách đó thì
+// Vite trả index.html thay cho ảnh và để nguyên url(/assets/…) trong CSS (thiếu /FCO/). Mỗi lần dev server tự khởi động lại (sửa
+// vite.config.ts hoặc file nó import — vd. src/admin/pack-rules.ts, file luôn phải sửa khi thêm mùa mới), server bận dựng lại game
+// khoảng 2 phút; file tạo trong quãng đó (đo 2026-12-04: từ ~2 s sau khi khởi động lại) lọt cả lần quét lẫn watcher → khung mùa mới
+// (public/assets/seasons/<mùa>.webp của DR, 26TY, ML) không hiện cho tới khi tắt mở lại dev server.
+// Plugin này bù quãng mù đó: ghi lại danh sách file public ngay trước lần quét của Vite, rồi trong 5 phút đầu cứ 10 giây so lại; file mới
+// thì báo cho Vite như một sự kiện "add", và nếu CSS đã dựng còn giữ đường dẫn thiếu base tới file đó thì dựng lại CSS + tải lại trang.
+// Chỉ chạy khi dev; build không đổi.
+function devPublicCatchUp(): Plugin {
+  const WINDOW_MS = 5 * 60_000, EVERY_MS = 10_000;
+  const list = async (dir: string) => (await readdir(dir, { recursive: true, withFileTypes: true })).filter(entry => entry.isFile()).map(entry => path.join(entry.parentPath, entry.name));
+  let known = new Set<string>(), startedAt = 0;
+  return {
+    name: "dev-public-catch-up",
+    apply: "serve",
+    // Chạy trước lần quét public của Vite: file nào chưa có ở đây mà về sau có trên đĩa là file tạo sau khi server (khởi động lại).
+    async configResolved(config) {
+      startedAt = Date.now();
+      try { known = new Set(config.publicDir ? await list(config.publicDir) : []); } catch { known = new Set(); }
+    },
+    configureServer(server) {
+      const publicDir = server.config.publicDir, base = server.config.base;
+      if (!publicDir) return;
+      let timer: ReturnType<typeof setTimeout> | undefined, closed = false;
+      const pass = async () => {
+        try {
+          const fresh = (await list(publicDir)).filter(file => !known.has(file));
+          if (fresh.length) {
+            for (const file of fresh) { known.add(file); server.watcher.emit("add", file); }
+            const urls = fresh.map(file => "/" + path.relative(publicDir, file).split(path.sep).join("/"));
+            server.config.logger.info(`[public] báo lại ${fresh.length} file mới cho Vite: ${urls.slice(0, 5).join(", ")}${urls.length > 5 ? "…" : ""}`, { timestamp: true });
+            // Vite ghi file vào danh sách sau một nhịp (chờ hook watchChange): đợi rồi mới xét CSS.
+            if (base !== "/") setTimeout(() => {
+              const client = server.environments.client, prefix = base.replace(/\/$/, "");
+              let stale = 0;
+              for (const mod of client.moduleGraph.idToModuleMap.values()) {
+                const code = mod.transformResult?.code;
+                if (!mod.id || !code || !/\.css(?:$|\?)/.test(mod.id)) continue;
+                if (urls.some(url => code.includes(url) && code.split(prefix + url).join("").includes(url))) { client.moduleGraph.invalidateModule(mod); stale++; }
+              }
+              if (stale) { server.config.logger.info(`[public] dựng lại ${stale} file CSS còn đường dẫn thiếu ${base}, tải lại trang`, { timestamp: true }); client.hot.send({ type: "full-reload" }); }
+            }, 800);
+          }
+        } catch (error) {
+          server.config.logger.warn(`[public] không so lại được thư mục public: ${(error as Error).message}`);
+        }
+        if (!closed && Date.now() - startedAt < WINDOW_MS) timer = setTimeout(() => void pass(), EVERY_MS);
+      };
+      timer = setTimeout(() => void pass(), 3000);
+      server.httpServer?.once("close", () => { closed = true; clearTimeout(timer); });
     },
   };
 }
@@ -113,7 +168,7 @@ export default defineConfig(({ mode, command }): UserConfig => (preferLocalDevEn
   define: { __BUILD_ID__: JSON.stringify(BUILD_ID), __CATALOG_VERSION__: JSON.stringify(CATALOG_VERSION) },
   // GitHub Pages phục vụ game ở /FCO/; Render (render.yaml) đặt BASE_PATH=/ để chạy ở gốc tên miền.
   base: process.env.BASE_PATH || "/FCO/",
-  plugins: [react(), tailwindcss(), excelPrices(), preloadAssets(), packAdmin(), publishedPacksOnly(), buildVersion()],
+  plugins: [react(), tailwindcss(), excelPrices(), devPublicCatchUp(), preloadAssets(), packAdmin(), publishedPacksOnly(), buildVersion()],
   // Biên dịch sẵn module chính và gói thư viện khi khởi động để lần mở trang đầu không phải chờ.
   server: {
     warmup: { clientFiles: ["./src/main.tsx", "./src/App.tsx", "./src/cinema/*.tsx"] },

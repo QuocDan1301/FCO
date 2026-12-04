@@ -28,7 +28,7 @@ const SEASON_TITLES: Partial<Record<string, string>> = { origin: 'Number 7', ste
   spl: 'Spotlight', ln: 'Legendary Numbers', fa: 'Free Agent', lol: 'Legend of the Loan', cap: 'Captain Class', boe21: 'Best of Europe 21', btb: 'Back to Back',
   ebs: 'European Best Stars', juventus: 'Ambassador Juventus', jnm: 'Journeyman', hr25: '25 Heroes', up26: '26 Up', live: 'Live', hr24: '24 Heroes',
   chelsea: 'Ambassador Chelsea FC', hr26: '26 Heroes', ld: 'Last Dance', ws: 'Winning Streak', el: 'Eternal Legends', tsubasa: 'Captain Tsubasa', ch: 'Continental Heroes',
-  naruto: 'Naruto Shippuden', dcb: 'Dramatic Comebacks', tkl: 'Three Kingdoms Legend', dr: 'Derby Rivals', ts25: '25 Team of the Season' };
+  naruto: 'Naruto Shippuden', dcb: 'Dramatic Comebacks', tkl: 'Three Kingdoms Legend', dr: 'Derby Rivals', ts25: '25 Team of the Season', ty26: '26 Team of the Year', ml: 'Mythical Legend' };
 const seasonTitle = (tier: string) => SEASON_TITLES[tier] ?? seasons[tier as keyof typeof seasons] ?? tier;
 
 // Thanh tên: bấm mở danh sách mọi mùa của cùng cầu thủ (cùng tên + quốc tịch), mùa mới trước; chọn để xem thông tin mùa đó (chỉ xem, thẻ thật không đổi).
