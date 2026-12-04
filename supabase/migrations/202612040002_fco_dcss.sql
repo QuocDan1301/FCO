@@ -9,7 +9,7 @@ begin;
 -- đường chuyền chỉ là hình diễn hoạt trên máy người chơi. Người dùng KHÔNG cho con số tỷ lệ: bảng dưới sinh bởi scripts/dcss-odds.py
 -- theo tiền lệ Cờ tỷ phú (giá trị TB mỗi lượt ~120M BP, FC trả ra ~0,12 FC / lượt, điểm TB ~1,5 / lượt → 1.500 điểm ≈ 1.000 lượt).
 --   Tỷ lệ theo mức điểm: 1 điểm 74,98 % · 2 điểm 11,55 % · 3 điểm 8,34 % · 5 điểm 5,06 % · 10 điểm 0,048 % · 20 điểm 0,034 %.
--- Giá (bảng Hướng dẫn trong game): lượt ĐẦU TIÊN của mỗi tài khoản 10 FC; sau đó 1 lượt 20 FC, 10 lượt 190 FC. Chỉ FC.
+-- Giá (bảng Hướng dẫn trong game): lượt ĐẦU TIÊN của mỗi tài khoản 10 FC; sau đó 1 / 10 / 50 / 100 lượt = 20 / 190 / 900 / 1.800 FC. Chỉ FC.
 -- CHƯA làm ở migration này: lượt miễn phí / nhiệm vụ, lượt chơi đặc biệt, vật phẩm, voucher, thẻ chiến thuật, quà mốc tích lũy, BXH,
 -- Giải đặc biệt / mini đặc biệt, Tuyển chọn — điểm mới chỉ được cộng dồn (fco_dcss_players.points).
 -- Sự kiện đóng (fco_dcss_state.open = false) thì chỉ admin (đã nhập mã 2 lớp) chơi được để thử; mở:
@@ -65,7 +65,7 @@ on conflict (idx) do update set id = excluded.id, rewards = excluded.rewards, we
 -- Hằng số (src/dcss-play.ts DCSS_RULES ghi cùng số — tests/dcss.test.ts so khớp).
 create or replace function public.fco_dcss_rules() returns jsonb language sql immutable set search_path = '' as $$
   select jsonb_build_object(
-    'prices', '[{"count":1,"price":20},{"count":10,"price":190}]'::jsonb,
+    'prices', '[{"count":1,"price":20},{"count":10,"price":190},{"count":50,"price":900},{"count":100,"price":1800}]'::jsonb,
     'firstPrice', 10,                         -- lượt đầu tiên của mỗi tài khoản (chỉ khi mua 1 lượt)
     'points', '[1,2,3,5,10,20]'::jsonb)       -- điểm của từng ô quà trong hàng xu
 $$;
@@ -90,7 +90,7 @@ begin
 end;
 $$;
 
--- Chơi p_count lượt bằng FC (1 hoặc 10). Mỗi lượt: chọn xu sút theo disc_weight, rồi ô quà trong hàng xu theo weights.
+-- Chơi p_count lượt bằng FC (1 / 10 / 50 / 100). Mỗi lượt: chọn xu sút theo disc_weight, rồi ô quà trong hàng xu theo weights.
 create or replace function public.fco_dcss_play(p_count integer) returns jsonb
 language plpgsql security definer set search_path = '' as $$
 declare

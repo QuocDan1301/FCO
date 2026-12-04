@@ -5,7 +5,7 @@ import { DCSS_PRIZES, DCSS_PRIZE_POINTS } from '../src/dcss-prizes';
 import { DCSS_END_RANDOM, DCSS_MID_PICK, DCSS_MID_RANDOM, DCSS_MS_PICK_REWARDS, DCSS_MS_QUICK_REWARDS, DCSS_SHOP_REWARDS, type DcssReward } from '../src/dcss-milestones';
 import { DCSS_ALL_TOP_PRIZES, DCSS_DAY_TOP_PRIZES } from '../src/dcss-rank-prizes';
 import { DCSS_TACTIC_TIERS, dcssTacticImage } from '../src/dcss-tactics';
-import { DCSS_DISC_MAN, DCSS_MAX_PASSES, DCSS_RULES, dcssMove, dcssPrice } from '../src/dcss-play';
+import { DCSS_DISC_MAN, DCSS_MAX_PASSES, DCSS_RULES, DCSS_TACTIC_RULES, dcssDiscounted, dcssMove, dcssPrice, dcssTacticProgress } from '../src/dcss-play';
 import { readFileSync } from 'node:fs';
 import { findPack } from '../src/event';
 import { allPacks, getPlayer, isBilacPrizePack, isMilestonePack, isVqtgMilestonePack, packOdds } from '../src/game';
@@ -211,7 +211,7 @@ test('Đường chuyền siêu sao · lượt chơi (202612040002_fco_dcss.sql):
   assert.match(rules, new RegExp(`'firstPrice', ${DCSS_RULES.firstPrice}\\b`));
   assert.match(rules, new RegExp(`'points', '${JSON.stringify(DCSS_RULES.points).replace(/[[\]]/g, '\\$&')}'`));
   assert.deepEqual([...DCSS_RULES.points], [...DCSS_PRIZE_POINTS]);
-  assert.deepEqual([dcssPrice(1, false), dcssPrice(1, true), dcssPrice(10, false), dcssPrice(10, true), dcssPrice(50, true)], [10, 20, 190, 190, null]);
+  assert.deepEqual([dcssPrice(1, false), dcssPrice(1, true), dcssPrice(10, false), dcssPrice(10, true), dcssPrice(50, true), dcssPrice(100, false), dcssPrice(5, true)], [10, 20, 190, 190, 900, 1800, null]);
   assert.match(sql, /grant execute on function public\.fco_dcss_config\(\), public\.fco_dcss_play\(integer\) to authenticated;/);
   assert.match(sql, /uid uuid := public\.fco_require_user\(\)/, 'chặn tài khoản khoá / máy khác như các hàm khác');
 });
@@ -237,4 +237,52 @@ test('Đường chuyền siêu sao · pha bóng: thủ môn cùng đội chuyề
   assert.deepEqual([...seen].sort(), [1, 2, 3]);
   assert.equal(dcssMove('red', rand, 0).chain.length, 1, 'ép 0 đường chuyền: thủ môn chuyền thẳng cho người sút');
   assert.equal(dcssMove('red', rand, 9).chain.length, DCSS_MAX_PASSES + 1, 'tối đa 3 đường chuyền');
+});
+
+test('Đường chuyền siêu sao · Bảng Chiến Thuật theo bảng luật 2026-12-04: Bảng đầu ở 30 điểm, sau đó mỗi 100 điểm thêm 1 Bảng', () => {
+  const at = (n: number) => { const p = dcssTacticProgress(n); return [p.boards, p.from, p.goal]; };
+  assert.deepEqual([at(0), at(29), at(30), at(129), at(130), at(229), at(230), at(1030), at(1050)],
+    [[0, 0, 30], [0, 0, 30], [1, 30, 130], [1, 30, 130], [2, 130, 230], [2, 130, 230], [3, 230, 330], [11, 1030, 1130], [11, 1030, 1130]]);
+  assert.deepEqual([dcssDiscounted(1800, 35), dcssDiscounted(190, 15), dcssDiscounted(900, 25), dcssDiscounted(10, 35), dcssDiscounted(20, null)], [1170, 162, 675, 7, 20]);
+});
+
+test('Đường chuyền siêu sao · 202612040004_fco_dcss_tactics.sql: luật Bảng chiến thuật trên máy chủ khớp DCSS_TACTIC_RULES, thẻ khớp ảnh / chữ trên thẻ', () => {
+  const sql = readFileSync('supabase/migrations/202612040004_fco_dcss_tactics.sql', 'utf8');
+  const rules = JSON.parse(sql.match(/fco_dcss_tactic_rules\(\) returns jsonb[\s\S]*?select '(\{[\s\S]*?\})'::jsonb/)![1]);
+  assert.deepEqual(rules, JSON.parse(JSON.stringify(DCSS_TACTIC_RULES)));
+  // Số trên thẻ (src/dcss-tactics.ts chép từ ảnh thẻ) trùng hiệu ứng máy chủ.
+  for (const tier of DCSS_TACTIC_TIERS) {
+    const r = DCSS_TACTIC_RULES.cards[tier.id], card = (k: string) => tier.cards.find(c => c.kind === k)!;
+    assert.match(card('coupon').name, new RegExp(`${r.coupon}%`));
+    assert.match(card('turns').text, new RegExp(`Nhận ngay ${r.turns} lượt`));
+    assert.match(card('x2').text, new RegExp(`trong ${r.x2} lượt`));
+    assert.match(card('mission').text, new RegExp(`Chơi thêm ${r.mission.need} lượt`));
+  }
+  for (const id of ['dcssq-cuut-all-10', 'dcssq-cuut-109-10', 'dcssq-hazard-10', 'dcssq-gerrard-10']) assert.match(sql, new RegExp(`'${id}'`));
+});
+
+test('Đường chuyền siêu sao · gói Thẻ nhiệm vụ dcssq-*: đúng tên, +10, gói Hazard / Gerrard chỉ ra đúng cầu thủ đó', () => {
+  const want: Record<string, string> = { 'dcssq-cuut-all-10': 'CU, UT All (+10)', 'dcssq-cuut-109-10': 'CU, UT 109+ (+10)', 'dcssq-hazard-10': 'E. Hazard các mùa (+10)', 'dcssq-gerrard-10': 'S. Gerrard các mùa (+10)' };
+  for (const [id, name] of Object.entries(want)) {
+    const pack = findPack(id);
+    assert.ok(pack, id);
+    assert.equal(pack!.name, name);
+    assert.deepEqual(pack!.levels, [10, 10]);
+    assert.ok(pack!.eventOnly && !isBilacPrizePack(pack!) && !isMilestonePack(pack!), id);
+    const { pool } = packOdds(pack!);
+    assert.ok(pool.length > 0, id);
+    if (id === 'dcssq-hazard-10') assert.ok(pool.length >= 10 && pool.every(r => r.player.name === 'E. Hazard'));
+    if (id === 'dcssq-gerrard-10') assert.ok(pool.length >= 10 && pool.every(r => r.player.name === 'S. Gerrard'));
+    if (id.startsWith('dcssq-cuut')) assert.ok(pool.every(r => r.player.tier === 'cu' || r.player.tier === 'ut'));
+  }
+  const all = Object.values(DCSS_TACTIC_RULES.cards).flatMap(c => c.mission.packs);
+  assert.deepEqual([...all].sort(), Object.keys(want).sort());
+});
+
+test('Đường chuyền siêu sao · 202612040003_fco_dcss_more_counts.sql: máy chủ có đủ giá 1 / 10 / 50 / 100 lượt như DCSS_RULES', () => {
+  const sql = readFileSync('supabase/migrations/202612040003_fco_dcss_more_counts.sql', 'utf8');
+  const prices = JSON.parse(sql.match(/'prices', '(\[.+?\])'::jsonb/)![1]);
+  assert.deepEqual(prices, DCSS_RULES.prices.map(p => ({ ...p })));
+  assert.match(sql, new RegExp(`'firstPrice', ${DCSS_RULES.firstPrice}\\b`));
+  assert.match(sql, /'points', '\[1,2,3,5,10,20\]'/);
 });

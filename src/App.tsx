@@ -34,7 +34,7 @@ import type { StpMissionId, StpMissionState } from './stp-missions';
 import { claimableGrind } from './grind-missions';
 import type { GrindPeriod, GrindState } from './grind-missions';
 import { applyAdminGifts, applyGiftRewards, giftRewardText, prepareGiftCode } from './gift-codes';
-import { viewLineup, adminGuardSummary, playDcss, fetchDcssConfig } from './wallet';
+import { viewLineup, adminGuardSummary, playDcss, fetchDcssConfig, drawDcssTactic, pickDcssTactic } from './wallet';
 import { LOGIN_FOR_FC, pvpAccess, setClubLogo, fetchMyPlaySeconds, fetchTopupRace, fetchRanked, finishRanked, abandonRanked, playRanked, buyStpPackage, claimStpMission, fetchStpMissions, fetchGrind, claimGrind, fetchStpToday, penaltyShoot, penaltyStart, penaltyKeep, setNameEffect as setNameEffectOnServer, fetchRenameInfo, renameCoach, ackMyGifts, applyWallet, claimBilac, claimDailyFc, claimMissionFc, fetchBilacConfig, fetchVqtgConfig, playCtp, ctpMissionAccept, ctpMissionClaim, fetchCtpConfig, claimCtp, fetchCtpPending, pickCtp, ctpDraft, fetchCtpTop, fetchVqtgTop, fetchTopViewed, fetchPlus8Board, fetchPlus8History, fetchRankRound, playVqtg, claimVqtg, claimVqtgMany, fetchJackpot, fetchLeaderboard, fetchMyGifts, fetchServerNow, fetchWallet, heartbeat, playBilac, playEventFc, redeemGiftHash, reportSquadRank, reportUpgradeRank, spendFc, buyMembership } from './wallet';
 import AdminPanel from './AdminPanel';
 import AdminMfaGate from './AdminMfaGate';
@@ -42,7 +42,7 @@ import { ADMIN_MFA_EVENT, adminHasAal2 } from './admin-mfa';
 import type { GuardSummary } from './wallet-state';
 import type { AdminTab } from './AdminPanel';
 import { CHECKIN_REWARDS, checkinReward } from './checkin';
-import type { BilacReward, BilacState, Checkin, VqtgState, CtpState, CtpResult, DcssResult, Wallet } from './wallet-state';
+import type { BilacReward, BilacState, Checkin, VqtgState, CtpState, CtpResult, DcssResult, DcssState, DcssTacticPick, Wallet } from './wallet-state';
 import UpgradeConfirm from './UpgradeConfirm';
 import { paidTier } from './profile';
 import ProfileCard from './ProfileCard';
@@ -1397,14 +1397,33 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     }
   };
   // Đường chuyền siêu sao (202612040002_fco_dcss.sql): máy chủ quyết xu sút + ô quà, trừ FC, cộng quà FC vào ví, BP / gói vào kho máy chủ (chưa giữ kho thì cộng trên máy như Cờ tỷ phú).
-  const playDcssTurns = async (count: number): Promise<DcssResult | null> => {
+  // opts: thẻ giảm giá (%) cho lần mua này / dùng lượt chơi đặc biệt (Bảng chiến thuật, 202612040004_fco_dcss_tactics.sql). Xong nhiệm vụ chiến thuật thì gói nhiệm vụ đi kèm.
+  const playDcssTurns = async (count: number, opts: { coupon?: number | null; special?: boolean } = {}): Promise<DcssResult | null> => {
     if (!online) { notify(LOGIN_FOR_FC); return null; }
     try {
-      const result = await playDcss(count);
+      const result = await playDcss(count, opts);
       noteWallet(result.wallet);
       if (result.save) { adoptRecord(result.save); return commit(applyWallet(latest.current, result.wallet)) ? result : null; }
-      const rewards = result.plays.map(p => p.reward);
-      const granted = grantBilac(latest.current, rewards, `Đường chuyền siêu sao · ${count} lượt`, `${summarizeBilac(rewards).map(bilacRewardText).join(', ') || 'Không có quà'} · −${money(result.paid)} FC`);
+      const rewards = [...result.plays.map(p => p.reward), ...(result.missions ?? []).flatMap(m => m.packs.map(pack => ({ pack, count: 1 })))];
+      const granted = grantBilac(latest.current, rewards, `Đường chuyền siêu sao · ${count} lượt`, `${summarizeBilac(rewards).map(bilacRewardText).join(', ') || 'Không có quà'} · ${result.special ? 'lượt đặc biệt' : `−${money(result.paid)} FC`}`);
+      if (granted.missing.length) notify(`Gói ${granted.missing.join(', ')} không còn trong game nên chưa được thêm.`);
+      return commit(applyWallet(granted.state, result.wallet)) ? result : null;
+    } catch (e) { notify((e as Error).message); return null; }
+  };
+  // Bảng chiến thuật Đường chuyền siêu sao: mở Bảng trả trạng thái mới; chọn thẻ có thể kèm quà (Thẻ quà tặng) như lượt chơi.
+  const drawDcss = async (): Promise<DcssState | null> => {
+    if (!online) { notify(LOGIN_FOR_FC); return null; }
+    try { return (await drawDcssTactic()).state; } catch (e) { notify((e as Error).message); return null; }
+  };
+  const pickDcss = async (index: number): Promise<DcssTacticPick | null> => {
+    if (!online) { notify(LOGIN_FOR_FC); return null; }
+    try {
+      const result = await pickDcssTactic(index);
+      noteWallet(result.wallet);
+      if (result.save) { adoptRecord(result.save); return commit(applyWallet(latest.current, result.wallet)) ? result : null; }
+      const rewards = result.prizes.map(p => p.reward);
+      if (!rewards.length) return commit(applyWallet(latest.current, result.wallet)) ? result : null;
+      const granted = grantBilac(latest.current, rewards, 'Đường chuyền siêu sao · Thẻ quà tặng', summarizeBilac(rewards).map(bilacRewardText).join(', ') || 'Không có quà');
       if (granted.missing.length) notify(`Gói ${granted.missing.join(', ')} không còn trong game nên chưa được thêm.`);
       return commit(applyWallet(granted.state, result.wallet)) ? result : null;
     } catch (e) { notify((e as Error).message); return null; }
@@ -1557,7 +1576,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       {EVENT_BILAC_ENABLED && view === 'bilac' && <BilacPage fc={save.fc ?? 0} bilac={bilac} loadConfig={fetchBilacConfig} loadJackpot={fetchJackpot} onPlay={playBilacTurns} onClaim={claimBilacMilestone} onRefresh={refreshWallet}/>}
       {EVENT_VQTG_ENABLED && view === 'vqtg' && <VqtgPage fc={save.fc ?? 0} vqtg={vqtg} loadConfig={fetchVqtgConfig} loadTop={fetchVqtgTop} loadJackpot={fetchJackpot} onPlay={playVqtgTurns} onClaim={claimVqtgMilestone} onRefresh={refreshWallet} onHistory={() => { setHistoryType('event'); switchView('history'); }}/>}
       {EVENT_CTP_ENABLED && view === 'ctp' && <CtpPage preview={!EVENT_CTP_ENABLED} fc={save.fc ?? 0} ctp={ctp} loadJackpot={fetchJackpot} onPlay={playCtpTurns} onMission={ctpMission} onRefresh={refreshWallet} loadConfig={fetchCtpConfig} onClaim={claimCtpMilestone} loadPending={fetchCtpPending} onPick={pickCtpTurn} onDraft={draftCtp} renderCard={card => <PlayerCard card={card} compact/>} loadTop={fetchCtpTop}/>}
-      {(EVENT_DCSS_ENABLED || EVENT_DCSS_PREVIEW) && view === 'dcss' && <DcssPage preview={!EVENT_DCSS_ENABLED} name={coachName ?? 'HLV'} fc={save.fc ?? 0} onRefresh={refreshWallet} loadConfig={fetchDcssConfig} onPlay={playDcssTurns} onExit={() => switchView('packs')}/>}
+      {(EVENT_DCSS_ENABLED || EVENT_DCSS_PREVIEW) && view === 'dcss' && <DcssPage preview={!EVENT_DCSS_ENABLED} name={coachName ?? 'HLV'} fc={save.fc ?? 0} onRefresh={refreshWallet} loadConfig={fetchDcssConfig} onPlay={playDcssTurns} onDraw={drawDcss} onPick={pickDcss} onExit={() => switchView('packs')}/>}
       {EVENT_NCSS_ENABLED && view === 'event' && <EventPage save={save} free={UNLIMITED_COINS} onPlay={playEventTurns} onClaim={claimEventGift} onMission={claimEventMission} serverJackpot={online ? fetchJackpot : undefined}/>}
       {view === 'history' && <section className="workspace history-workspace"><div className="page-heading"><div><h1>Dấu ấn hành trình</h1><p>Lưu tối đa 200 hoạt động gần nhất trên trình duyệt này.</p></div><select aria-label="Lọc loại lịch sử" value={historyType} onChange={e => setHistoryType(e.target.value)}><option value="">Tất cả hoạt động</option><option value="pack">Mở gói</option><option value="upgrade">Nâng cấp</option><option value="gift">Điểm danh</option><option value="market">Chuyển nhượng</option><option value="shop">Mua gói</option><option value="event">Sự kiện</option></select></div>{save.history.filter(e => !historyType || e.type === historyType).length ? <ViewportPages className="history-list" itemHeight={92} resetKey={historyType}>{save.history.filter(e => !historyType || e.type === historyType).map(e => <article className="history-item" key={e.id}><div className={`history-icon ${e.success === false ? 'failure' : ''}`}>{e.type === 'pack' ? <PackageOpen size={21}/> : e.type === 'gift' ? <Gift size={21}/> : e.type === 'market' ? <ArrowLeftRight size={21}/> : e.type === 'shop' ? <ShoppingBag size={21}/> : e.type === 'event' ? <Sparkles size={21}/> : <Zap size={21}/>}</div><div><h2>{e.title}</h2><p>{historyDetail(e)}</p></div><time>{historyTime.format(e.time)}</time></article>)}</ViewportPages> : <div className="empty-state"><History size={38}/><h2>Trang sử đang chờ bạn</h2><p>Mở gói, nâng cấp hoặc nhận quà điểm danh để bắt đầu.</p><button className="primary-button" onClick={() => switchView('inventory')}>Kho vật phẩm<ArrowRight size={16}/></button></div>}</section>}
     </main>

@@ -42,7 +42,8 @@ test('Gói rút đúng: chỉ mùa đã chọn, đủ OVR +1 tối thiểu, đú
     const pack = customPack(data), { pool } = packOdds(pack), [low, high] = data.levels;
     // Gói chưa có cầu thủ (vd. mùa mới chưa thêm thẻ): Shop hiện "Sắp ra mắt", không mở / mua được.
     if (!pool.length) { assert.equal(isPackAvailable(pack), false, data.id); assert.throws(() => draw(pack)); continue; }
-    const passing = players.filter(p => data.seasons.includes(p.tier) && ovr({ playerId: p.id, level: 1 }) >= (data.minOvr ?? 0));
+    // names: gói một cầu thủ các mùa (vd. dcssq-hazard-10) chỉ giữ đúng tên đó.
+    const passing = players.filter(p => data.seasons.includes(p.tier) && (!data.names || data.names.includes(p.name)) && ovr({ playerId: p.id, level: 1 }) >= (data.minOvr ?? 0));
     // Gói top price chỉ giữ topPrice cầu thủ giá +1 cao nhất.
     const basePrice = (id: number) => (priceData.players as Record<string, (number | null)[]>)[String(id)]?.[0] ?? 0;
     const eligible = data.topPrice ? [...passing].sort((a, b) => basePrice(b.id) - basePrice(a.id) || ovr({ playerId: b.id, level: 1 }) - ovr({ playerId: a.id, level: 1 }) || a.id - b.id).slice(0, data.topPrice) : passing;

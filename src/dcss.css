@@ -574,13 +574,18 @@
 
 /* ===== Lượt chơi (2026-12-04, 202612040002_fco_dcss.sql): thủ môn chuyền lên → tối đa 3 đường chuyền giữa các xu → cú sút vào khung thành đối phương. =====
    Bóng nằm trong .dcss-squad (cùng hệ toạ độ ảnh sân, left / top theo %): đi thẳng giữa các điểm bằng transition, lớp b bên trong nảy vòng cung + xoay mỗi chặng (--bd = thời gian chặng). */
-.dcss-squad>.dcss-ball{position:absolute;z-index:4;width:1.6%;aspect-ratio:1;transform:translate(-50%,-50%);transition:left var(--bd,0ms) linear,top var(--bd,0ms) linear}
-.dcss-ball>b{display:block;width:100%;height:100%;border-radius:50%;
-  background:radial-gradient(circle at 50% 46%,#16161c 0 14%,#0000 15%),radial-gradient(circle at 14% 38%,#16161c 0 10%,#0000 11%),radial-gradient(circle at 86% 38%,#16161c 0 10%,#0000 11%),
-    radial-gradient(circle at 28% 88%,#16161c 0 10%,#0000 11%),radial-gradient(circle at 72% 88%,#16161c 0 10%,#0000 11%),radial-gradient(circle at 34% 28%,#fff,#ececf2 45%,#9d9db0);
-  box-shadow:0 0 calc(var(--u) * 8) #fff,0 0 calc(var(--u) * 20) #7dffc8;animation:dcss-ball-hop var(--bd,0ms) ease-in-out both}
-@keyframes dcss-ball-hop{50%{transform:translateY(calc(var(--u) * -48)) rotate(200deg)}to{transform:rotate(400deg)}}
+.dcss-squad>.dcss-ball{position:absolute;z-index:4;width:1.9%;aspect-ratio:1;transform:translate(-50%,-50%);transition:left var(--bd,0ms) linear,top var(--bd,0ms) linear}
+/* Bóng: SVG bóng da (DcssBallSvg); quầng sáng mảnh để nổi trên nền sân tối. Bóng đổ dưới đất (::before) đứng yên, co nhỏ + nhạt khi bóng nảy cao. */
+.dcss-ball>b{position:relative;z-index:1;display:block;width:100%;height:100%;filter:drop-shadow(0 0 calc(var(--u) * 3) #ffffffb3) drop-shadow(0 0 calc(var(--u) * 10) #7dffc866);animation:dcss-ball-hop var(--bd,0ms) cubic-bezier(.35,0,.65,1) both}
+.dcss-ball>b>svg{display:block;width:100%;height:100%;overflow:visible}
+.dcss-ball-skin{transform-box:view-box;transform-origin:0 0;animation:dcss-ball-spin var(--bd,0ms) linear both}
+.dcss-squad>.dcss-ball::before{content:"";position:absolute;left:50%;top:78%;width:115%;height:34%;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,#000a,#0000);animation:dcss-ball-shadow var(--bd,0ms) cubic-bezier(.35,0,.65,1) both}
+@keyframes dcss-ball-hop{50%{transform:translateY(calc(var(--u) * var(--hop,48) * -1))}}
+@keyframes dcss-ball-spin{to{transform:rotate(330deg)}}
+@keyframes dcss-ball-shadow{50%{transform:translateX(-50%) scale(.55);opacity:.45}}
 /* Người đang giữ bóng: sáng viền. */
+/* Bóng vào lưới: dừng ở miệng gôn rồi thu nhỏ + mờ dần (cú sút bay thấp: --hop 16). */
+.dcss-squad>.dcss-ball.is-in{opacity:0;transform:translate(-50%,-50%) scale(.45);transition:left var(--bd,0ms) linear,top var(--bd,0ms) linear,opacity .5s ease-in .05s,transform .5s ease-in .05s}
 .dcss-sq-man.is-ball{filter:drop-shadow(0 0 calc(var(--u) * 5) #fff) drop-shadow(0 0 calc(var(--u) * 16) #7dffc8) brightness(1.12)}
 .dcss-squad>.dcss-goalflash{position:absolute;z-index:5;margin:0;transform:translate(-50%,-125%);font-size:calc(var(--u) * 72);font-weight:900;font-style:italic;line-height:1;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap;color:#fff;
   text-shadow:0 calc(var(--u) * 4) 0 #6a1fd6,0 0 calc(var(--u) * 18) #7dffc8,0 0 calc(var(--u) * 36) #b66bff;animation:dcss-goal-pop .55s cubic-bezier(.2,1.6,.4,1) both}
@@ -591,7 +596,6 @@
 .dcss-slots li.is-hit .dcss-prz{transform:translateX(-50%) scale(1.25)}
 @keyframes dcss-hit-glow{from{opacity:.55}}
 .dcss-btn:disabled{cursor:progress;filter:saturate(.55) brightness(.9)}
-.dcss-first:disabled{cursor:default;filter:grayscale(.75) brightness(.8) drop-shadow(0 calc(var(--u) * 5) calc(var(--u) * 7) #0009)}
 /* Bảng Kết quả (hộp thoại nhỏ .dcss-dialog, rộng hơn khi có nhiều cú sút). */
 .dcss-dialog.is-result{width:min(780px,100%)}
 .dcss-res-sum{margin:0;padding:14px 18px 0;font-size:17px;font-weight:900;color:#ffe37c}
@@ -605,4 +609,125 @@
 .dcss-res>li>b{font-size:13px;line-height:1.25;color:#fff}
 .dcss-res>li>small{display:flex;align-items:center;gap:4px;font-size:12px;font-weight:700;color:#cfc6f2}
 .dcss-res>li>small img{width:22px;height:auto}
-@media (prefers-reduced-motion:reduce){.dcss-ball>b,.dcss-goalflash,.dcss-slots li.is-hit::after{animation:none}.dcss-squad>.dcss-ball{transition:none}}
+@media (prefers-reduced-motion:reduce){.dcss-ball>b,.dcss-ball-skin,.dcss-squad>.dcss-ball::before,.dcss-goalflash,.dcss-slots li.is-hit::after{animation:none}.dcss-squad>.dcss-ball{transition:none}}
+
+/* 4 nút mua lượt sau khi đã chơi lần đầu (ảnh mẫu người dùng gửi 2026-12-04): lưới 2 × 2 ở nửa phải khung chính, mỗi nút cùng khung nghiêng với nút 10FC Lần đầu (115 × 54) đổi màu;
+   số FC trắng viền tối, số lần cùng màu nút viền sáng. */
+.dcss-buy{justify-self:center;display:grid;grid-template-columns:repeat(2,calc(var(--u) * 106));gap:calc(var(--u) * 12) calc(var(--u) * 10)}
+.dcss-buy-btn{--bg:var(--first-bg);--ink:#7dffa0;--dk:#06401f;box-sizing:border-box;width:100%;aspect-ratio:115 / 54;padding:0 0 calc(var(--u) * 2);display:grid;place-content:center;justify-items:center;gap:calc(var(--u) * 3);border:0;
+  background:var(--bg) center / 100% 100% no-repeat;color:#fff;font:inherit;font-weight:900;line-height:1;text-transform:uppercase;filter:drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 6) #0009);cursor:pointer;transition:filter .15s,transform .1s}
+.dcss-buy-btn.is-blue{--bg:var(--buy-blue);--ink:#8be9ff;--dk:#063a63}
+.dcss-buy-btn.is-gold{--bg:var(--buy-gold);--ink:#ffd25a;--dk:#5a3000}
+.dcss-buy-btn.is-red{--bg:var(--buy-red);--ink:#ffb08a;--dk:#5c1406}
+.dcss-buy-btn b{font-size:max(9px,calc(var(--u) * 19));letter-spacing:.01em;text-shadow:0 calc(var(--u) * 1.5) 0 var(--dk),0 0 calc(var(--u) * 3) var(--dk)}
+.dcss-buy-btn small{font-size:max(7px,calc(var(--u) * 10.5));letter-spacing:.04em;color:var(--ink);text-shadow:0 0 calc(var(--u) * 1) #fff,0 0 calc(var(--u) * 2) #fffa,0 calc(var(--u) * 1) 0 var(--dk)}
+.dcss-buy-btn:is(:hover,:focus-visible){filter:brightness(1.12) drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 6) #0009);outline:0}
+.dcss-buy-btn:active{transform:translateY(calc(var(--u) * 2))}
+.dcss-buy-btn:disabled,.dcss-first:disabled{cursor:progress;filter:saturate(.55) brightness(.85) drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 6) #0009)}
+
+/* ===== Hiệu ứng cú sút + chạm lưới (2026-12-04, người dùng: "thêm hiệu ứng cho cú sút và pha chạm lưới") ===== */
+/* Cú sút: người sút nhún + sáng bừng; vòng chấn động dưới chân; bóng kéo vệt sáng dài ngược hướng bay (--ang = hướng bay). */
+.dcss-sq-man.is-kick{animation:dcss-kick-pop .38s ease-out both;filter:brightness(1.3) drop-shadow(0 0 calc(var(--u) * 6) #fff) drop-shadow(0 0 calc(var(--u) * 18) #ffe37c)}
+@keyframes dcss-kick-pop{35%{transform:translateY(calc(var(--u) * 4)) scale(1.06)}}
+.dcss-squad>.dcss-kick{position:absolute;z-index:3;width:0;height:0}
+.dcss-kick::before,.dcss-kick::after{content:"";position:absolute;left:calc(var(--u) * -40);top:calc(var(--u) * -40);width:calc(var(--u) * 80);height:calc(var(--u) * 80);border-radius:50%}
+.dcss-kick::before{border:calc(var(--u) * 4) solid #fff;box-shadow:0 0 calc(var(--u) * 14) #7dffc8,inset 0 0 calc(var(--u) * 10) #7dffc8;animation:dcss-kick-ring .42s ease-out both}
+.dcss-kick::after{background:repeating-conic-gradient(#fffc 0 4deg,#0000 4deg 30deg);-webkit-mask:radial-gradient(closest-side,#0000 35%,#000 40%,#0000 100%);mask:radial-gradient(closest-side,#0000 35%,#000 40%,#0000 100%);animation:dcss-kick-burst .38s ease-out both}
+@keyframes dcss-kick-ring{from{transform:scale(.15);opacity:1}to{transform:scale(1.35);opacity:0}}
+@keyframes dcss-kick-burst{from{transform:scale(.3) rotate(0);opacity:1}to{transform:scale(1.6) rotate(25deg);opacity:0}}
+.dcss-squad>.dcss-ball.is-shot>b{filter:drop-shadow(0 0 calc(var(--u) * 4) #fff) drop-shadow(0 0 calc(var(--u) * 14) #ffe37c)}
+.dcss-squad>.dcss-ball.is-shot::after{content:"";position:absolute;right:50%;top:50%;width:520%;height:80%;transform-origin:100% 50%;transform:translateY(-50%) rotate(var(--ang,0deg));border-radius:50%;
+  background:linear-gradient(90deg,#0000,#7dffc84d 35%,#ffe37cb3 75%,#fff);filter:blur(calc(var(--u) * 1.5));animation:dcss-trail .2s ease-out both}
+@keyframes dcss-trail{from{width:0;opacity:0}}
+/* Chạm lưới: chớp sáng tròn, lưới đan chéo phồng ra rồi tan, 2 vòng sóng (trắng / vàng), 14 tia lửa toả ra. */
+.dcss-squad>.dcss-net{position:absolute;z-index:3;width:0;height:0;pointer-events:none}
+.dcss-net::before{content:"";position:absolute;left:calc(var(--u) * -110);top:calc(var(--u) * -110);width:calc(var(--u) * 220);height:calc(var(--u) * 220);border-radius:50%;
+  background:radial-gradient(closest-side,#fffffff2,#ffe37c99 30%,#7dffc840 60%,#0000);animation:dcss-net-flash .6s ease-out both}
+@keyframes dcss-net-flash{from{transform:scale(.2);opacity:1}to{transform:scale(1.15);opacity:0}}
+.dcss-net-mesh{position:absolute;left:calc(var(--u) * -70);top:calc(var(--u) * -56);width:calc(var(--u) * 140);height:calc(var(--u) * 112);border-radius:50%;
+  background:repeating-linear-gradient(45deg,#ffffffd9 0 calc(var(--u) * 1.6),#0000 calc(var(--u) * 1.6) calc(var(--u) * 10)),repeating-linear-gradient(-45deg,#ffffffd9 0 calc(var(--u) * 1.6),#0000 calc(var(--u) * 1.6) calc(var(--u) * 10));
+  -webkit-mask:radial-gradient(closest-side,#000 50%,#0000);mask:radial-gradient(closest-side,#000 50%,#0000);filter:drop-shadow(0 0 calc(var(--u) * 4) #7dffc8);animation:dcss-net-bulge .85s cubic-bezier(.2,1.4,.4,1) both}
+.dcss-net.is-left .dcss-net-mesh{--push:-1}
+.dcss-net.is-right .dcss-net-mesh{--push:1}
+@keyframes dcss-net-bulge{from{transform:scale(.35);opacity:0}25%{transform:translateX(calc(var(--u) * 14 * var(--push,1))) scale(1.12);opacity:1}60%{opacity:.9}to{transform:translateX(calc(var(--u) * 6 * var(--push,1))) scale(1.3);opacity:0}}
+.dcss-net-ring{position:absolute;left:calc(var(--u) * -50);top:calc(var(--u) * -50);width:calc(var(--u) * 100);height:calc(var(--u) * 100);box-sizing:border-box;border-radius:50%;border:calc(var(--u) * 5) solid #fff;
+  box-shadow:0 0 calc(var(--u) * 16) #7dffc8,inset 0 0 calc(var(--u) * 12) #7dffc8;animation:dcss-net-ring .7s ease-out both}
+.dcss-net-ring.is-late{border-color:#ffe37c;box-shadow:0 0 calc(var(--u) * 16) #ffb340;animation-delay:.14s}
+@keyframes dcss-net-ring{from{transform:scale(.2);opacity:1}to{transform:scale(2.6);opacity:0;border-width:calc(var(--u) * 1)}}
+.dcss-net>b{position:absolute;left:calc(var(--u) * -4);top:calc(var(--u) * -4);width:calc(var(--u) * 8);height:calc(var(--u) * 8);border-radius:50%;background:#fff;box-shadow:0 0 calc(var(--u) * 8) #ffe37c,0 0 calc(var(--u) * 3) #fff;
+  animation:dcss-spark .8s cubic-bezier(.15,.75,.3,1) both}
+.dcss-net>b:nth-of-type(3n+1){background:#ffe37c}
+.dcss-net>b:nth-of-type(3n+2){background:#7dffc8;box-shadow:0 0 calc(var(--u) * 8) #2fe6a8}
+@keyframes dcss-spark{from{transform:rotate(var(--a)) translateX(0) scale(1.2);opacity:1}to{transform:rotate(var(--a)) translateX(calc(var(--u) * var(--d))) scale(.2);opacity:0}}
+/* Cả sân rung nhẹ lúc bóng chạm lưới (dùng thuộc tính translate nên không đè transform / vị trí sẵn có). */
+.dcss-canvas.is-shake{animation:dcss-shake .45s linear both}
+@keyframes dcss-shake{15%{translate:calc(var(--u) * -7) calc(var(--u) * 3)}30%{translate:calc(var(--u) * 6) calc(var(--u) * -4)}45%{translate:calc(var(--u) * -5) calc(var(--u) * 2)}60%{translate:calc(var(--u) * 3) calc(var(--u) * -2)}80%{translate:calc(var(--u) * -1) calc(var(--u) * 1)}}
+@media (prefers-reduced-motion:reduce){.dcss-sq-man.is-kick,.dcss-kick::before,.dcss-kick::after,.dcss-ball.is-shot::after,.dcss-net::before,.dcss-net-mesh,.dcss-net-ring,.dcss-net>b,.dcss-canvas.is-shake{animation:none}}
+
+/* Chuyền bằng xu (2026-12-04): lúc diễn pha bóng cầu thủ trên xu + luồng sáng mờ đi, xu đung đưa qua lại lệch nhịp; xu đón bóng thôi đung đưa, sáng lên và trượt ra chỗ đón (translate, thời gian --md),
+   chuyền đi thì trượt về. Cú sút: người sút hiện ngay tại chỗ xu đang đứng (không trượt), hết pha bóng thì trượt về cùng xu. */
+.dcss-sq-disc{transition:translate var(--md,520ms) cubic-bezier(.25,.75,.35,1),filter .25s ease}
+.dcss-sq-beam,.dcss-sq-man{transition:opacity .35s ease,translate .52s cubic-bezier(.25,.75,.35,1)}
+.dcss-sq-beam.is-off,.dcss-sq-man.is-off{opacity:0}
+.dcss-sq-beam.is-off{animation:none}
+.dcss-sq-man.is-kick{transition:opacity .12s ease}
+.dcss-squad.is-run>.dcss-sq-disc{animation:dcss-disc-sway 1.15s ease-in-out infinite alternate}
+.dcss-squad.is-run>.dcss-sq-disc[data-n="1"]{animation-duration:1.3s;animation-direction:alternate-reverse}
+.dcss-squad.is-run>.dcss-sq-disc[data-n="2"]{animation-duration:1s;animation-delay:-.5s}
+.dcss-squad.is-run>.dcss-sq-disc[data-n="3"]{animation-duration:1.4s;animation-delay:-.8s;animation-direction:alternate-reverse}
+.dcss-squad.is-run>.dcss-sq-disc.is-ball{animation:none;filter:brightness(1.18) drop-shadow(0 0 calc(var(--u) * 6) #fff) drop-shadow(0 0 calc(var(--u) * 18) #7dffc8)}
+@keyframes dcss-disc-sway{from{transform:translate(calc(var(--u) * -16),calc(var(--u) * 3))}to{transform:translate(calc(var(--u) * 16),calc(var(--u) * -3))}}
+@media (prefers-reduced-motion:reduce){.dcss-squad.is-run>.dcss-sq-disc{animation:none}.dcss-sq-disc,.dcss-sq-beam,.dcss-sq-man{transition:none}}
+
+/* Bảng chiến thuật (2026-12-04, 202612040004_fco_dcss_tactics.sql): hộp lật 3 thẻ (úp = tac-card.webp, ngửa = ảnh thẻ dcss/tac/<cấp>-<loại>.webp), lật lần lượt từng thẻ. */
+.dcss-dialog.is-board{width:min(720px,100%)}
+.dcss-tb{display:grid;gap:14px;justify-items:center;padding:16px 18px 22px;text-align:center}
+.dcss-tb>p{margin:0;font-size:15px;line-height:1.5;color:#cfc6f2}
+.dcss-tb>p b{color:#ffe37c}
+.dcss-tb>.dcss-tb-eff{max-width:520px;color:#fff;font-weight:600}
+.dcss-tb>.dcss-res{width:100%;padding:0}
+.dcss-tb-cards{display:flex;justify-content:center;gap:clamp(10px,3vw,22px);margin:0 0 22px;padding:0;list-style:none;perspective:900px}
+.dcss-tb-card{position:relative;display:block;width:min(168px,26vw);aspect-ratio:210 / 336;padding:0;border:0;background:none;color:inherit;font:inherit;cursor:pointer}
+.dcss-tb-card:disabled{cursor:default}
+.dcss-tb-flip{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,.7,.3,1)}
+.dcss-tb-card[data-n="1"] .dcss-tb-flip{transition-delay:.12s}
+.dcss-tb-card[data-n="2"] .dcss-tb-flip{transition-delay:.24s}
+.dcss-tb-card.is-up .dcss-tb-flip{transform:rotateY(180deg)}
+.dcss-tb-flip img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.dcss-tb-flip img.is-back{filter:drop-shadow(0 6px 10px #000a)}
+.dcss-tb-flip img.is-front{transform:rotateY(180deg);transition:filter .25s}
+/* filter KHÔNG đặt trên .dcss-tb-flip (preserve-3d): filter làm phẳng lớp 3D, mặt sau hiện ngược ra trước — sáng viền đặt trên ảnh mặt trước. */
+.dcss-tb-card.is-up:not(:disabled):is(:hover,:focus-visible) .dcss-tb-flip{transform:rotateY(180deg) translateY(-6px) scale(1.04);transition-delay:0s}
+.dcss-tb-card.is-up:not(:disabled):is(:hover,:focus-visible) img.is-front{filter:drop-shadow(0 0 10px #7dffc8)}
+.dcss-tb-card:focus-visible{outline:0}
+.dcss-tb-card.is-picked img.is-front{filter:drop-shadow(0 0 6px #fff) drop-shadow(0 0 20px #ffe37c)}
+.dcss-tb-card.is-dim{opacity:.35}
+.dcss-tb-card small{position:absolute;left:0;right:0;top:100%;margin-top:6px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#cbbcf2}
+.dcss-tb-btn{min-width:180px;padding:10px 22px;border:0;border-radius:10px;background:linear-gradient(180deg,#9dffd6,#1fb07a);color:#04331f;font:inherit;font-size:15px;font-weight:900;text-transform:uppercase;cursor:pointer;box-shadow:0 3px 0 #0b6a45,0 6px 14px #0008}
+.dcss-tb-btn:is(:hover,:focus-visible){filter:brightness(1.08);outline:0}
+.dcss-tb-btn:disabled{cursor:progress;filter:saturate(.5)}
+.dcss-tbtn:disabled{cursor:progress;filter:saturate(.55)}
+/* Chọn thẻ giảm giá (nút Voucher hiện có). */
+.dcss-cp{display:grid;gap:12px;padding:16px 18px 20px}
+.dcss-cp p{margin:0;font-size:14px;line-height:1.5;color:#cfc6f2}
+.dcss-cp ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.dcss-cp label{display:flex;align-items:center;gap:10px;padding:10px 14px;border:1px solid #7a5cff55;border-radius:10px;background:#ffffff0d;font-size:15px;cursor:pointer}
+.dcss-cp label:has(input:checked){border-color:#7dffc8;background:#7dffc81a}
+.dcss-cp b{color:#ffe37c}
+.dcss-cp small{margin-left:auto;font-size:13px;color:#cbbcf2}
+.dcss-cp .dcss-tb-btn{justify-self:center}
+.dcss-voucher em{flex:none;margin-left:auto;min-width:calc(var(--u) * 22);padding:0 calc(var(--u) * 7);border-radius:99px;background:#ffe37c;color:#4a2a00;font-size:max(7px,calc(var(--u) * 13));font-style:normal;line-height:calc(var(--u) * 22);text-align:center;text-shadow:none}
+.dcss-voucher em.is-on{background:#7dffc8;color:#04331f}
+/* Nhiệm vụ chiến thuật + lượt nhân đôi còn lại (Góc chiến thuật). */
+.dcss-tac-missions ul{display:grid;gap:calc(var(--u) * 8);margin:0;padding:0;list-style:none}
+.dcss-tac-missions li{display:grid;gap:calc(var(--u) * 3);font-size:max(8px,calc(var(--u) * 12));color:#f1eaff}
+.dcss-tac-missions li b{color:#ffe37c}
+.dcss-tac-missions li small{font-size:max(7px,calc(var(--u) * 10.5));line-height:1.25;color:#cbbcf2}
+.dcss-tac-missions li i{height:calc(var(--u) * 6);border-radius:99px;background:linear-gradient(90deg,#7dffc8 calc(var(--p) * 100%),#ffffff1f 0)}
+.dcss-tac-missions li.is-x2{display:block;font-weight:800;color:#ffe37c}
+/* Bảng Kết quả: lượt nhân đôi, nhiệm vụ xong. */
+.dcss-res li{position:relative}
+.dcss-res li>em{position:absolute;top:4px;right:4px;padding:1px 6px;border-radius:6px;background:#ffe37c;color:#4a2a00;font-size:11px;font-style:normal;font-weight:900}
+.dcss-res-note{margin:0;padding:0 18px 8px;font-size:14px;color:#cfc6f2}
+.dcss-res-note b{color:#ffe37c}
+@media (prefers-reduced-motion:reduce){.dcss-tb-flip{transition:none}}

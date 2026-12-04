@@ -12725,6 +12725,135 @@
       "published": true,
       "eventOnly": true,
       "choose": true
+    },
+    {
+      "id": "dcssq-cuut-all-10",
+      "name": "CU, UT All (+10)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "cu",
+        "ut"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 13500000,
+      "description": "Gói hỗn hợp CU · UT, mọi cầu thủ, thẻ +10. Quà Thẻ nhiệm vụ (chơi đủ 15 lượt) sự kiện Đường chuyền siêu sao.",
+      "range": "125–136",
+      "back": "/assets/custom/dcssq-cuut-all-10-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "dcssq-cuut-109-10",
+      "name": "CU, UT 109+ (+10)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "cu",
+        "ut"
+      ],
+      "minOvr": 109,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 33200000,
+      "description": "Gói hỗn hợp CU · UT, cầu thủ OVR từ 109, thẻ +10. Quà Thẻ nhiệm vụ (chơi đủ 25 lượt) sự kiện Đường chuyền siêu sao.",
+      "range": "128–136",
+      "back": "/assets/custom/dcssq-cuut-109-10-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "dcssq-hazard-10",
+      "name": "E. Hazard các mùa (+10)",
+      "short": "E. HAZARD",
+      "title": "E. HAZARD",
+      "seasons": [
+        "prm",
+        "wg",
+        "wb",
+        "bdo",
+        "le",
+        "hg",
+        "cap",
+        "boe21",
+        "ebs",
+        "hr25",
+        "ws",
+        "el",
+        "dcb",
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 1140000,
+      "seasonLevels": {
+        "el": 1
+      },
+      "names": [
+        "E. Hazard"
+      ],
+      "description": "Gói E. Hazard: 1 thẻ E. Hazard của một mùa bất kỳ, thẻ +10 (EL / ICON TM +1). Quà Thẻ nhiệm vụ (chơi đủ 30 lượt) sự kiện Đường chuyền siêu sao.",
+      "range": "118–143",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "dcssq-gerrard-10",
+      "name": "S. Gerrard các mùa (+10)",
+      "short": "S. GERRARD",
+      "title": "S. GERRARD",
+      "seasons": [
+        "eternal",
+        "prime",
+        "ut",
+        "cu",
+        "gru",
+        "dc",
+        "cc",
+        "wb",
+        "bdo",
+        "le",
+        "hg",
+        "ln",
+        "fa",
+        "cap",
+        "ebs",
+        "el",
+        "dcb",
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 4330000,
+      "seasonLevels": {
+        "eternal": 1,
+        "el": 1
+      },
+      "names": [
+        "S. Gerrard"
+      ],
+      "description": "Gói S. Gerrard: 1 thẻ S. Gerrard của một mùa bất kỳ, thẻ +10 (EL / ICON TM +1). Quà Thẻ nhiệm vụ (chơi đủ 30 lượt) sự kiện Đường chuyền siêu sao.",
+      "range": "121–153",
+      "back": null,
+      "published": true,
+      "eventOnly": true
     }
   ]
 }

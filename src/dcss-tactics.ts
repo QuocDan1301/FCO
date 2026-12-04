@@ -1,7 +1,8 @@
 // Danh sách chiến thuật của sự kiện Đường chuyền siêu sao (người dùng 2026-12-04: ảnh bảng "DANH SÁCH CHIẾN THUẬT" + 18 ảnh thẻ).
 // 3 mức × 6 loại thẻ; ảnh thẻ (đã in sẵn tên + mô tả) ở public/assets/dcss/tac/<mức>-<loại>.webp, 210 × 336, nền trong suốt.
 // name / text CHÉP TỪ CHỮ IN TRÊN ẢNH THẺ — dùng làm chữ thay thế cho ảnh (trình đọc màn hình) và để tra cứu; đổi nội dung thẻ thì phải đổi cả ảnh.
-// Mới là bảng xem: luật rút thẻ, hiệu lực từng thẻ và các gói quà nhắc trong Thẻ nhiệm vụ CHƯA có trong game (chờ luật chơi + máy chủ).
+// Luật rút / hiệu lực thẻ chạy trên máy chủ từ 202612040004_fco_dcss_tactics.sql (hằng số ở DCSS_TACTIC_RULES, src/dcss-play.ts); gói Thẻ nhiệm vụ = dcssq-* (scripts/dcss-mission-packs.mts).
+// Thẻ Cơ hội / Khí vận mới cộng số thẻ — cách dùng chưa có.
 export type DcssTacticKind = 'item' | 'turns' | 'coupon' | 'x2' | 'gift' | 'mission';
 export type DcssTacticCard = { kind: DcssTacticKind; name: string; text: string };
 export type DcssTacticTier = { id: 'legend' | 'world' | 'pro'; name: string; cards: readonly DcssTacticCard[] };

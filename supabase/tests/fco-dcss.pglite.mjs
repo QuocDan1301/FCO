@@ -56,11 +56,13 @@ const second = (await call(ADMIN, `public.fco_dcss_play(1)`)).r;
 ok(second?.paid === 20, 'Lượt sau 20 FC');
 const ten = (await call(ADMIN, `public.fco_dcss_play(10)`)).r;
 ok(ten?.paid === 190 && ten.plays.length === 10, '10 lượt = 190 FC');
-for (const n of [0, 2, 5, 50, 100, -1]) ok((await call(ADMIN, `public.fco_dcss_play($1)`, [n])).e?.includes('FCO_BAD_COUNT'), `${n} lượt không có trong bảng giá`);
+const fifty = (await call(ADMIN, `public.fco_dcss_play(50)`)).r, hundred = (await call(ADMIN, `public.fco_dcss_play(100)`)).r;
+ok(fifty?.paid === 900 && fifty.plays.length === 50 && hundred?.paid === 1800 && hundred.plays.length === 100, '50 lượt = 900 FC, 100 lượt = 1.800 FC');
+for (const n of [0, 2, 5, 20, 1000, -1]) ok((await call(ADMIN, `public.fco_dcss_play($1)`, [n])).e?.includes('FCO_BAD_COUNT'), `${n} lượt không có trong bảng giá`);
 ok((await call(ADMIN, `public.fco_dcss_play(null)`)).e?.includes('FCO_BAD_COUNT'), 'null không hợp lệ');
-const wonA = [first, second, ten].flatMap(r => r.plays).reduce((s, p) => s + (p.reward.fc ?? 0), 0);
-ok(await fcOf(ADMIN) === a0 - 10 - 20 - 190 + wonA, 'FC admin: trừ 220, cộng quà FC ' + wonA);
-ok(ten.wallet.fc === await fcOf(ADMIN), 'Ví trả về đúng số FC mới');
+const wonA = [first, second, ten, fifty, hundred].flatMap(r => r.plays).reduce((s, p) => s + (p.reward.fc ?? 0), 0);
+ok(await fcOf(ADMIN) === a0 - 10 - 20 - 190 - 900 - 1800 + wonA, 'FC admin: trừ 2.920, cộng quà FC ' + wonA);
+ok(hundred.wallet.fc === await fcOf(ADMIN), 'Ví trả về đúng số FC mới');
 
 await db.query(`update public.fco_dcss_state set open = true where id = 1`);
 const p0 = await fcOf(P);
@@ -104,5 +106,5 @@ await as('');
 ok((await call('', `public.fco_dcss_config()`)).e != null, 'Chưa đăng nhập: không gọi được');
 const priv = (await db.query(`select has_function_privilege('anon', 'public.fco_dcss_play(integer)', 'execute') a, has_function_privilege('authenticated', 'public.fco_dcss_play(integer)', 'execute') b, has_function_privilege('authenticated', 'public.fco_dcss_view(uuid)', 'execute') c, has_table_privilege('authenticated', 'public.fco_dcss_players', 'select') d`)).rows[0];
 ok(!priv.a && priv.b && !priv.c && !priv.d, 'Quyền: anon không chơi được, authenticated chỉ gọi play / config, không đọc thẳng bảng ' + JSON.stringify(priv));
-try { await db.exec(strip(readFileSync(`${dir}/${FILE}`, 'utf8').replace(/\r\n/g, '\n'))); ok((await call(ADMIN, `public.fco_dcss_config()`)).r.state.plays === 12, 'Chạy lại được, giữ tiến trình người chơi'); } catch (e) { ok(false, 'chạy lại: ' + e.message); }
+try { await db.exec(strip(readFileSync(`${dir}/${FILE}`, 'utf8').replace(/\r\n/g, '\n'))); ok((await call(ADMIN, `public.fco_dcss_config()`)).r.state.plays === 162, 'Chạy lại được, giữ tiến trình người chơi'); } catch (e) { ok(false, 'chạy lại: ' + e.message); }
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);
