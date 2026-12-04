@@ -41,8 +41,10 @@ export const EVENT_VQTG_ENABLED = false;
 // Cờ tỷ phú: mở cho người chơi từ 2026-11-22 (máy chủ mở riêng: update public.fco_ctp_state set open = true where id = 1).
 // 2026-12-03: CHỈ ẨN ở bản chạy thử (npm run dev) để dựng sự kiện Đường chuyền siêu sao; bản build cho người chơi vẫn bật.
 // Khi thay sự kiện thật: đặt false + đóng máy chủ (update public.fco_ctp_state set open = false where id = 1).
-export const EVENT_CTP_ENABLED = !import.meta.env?.DEV;
-// Sự kiện Đường chuyền siêu sao (src/DcssPage.tsx, 2026-12-03 đang dựng): false = người chơi chưa thấy.
-// EVENT_DCSS_PREVIEW: nút xem trước CHỈ có ở bản chạy thử (npm run dev), bản build cho người chơi không có.
-export const EVENT_DCSS_ENABLED = false;
+// 2026-12-04: TẮT cho người chơi để thay bằng Đường chuyền siêu sao (người dùng: "cập nhật rồi người chơi vẫn thấy sự kiện cũ"); máy chủ đóng riêng (câu trên).
+export const EVENT_CTP_ENABLED = false;
+// Sự kiện Đường chuyền siêu sao (src/DcssPage.tsx): MỞ cho người chơi từ 2026-12-04 (thay Cờ tỷ phú trên nút "Sự kiện" ở thanh dưới).
+// Máy chủ mở riêng: update public.fco_dcss_state set open = true where id = 1; (đóng thì chỉ admin có mã 2 lớp chơi được, điểm không lên BXH).
+// EVENT_DCSS_PREVIEW: nút xem trước ở bản chạy thử (npm run dev) — không còn tác dụng khi EVENT_DCSS_ENABLED = true.
+export const EVENT_DCSS_ENABLED = true;
 export const EVENT_DCSS_PREVIEW = !!import.meta.env?.DEV;
