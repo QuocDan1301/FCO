@@ -10143,6 +10143,49 @@
       "choose": true
     },
     {
+      "id": "dcsst-ty26-all-12",
+      "name": "26TY All (+12)",
+      "short": "26TY",
+      "title": "26 TEAM OF THE YEAR",
+      "seasons": [
+        "ty26"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 57700000000,
+      "description": "Gói 26TY, mọi cầu thủ 26 TEAM OF THE YEAR, thẻ +12. Quà Top 5 BXH ngày sự kiện Đường chuyền siêu sao.",
+      "range": "145–150",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "dcsst-ty26-c4-11",
+      "name": "26TY chỉ định 4 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "26 TEAM OF THE YEAR",
+      "seasons": [
+        "ty26"
+      ],
+      "minOvr": null,
+      "topPrice": 4,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 114000000000,
+      "description": "Gói chỉ định 26TY: tự chọn 1 trong 4 cầu thủ giá cao nhất, thẻ +11. Quà Top 6 BXH ngày sự kiện Đường chuyền siêu sao.",
+      "range": "147–147",
+      "back": "/assets/custom/dcsst-ty26-c4-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
       "id": "dcsst-ty26-c5-11",
       "name": "26TY chỉ định 5 (+11)",
       "short": "CHỈ ĐỊNH",
@@ -10245,7 +10288,7 @@
         13
       ],
       "price": 50900000000,
-      "description": "Gói chỉ định TKL: tự chọn 1 trong 1 cầu thủ giá cao nhất, thẻ +13. Quà Top 1 và 5 BXH ngày sự kiện Đường chuyền siêu sao.",
+      "description": "Gói chỉ định TKL: tự chọn 1 trong 1 cầu thủ giá cao nhất, thẻ +13. Quà Top 1 BXH ngày sự kiện Đường chuyền siêu sao.",
       "range": "145–145",
       "back": "/assets/custom/dcsst-tkl-c1-13-back.webp",
       "published": true,
@@ -10314,6 +10357,28 @@
       "description": "Gói chỉ định TKL: tự chọn 1 trong 4 cầu thủ giá cao nhất, thẻ +13. Quà Top 4 BXH ngày sự kiện Đường chuyền siêu sao.",
       "range": "143–145",
       "back": "/assets/custom/dcsst-tkl-c4-13-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "dcsst-tkl-c5-13",
+      "name": "TKL chỉ định 5 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "THREE KINGDOMS LEGEND",
+      "seasons": [
+        "tkl"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 27100000000,
+      "description": "Gói chỉ định TKL: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +13. Quà Top 5 BXH ngày sự kiện Đường chuyền siêu sao.",
+      "range": "143–145",
+      "back": "/assets/custom/dcsst-tkl-c5-13-back.webp",
       "published": true,
       "eventOnly": true,
       "choose": true

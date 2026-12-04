@@ -29,6 +29,8 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
   if (f.startsWith('202612040011')) text = text.replace('if n < 59 then', 'if false then');
   if (f.startsWith('202612040014')) text = text.replace('if not exists (select 1 from public.fco_cat_players where id = 4684) then', 'if false then');
   if (f.startsWith('202612040016') || f.startsWith('202612040019')) text = text.replaceAll('if have < need then', 'if false then'); // máy thử không có gói dcssm-* / dcsst-* / thẻ EL
+  if (f.startsWith('202612040021')) text = text.replace("if not exists (select 1 from public.fco_cat_packs where id = 'dcsst-tkl-c5-13') then", 'if false then'); // máy thử không có gói dcsst-tkl-c5-13
+  if (f.startsWith('202612040022')) text = text.replace("'dcsst-tkl-c5-13')) < 3 then", "'dcsst-tkl-c5-13')) < 0 then"); // máy thử không có gói dcsst-ty26-all-12 / c4-11
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 }
 let fails = 0; const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
@@ -49,6 +51,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const rw = (await db.query(`select board, rank, rewards from public.fco_dcss_rank_rewards order by board, rank`)).rows;
 ok(rw.length === 20 && rw.every(r => r.rewards.length === 4), 'Quà BXH: 10 hạng ngày + 10 hạng tổng, mỗi hạng 4 quà');
+ok(rw.find(r => r.board === 'day' && r.rank === 5).rewards.map(x => x.pack ?? x.bp).join() === 'dcsst-el131,dcsst-tkl-c5-13,dcsst-ty26-all-12,600000000000', 'Top 5 ngày (0021 + 0022): EL 131+, TKL Chỉ định 5 (+13), 26TY All (+12), 600 tỷ BP');
+ok(rw.find(r => r.board === 'day' && r.rank === 6).rewards[2].pack === 'dcsst-ty26-c4-11', 'Top 6 ngày (0022): 26TY Chỉ định 4 (+11)');
 ok(JSON.stringify(rw.find(r => r.board === 'day' && r.rank === 1).rewards) === JSON.stringify([{ pack: 'dcsst-el135', count: 1 }, { pack: 'dcsst-tkl-c1-13', count: 1 }, { pack: 'dcsst-ty26-c5-12', count: 1 }, { bp: 1000000000000 }]), 'Top 1 ngày: EL 135+, TKL chỉ định 1, 26TY chỉ định 5, 1.000 tỷ BP');
 
 for (const n of [1, 2, 3, 4, 5]) await mk(n);

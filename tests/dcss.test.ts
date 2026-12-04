@@ -133,18 +133,20 @@ test('Đường chuyền siêu sao: quà BXH ngày top 1 – 10 đúng bảng, g
   assert.deepEqual(first.map(p => [p.seasons.join(), p.minOvr ?? 0, p.levels.join()]), [
     ...[135, 134, 133, 132, 131, 130].map(m => ['el', m, '1,1']), ['el', 0, '1,1'], ['prime', 135, '7,7'], ['prime', 134, '7,7'], ['prime', 134, '7,7']]);
   for (const [a, b] of [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [7, 8]]) assert.ok(first[a].price > first[b].price, `${first[a].id} > ${first[b].id}`);
-  // Quà 2: gói TKL +13 — chỉ định 1 / 2 / 3 / 4 / 1 cho top 1 – 5 (top 5 ghi Chỉ định 1 đúng như bảng), All cho top 6 – 10. TKL có 5 thẻ.
+  // Quà 2: gói TKL +13 — chỉ định 1 / 2 / 3 / 4 / 5 cho top 1 – 5 (top 5 đổi từ Chỉ định 1 sang Chỉ định 5, người dùng 2026-12-04), All cho top 6 – 10. TKL có 5 thẻ.
   const tkl = DCSS_DAY_TOP_PRIZES.map(list => real(list[1]));
-  assert.deepEqual(tkl.map(p => p.name), [...[1, 2, 3, 4, 1].map(n => `TKL chỉ định ${n} (+13)`), ...Array(5).fill('TKL All (+13)')]);
+  assert.deepEqual(tkl.map(p => p.name), [...[1, 2, 3, 4, 5].map(n => `TKL chỉ định ${n} (+13)`), ...Array(5).fill('TKL All (+13)')]);
   assert.deepEqual(tkl.map(p => [p.seasons.join(), p.topPrice ?? 0, p.levels.join(), !!p.choose, packOdds(p).pool.length]), [
-    ...[1, 2, 3, 4, 1].map(n => ['tkl', n, '13,13', true, n]), ...Array(5).fill(['tkl', 0, '13,13', false, 5])]);
-  // Quà 3: gói 26TY chỉ định, top 1 – 6 thẻ +12, top 7 – 10 thẻ +11.
+    ...[1, 2, 3, 4, 5].map(n => ['tkl', n, '13,13', true, n]), ...Array(5).fill(['tkl', 0, '13,13', false, 5])]);
+  // Quà 3: gói 26TY — chỉ định 5 / 10 / 15 / 20 (+12) cho top 1 – 4, top 5 26TY All (+12), top 6 chỉ định 4 (+11) (người dùng 2026-12-04), top 7 – 10 chỉ định 5 / 10 / 15 / 20 (+11).
   const draft = DCSS_DAY_TOP_PRIZES.map(list => real(list[2]));
-  assert.deepEqual(draft.map(p => p.name), [...[5, 10, 15, 20, 25, 30].map(n => `26TY chỉ định ${n} (+12)`), ...[5, 10, 15, 20].map(n => `26TY chỉ định ${n} (+11)`)]);
-  assert.deepEqual(draft.map(p => [p.seasons.join(), p.topPrice, p.levels.join(), p.choose]), [
-    ...[5, 10, 15, 20, 25, 30].map(n => ['ty26', n, '12,12', true]), ...[5, 10, 15, 20].map(n => ['ty26', n, '11,11', true])]);
-  // 26TY có 23 thẻ: chỉ định 25 / 30 chọn trong cả 23.
-  assert.deepEqual(draft.map(p => packOdds(p).pool.length), [5, 10, 15, 20, 23, 23, 5, 10, 15, 20]);
+  assert.deepEqual(draft.map(p => p.name), [...[5, 10, 15, 20].map(n => `26TY chỉ định ${n} (+12)`), '26TY All (+12)', '26TY chỉ định 4 (+11)', ...[5, 10, 15, 20].map(n => `26TY chỉ định ${n} (+11)`)]);
+  assert.deepEqual(draft.map(p => [p.seasons.join(), p.topPrice ?? 0, p.levels.join(), !!p.choose]), [
+    ...[5, 10, 15, 20].map(n => ['ty26', n, '12,12', true]), ['ty26', 0, '12,12', false], ['ty26', 4, '11,11', true], ...[5, 10, 15, 20].map(n => ['ty26', n, '11,11', true])]);
+  // 26TY có 23 thẻ: gói All mở ngẫu nhiên cả 23.
+  assert.deepEqual(draft.map(p => packOdds(p).pool.length), [5, 10, 15, 20, 23, 4, 5, 10, 15, 20]);
+  // Gói Chỉ định 25 / 30 (+12) không còn là quà nhưng phải còn trong packs.json (bước chặn của 202612040019 đếm cả hai).
+  for (const id of ['dcsst-ty26-c25-12', 'dcsst-ty26-c30-12']) assert.ok(findPack(id), id);
   // Quà 4: BP 1.000 tỷ giảm dần 100 tỷ mỗi hạng.
   assert.deepEqual(DCSS_DAY_TOP_PRIZES.map(list => list[3]), [1000, 900, 800, 700, 600, 500, 400, 300, 200, 100].map(n => ({ bp: n * 1e9 })));
 });
@@ -400,15 +402,22 @@ test('Jackpot DCSS (202612040017): luật máy chủ khớp game, tỷ lệ mỗ
 test('BXH ngày + BXH tổng (202612040019_fco_dcss_rank.sql): quà máy chủ khớp dcss-rank-prizes.ts, có chặn khi thiếu gói, giao diện lấy fco_dcss_top', () => {
   const sql = readFileSync('supabase/migrations/202612040019_fco_dcss_rank.sql', 'utf8');
   const toServer = (g: DcssReward | null) => g && 'pack' in g ? { pack: g.pack, count: 1 } : g;
+  // Quà trên máy chủ = 0019 rồi các migration sau ghi đè từng hạng (vd. 202612040021_fco_dcss_rank_tkl_c5.sql đổi Top 5 ngày sang TKL Chỉ định 5).
+  const server = new Map<string, unknown>();
+  for (const f of readdirSync('supabase/migrations').filter(f => f.endsWith('.sql') && f >= '202612040019').sort())
+    for (const m of readFileSync(`supabase/migrations/${f}`, 'utf8').matchAll(/\('(day|all)', (\d+), '(\[[^']+\])'\)/g)) server.set(`${m[1]} ${m[2]}`, JSON.parse(m[3]));
   for (const [board, prizes] of [['day', DCSS_DAY_TOP_PRIZES], ['all', DCSS_ALL_TOP_PRIZES]] as const) {
     prizes.forEach((gifts, i) => {
-      const m = sql.match(new RegExp(`\\('${board}', ${i + 1}, '([^']+)'\\)`));
-      assert.ok(m, `${board} hạng ${i + 1}`);
-      assert.deepEqual(JSON.parse(m![1]), gifts.filter(Boolean).map(toServer), `${board} hạng ${i + 1}`);
+      assert.ok(server.has(`${board} ${i + 1}`), `${board} hạng ${i + 1}`);
+      assert.deepEqual(server.get(`${board} ${i + 1}`), gifts.filter(Boolean).map(toServer), `${board} hạng ${i + 1}`);
     });
   }
+  assert.deepEqual(DCSS_DAY_TOP_PRIZES[4][1], { pack: 'dcsst-tkl-c5-13' }, 'Top 5 ngày: TKL Chỉ định 5 (+13)');
+  assert.match(readFileSync('supabase/migrations/202612040021_fco_dcss_rank_tkl_c5.sql', 'utf8'), /dcsst-tkl-c5-13'\) then|id = 'dcsst-tkl-c5-13'/);
   const packs = new Set([...DCSS_DAY_TOP_PRIZES, ...DCSS_ALL_TOP_PRIZES].flat().flatMap(g => g && 'pack' in g ? [g.pack] : []));
-  for (const id of packs) assert.ok(sql.includes(`'${id}'`), `chặn khi máy chủ thiếu gói ${id}`);
+  // Gói nào cũng phải có bước chặn khi máy chủ thiếu (0019, hoặc migration sau thêm gói đó: 0021 / 0022).
+  const later = readdirSync('supabase/migrations').filter(f => f > '202612040019' && f.endsWith('.sql')).map(f => readFileSync(`supabase/migrations/${f}`, 'utf8')).join('\n');
+  for (const id of packs) assert.ok(sql.includes(`'${id}'`) || /fco_cat_packs/.test(later) && later.includes(`'${id}'`), `chặn khi máy chủ thiếu gói ${id}`);
   assert.match(sql, /if have < need then\s+raise exception/);
   assert.match(sql, /2026-12-11 00:00\+07/, 'BXH tổng kết thúc 0h 11/12/2026 giờ Việt Nam');
   const page = readFileSync('src/DcssPage.tsx', 'utf8');

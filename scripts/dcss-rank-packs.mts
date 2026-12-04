@@ -3,7 +3,10 @@
 // top 1 → 6: Gói EL 135+ / 134+ / 133+ / 132+ / 131+ / 130+, top 7: Gói EL All, top 8: Gói IP 135+ (+7), top 9 và 10: Gói IP 134+ (+7).
 // Quà 3: Gói 26TY Chỉ định 5 / 10 / 15 / 20 / 25 / 30 (+12) cho top 1 → 6, Chỉ định 5 / 10 / 15 / 20 (+11) cho top 7 → 10.
 //   Mùa 26TY chỉ có 23 thẻ nên Chỉ định 25 và 30 = chọn trong cả 23 thẻ (vẫn giữ tên theo bảng).
-// Quà 2 (người dùng gửi lại đủ cột 2026-12-04): Gói TKL Chỉ định 1 / 2 / 3 / 4 / 1 (+13) cho top 1 → 5 (top 5 ghi Chỉ định 1 đúng như bảng, dùng chung gói với top 1), Gói TKL All (+13) cho top 6 → 10.
+//   Người dùng 2026-12-04 đổi: top 5 → Gói 26TY All (+12) (dcsst-ty26-all-12), top 6 → Gói 26TY Chỉ định 4 (+11) (dcsst-ty26-c4-11); máy chủ 202612040022_fco_dcss_rank_ty26.sql.
+//   Gói Chỉ định 25 / 30 (+12) không còn là quà nhưng VẪN GIỮ trong packs.json (bước chặn của 202612040019_fco_dcss_rank.sql đếm cả hai).
+// Quà 2 (người dùng gửi lại đủ cột 2026-12-04): Gói TKL Chỉ định 1 / 2 / 3 / 4 / 5 (+13) cho top 1 → 5, Gói TKL All (+13) cho top 6 → 10.
+//   Top 5 lúc đầu là Chỉ định 1 như bảng; người dùng 2026-12-04 đổi sang Chỉ định 5 (+13) (TKL có 5 thẻ → tự chọn 1 trong cả 5; khác TKL All là mở ngẫu nhiên).
 // Quà 4 là BP, không cần gói.
 // BXH TỔNG (bảng người dùng gửi 2026-12-04), top n (n = 1 … 10): Gói EL Chỉ định n, Gói Naruto Chỉ định n (+8), Gói TSUBASA Chỉ định n (+11), BP (10000B … 1000B).
 //   npx tsx scripts/dcss-rank-packs.mts            xem thử
@@ -25,9 +28,11 @@ const defs: D[] = [
   { id: 'dcsst-el-all', season: 'el', lv: 1, top: 'Top 7' },
   { id: 'dcsst-ip135-7', season: 'prime', min: 135, lv: 7, top: 'Top 8' },
   { id: 'dcsst-ip134-7', season: 'prime', min: 134, lv: 7, top: 'Top 9–10' },
-  ...[5, 10, 15, 20, 25, 30].map((choose, i): D => ({ id: `dcsst-ty26-c${choose}-12`, season: 'ty26', choose, lv: 12, top: `Top ${i + 1}` })),
+  ...[5, 10, 15, 20, 25, 30].map((choose, i): D => ({ id: `dcsst-ty26-c${choose}-12`, season: 'ty26', choose, lv: 12, top: choose > 20 ? 'Top ' + (i + 1) + ' (cũ, không còn dùng)' : `Top ${i + 1}` })),
+  { id: 'dcsst-ty26-all-12', season: 'ty26', lv: 12, top: 'Top 5' },
+  { id: 'dcsst-ty26-c4-11', season: 'ty26', choose: 4, lv: 11, top: 'Top 6' },
   ...[5, 10, 15, 20].map((choose, i): D => ({ id: `dcsst-ty26-c${choose}-11`, season: 'ty26', choose, lv: 11, top: `Top ${i + 7}` })),
-  ...[1, 2, 3, 4].map((choose): D => ({ id: `dcsst-tkl-c${choose}-13`, season: 'tkl', choose, lv: 13, top: choose === 1 ? 'Top 1 và 5' : `Top ${choose}` })),
+  ...[1, 2, 3, 4, 5].map((choose): D => ({ id: `dcsst-tkl-c${choose}-13`, season: 'tkl', choose, lv: 13, top: `Top ${choose}` })),
   { id: 'dcsst-tkl-all-13', season: 'tkl', lv: 13, top: 'Top 6–10' },
   ...Array.from({ length: 10 }, (_, i) => i + 1).flatMap((n): D[] => [
     { id: `dcsst-el-c${n}`, season: 'el', choose: n, lv: 1, top: `Top ${n}`, board: 'tổng' },
