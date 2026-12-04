@@ -18,7 +18,7 @@ import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 import type { PenaltyKeep, PenaltyShot, PenaltyStart, ShotKind } from './penalty';
-import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacResult, BilacReward, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
+import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacResult, BilacReward, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
 import { checkForUpdate, requestReload } from './update-check';
 export * from './wallet-state';
 
@@ -226,6 +226,11 @@ export const fetchCtpPending = () => call<CtpPending | null>('fco_ctp_pending');
 export const pickCtp = (choice: number) => call<CtpResult>('fco_ctp_pick', { p_choice: choice });
 export const ctpDraft = (players: number[]) => call<CtpDraftResult>('fco_ctp_draft', { p_players: players });
 export const fetchCtpTop = () => call<CtpTop>('fco_ctp_top');
+// Tự chọn siêu sao của Đường chuyền siêu sao (202612040010_fco_dcss_draft.sql).
+export const dcssDraft = (players: number[]) => call<DcssDraftResult>('fco_dcss_draft', { p_players: players });
+// Quà mốc từ 100 điểm (202612040016_fco_dcss_milestones.sql): chọn 1 trong 3 ở mốc (750 = lượt chọn mốc 750), mở thưởng mốc 750 / 1.500, đổi ô Shop.
+export const dcssMilestone = (act: DcssMsAction) => 'pick' in act ? call<DcssMsResult>('fco_dcss_ms_pick', { p_points: act.pick[0], p_option: act.pick[1] })
+  : 'spin' in act ? call<DcssMsResult>('fco_dcss_ms_spin', { p_kind: act.spin }) : call<DcssMsResult>('fco_dcss_ms_shop', { p_index: act.shop });
 export const ctpMissionAccept = () => call<{ wallet: Wallet }>('fco_ctp_mission_accept');
 export const ctpMissionClaim = () => call<{ wallet: Wallet }>('fco_ctp_mission_claim');
 export const fetchCtpConfig = () => call<CtpConfig>('fco_ctp_config');
@@ -245,6 +250,10 @@ export const pickDcssTactic = (index: number) => call<DcssTacticPick>('fco_dcss_
 // Chọn nhanh tối đa count Bảng theo thứ tự ưu tiên loại thẻ (202612040005_fco_dcss_quick_pick.sql).
 export const quickDcssTactic = (count: number, order: string[]) => call<DcssQuickResult>('fco_dcss_tactic_quick', { p_count: count, p_order: order });
 export const fetchDcssConfig = () => call<DcssConfig>('fco_dcss_config');
+// BXH ngày + BXH tổng (202612040019_fco_dcss_rank.sql); gọi cũng chốt ngày đã qua / tổng đã hết giờ và trao quà Top 10.
+export const fetchDcssTop = () => call<DcssTop>('fco_dcss_top');
+// Lịch sử nhận quà trong sự kiện (202612040020_fco_dcss_history.sql): 'shot' → 200 cú gần nhất, loại khác → 100 lần nhận gần nhất.
+export const fetchDcssHistory = (kind: DcssHistKind) => call<DcssHistShot[] | DcssHistRow[]>('fco_dcss_history', { p_kind: kind });
 // Vòng Quay Đặc Biệt (202612040006_fco_dcss_wheel.sql): nhận lượt quay ở một mốc (null = mọi mốc đã đạt), quay 1 / 5 / 11 lần.
 export const claimDcssWheel = (goal: number | null) => call<{ claimed: number[]; tickets: number; state: DcssState }>('fco_dcss_wheel_claim', { p_goal: goal });
 export const spinDcssWheel = (count: number) => call<DcssWheelSpin>('fco_dcss_wheel_spin', { p_count: count });

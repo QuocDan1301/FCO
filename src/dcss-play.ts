@@ -2,6 +2,7 @@
 // Luật người dùng: bấm chơi → 1 trong 2 thủ môn chuyền bóng lên, các cầu thủ (mỗi cầu thủ là một xu) chuyền qua lại tối đa 3 đường chuyền
 // rồi ngẫu nhiên một cầu thủ sút vào khung thành đối phương; xu nào sút thì nhận quà ở hàng xu đó, mức điểm ngẫu nhiên (điểm càng cao càng khó).
 // Xu sút + mức điểm do MÁY CHỦ quyết định (fco_dcss_play); đường chuyền chỉ là hình diễn hoạt dựng trên máy người chơi từ kết quả đó.
+import { CTP_DRAFT } from './ctp';
 import type { DcssDiscId } from './dcss-prizes';
 
 // Hằng số khớp public.fco_dcss_rules() (tests/dcss.test.ts so với migration). Giá theo bảng Hướng dẫn: lượt đầu tiên của tài khoản 10 FC (chỉ khi mua 1 lượt).
@@ -51,3 +52,21 @@ export function dcssTacticProgress(points: number) {
 }
 // Giá sau thẻ giảm giá (máy chủ làm tròn lên).
 export const dcssDiscounted = (price: number, pct: number | null) => pct ? Math.ceil(price * (100 - pct) / 100) : price;
+
+// TỰ CHỌN SIÊU SAO (202612040010_fco_dcss_draft.sql) — cơ chế như Tuyển chọn Cờ tỷ phú (người dùng 2026-12-04): CÙNG danh sách mùa / cấp thẻ (CTP_DRAFT.levels),
+// nhưng theo bảng hướng dẫn DCSS: lượt 1 / 2 / 3 / từ 4 chọn 10 / 8 / 7 / 5 người, tổng giá trị ≤ 10.000M BP (mẫu ghi 7.000M; người dùng tăng 2026-12-04 — 202612040012_fco_dcss_draft_cap_10b.sql); 1 Huy Hiệu = 1 cầu thủ ngẫu nhiên, tỷ lệ nghịch giá.
+// Thêm NARUTO + TSUBASA ở +1 (người dùng 2026-12-04; cấp +1 do tôi chọn — +3 trở lên gần hết vượt trần) — máy chủ 202612040011_fco_dcss_draft_naruto_tsubasa.sql.
+// featured: ô giữa G. Bale ML luôn có, 10 % mỗi lần (người dùng chọn 2026-12-04; cấp +1 tôi chọn) — 90 % còn lại chia nhóm đã chọn — 202612040014_fco_dcss_draft_bale_ml.sql.
+export const DCSS_DRAFT = { cap: 10_000_000_000, sizes: [10, 8, 7, 5], levels: { ...CTP_DRAFT.levels, naruto: 1, tsubasa: 1 } as Readonly<Record<string, number>>,
+  featured: { playerId: 4684, level: 1, chance: 0.1 } } as const;
+// Quà mốc (202612040016_fco_dcss_milestones.sql — tests/dcss.test.ts so khớp fco_dcss_ms_rules): 1 vòng = 1.500 điểm; mở thưởng mốc 750 / 1.500
+// trúng thẻ cầu thủ 1 %, mỗi lần trượt liên tiếp +1 %, tối đa 10 %.
+// Giải đặc biệt / Giải mini đặc biệt (202612040017_fco_dcss_jackpot.sql, fco_dcss_jp_rules): quỹ Jackpot FC chung với Cờ tỷ phú, mỗi lượt góp 1 FC,
+// nổ từ 10.000 FC (đặc biệt = cả quỹ, quỹ về 2.000; mini = 1/10 quỹ). Tỷ lệ mỗi lượt = tỷ lệ ô Ultimate / Mini Cờ tỷ phú (0,8 % / 6 %) ÷ 28 ô.
+// Mỗi HLV: đặc biệt 1 lần / ngày, mini 2 lần / 24 giờ.
+export const DCSS_JP = { potPerPlay: 1, jackpotMin: 10000, reset: 2000, specialChance: 0.0003, miniChance: 0.002 } as const;
+export const DCSS_MS = { round: 1500, mid: 750, end: 1500, pity: { base: 0.01, step: 0.01, max: 0.1 } } as const;
+// Số lần tổng điểm đã chạm mốc p (mỗi vòng một lần) — như fco_dcss_ms_hits.
+export const dcssMsHits = (p: number, total: number) => total < p ? 0 : Math.floor((total - p) / DCSS_MS.round) + 1;
+export const dcssMsChance = (pity: number) => Math.min(DCSS_MS.pity.max, DCSS_MS.pity.base + DCSS_MS.pity.step * pity);
+export const dcssDraftSize = (opened: number) => DCSS_DRAFT.sizes[Math.min(Math.max(0, opened), DCSS_DRAFT.sizes.length - 1)];

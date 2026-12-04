@@ -293,3 +293,14 @@ test('BP tươi khi chơi VQTG +20% (202611180012): quà BP ở ô × 1,2, Mini 
     assert.match(sql, key); assert.match(prev, key);
   }
 });
+
+test('Quỹ Jackpot lần đầu vào sự kiện không đứng im (rollWarm): chạy lên từ số thấp hơn ~30 giây, không vượt số thật, tối đa 10 % (người dùng 2026-12-04)', async () => {
+  const { rollWarm, rollValue, JACKPOT_ROLL_MS, JACKPOT_WARM } = await import('../src/vqtg.ts');
+  const r = rollWarm(15_234, JACKPOT_WARM, 0);
+  assert.equal(rollValue(r, 0), 14_234, 'bắt đầu thấp hơn 1.000');
+  assert.ok(rollValue(r, 5_000) > 14_234 && rollValue(r, 5_000) < 15_234, 'đang chạy lên ngay từ giây đầu');
+  assert.equal(rollValue(r, JACKPOT_ROLL_MS), 15_234, 'tới đúng số thật sau 30 giây');
+  assert.equal(rollValue(rollWarm(2_000, JACKPOT_WARM, 0), 0), 1_800, 'quỹ nhỏ: lùi tối đa 10 %');
+  assert.equal(rollValue(rollWarm(0, JACKPOT_WARM, 0), 0), 0);
+  assert.equal(rollValue(rollWarm(5_000, 0, 0), 0), 5_000, 'không bật warm: như cũ');
+});

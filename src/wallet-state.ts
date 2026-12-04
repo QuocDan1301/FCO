@@ -76,7 +76,7 @@ export type FcStats = { topup: number; spent: number };
 export type AdminAccount = { id: string; login: string; name?: string | null; registered: number; lastSeen: number | null; online: boolean; playSeconds: number; topupFc: number; topupVnd: number; fc: number; bp: number; cards: number; packs: number; hasSave: boolean; locked: boolean; admin: boolean; paused: boolean; unconfirmed?: boolean; sub?: boolean };
 // online: số tài khoản đang online (migration 202611090014); chưa chạy migration thì không có.
 export type AdminAccountList = { total: number; matched: number; online?: number; accounts: AdminAccount[]; now: number };
-export const LEDGER_REASONS: Record<string, string> = { rename: 'Đổi tên HLV', admin: 'Admin nạp', admin_old: 'Admin nạp (trước reset)', daily: 'Quà ngày', shop: 'Mua gói', event: 'Chơi sự kiện', event_jar: 'Hũ sự kiện', jackpot: 'Jackpot', gift: 'Gift code', admin_gift: 'Admin tặng quà', admin_deduct: 'Admin trừ FC', reset: 'Admin reset tài khoản', topup_bonus: 'Khuyến mãi nạp', topup_milestone: 'Quà mốc nạp' };
+export const LEDGER_REASONS: Record<string, string> = { rename: 'Đổi tên HLV', admin: 'Admin nạp', admin_old: 'Admin nạp (trước reset)', daily: 'Quà ngày', shop: 'Mua gói', event: 'Chơi sự kiện', event_jar: 'Hũ sự kiện', jackpot: 'Jackpot', gift: 'Gift code', admin_gift: 'Admin tặng quà', admin_deduct: 'Admin trừ FC', reset: 'Admin reset tài khoản', topup_bonus: 'Khuyến mãi nạp', topup_milestone: 'Quà mốc nạp', dcss: 'Đường chuyền siêu sao', dcss_win: 'Thắng Đường chuyền siêu sao' };
 export type AdminStats = { summary: StatsSummary; days: StatsDay[]; players: StatsPlayer[]; now: number };
 // Bi Lắc (supabase/migrations/202611070005_fco_bilac.sql): quà {fc} / {bp} / {pack,count}; quà Giải Đặc Biệt / Phụ trả về {fc, jackpot}.
 export type BilacReward = EventReward | { fc: number; jackpot: 'special' | 'mini' } | { jackpot: 'special' | 'mini' };
@@ -105,7 +105,8 @@ export type CtpPending = { count: number; mode: 'fc' | 'free'; paid: number; exc
 export type CtpPendingResult = { pending: CtpPending; paid: number; wallet: Wallet };
 // Đường chuyền siêu sao (202612040002_fco_dcss.sql): máy chủ quyết xu sút (disc) + ô quà (slot 0..5 = mức 1, 2, 3, 5, 10, 20 điểm).
 // x2 = lượt được Thẻ nhân đôi (quà + điểm đã nhân sẵn).
-export type DcssShot = { disc: import('./dcss-prizes').DcssDiscId; slot: number; points: number; reward: EventReward; x2?: boolean };
+// jackpot (202612040017_fco_dcss_jackpot.sql): lượt này trúng thêm Giải đặc biệt / Giải mini đặc biệt từ quỹ Jackpot FC chung (quà ô vẫn nhận).
+export type DcssShot = { disc: import('./dcss-prizes').DcssDiscId; slot: number; points: number; reward: EventReward; x2?: boolean; jackpot?: { kind: 'special' | 'mini'; fc: number } };
 // Bảng chiến thuật (202612040004_fco_dcss_tactics.sql): boards = Bảng chưa mở, board = Bảng đang mở dở (3 thẻ), special = lượt chơi đặc biệt, x2 = số lượt nhân đôi còn lại,
 // coupons = % các phiếu giảm giá đang có, cards = Thẻ Cơ Hội / Khí Vận, missions = nhiệm vụ chiến thuật đang làm. Máy chủ chưa chạy 0004 thì các trường này không có.
 export type DcssTacticCardRef = { kind: import('./dcss-tactics').DcssTacticKind; tier: 'pro' | 'world' | 'legend' };
@@ -115,11 +116,29 @@ export type DcssState = { points: number; plays: number; firstDone: boolean; boa
   // Vòng Quay Đặc Biệt (202612040006_fco_dcss_wheel.sql): plays = lượt đã trả FC, claimed = các mốc đã nhận (5 … 50), tickets = lượt quay còn, spins = đã quay.
   wheel?: { plays: number; claimed: number[]; tickets: number; spins: number };
   // Thẻ Cơ Hội (202612040007_fco_dcss_cards.sql): 2 bộ quà đang chờ chọn (null = không có).
-  pending?: DcssPending | null };
+  pending?: DcssPending | null;
+  // Tự chọn siêu sao (202612040010_fco_dcss_draft.sql): Huy Hiệu đang có và số lần đã tuyển chọn.
+  badges?: number; draftOpened?: number;
+  // Quà mốc từ 100 điểm (202612040016_fco_dcss_milestones.sql): picked = số lần đã chọn ở từng mốc "chọn 1 trong 3"; mid / end = mốc 750 / 1.500
+  // (used = lượt mở thưởng đã dùng, pity = số lần trượt liên tiếp, midTokens = lượt chọn quà mốc 750); shopTokens = lượt chọn quà Shop, shop = số lần đã đổi từng ô.
+  ms?: DcssMsState };
+export type DcssMsState = { picked: Record<string, number>; midUsed: number; midTokens: number; midPity: number; endUsed: number; endPity: number; shopTokens: number; shop: Record<string, number> };
+// Kết quả chọn quà mốc / mở thưởng / đổi Shop: hit + reward khi mở thưởng trúng thẻ cầu thủ.
+export type DcssMsResult = { hit?: boolean; chance?: number; reward?: { player: number; level: number } | null; state: DcssState; wallet: Wallet; save?: ServerRecord | null };
+export type DcssMsAction = { pick: [points: number, option: number] } | { spin: 'mid' | 'end' } | { shop: number };
+export type DcssDraftResult = CtpDraftResult & { state: DcssState };
 export type DcssPending = { count: number; paid: number; special: boolean; coupon: number | null; luck: string[] | null; sets: DcssShot[][]; pts: number[] };
 export type DcssConfig = { open: boolean; state: DcssState };
+// BXH ngày + BXH tổng Đường chuyền siêu sao (202612040019_fco_dcss_rank.sql): Top 10 + hạng của tôi; tổng kết thúc lúc endsAt (ms), ended = đã chốt.
+// Lịch sử nhận quà Đường chuyền siêu sao (202612040020_fco_dcss_history.sql): 'shot' = từng cú sút, loại khác = mỗi lần nhận một dòng (at = mili giây).
+export type DcssHistKind = 'shot' | 'ms' | 'wheel' | 'tactic';
+export type DcssHistShot = { at: number; shot: DcssShot };
+export type DcssHistRow = { at: number; title: string; data: unknown[] };
+export type DcssTopRow = { rank: number; name: string; points: number; mine: boolean; effect?: NameEffect | null; club?: string | null };
+export type DcssTopMe = { points: number; rank: number | null };
+export type DcssTop = { day: { date: string; top: DcssTopRow[]; me: DcssTopMe }; all: { endsAt: number; ended: boolean; top: DcssTopRow[]; me: DcssTopMe } };
 export type DcssResult = { plays: DcssShot[]; paid: number; special?: boolean; coupon?: number | null; missions?: DcssMission[]; pending?: DcssPending | null; luck?: string[] | null; chosen?: number;
-  state: DcssState; wallet: Wallet; save?: ServerRecord | null };
+  state: DcssState; wallet: Wallet; save?: ServerRecord | null; jackpot?: ServerJackpot | null };
 export type DcssGift = { disc: import('./dcss-prizes').DcssDiscId; slot: number; reward: EventReward };
 // Chọn nhanh (202612040005_fco_dcss_quick_pick.sql): mỗi Bảng đã xử lý (3 thẻ + thẻ tự chọn) và quà Thẻ quà tặng gộp.
 export type DcssQuickResult = { picks: { cards: DcssTacticCardRef[]; index: number }[]; prizes: DcssGift[]; state: DcssState; wallet: Wallet; save?: ServerRecord | null };
@@ -240,6 +259,15 @@ const MESSAGES: Record<string, string> = {
   FCO_DCSS_NO_CARD: 'Bạn không đủ thẻ để dùng cho lượt chơi này.',
   FCO_DCSS_PENDING: 'Bạn còn 2 bộ quà Thẻ Cơ Hội chưa chọn — chọn 1 bộ rồi chơi tiếp.',
   FCO_DCSS_NO_PENDING: 'Không có bộ quà nào đang chờ chọn.',
+  FCO_DCSS_MS_LOCKED: 'Chưa đạt mốc này hoặc đã nhận hết lượt chọn quà ở đây.',
+  FCO_DCSS_MS_BAD: 'Quà mốc không hợp lệ. Hãy tải lại trang.',
+  FCO_DCSS_NO_SPIN: 'Bạn chưa có lượt mở thưởng ở mốc này (mỗi vòng 1.500 điểm có 1 lượt).',
+  FCO_DCSS_NO_PICK: 'Bạn chưa có lượt chọn quà (nhận khi mở thưởng mốc 1.500 không trúng thẻ cầu thủ).',
+  FCO_DCSS_NO_BADGE: 'Bạn chưa có Huy hiệu Nâng Cấp (đổi ở mốc 10.500 điểm).',
+  FCO_DCSS_DRAFT_SIZE: 'Số cầu thủ chọn chưa đúng yêu cầu của lượt này. Hãy tải lại trang.',
+  FCO_DCSS_DRAFT_PLAYER: 'Có cầu thủ không thuộc danh sách mùa & cấp thẻ áp dụng.',
+  FCO_DCSS_DRAFT_PRICE: 'Có cầu thủ chưa có giá thị trường, hãy chọn người khác.',
+  FCO_DCSS_DRAFT_CAP: 'Tổng giá trị nhóm cầu thủ vượt 10.000M BP (giá vừa thay đổi?). Hãy bớt cầu thủ đắt.',
   FCO_PACK_UNAVAILABLE: 'Gói này hiện không mở hoặc mua được.',
   FCO_PACK_EMPTY: 'Gói này chưa có cầu thủ.',
   FCO_NOT_CHOOSE_PACK: 'Gói này không phải gói chỉ định.',

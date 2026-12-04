@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { TIERS, defaultPacks, draw, isPackAvailable, ovr, packOdds, players, seasons } from '../src/game.ts';
 import { hasSystemSale, marketQuote } from '../src/market.ts';
+import { SEASON_PRICE_FACTOR } from '../src/group-price.ts';
 import { seasonShort } from '../src/badges.tsx';
 import { SEASON_IDS } from '../src/admin/pack-rules.ts';
 import { goldTraitOf } from '../src/gold-traits.ts';
@@ -58,6 +59,15 @@ test('Gói ML (ALL) mở được, ra đúng G. Bale ML; giá gói ≈ 4,45% gi�
   assert.ok(Math.abs(base.price / one - .0445) < .0006, `${base.price} / ${one}`);
 });
 
-test('Thẻ ML bán bình thường qua hệ thống (chưa có yêu cầu khoá như TKL)', () => {
-  for (const p of roster) assert.equal(hasSystemSale({ playerId: p.id }), true, p.name);
+test('Thẻ ML: hệ thống không bán (người dùng 2026-12-04), máy chủ khoá cùng khoảng id (202612040015)', () => {
+  for (const p of roster) assert.equal(hasSystemSale({ playerId: p.id }), false, p.name);
+  const sql = readFileSync('supabase/migrations/202612040015_fco_ml_no_system_sale.sql', 'utf8');
+  const ids = roster.map(p => p.id);
+  assert.match(sql, new RegExp(`\\('ML', ${Math.min(...ids)}, ${Math.max(...ids)}\\)`));
+});
+
+test('Giá G. Bale ML gấp 10 lần giá theo nhóm + OVR (người dùng 2026-12-04)', () => {
+  const prices = JSON.parse(readFileSync('src/player-prices.json', 'utf8')).players['4684'] as number[];
+  assert.equal(prices[0], 199_515_400);
+  assert.equal(SEASON_PRICE_FACTOR.ml, 10);
 });

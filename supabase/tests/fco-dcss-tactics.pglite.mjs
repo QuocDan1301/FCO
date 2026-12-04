@@ -28,6 +28,11 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
   let text = readFileSync(`${dir}/${f}`, 'utf8').replace(/\r\n/g, '\n');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000') || f.startsWith('202612040002') || f.startsWith('202612040004') || f.startsWith('202612040006') || f === FILE) text = strip(text);
+  // Máy thử không có gói dcssm-* / thẻ NARUTO, TSUBASA: bỏ bước chặn của 202612040009 / 202612040011.
+  if (f.startsWith('202612040009')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');
+  if (f.startsWith('202612040011')) text = text.replace('if n < 59 then', 'if false then');
+  if (f.startsWith('202612040014')) text = text.replace('if not exists (select 1 from public.fco_cat_players where id = 4684) then', 'if false then'); // máy thử không có G. Bale ML
+  if (f.startsWith('202612040016') || f.startsWith('202612040019')) text = text.replaceAll('if have < need then', 'if false then'); // máy thử không có gói dcssm-* / thẻ EL của quà mốc
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 }
 let fails = 0; const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
@@ -176,5 +181,5 @@ const priv = (await db.query(`select has_function_privilege('anon', 'public.fco_
   has_function_privilege('authenticated', 'public.fco_dcss_boards_earned(integer)', 'execute') e, has_function_privilege('anon', 'public.fco_dcss_play_ex(integer, integer, boolean)', 'execute') f`)).rows[0];
 ok(!priv.a && priv.b && priv.c && !priv.d && !priv.e && !priv.f, 'Quyền: authenticated gọi draw / pick / play_ex, anon không; hàm nội bộ khoá ' + JSON.stringify(priv));
 const before = await state();
-try { await db.exec(strip(readFileSync(`${dir}/${FILE}`, 'utf8').replace(/\r\n/g, '\n'))); const after = await state(); for (const k of ['wheel', 'pending']) { delete before[k]; delete after[k]; } /* 0006 / 0007 thêm mục wheel / pending vào view; chạy lại 0004 sau đó thì view của 0004 không có các mục này */ ok(JSON.stringify(after) === JSON.stringify(before), 'Chạy lại được, giữ nguyên tiến trình (phiếu, lượt, nhiệm vụ, Bảng)'); } catch (e) { ok(false, 'chạy lại: ' + e.message); }
+try { await db.exec(strip(readFileSync(`${dir}/${FILE}`, 'utf8').replace(/\r\n/g, '\n'))); const after = await state(); for (const k of ['wheel', 'pending', 'badges', 'draftOpened', 'ms']) { delete before[k]; delete after[k]; } /* 0006 / 0007 / 0010 / 0016 thêm mục wheel / pending / badges / draftOpened / ms vào view; chạy lại 0004 sau đó thì view của 0004 không có các mục này */ ok(JSON.stringify(after) === JSON.stringify(before), 'Chạy lại được, giữ nguyên tiến trình (phiếu, lượt, nhiệm vụ, Bảng)'); } catch (e) { ok(false, 'chạy lại: ' + e.message); }
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);

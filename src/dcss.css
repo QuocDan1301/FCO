@@ -244,6 +244,7 @@
   box-shadow:inset 0 calc(var(--u) * 1.5) 0 #ffffff4d,0 calc(var(--u) * 2) 0 #3d2f52;transition:transform .1s,filter .15s}
 /* Nút chính Chọn thẻ chiến thuật: nền = ảnh nút xám btn-grey.webp (44 × 38) cắt 9 mảnh để co giãn theo chữ mà góc bo + viền sáng không méo. */
 .dcss-tbtn.is-main{box-sizing:border-box;min-height:calc(var(--u) * 42);padding:0 calc(var(--u) * 2);border:calc(var(--u) * 8) solid #0000;border-image:var(--tac-btn-bg) 10 fill stretch;border-radius:0;background:none;color:#111;font-size:max(8px,calc(var(--u) * 13.5));box-shadow:none;filter:drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 4) #0008)}
+.dcss-tbtn.is-main.is-ready{border-image-source:var(--tac-btn-green);color:#04260f;text-shadow:0 1px 0 #ffffff59}
 .dcss-tbtn.is-line{min-height:calc(var(--u) * 27);border:max(1px,calc(var(--u) * 1.5)) solid #2fe6a8;background:#1c0a45;color:#2fe6a8;box-shadow:none}
 .dcss-tbtn:is(:hover,:focus-visible){filter:brightness(1.12);outline:0}
 .dcss-tbtn.is-main:is(:hover,:focus-visible){filter:brightness(1.12) drop-shadow(0 calc(var(--u) * 3) calc(var(--u) * 4) #0008)}
@@ -391,6 +392,33 @@
 /* 5 mốc nhanh: khung tím bo 40; mỗi cột là <li> rộng 0 đặt ở tâm cột — cặp thẻ quà 162 × 130 rồi nhãn điểm 168 × 50 (mốc 1 điểm cao 62 vì có thêm 2 dòng điều kiện). */
 .dcss-mz-quick{list-style:none;padding:0;border-radius:calc(var(--u) * 40);background:linear-gradient(90deg,#1a003b,#2c0061 45%,#50008f)}
 .dcss-mz-quick>li{position:absolute;top:0;width:0;height:100%}
+.dcss-mz-quick>li.is-got .dcss-mz-pair{filter:brightness(.55) saturate(.6)}
+.dcss-mz-got{display:grid;place-items:center;border-radius:calc(var(--u) * 20);background:linear-gradient(180deg,#5cffb4,#18c46e);box-shadow:0 0 0 calc(var(--u) * 2) #fff,0 calc(var(--u) * 3) calc(var(--u) * 8) #0009;color:#043019;font-size:max(8px,calc(var(--u) * 19));font-style:normal;font-weight:900;letter-spacing:.03em;text-transform:uppercase;transform:rotate(-8deg);pointer-events:none}
+.dcss-mz-got{z-index:20}
+/* Quà mốc từ 100 điểm (202612040016): còn lượt chọn → 3 lựa chọn là nút (viền xanh nhấp nháy), đã nhận → mờ + tem Đã nhận. */
+.dcss-mz-pair.is-pick{border-radius:calc(var(--u) * 9);box-shadow:0 0 0 calc(var(--u) * 3) #3cff9a,0 0 calc(var(--u) * 14) #3cff9acc;animation:dcss-ms-ready 1.2s ease-in-out infinite alternate}
+.dcss-mz-plate.is-ready{animation:dcss-ms-plate 1s ease-in-out infinite alternate}
+@keyframes dcss-ms-plate{to{filter:brightness(1.25) drop-shadow(0 0 calc(var(--u) * 10) #3cff9a)}}
+/* Hộp Chọn 1 trong 3 (bảng tên mốc mở ra). */
+.dcss-mp{display:grid;gap:14px;padding:16px 18px 18px}
+.dcss-mp>p{margin:0;font-size:14px;line-height:1.5;color:#cfc6f2}
+.dcss-mp>p b{color:#5cffb4}
+.dcss-mp ul{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:0;padding:0;list-style:none}
+.dcss-mp li button{display:grid;justify-items:center;gap:6px;width:100%;height:100%;padding:12px 8px;border:2px solid #ffffff26;border-radius:12px;background:#ffffff0d;color:#fff;font:inherit;cursor:pointer;text-align:center}
+.dcss-mp li button:is(:hover,:focus-visible){background:#ffffff1f;outline:0}
+.dcss-mp li button.is-on{border-color:#3cff9a;background:#3cff9a1f;box-shadow:0 0 14px #3cff9a66}
+.dcss-mp-art{display:flex;width:100%;height:120px;--u:.5px}
+.dcss-mp-art>.dcss-rw{flex:1 1 0;min-width:0;height:100%}
+.dcss-mp li b{font-size:15px}
+.dcss-mp li small{font-size:12px;line-height:1.35;color:#cfc6f2}
+.dcss-mp>footer{display:flex;justify-content:center;gap:14px}
+@media (max-width:760px){.dcss-mp ul{grid-template-columns:1fr}}
+@keyframes dcss-ms-ready{to{box-shadow:0 0 0 calc(var(--u) * 3) #b6ffd9,0 0 calc(var(--u) * 22) #3cff9a}}
+.dcss-mz-pick.is-got .dcss-mz-opts{filter:brightness(.55) saturate(.6)}
+.dcss-shop-bar button:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.dcss-shop>li.is-ready .dcss-shop-bar button:not(:disabled){animation:dcss-ms-ready 1.2s ease-in-out infinite alternate}
+.dcss-sp-spin:disabled{cursor:progress}
+@media (prefers-reduced-motion:reduce){.dcss-mz-pair.is-pick,.dcss-mz-plate.is-ready,.dcss-shop>li.is-ready .dcss-shop-bar button{animation:none}}
 .dcss-mz-tag small{display:block;margin-top:.25em;font-size:.5em;font-weight:700;line-height:1.22;letter-spacing:.03em}
 /* Mốc "chọn 1 trong 3": phần tử rộng 0 đặt ở tâm cột / mép trên thẻ — 3 cặp thẻ 123 × 100 cách nhau 12, dưới là bảng tím 343 × 57 (tên mốc + số lần còn chọn được). */
 .dcss-mz-pick{width:0;height:0}
@@ -416,6 +444,11 @@
 .dcss-mz-gift>span{white-space:normal;line-height:1.1}
 /* Ô tỷ lệ: hình vuông cạnh --gs bo --gr xoay 45° (xanh lá sáng ở đỉnh trên, sẫm dần xuống đỉnh dưới, viền trắng), nhãn "Tỷ lệ" chữ trắng viền đen đặt lệch --gl so với tâm. */
 .dcss-rgem{width:0;height:0}
+/* QUAY mốc 750 / 1.500: ô đang sáng phóng nhẹ + quầng trắng, ô còn lại tối đi. */
+.dcss-rgem>i{transition:scale .06s ease,filter .06s ease}
+.dcss-rgem.is-lit>i{scale:1.09;filter:brightness(1.35) drop-shadow(0 0 calc(var(--u) * 18) #fff) drop-shadow(0 0 calc(var(--u) * 34) #5cffb4)}
+.dcss-rgem.is-lit>:not(i){scale:1.06}
+.dcss-rgem.is-dim{filter:brightness(.5) saturate(.7)}
 .dcss-rgem>i{left:calc(var(--u) * var(--gs) / -2);top:calc(var(--u) * var(--gs) / -2);width:calc(var(--u) * var(--gs));height:calc(var(--u) * var(--gs));transform:rotate(45deg);border:calc(var(--u) * 3) solid #eafff0;border-radius:calc(var(--u) * var(--gr));
   background:linear-gradient(135deg,#10f773 0 40%,#07c654 66%,#036a2c);box-shadow:0 0 calc(var(--u) * 12) #0bf06a4d}
 .dcss-rgem>b{left:0;top:calc(var(--u) * var(--gl));transform:translate(-50%,-50%) scaleX(1.1);color:#fff;font-size:max(7px,calc(var(--u) * var(--gf)));font-weight:800;line-height:1;white-space:nowrap;
@@ -547,6 +580,16 @@
 .dcss-guide-body::-webkit-scrollbar-track{background:linear-gradient(90deg,#0000 calc(50% - .5px),#ffffff4d calc(50% - .5px) calc(50% + .5px),#0000 calc(50% + .5px))}
 .dcss-guide-body::-webkit-scrollbar-thumb{border-radius:5px;background:#fff}
 @supports not selector(::-webkit-scrollbar){.dcss-guide-body{scrollbar-width:thin;scrollbar-color:#fff #ffffff33}}
+/* Bảng TỰ CHỌN SIÊU SAO (2026-12-04, theo 2 ảnh mẫu): tiêu đề kem, đề mục chữ thường đậm, bảng viền trắng mảnh chữ giữa. */
+.dcss-guide.is-tc .dcss-guide-in>h2{color:#fff7e2;text-shadow:0 .05em 0 #2a0a6e}
+.dcss-guide.is-tc .dcss-guide-body>h3{margin:1.45em 0 .1em;font-size:1.25em;text-transform:none}
+.dcss-guide.is-tc .dcss-guide-body>h3:first-child{margin-top:0}
+.dcss-guide.is-tc .dcss-guide-body>h3+p{margin-top:0}
+.dcss-guide.is-tc .dcss-guide-body>ul{padding-left:2.2em}
+.dcss-tc-table{width:100%;margin:.15em 0 .5em;border-collapse:collapse;table-layout:fixed;text-align:center;line-height:1.3}
+.dcss-tc-table th,.dcss-tc-table td{padding:.08em .4em;border:1px solid #fff;font-weight:500}
+.dcss-tc-table.is-steps th:first-child{width:23.6%}.dcss-tc-table.is-steps th:nth-child(2){width:40.9%}
+.dcss-tc-table+p{margin-top:0}
 
 /* Bảng DANH SÁCH CHIẾN THUẬT (2026-12-04, theo ảnh mẫu): dùng khung .dcss-guide, tiêu đề xanh ngọc; 3 khay nền than viền kim loại (Huyền Thoại bạc + chỉ đỏ bo tròn,
    Thế Giới vàng, Chuyên Nghiệp bạc), nhãn mức là tấm đen nằm giữa viền trên, mỗi khay 6 ảnh thẻ (màn hẹp xếp 3 cột cho chữ trên thẻ còn đọc được). */
@@ -848,7 +891,7 @@
 @media (max-width:760px){.dcss-wh-main{grid-template-columns:1fr}}
 /* ───── Thẻ Cơ Hội / Thẻ Khí Vận (2026-12-04): chú thích khi rê chuột (theo 2 ảnh mẫu), hộp chọn 2 xu, hộp chọn 1 trong 2 bộ quà ───── */
 .dcss-gem-wrap{position:relative;display:block;outline:0;cursor:help}
-.dcss-mid:has(.dcss-gem-wrap:is(:hover,:focus-visible)){z-index:40}
+.dcss-mid:has(:is(.dcss-gem-wrap,.dcss-acc-card):is(:hover,:focus-visible)){z-index:40}
 .dcss-item-tip{position:absolute;left:50%;bottom:calc(100% + calc(var(--u) * 6));z-index:5;display:grid;gap:.75em;box-sizing:border-box;width:max(220px,calc(var(--u) * 380));padding:.8em 1.1em 1em;border-radius:4px;background:#2b2a30f2;box-shadow:0 8px 24px #000c;
   color:#fff;font-size:max(11px,calc(var(--u) * 17.5));font-weight:500;line-height:1.38;letter-spacing:.01em;text-align:left;text-transform:none;white-space:pre-line;opacity:0;visibility:hidden;transform:translate(-50%,6px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}
 .dcss-item:first-child .dcss-item-tip{left:0;transform:translate(-18%,6px)}
@@ -856,7 +899,7 @@
 .dcss-item-tip>em{font-style:normal;font-weight:800;color:#7dffc8}
 .dcss-gem-wrap:is(:hover,:focus-visible) .dcss-item-tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .dcss-item:first-child .dcss-gem-wrap:is(:hover,:focus-visible) .dcss-item-tip{transform:translate(-18%,0)}
-.dcss-item-use label.is-off{cursor:default;opacity:.5}
+.dcss-item-use label.is-off{opacity:.6}
 .dcss-item-use input:disabled{cursor:default}
 .dcss-rowline.is-off{opacity:.28;filter:grayscale(1)}
 .dcss-res li>em.is-n{top:auto;bottom:4px;right:auto;left:4px;background:#ffffffe6;color:#2a0a6e}
@@ -882,3 +925,83 @@
 .dcss-lk li button:is(:hover,:focus-visible):not(:disabled){background:#ffffff1f;outline:0}
 .dcss-lk>footer{display:flex;justify-content:center;gap:14px}
 @media (max-width:760px){.dcss-ch-sets{grid-template-columns:1fr}.dcss-lk ul{grid-template-columns:repeat(2,1fr)}}
+/* ───── Hộp THÔNG BÁO (2026-12-04, theo ảnh mẫu) ───── */
+.dcss-notice{position:relative;width:min(900px,100%)}
+.dcss-guide.is-notice{width:100%;height:auto}
+.dcss-guide.is-notice .dcss-guide-in{height:auto;display:grid;justify-items:center;gap:clamp(20px,7.5vmin,72px);padding:clamp(32px,13vmin,120px) clamp(18px,5vw,70px) clamp(28px,10vmin,90px);text-align:center;
+  background:radial-gradient(120% 120% at 100% 100%,#7a16e0 0,#5a0fc0 30%,#0000 72%),linear-gradient(160deg,#1c0648 0,#3a0c8e 55%,#5d12c4 100%)}
+.dcss-guide.is-notice .dcss-guide-in>h2{margin:0;padding:0;color:#fff7e2;font-size:clamp(28px,6.4vmin,56px);text-shadow:0 .05em 0 #2a0a6e}
+.dcss-guide.is-notice .dcss-guide-in>p{margin:0;max-width:30em;color:#fff;font-size:clamp(16px,3.3vmin,30px);font-weight:800;line-height:1.35}
+.dcss-guide.is-notice .dcss-wh-btn{min-width:clamp(150px,20vmin,200px);margin-top:clamp(0px,1vmin,10px)}
+.dcss-notice-x{position:absolute;right:clamp(-10px,-1vmin,0px);bottom:calc(100% + clamp(4px,1vmin,12px));display:grid;place-items:center;width:clamp(36px,6vmin,52px);aspect-ratio:1;padding:0;border:0;background:none;color:#fff;cursor:pointer;filter:drop-shadow(0 2px 4px #000a)}
+.dcss-notice-x svg{width:100%;height:100%;stroke-width:1.6}
+.dcss-notice-x:is(:hover,:focus-visible){color:#d9c8ff;outline:0}
+.dcss-item-use label.is-off input{cursor:pointer}
+/* Chú thích Bảng chiến thuật trên thẻ cuối thanh Tích lũy (2026-12-04): cùng kiểu chú thích viên đá, canh mép phải theo thẻ. */
+.dcss-acc-card{outline:0;cursor:help}
+.dcss-acc-card .dcss-item-tip{left:auto;right:calc(var(--u) * -22);bottom:calc(50% + calc(var(--u) * 46));transform:translateY(6px)}
+.dcss-acc-card:is(:hover,:focus-visible) .dcss-item-tip{opacity:1;visibility:visible;transform:none}
+.dcss-acc-card:focus-visible em{outline:2px solid #ffd45a;outline-offset:2px}
+
+/* TỰ CHỌN SIÊU SAO (2026-12-04): ô đã chọn cầu thủ, tổng vượt trần; hộp Chọn cầu thủ / Tuyển chọn thành công dùng chung với Cờ tỷ phú (src/CtpDraft.tsx) nhưng đổi tông tím (.ctd-modal.is-dcss). */
+.dcss-tc button:disabled{opacity:1;cursor:progress}
+.dcss-tc-box.is-sum.is-over b{color:#ff8a80}
+.dcss-tc-slot.is-full{filter:drop-shadow(0 0 calc(var(--u) * 6) #3cff9a)}
+.dcss-tc-main.is-bale{max-width:none;max-height:none;background:none;border-radius:0;object-fit:contain;filter:drop-shadow(0 0 calc(var(--u) * 10) #ffb04a99) drop-shadow(0 calc(var(--u) * 4) calc(var(--u) * 8) #000a);user-select:none;pointer-events:none}
+.dcss-tc-sparks{left:calc(var(--u) * -92.5);top:calc(var(--u) * 956);width:calc(var(--u) * 185);height:calc(var(--u) * 275);pointer-events:none}
+.dcss-tc-sparks>i{position:absolute;left:var(--x);top:var(--y);width:calc(var(--u) * var(--s));height:calc(var(--u) * var(--s));margin:calc(var(--u) * var(--s) / -2) 0 0 calc(var(--u) * var(--s) / -2);border-radius:50%;background:radial-gradient(circle,#fff 0 38%,#fff3cf 58%,#ffd98a00 75%);box-shadow:0 0 calc(var(--u) * 5) calc(var(--u) * 1.2) #ffe3a6b3;opacity:0;animation:dcss-tc-spark var(--t) linear var(--d) infinite;will-change:transform,opacity}
+@keyframes dcss-tc-spark{0%{opacity:0;transform:translate(0,0) scale(.5)}12%{opacity:1;transform:translate(calc(var(--u) * var(--dx) * .12),calc(var(--u) * var(--rise) * -.12)) scale(1)}70%{opacity:.85}100%{opacity:0;transform:translate(calc(var(--u) * var(--dx)),calc(var(--u) * var(--rise) * -1)) scale(.7)}}
+@media (prefers-reduced-motion:reduce){.dcss-tc-sparks{display:none}}
+.ctd-modal.is-dcss{border-color:#c9a8ff;background:linear-gradient(180deg,#2a0b5e,#4a138f 60%,#5d18b0);box-shadow:0 0 0 2px #1a0040,0 0 24px #a77bff66,0 18px 40px #000a}
+.ctd-modal.is-dcss h2{color:#fff7e2;text-shadow:0 .05em 0 #2a0a6e}
+.ctd-modal.is-dcss .ctd-close{border-color:#e9d6ff;background:#1a0040}
+.ctd-modal.is-dcss .ctd-search{border-color:#c9a8ff;background:linear-gradient(180deg,#3b1580,#2a0b5e)}
+.ctd-modal.is-dcss .ctd-search input::placeholder{color:#e9d6ffcc}
+.ctd-modal.is-dcss .ctd-tool{border-color:#fff;background:linear-gradient(180deg,#f3ecff,#c9b3f5);box-shadow:0 2px 0 #6a35e0;color:#2a0b5e}
+.ctd-modal.is-dcss .ctd-tool.is-on{background:linear-gradient(180deg,#7ef7c8,#2ecf8a);color:#04260f}
+.ctd-modal.is-dcss .ctd-pages button.is-on{background:#2ecf8a;color:#04260f}
+.ctd-modal.is-dcss .ctd-price{border-color:#e9d6ff;background:linear-gradient(180deg,#7a3ae0,#4a138f)}
+.ctd-modal.is-dcss .ctd-ok{border-color:#fff;background:linear-gradient(180deg,#5cffb4,#18c46e);box-shadow:0 0 0 2px #0b6a3a;color:#04260f}
+.ctd-modal.is-dcss .ctd-won{border-color:#7ef7c8;background:#2ecf8a22}
+/* Dòng trúng Giải đặc biệt / Giải mini đặc biệt trong bảng Kết quả + bộ quà Thẻ Cơ Hội (202612040017_fco_dcss_jackpot.sql). */
+.dcss-res-jp{margin:0 0 8px;padding:8px 12px;border-radius:8px;text-align:center;font-weight:700;color:#fff6c8;background:linear-gradient(90deg,#7a4a00,#d79b16,#7a4a00);box-shadow:0 0 14px rgba(255,200,60,.55)}
+.dcss-res-jp.is-mini{background:linear-gradient(90deg,#4a1670,#a03fd0,#4a1670);box-shadow:0 0 14px rgba(200,100,255,.5)}
+.dcss-res-jp b{color:#fff}
+/* Hạng của tôi (202612040019_fco_dcss_rank.sql): dòng bên phải 2 tab BXH ở tầng 2 + dòng cuối ngăn kéo BXH; tên của tôi trong bảng chữ xanh lá. */
+.dcss-lb-me{position:absolute;left:calc(50% + var(--u) * 236);bottom:0;height:calc(var(--u) * 56);margin:0;display:flex;align-items:center;font-size:max(8px,calc(var(--u) * 19));font-weight:800;color:#fff3c4;white-space:nowrap;text-shadow:0 calc(var(--u) * 2) calc(var(--u) * 4) #000c}
+.dcss-top-plate.is-me b,.dcss-ranklist li.is-me span{color:#7dffb0}
+.dcss-rank-me{margin:calc(var(--u) * 6) 0 0;font-size:max(8px,calc(var(--u) * 11));font-weight:800;color:#fff3c4;text-align:center}
+/* LỊCH SỬ NHẬN QUÀ (2026-12-04, theo 2 ảnh mẫu người dùng gửi): khung pha lê như Hướng dẫn, tiêu đề trắng kem; 4 tab chung viền kem bo góc, tab chọn nền cam đỏ #f04400, còn lại nền tím than.
+   Tab 1: lưới 2 cột ô tím #8400ff (xu · hình thoi xanh số điểm · hình quà · tên + giờ | Thành công xanh ngọc). Tab 2–4: bảng 4 cột chữ in hoa, kẻ dòng mờ, Thành công xanh lá. */
+.dcss-guide.is-hist .dcss-guide-in>h2{color:#fff7e2;text-shadow:0 .05em 0 #2a0a6e}
+.dcss-guide.is-hist .dcss-guide-in{padding-top:clamp(14px,4.4vmin,48px);padding-bottom:clamp(12px,3vmin,32px)}
+.dcss-guide.is-hist .dcss-guide-body{padding-right:clamp(8px,1.4vw,18px)}
+.dcss-hs-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:clamp(6px,1.6vmin,16px) 0 clamp(10px,2.2vmin,20px);border:2px solid #fff3d6;border-radius:clamp(6px,1vmin,10px);overflow:hidden}
+.dcss-hs-tabs button{min-height:clamp(32px,6vmin,54px);padding:2px clamp(4px,1vw,12px);border:0;border-left:2px solid #fff3d6;background:#14002e;color:#fff3c4;font:inherit;font-size:clamp(11px,2.1vmin,20px);font-weight:900;line-height:1.1;text-transform:uppercase;cursor:pointer}
+.dcss-hs-tabs button:first-child{border-left:0}
+.dcss-hs-tabs button.is-on{background:#f04400;color:#fff}
+.dcss-hs-tabs button:not(.is-on):hover{background:#2a0a5e}
+.dcss-hs-tabs button:focus-visible{outline:2px solid #fff;outline-offset:-4px}
+.dcss-hs-empty{margin:clamp(20px,6vmin,60px) 0;text-align:center;color:#fff;font-weight:800}
+.dcss-hs-shots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(6px,1.5vmin,14px);margin:0;padding:0;list-style:none}
+.dcss-guide-body>ul.dcss-hs-shots>li+li{margin-top:0}
+.dcss-hs-shots li{display:grid;grid-template-columns:1.3fr .9fr .75fr 2.3fr;align-items:center;gap:clamp(4px,1vw,12px);height:clamp(62px,13.4vmin,120px);padding:0 clamp(6px,1.2vw,16px);background:#8400ff;box-shadow:inset 0 0 0 1px #ffffff1f}
+.dcss-hs-disc{justify-self:center;width:min(100%,clamp(48px,12vmin,112px));height:auto;user-select:none}
+.dcss-hs-pts{justify-self:center;position:relative;display:grid;align-content:center;justify-items:center;width:clamp(42px,9vmin,84px);aspect-ratio:1;color:#000;line-height:.85;text-align:center}
+.dcss-hs-pts::before{content:"";position:absolute;inset:15%;border:clamp(2px,.4vmin,4px) solid #0b3d1f;border-radius:clamp(3px,.6vmin,6px);background:linear-gradient(180deg,#46ff9c,#00b35a 70%,#009447);transform:rotate(45deg);box-shadow:0 0 0 1px #6dffb04d}
+.dcss-hs-pts span,.dcss-hs-pts small{position:relative}
+.dcss-hs-pts span{margin-top:.1em;font-size:clamp(13px,3vmin,28px);font-weight:900}
+.dcss-hs-pts small{font-size:clamp(6px,1.1vmin,10px);font-weight:900;text-transform:uppercase}
+.dcss-hs-art{justify-self:center;width:auto;height:84%;aspect-ratio:.663;margin:0}
+.dcss-hs-shots p{display:grid;gap:clamp(2px,.5vmin,5px);min-width:0;margin:0}
+.dcss-hs-shots p b{color:#fff;font-size:clamp(10px,1.9vmin,17px);font-weight:900;line-height:1.2;text-transform:uppercase;overflow-wrap:anywhere}
+.dcss-hs-shots p .dcss-hs-jp{color:#ffe066;font-size:clamp(9px,1.6vmin,14px)}
+.dcss-hs-shots p .dcss-hs-jp.is-mini{color:#e3c2ff}
+.dcss-hs-shots p small{color:#fff;font-size:clamp(8px,1.3vmin,12px);font-weight:700}
+.dcss-hs-shots p em{color:#3df5d0;font-style:normal}
+.dcss-hs-table{margin:0;padding:0;list-style:none}
+.dcss-hs-row{display:grid;grid-template-columns:.55fr 2.6fr 1.05fr 1.3fr;align-items:center;gap:clamp(6px,1.2vw,16px);padding:clamp(10px,2.4vmin,22px) clamp(4px,1vw,12px);border-bottom:1px solid #ffffff59;color:#fff;font-size:clamp(11px,1.9vmin,17px);font-weight:700;text-align:center;text-transform:uppercase}
+.dcss-hs-row.is-head{padding-top:clamp(4px,1vmin,10px);color:#fff;font-weight:900;border-bottom-color:#ffffff8c;margin-right:clamp(8px,1.4vw,18px)}
+.dcss-hs-row>span{min-width:0;overflow-wrap:anywhere}
+.dcss-hs-ok{color:#2ef0a0}
+@media (max-width:640px){.dcss-hs-shots{grid-template-columns:1fr}}

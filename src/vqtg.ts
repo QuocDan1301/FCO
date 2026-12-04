@@ -118,3 +118,11 @@ export function rollTo(roll: JackpotRoll, target: number, now: number, ms = JACK
   const shown = rollValue(roll, now, ms);
   return target > shown && shown > 0 ? { from: shown, to: target, start: now } : { from: target, to: target, start: now };
 }
+// Quỹ do bot đẩy lên trung bình ~1.000 FC / 30 giây (fco_jackpot_tick: 8–24 FC mỗi 2 giây, đợt tăng tốc 80–200).
+export const JACKPOT_WARM = 1_000;
+/** Lần đầu có số (chưa có số cũ để chạy tiếp): bắt đầu thấp hơn số thật ~1 nhịp hỏi máy chủ (warm, tối đa 10 % số) rồi chạy đều lên — không đứng im 30 giây
+ *  đầu (người dùng 2026-12-04: "jp đứng im khi mới vào sự kiện"). Không bao giờ vượt số thật. */
+export function rollWarm(target: number, warm: number, now: number): JackpotRoll {
+  const from = Math.max(target - warm, Math.round(target * 0.9));
+  return warm > 0 && target > 0 && from < target ? { from, to: target, start: now } : { from: target, to: target, start: now };
+}

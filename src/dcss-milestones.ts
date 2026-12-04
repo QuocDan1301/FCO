@@ -2,7 +2,7 @@
 // pack = gói dcssm-* trong src/packs.json (scripts/dcss-milestone-packs.mts); player = gói 1 cầu thủ mùa EL (id cầu thủ, level = cấp thẻ);
 // card = Thẻ Cơ Hội (chance) / Thẻ Khí Vận (luck); item: badge = Huy Hiệu Đường Chuyền Siêu Sao. "Gói HLV kỹ năng khéo léo" (mốc 100) và "TC x 10000" (4 ô Shop đầu) trong Excel BỎ theo người dùng (2026-12-04).
 // So với Excel: mọi gói +2 cấp thẻ (trần +13; gói 1 cầu thủ EL giữ +1), BP × 2 — theo người dùng 2026-12-04 (LEVEL_BONUS / BP_MULT trong script).
-// MỚI CHỈ ĐỂ HIỂN THỊ: chưa có máy chủ phát quà mốc.
+// Máy chủ: 5 mốc nhanh (≤ 75 điểm) TỰ NHẬN — 202612040009_fco_dcss_quick_ms_auto.sql; mốc chọn 1 trong 3, mốc 750 / 1.500 và Shop nhận qua 202612040016_fco_dcss_milestones.sql (fco_dcss_ms_rules — tests/dcss.test.ts so khớp).
 export type DcssReward = { pack: string } | { bp: number } | { voucher: number } | { card: 'chance' | 'luck' } | { player: number; name: string; level: number } | { item: 'badge'; count: number };
 
 // 5 mốc nhanh: điểm → các món nhận cùng lúc.

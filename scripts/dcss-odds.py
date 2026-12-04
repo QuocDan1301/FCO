@@ -15,6 +15,8 @@ POINTS = [1, 2, 3, 5, 10, 20]
 DISC = {'cyan': 1, 'red': 2, 'yellow': 4, 'violet': 5, 'orange': 12, 'pink': 32, 'green': 18, 'blue': 26}  # % xu sút, tổng 100
 Q = [100, 55, 38, 20, 3, 1.5]
 V0, FC_PEN, K, FC_BP, SCALE = 120e6, 0.25, 0.8, 6_000_000, 1_000_000
+# 2026-12-04: BP quà ô × 4,5 (build-dcss-prizes.py BP_MULT 2 → 9) nhưng GIỮ trọng số cũ: khi tính trọng số chia BP lại cho BP_BOOST.
+BP_BOOST = 4.5
 
 src = io.open('src/dcss-prizes.ts', encoding='utf-8').read()
 packs = {p['id']: p for p in json.load(io.open('src/packs.json', encoding='utf-8'))['packs']}
@@ -25,14 +27,14 @@ for m in re.finditer(r"^  (\w+): \[(.+)\],$", src, re.M):
     rows[m.group(1)] = cells
 assert list(rows) == list(DISC) and sum(DISC.values()) == 100, list(rows)
 
-def value(cell):
+def value(cell, for_weight=False):
     kind, v = cell
-    return int(v) if kind == 'bp' else int(v) * FC_BP if kind == 'fc' else packs[v]['price'] / 0.078
+    return int(v) / (BP_BOOST if for_weight else 1) if kind == 'bp' else int(v) * FC_BP if kind == 'fc' else packs[v]['price'] / 0.078
 
 def weights(cells):
     raw = []
     for i, cell in enumerate(cells):
-        r = Q[i] * min(1.0, V0 / value(cell)) * (FC_PEN if cell[0] == 'fc' else 1)
+        r = Q[i] * min(1.0, V0 / value(cell, True)) * (FC_PEN if cell[0] == 'fc' else 1)
         raw.append(r if i == 0 else min(r, raw[-1] * K))
     w = [max(1, round(SCALE * r / sum(raw))) for r in raw]
     w[0] += SCALE - sum(w)  # phần lẻ làm tròn dồn vào mức 1 điểm
