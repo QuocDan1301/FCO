@@ -731,3 +731,154 @@
 .dcss-res-note{margin:0;padding:0 18px 8px;font-size:14px;color:#cfc6f2}
 .dcss-res-note b{color:#ffe37c}
 @media (prefers-reduced-motion:reduce){.dcss-tb-flip{transition:none}}
+
+/* CÀI ĐẶT CHỌN NHANH (2026-12-04, theo ảnh mẫu người dùng gửi): khung .dcss-guide, viền chuyển tím → xanh ngọc, cao theo nội dung; 2 ô luật, 6 ô ưu tiên 2 cột (1–3 trái, 4–6 phải), chân hộp Huỷ / Lưu cài đặt. */
+.dcss-guide.is-quick{width:min(1450px,100%);height:auto;max-height:calc(100dvh - 32px);
+  background:linear-gradient(135deg,#ecdcff 0,#a56dff 2.5%,#0000 6%,#0000 94%,#5ff6e8 97.5%,#dcfffb 100%),linear-gradient(45deg,#ecdcff 0,#a56dff 2.5%,#0000 6%,#0000 94%,#5ff6e8 97.5%,#dcfffb 100%),
+    linear-gradient(90deg,#a875ff 0,#7a33ee 40%,#3f7cf0 75%,#2be6d6 100%)}
+.dcss-guide.is-quick::before{background:linear-gradient(90deg,#e9d6ffb3,#a77bff80 45%,#7ef7ecb3)}
+.dcss-guide.is-quick .dcss-guide-in{height:auto;max-height:calc(100dvh - 32px - var(--gb) * 2);padding-top:clamp(14px,3.6vmin,40px);padding-bottom:clamp(12px,3vmin,32px)}
+.dcss-guide.is-quick .dcss-guide-in>h2{margin-bottom:clamp(2px,.6vmin,6px);text-shadow:0 .05em 0 #2a0a6e}
+.dcss-guide.is-quick .dcss-guide-body{flex:1 1 auto;padding-right:clamp(4px,1vw,12px)}
+.dcss-qs{--qs-green:#2ef59a;display:grid;gap:clamp(10px,2vmin,20px);font-size:clamp(12px,1.9vmin,17px);line-height:1.4}
+.dcss-qs h3{margin:0;font-size:1.45em;font-weight:900;letter-spacing:.01em;text-transform:uppercase;color:var(--qs-green)}
+.dcss-qs-sub{margin:0;text-align:center;font-size:1.1em;color:#efe7ff}
+.dcss-qs-how{display:grid;gap:.7em;padding:1em 1.2em;border-radius:10px;background:#ffffff0f}
+.dcss-qs-rules{display:grid;grid-template-columns:1fr 1fr;gap:.8em}
+.dcss-qs-rules>div{display:grid;gap:.25em;padding:.7em .9em;border:1px solid #ffffff2a;border-radius:8px;background:#14053acc}
+.dcss-qs-rules h4{display:flex;align-items:center;gap:.5em;margin:0;font-size:1em;font-weight:800}
+.dcss-qs i{display:inline-grid;place-items:center;flex:none;width:1.6em;height:1.6em;border-radius:5px;background:var(--qs-green);color:#06301b;font-size:.95em;font-style:normal;font-weight:900}
+.dcss-qs-rules b{font-size:1.15em;color:var(--qs-green)}
+.dcss-qs-rules p,.dcss-qs-eg{margin:0;font-size:.92em;color:#cdbff0}
+.dcss-qs-eg{color:#efe7ff}
+.dcss-qs-pri{display:grid;gap:.7em}
+.dcss-qs-pri>header{display:flex;flex-wrap:wrap;align-items:center;gap:.6em}
+.dcss-qs-pri>header h3{margin-right:auto}
+.dcss-qs-pri>p{margin:0;color:#efe7ff}
+.dcss-qs-btn{padding:.45em 1em;border:1px solid #ffffff40;border-radius:6px;background:#ffffff14;color:#fff;font:inherit;font-size:.95em;font-weight:800;text-transform:uppercase;cursor:pointer}
+.dcss-qs-btn:is(:hover,:focus-visible){filter:brightness(1.15);outline:0}
+.dcss-qs-btn:disabled{cursor:default;opacity:.5;filter:none}
+.dcss-qs-btn.is-line{border-color:var(--qs-green);background:#2ef59a1f;color:var(--qs-green)}
+.dcss-qs-btn.is-ghost{border-color:#ffffff33;background:#ffffff0d;color:#cdbff0}
+.dcss-qs-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,auto);grid-auto-flow:column;gap:.6em 1.6em;margin:0;padding:0;list-style:none}
+.dcss-qs-grid li{display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:.6em;padding:.45em .5em .45em .8em;border:1px solid #ffffff2a;border-radius:8px;background:#14053acc}
+.dcss-qs-grid label{min-width:5.6em;font-weight:800}
+.dcss-qsel{position:relative;min-width:0}
+.dcss-qsel>button{display:block;width:100%;min-width:0;padding:.55em 2.4em .55em .9em;border:1px solid #ffffff40;border-radius:6px;font:inherit;font-size:1.05em;line-height:1.5;text-align:left;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;
+  background:#1a0844 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 9'%3E%3Cpath d='M0 0h12L6 9z' fill='%232ef59a'/%3E%3C/svg%3E") no-repeat right .9em center / .75em auto}
+.dcss-qsel>button.is-empty{color:#b9acd9}
+.dcss-qsel>button:focus-visible,.dcss-qsel.is-open>button{outline:2px solid var(--qs-green);outline-offset:1px}
+.dcss-qsel ul{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);display:grid;margin:0;padding:.3em;list-style:none;border:1px solid #ffffff40;border-radius:8px;background:#1a0844;box-shadow:0 10px 24px #000a}
+.dcss-qsel.is-up ul{top:auto;bottom:calc(100% + 4px)}
+.dcss-qsel li{display:block;padding:0;border:0;background:none}
+.dcss-qsel li button{display:block;width:100%;padding:.45em .7em;border:0;border-radius:5px;background:none;font:inherit;font-size:1.05em;line-height:1.5;text-align:left;color:#fff;cursor:pointer}
+.dcss-qsel li button.is-empty{color:#b9acd9}
+.dcss-qsel li button:is(:hover,:focus-visible){background:#ffffff1a;outline:0}
+.dcss-qsel li button.is-on{background:#2ef59a26;color:var(--qs-green)}
+.dcss-qs-note{margin:0;padding:.6em .9em;border-radius:8px;background:#ffffff0f;color:#efe7ff}
+.dcss-qs>footer{display:flex;flex-wrap:wrap;align-items:center;gap:1em;padding:.8em 0 .2em;border-top:1px solid #ffffff26}
+.dcss-qs>footer p{flex:1 1 20em;margin:0;font-size:.92em;color:#cdbff0}
+.dcss-qs>footer .dcss-qs-btn{min-width:9.5em;padding:.6em 1.6em;border-radius:99px;font-size:1.1em}
+.dcss-qs-btn.is-cancel{border:2px solid #ffffffcc;background:#0000}
+.dcss-qs-btn.is-save{border:2px solid #d8b8ff;background:linear-gradient(180deg,#c58bff,#7a2fe0);box-shadow:0 0 14px #b06cff80}
+.dcss-qs-btn.is-save:disabled{opacity:.55}
+@media (max-width:760px){.dcss-qs-rules,.dcss-qs-grid{grid-template-columns:1fr;grid-auto-flow:row}}
+/* Kết quả chọn nhanh: ảnh thẻ được chọn gộp theo cấp + loại (× số lần), tổng hiệu ứng. */
+.dcss-qr-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:0;padding:0;list-style:none}
+.dcss-qr-cards li{display:grid;justify-items:center;gap:4px}
+.dcss-qr-cards img{width:84px;aspect-ratio:210 / 336;object-fit:contain}
+.dcss-qr-cards b{font-size:14px;color:#ffe37c}
+.dcss-qr-sum{display:grid;gap:4px;margin:0;padding:0;list-style:none;font-size:14px;color:#fff}
+/* ───── Vòng Quay Đặc Biệt (2026-12-04, theo 2 ảnh mẫu người dùng gửi) ───── */
+.dcss-spin>em{position:absolute;top:4%;right:6%;min-width:max(14px,calc(var(--u) * 26));padding:0 calc(var(--u) * 6);border-radius:99px;background:#ff3b5c;color:#fff;font-size:max(9px,calc(var(--u) * 15));font-style:normal;font-weight:900;line-height:max(14px,calc(var(--u) * 26));text-align:center;box-shadow:0 0 0 2px #fff}
+.dcss-guide.is-wheel{width:min(1450px,100%);height:auto;max-height:calc(100dvh - 32px)}
+.dcss-guide.is-wheel .dcss-guide-in{height:auto;max-height:calc(100dvh - 32px - var(--gb) * 2);padding-top:clamp(14px,4.4vmin,48px);padding-bottom:clamp(12px,3vmin,32px)}
+.dcss-guide.is-wheel .dcss-guide-in>h2{margin-bottom:clamp(4px,1vmin,10px);color:#fff7e2;text-shadow:0 .05em 0 #2a0a6e}
+.dcss-guide.is-wheel .dcss-guide-body{flex:1 1 auto;padding-right:clamp(4px,1vw,12px)}
+.dcss-wh{display:grid;gap:clamp(10px,2.4vmin,26px)}
+.dcss-wh-top{display:grid;justify-items:center;gap:clamp(8px,1.8vmin,18px)}
+.dcss-wh-top>p{margin:0;text-align:center;font-size:clamp(12px,2.1vmin,19px);line-height:1.6;color:#f3ecff}
+.dcss-wh-bar{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(8px,1.6vw,22px)}
+.dcss-wh-have{padding:.5em 1.1em;background:#5a1df0;color:#fff;font-size:clamp(14px,2.6vmin,24px);font-weight:600;text-transform:uppercase;box-shadow:inset 0 0 0 1px #ffffff26}
+.dcss-wh-btn{min-width:clamp(120px,14vw,205px);padding:.55em 1.2em;border:2px solid #d9ffe8;border-radius:99px;background:linear-gradient(180deg,#48ff8f 0,#0fd35f 45%,#06a744 100%);color:#062a14;font:inherit;font-size:clamp(13px,2.2vmin,20px);font-weight:900;text-transform:uppercase;cursor:pointer;box-shadow:0 0 0 2px #0a7c39,0 4px 12px #0008}
+.dcss-wh-btn:is(:hover,:focus-visible):not(:disabled){filter:brightness(1.1);outline:0}
+.dcss-wh-btn:disabled{cursor:default;filter:grayscale(.75) brightness(.75)}
+.dcss-wh-main{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1fr);align-items:center;gap:clamp(12px,3vw,60px)}
+/* Đường mốc: khung 3 : 4, ô vuông 30 % × 22,5 %, cách 4 % / 3 % (toạ độ SVG 300 × 400: ô 90, bước 102). */
+.dcss-wg{position:relative;width:100%;max-width:min(470px,44vh);aspect-ratio:3 / 4;justify-self:center;font-size:min(12px,1.22vh,1.05vw)}
+.dcss-wg-lines{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dcss-wg-lines line{stroke:#5a1fd0;stroke-width:9}
+.dcss-wg-lines line.is-on{stroke:#9a5cff}
+.dcss-wg-cell,.dcss-wg-start{position:absolute;width:30%;height:22.5%}
+.dcss-wg-cell>button{position:relative;display:grid;justify-items:center;align-content:start;width:100%;height:100%;padding:3% 0 0;border:0;background:linear-gradient(180deg,#1f0650,#170440);color:#fff;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff14}
+.dcss-wg-cell>button:disabled{cursor:default;opacity:1}
+.dcss-wg-cell>button>small{position:relative;z-index:1;font-size:1em;font-weight:900;text-transform:uppercase;color:#fff;-webkit-text-stroke:.25em #000;paint-order:stroke fill;letter-spacing:.02em;white-space:nowrap}
+.dcss-wg-gift{display:block;width:57%;height:auto;margin-top:1%}
+.dcss-wg-cell>button>em{position:absolute;left:0;right:0;bottom:2%;text-shadow:0 0 .3em #000,0 0 .3em #000;font-size:.95em;font-style:normal;font-weight:800;color:#d9c8ff;opacity:0;transition:opacity .15s}
+.dcss-wg-cell>button:is(:hover,:focus-visible)>em,.dcss-wg-cell.is-ready>button>em{opacity:1}
+.dcss-wg-cell.is-ready>button{background:linear-gradient(180deg,#5b17d9,#3d0ca8);box-shadow:inset 0 0 0 2px #c6a2ff,0 0 1.6em #a066ffcc;animation:dcss-wg-pulse 1.4s ease-in-out infinite alternate}
+.dcss-wg-cell.is-ready>button:is(:hover,:focus-visible){filter:brightness(1.15);outline:0}
+.dcss-wg-cell.is-got>button{background:linear-gradient(180deg,#3a0f8a,#29096a)}
+.dcss-wg-cell.is-got .dcss-wg-gift{opacity:.45;filter:grayscale(.4)}
+.dcss-wg-cell.is-got>button>small{color:#9dffcf}
+.dcss-wg-cell.is-lock .dcss-wg-gift{opacity:.85}
+@keyframes dcss-wg-pulse{to{box-shadow:inset 0 0 0 2px #e6d6ff,0 0 2.4em #b07cffee}}
+.dcss-wg-num{position:absolute;z-index:2;display:grid;place-items:center;width:2.5em;height:2.5em;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fffdf0,#f7e7b8);box-shadow:0 0 0 .25em #1c0548;color:#b3361a;font-size:1.5em;font-style:normal;font-weight:900;line-height:1}
+.dcss-wg-num.is-l{left:0;top:50%;transform:translate(-50%,-50%)}
+.dcss-wg-num.is-r{right:0;top:50%;transform:translate(50%,-50%)}
+.dcss-wg-num.is-b{left:50%;bottom:0;transform:translate(-50%,30%)}
+.dcss-wg-start{display:grid;justify-items:center;align-content:center;gap:.3em}
+.dcss-wg-start>b{display:grid;place-items:center;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 30%,#fffef6,#fbf0c4);box-shadow:0 0 0 .35em #2a0a6e,0 0 1.4em #0008;color:#7a1fe0;font-size:1.6em;font-weight:900}
+.dcss-wg-start>span{font-size:1.8em;line-height:1;font-weight:900;text-transform:uppercase;color:#fff7e2;white-space:nowrap;text-shadow:0 .08em 0 #2a0a6e}
+/* Vòng quay 10 ô: lớp xoay (SVG ô + ảnh gói) + nút QUAY và kim chỉ cố định. */
+.dcss-wv{position:relative;width:100%;max-width:min(600px,56vh);aspect-ratio:1;justify-self:center;font-size:clamp(8px,1.5vmin,13px)}
+.dcss-wv-rot{position:absolute;inset:0;transition-property:transform;transition-timing-function:cubic-bezier(.17,.67,.12,1)}
+.dcss-wv-rot>svg{display:block;width:100%;height:100%;filter:drop-shadow(0 0 1.2em #3cf0c080) drop-shadow(0 1em 2em #000a)}
+.dcss-wv-item{position:absolute;width:12.5%;pointer-events:auto}
+.dcss-wv-item>.pack-img{width:100%}
+.dcss-wv-item>img{display:block;width:100%;height:auto;filter:drop-shadow(0 2px 4px #000c)}
+.dcss-wv-item>i{position:absolute;right:8%;bottom:10%;font-size:1.3em;font-style:normal;font-weight:900;color:#fff;text-shadow:0 0 2px #000}
+.dcss-wv-hub{position:absolute;left:50%;top:50%;width:30%;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;border:0;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fffef4,#fbefc0 70%,#e9cf86);color:#5a1608;font:inherit;cursor:pointer;
+  box-shadow:0 0 0 .3em #2a0a6e,0 0 0 .55em #fff3cf,0 .6em 1.6em #000b}
+.dcss-wv-hub::before{content:"";position:absolute;left:50%;bottom:calc(100% - .2em);width:1.9em;height:4.2em;transform:translateX(-50%);background:#fff3cf;clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 0 1px #2a0a6e)}
+.dcss-wv-hub>span{position:relative;font-size:4.6em;font-weight:900;line-height:1;text-transform:uppercase;letter-spacing:-.02em}
+.dcss-wv-hub:is(:hover,:focus-visible):not(:disabled){filter:brightness(1.06);outline:0}
+.dcss-wv-hub:disabled{cursor:default;opacity:1}
+.dcss-wr-foot{display:flex;justify-content:center;padding:0 18px 18px}
+@media (max-width:760px){.dcss-wh-main{grid-template-columns:1fr}}
+/* ───── Thẻ Cơ Hội / Thẻ Khí Vận (2026-12-04): chú thích khi rê chuột (theo 2 ảnh mẫu), hộp chọn 2 xu, hộp chọn 1 trong 2 bộ quà ───── */
+.dcss-gem-wrap{position:relative;display:block;outline:0;cursor:help}
+.dcss-mid:has(.dcss-gem-wrap:is(:hover,:focus-visible)){z-index:40}
+.dcss-item-tip{position:absolute;left:50%;bottom:calc(100% + calc(var(--u) * 6));z-index:5;display:grid;gap:.75em;box-sizing:border-box;width:max(220px,calc(var(--u) * 380));padding:.8em 1.1em 1em;border-radius:4px;background:#2b2a30f2;box-shadow:0 8px 24px #000c;
+  color:#fff;font-size:max(11px,calc(var(--u) * 17.5));font-weight:500;line-height:1.38;letter-spacing:.01em;text-align:left;text-transform:none;white-space:pre-line;opacity:0;visibility:hidden;transform:translate(-50%,6px);transition:opacity .15s,transform .15s,visibility .15s;pointer-events:none}
+.dcss-item:first-child .dcss-item-tip{left:0;transform:translate(-18%,6px)}
+.dcss-item-tip>b{font-size:1.1em;font-weight:900;text-align:center;text-transform:uppercase}
+.dcss-item-tip>em{font-style:normal;font-weight:800;color:#7dffc8}
+.dcss-gem-wrap:is(:hover,:focus-visible) .dcss-item-tip{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.dcss-item:first-child .dcss-gem-wrap:is(:hover,:focus-visible) .dcss-item-tip{transform:translate(-18%,0)}
+.dcss-item-use label.is-off{cursor:default;opacity:.5}
+.dcss-item-use input:disabled{cursor:default}
+.dcss-rowline.is-off{opacity:.28;filter:grayscale(1)}
+.dcss-res li>em.is-n{top:auto;bottom:4px;right:auto;left:4px;background:#ffffffe6;color:#2a0a6e}
+.dcss-dialog.is-chance{width:min(1100px,100%);max-height:min(88vh,820px)}
+.dcss-ch-sets{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 14px 16px}
+.dcss-ch-set{display:grid;align-content:start;gap:8px;padding:10px 0 12px;border:1px solid #ffffff26;border-radius:12px;background:#ffffff0a}
+.dcss-ch-set>header{position:sticky;top:0;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:4px 14px 8px;background:#1d1442}
+.dcss-ch-set h3{margin:0;font-size:17px;font-weight:900;text-transform:uppercase;color:#fff}
+.dcss-ch-set>header b{margin-right:auto;font-size:16px;color:#ffe37c}
+.dcss-ch-set>header .dcss-tb-btn{min-width:0;padding:8px 18px;font-size:14px}
+.dcss-ch-set .dcss-res{padding:0 12px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.dcss-ch-set .dcss-res-art{width:60px}
+.dcss-ch>.dcss-res-note{padding:14px 18px 12px}
+.dcss-lk{display:grid;gap:14px;padding:16px 18px 18px}
+.dcss-lk>p{margin:0;font-size:14px;line-height:1.5;color:#cfc6f2}
+.dcss-lk ul{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0;padding:0;list-style:none}
+.dcss-lk li button{position:relative;display:grid;justify-items:center;gap:4px;width:100%;padding:10px 4px;border:1px solid #ffffff26;border-radius:10px;background:#ffffff0d;color:#fff;font:inherit;cursor:pointer}
+.dcss-lk li button img{width:46px;height:auto}
+.dcss-lk li button b{font-size:13px}
+.dcss-lk li button i{position:absolute;top:4px;right:6px;padding:1px 6px;border-radius:6px;background:#ff3b5c;font-size:11px;font-style:normal;font-weight:900}
+.dcss-lk li button.is-on{border-color:#ff6b84;background:#ff3b5c26}
+.dcss-lk li button:disabled{cursor:default;opacity:.45}
+.dcss-lk li button:is(:hover,:focus-visible):not(:disabled){background:#ffffff1f;outline:0}
+.dcss-lk>footer{display:flex;justify-content:center;gap:14px}
+@media (max-width:760px){.dcss-ch-sets{grid-template-columns:1fr}.dcss-lk ul{grid-template-columns:repeat(2,1fr)}}

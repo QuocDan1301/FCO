@@ -18,7 +18,7 @@ import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 import type { PenaltyKeep, PenaltyShot, PenaltyStart, ShotKind } from './penalty';
-import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacResult, BilacReward, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, DcssResult, DcssState, DcssTacticPick, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
+import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacResult, BilacReward, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
 import { checkForUpdate, requestReload } from './update-check';
 export * from './wallet-state';
 
@@ -231,13 +231,23 @@ export const ctpMissionClaim = () => call<{ wallet: Wallet }>('fco_ctp_mission_c
 export const fetchCtpConfig = () => call<CtpConfig>('fco_ctp_config');
 // Đường chuyền siêu sao (202612040002_fco_dcss.sql): 1 / 10 / 50 / 100 lượt bằng FC. Có thẻ giảm giá / lượt đặc biệt thì gọi fco_dcss_play_ex (202612040004_fco_dcss_tactics.sql);
 // không thì vẫn gọi bản cũ để game mới chạy được cả khi máy chủ chưa chạy 0004.
-export const playDcss = (count: number, opts: { coupon?: number | null; special?: boolean } = {}) => opts.coupon || opts.special
+// Thẻ Cơ Hội (chance) / Thẻ Khí Vận (luck = 2 xu bỏ đi) → fco_dcss_play_cards (202612040007_fco_dcss_cards.sql).
+export const playDcss = (count: number, opts: { coupon?: number | null; special?: boolean; chance?: boolean; luck?: string[] | null } = {}) => opts.chance || opts.luck
+  ? call<DcssResult>('fco_dcss_play_cards', { p_count: count, p_coupon: opts.coupon ?? null, p_special: !!opts.special, p_chance: !!opts.chance, p_luck: opts.luck ?? null })
+  : opts.coupon || opts.special
   ? call<DcssResult>('fco_dcss_play_ex', { p_count: count, p_coupon: opts.coupon ?? null, p_special: !!opts.special })
   : call<DcssResult>('fco_dcss_play', { p_count: count });
+// Chọn 1 trong 2 bộ quà Thẻ Cơ Hội (0 / 1).
+export const chooseDcss = (set: number) => call<DcssResult>('fco_dcss_choose', { p_set: set });
 // Bảng chiến thuật: mở Bảng (rút 3 thẻ) / chọn 1 thẻ.
 export const drawDcssTactic = () => call<{ state: DcssState }>('fco_dcss_tactic_draw');
 export const pickDcssTactic = (index: number) => call<DcssTacticPick>('fco_dcss_tactic_pick', { p_index: index });
+// Chọn nhanh tối đa count Bảng theo thứ tự ưu tiên loại thẻ (202612040005_fco_dcss_quick_pick.sql).
+export const quickDcssTactic = (count: number, order: string[]) => call<DcssQuickResult>('fco_dcss_tactic_quick', { p_count: count, p_order: order });
 export const fetchDcssConfig = () => call<DcssConfig>('fco_dcss_config');
+// Vòng Quay Đặc Biệt (202612040006_fco_dcss_wheel.sql): nhận lượt quay ở một mốc (null = mọi mốc đã đạt), quay 1 / 5 / 11 lần.
+export const claimDcssWheel = (goal: number | null) => call<{ claimed: number[]; tickets: number; state: DcssState }>('fco_dcss_wheel_claim', { p_goal: goal });
+export const spinDcssWheel = (count: number) => call<DcssWheelSpin>('fco_dcss_wheel_spin', { p_count: count });
 export const claimCtp = (index: number, choices: number[]) => call<{ rewards: CtpReward[]; count: number; wallet: Wallet; save?: ServerRecord | null }>('fco_ctp_claim', { p_index: index, p_choices: choices });
 export const playVqtg = (count: number, mode: 'fc' | 'free', pick?: number) => call<VqtgResult>('fco_vqtg_play', { p_count: count, p_mode: mode, ...(pick ? { p_pick: pick } : {}) });
 export const fetchVqtgTop = () => call<VqtgTop>('fco_vqtg_top');

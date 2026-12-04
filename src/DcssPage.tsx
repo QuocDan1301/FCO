@@ -12,7 +12,9 @@ import { DCSS_END_RANDOM, DCSS_MID_PICK, DCSS_MID_RANDOM, DCSS_MS_PICK_REWARDS, 
 import { DCSS_ALL_TOP_PRIZES, DCSS_DAY_TOP_PRIZES } from './dcss-rank-prizes';
 import { DCSS_TACTIC_TIERS, dcssTacticImage } from './dcss-tactics';
 import { DCSS_RULES, DCSS_TACTIC_RULES, dcssDiscounted, dcssMove, dcssTacticProgress, type DcssManId, type DcssMove } from './dcss-play';
-import type { DcssConfig, DcssResult, DcssShot, DcssState, DcssTacticCardRef, DcssTacticPick } from './wallet-state';
+import type { DcssConfig, DcssQuickResult, DcssResult, DcssShot, DcssState, DcssTacticCardRef, DcssTacticPick, DcssWheelSpin, DcssPending } from './wallet-state';
+import { DCSS_WHEEL, DCSS_WHEEL_RULES, dcssWheelTickets, type DcssWheelReward } from './dcss-wheel';
+import type { DcssTacticKind } from './dcss-tactics';
 import VoucherCard from './VoucherCard';
 import { voucherName } from './stp';
 import './dcss.css';
@@ -101,9 +103,13 @@ const dcssToday = () => { const d = new Date(); return `${String(d.getDate()).pa
 // Thanh trên đầu trang (2026-12-03): Hướng dẫn · Lịch sử bên trái, tên HLV + nút thoát bên phải. Tự vẽ bằng CSS (dcss.css), dính trên cùng khi cuộn và nằm đè lên nền (nền tầng 1 bắt đầu từ mép trên, chi tiết tầng 1 lùi xuống một chiều cao thanh);
 // thay cho nút thoát nổi .event-exit của các sự kiện khác (App.tsx không vẽ nút đó ở view 'dcss').
 // Hai vật phẩm ở cụm giữa: ảnh người dùng gửi (2026-12-03) — viên đá trên nền hình thoi bo góc xanh lá, 107 × 107 px nền; thay cho đá quý tự vẽ SVG trước đó.
+// tip = chú thích khi rê chuột / chạm vào viên đá (chữ chép từ 2 ảnh người dùng gửi 2026-12-04; Khí Vận: "ô quà" = hàng xu theo người dùng chốt, ví dụ đổi sang tên xu).
+const DCSS_TIP_HINT = 'Mẹo: Dùng cùng lúc Thẻ Cơ Hội & Thẻ Khí Vận trong 1 lượt chơi để tăng khả năng nhận quà mong muốn';
 const DCSS_ITEMS = [
-  { id: 'star', name: 'Thẻ Cơ Hội', file: 'item-star.webp' },
-  { id: 'heart', name: 'Thẻ Khí Vận', file: 'item-heart.webp' },
+  { id: 'star', name: 'Thẻ Cơ Hội', file: 'item-star.webp', tip: ['Nhận ở mốc quà tích lũy 200 điểm hoặc Bảng Chiến Thuật.\nKhi sử dụng, hệ thống sẽ quay và hiển thị 2 bộ quà, bạn được chọn bộ quà mong muốn nhận.',
+    'VD: Nếu áp dụng khi quay 50 lượt. Hệ thống sẽ hiển thị 2 bộ quà, mỗi bộ 50 món. Bạn được chọn 1 trong 2 bộ quà.', DCSS_TIP_HINT] },
+  { id: 'heart', name: 'Thẻ Khí Vận', file: 'item-heart.webp', tip: ['Nhận ở mốc quà tích lũy 500 điểm hoặc Bảng Chiến Thuật. Khi sử dụng, bạn được bỏ 2 ô quà (2 hàng xu) không muốn nhận trong lượt quay kế tiếp. VD: Nếu bạn chọn bỏ xu đỏ và xu vàng, ở lượt chơi tiếp theo hệ thống chỉ quay ra quà ở những xu còn lại.',
+    DCSS_TIP_HINT] },
 ] as const;
 
 // Cầu thủ ăn mừng trong ô GOAL của bảng lớn (ảnh người dùng gửi 2026-12-03, mỗi ảnh 405 × 330 có sẵn chữ GOALLLL): cầu thủ nào sút vào thì ô hiện ảnh cầu thủ đó — setScorer(id) trong DcssPage.
@@ -198,7 +204,7 @@ const DCSS_LEG_MS = { keeper: 720, pass: 560, shot: 400, goal: 1150 } as const;
 const DCSS_SPARKS = Array.from({ length: 14 }, (_, k) => [Math.round(k * 360 / 14 + (k % 2) * 9), 58 + (k * 37) % 52] as const);
 // Màu 4 nút mua lượt theo thứ tự DCSS_RULES.prices (1 / 10 / 50 / 100 lần) — như ảnh mẫu người dùng gửi.
 const DCSS_BUY_TONES = ['green', 'blue', 'gold', 'red'] as const;
-type Panel = 'guide' | 'mid' | 'end' | 'tactics' | 'result' | 'history' | 'soon' | 'board' | 'coupons';
+type Panel = 'guide' | 'mid' | 'end' | 'tactics' | 'result' | 'history' | 'soon' | 'board' | 'coupons' | 'quick' | 'quickres' | 'wheel' | 'wheelres' | 'chance' | 'luck';
 const PANELS: Record<Panel, { title: string; text: string }> = {
   guide: { title: 'Hướng dẫn', text: 'Luật chơi sẽ được cập nhật khi sự kiện mở.' },
   mid: { title: 'Quà giữa chặng – Mốc 750 điểm', text: '' },
@@ -209,6 +215,12 @@ const PANELS: Record<Panel, { title: string; text: string }> = {
   soon: { title: 'Chưa mở', text: 'Sự kiện đang được dựng — lượt chơi sẽ mở khi có luật chơi.' },
   board: { title: 'Bảng chiến thuật', text: '' },
   coupons: { title: 'Voucher hiện có', text: '' },
+  quick: { title: 'Cài đặt chọn nhanh', text: '' },
+  quickres: { title: 'Chọn nhanh bảng chiến thuật', text: '' },
+  wheel: { title: 'Vòng quay đặc biệt', text: '' },
+  wheelres: { title: 'Quà vòng quay đặc biệt', text: '' },
+  chance: { title: 'Thẻ Cơ Hội · chọn 1 trong 2 bộ quà', text: '' },
+  luck: { title: 'Thẻ Khí Vận · bỏ 2 xu', text: '' },
 };
 
 // Bảng HƯỚNG DẪN (2026-12-04): khung tím viền vát theo ảnh mẫu người dùng gửi — tiêu đề giữa, nội dung cuộn, thanh cuộn trắng mảnh bên phải. Khung tự vẽ bằng CSS (.dcss-guide), dùng chung cho các bảng hướng dẫn (DcssGuideBox).
@@ -265,8 +277,8 @@ const DCSS_GUIDE_BODY = <>
         <p><b>Tuyển Chọn Siêu Sao:</b> Khi đạt mốc 10.500 Tổng Điểm Tích Lũy, HLV nhận Huy Hiệu Tuyển Chọn, mỗi Huy Hiệu tương ứng 01 lượt Tuyển Chọn. HLV lựa chọn cầu thủ theo yêu cầu về mùa thẻ và cấp thẻ của từng lượt. Sau khi xác nhận, hệ thống sẽ chọn ngẫu nhiên 01 cầu thủ trong danh sách đã chọn, đồng thời hệ thống sẽ tự động bổ sung G.Bale ML – Cầu Thủ Đặc Biệt vào mỗi lượt Tuyển Chọn. Số lượng cầu thủ cần lựa chọn sẽ giảm dần qua từng lượt.</p>
         <p><b>Vòng quay đặc biệt:</b> Đây là tính năng để các HLV rinh thêm những phần quà ưu đãi cực hấp dẫn sau mỗi lượt sút của cầu thủ siêu sao</p>
         <ul>
-          <li>Cách nhận lượt quay: hoàn thành 5 lượt chơi FC để nhận 1 lượt quay để quay Vòng Quay Đặc Biệt</li>
-          <li>Lưu ý: Giới hạn chỉ 11 lượt quay toàn sự kiện (khi hoàn thành 50 lượt quay đầu tiên)</li>
+          <li>Cách nhận lượt quay: mỗi 5 lượt chơi sử dụng FC tại sự kiện, HLV sẽ nhận thêm 01 lượt tham gia Vòng Quay Đặc Biệt. Ở lần đầu tiên hoàn thành 50 lượt chơi, HLV được tặng thêm 01 lượt.</li>
+          <li>Lưu ý: Tổng nhận tối đa 11 lượt quay/toàn sự kiện.</li>
         </ul>
         <p><b>Tuyển chọn cầu thủ:</b> Đây là nơi để các HLV chọn ra những cầu thủ yêu thích bằng cách sử dụng huy hiệu thăng cấp tại mốc 10.500 điểm (Tổng giá trị tuyển chọn không vượt quá 7B BP)</p>
         <ul>
@@ -405,7 +417,7 @@ function DcssGem({ x, y, s, r, rate, labelY, font, children }: { x: number; y: n
 
 // Bảng kết quả lượt chơi: mỗi cú sút một ô (quà + xu + điểm); 10 lượt thì ô của cú sút được diễn trên sân có viền vàng.
 // Một ô quà trong bảng Kết quả / quà Thẻ quà tặng (points = null: không có điểm).
-function DcssPrizeItem({ reward: r, disc: discId, points, shown, x2 }: { reward: DcssShot['reward']; disc: DcssShot['disc']; points: number | null; shown?: boolean; x2?: boolean }) {
+function DcssPrizeItem({ reward: r, disc: discId, points, shown, x2, count }: { reward: DcssShot['reward']; disc: DcssShot['disc']; points: number | null; shown?: boolean; x2?: boolean; count?: number }) {
   const disc = DCSS_DISCS.find(d => d.id === discId), pack = 'pack' in r ? findPack(r.pack) : undefined;
   return <li className={[shown && 'is-shown', x2 && 'is-x2'].filter(Boolean).join(' ') || undefined}>
     <span className="dcss-res-art">{'bp' in r ? <><img src={asset('/assets/event/bp-card.webp')} alt="" draggable={false}/><i>{shortBp(r.bp)}</i></>
@@ -413,6 +425,7 @@ function DcssPrizeItem({ reward: r, disc: discId, points, shown, x2 }: { reward:
     <b>{dcssPrizeName(r)}{'pack' in r && (r.count ?? 1) > 1 ? ` × ${r.count}` : ''}</b>
     <small><img src={A(`disc-${discId}.webp`)} alt="" draggable={false}/>Xu {disc?.name ?? discId}{points == null ? '' : ` · ${points} điểm`}</small>
     {x2 && <em>x2</em>}
+    {count != null && count > 1 && <em className="is-n">× {count}</em>}
   </li>;
 }
 const dcssPackNames = (ids: readonly string[]) => ids.map(id => findPack(id)?.name ?? id).join(' & ');
@@ -442,6 +455,222 @@ function dcssTacEffect(c: DcssTacticCardRef) {
   }
 }
 
+// CÀI ĐẶT CHỌN NHANH (2026-12-04, theo ảnh mẫu người dùng gửi): 6 ô ưu tiên loại thẻ, loại đã chọn ở ô khác không hiện lại; lưu theo máy (localStorage dcss-quick-order).
+// Luật chọn chạy trên máy chủ (fco_dcss_tactic_auto, 202612040005_fco_dcss_quick_pick.sql): bậc cao nhất trước, cùng bậc thì theo ưu tiên, loại chưa cài xếp sau.
+const DCSS_QUICK_KINDS: readonly { kind: DcssTacticKind; name: string }[] = [
+  { kind: 'item', name: 'Thẻ hỗ trợ' }, { kind: 'turns', name: 'Thẻ tặng lượt chơi' }, { kind: 'coupon', name: 'Thẻ giảm giá' },
+  { kind: 'x2', name: 'Thẻ nhân đôi quà & điểm' }, { kind: 'gift', name: 'Thẻ nhận quà' }, { kind: 'mission', name: 'Thẻ nhiệm vụ' },
+];
+const DCSS_QUICK_KEY = 'dcss-quick-order';
+const dcssQuickLoad = (): string[] => {
+  try {
+    const v = JSON.parse(localStorage.getItem(DCSS_QUICK_KEY) ?? '[]');
+    const ok = Array.isArray(v) ? v.map(k => DCSS_QUICK_KINDS.some(q => q.kind === k) ? String(k) : '') : [];
+    return Array.from({ length: 6 }, (_, i) => ok[i] && ok.indexOf(ok[i]) === i ? ok[i] : '');
+  } catch { return Array(6).fill(''); }
+};
+// ───── Thẻ Cơ Hội / Thẻ Khí Vận (2026-12-04, máy chủ 202612040007_fco_dcss_cards.sql) ─────
+// Bộ quà Thẻ Cơ Hội: gộp các cú sút trùng quà (cùng xu + mức điểm + nhân đôi) thành 1 ô "× n".
+function dcssGroupShots(shots: readonly DcssShot[]) {
+  const map = new Map<string, { shot: DcssShot; n: number }>();
+  for (const s of shots) { const k = `${s.disc}|${s.slot}|${s.x2 ? 1 : 0}`; const g = map.get(k); if (g) g.n++; else map.set(k, { shot: s, n: 1 }); }
+  return [...map.values()].sort((a, b) => b.shot.points - a.shot.points || a.shot.slot - b.shot.slot);
+}
+export function DcssChanceBody({ pending, busy, onChoose }: { pending: DcssPending; busy: boolean; onChoose: (set: number) => void }) {
+  const skip = pending.luck?.map(id => DCSS_DISCS.find(d => d.id === id)?.name ?? id);
+  return <div className="dcss-ch">
+    <p className="dcss-res-note">Hệ thống đã quay 2 bộ quà, mỗi bộ {pending.count} lượt{skip ? ` (Thẻ Khí Vận: bỏ xu ${skip.join(' và xu ')})` : ''}. Chọn 1 bộ để nhận quà và điểm của bộ đó — bộ còn lại bị bỏ.</p>
+    <div className="dcss-ch-sets">{pending.sets.map((set, i) => <section key={i} className="dcss-ch-set" aria-label={`Bộ quà ${i + 1}`}>
+      <header><h3>Bộ quà {i + 1}</h3><b>+{dcssPts(pending.pts[i] ?? 0)} điểm</b>
+        <button type="button" className="dcss-tb-btn" disabled={busy} onClick={() => onChoose(i)}>Chọn bộ này</button></header>
+      <ul className="dcss-res">{dcssGroupShots(set).map(({ shot, n }, j) => <DcssPrizeItem key={j} reward={shot.reward} disc={shot.disc} points={shot.points} x2={shot.x2} count={n}/>)}</ul>
+    </section>)}</div>
+  </div>;
+}
+// Chọn 2 xu bỏ đi cho Thẻ Khí Vận (đủ 2 xu mới xác nhận được).
+export function DcssLuckBody({ draft, setDraft, onOk, onCancel }: { draft: string[]; setDraft: (f: (d: string[]) => string[]) => void; onOk: () => void; onCancel: () => void }) {
+  return <div className="dcss-lk">
+    <p>Chọn 2 xu (2 hàng quà) không muốn nhận. Ở lần chơi kế tiếp, cầu thủ chỉ sút vào quà ở 6 xu còn lại. Thẻ Khí Vận chỉ bị trừ khi bạn bấm chơi.</p>
+    <ul>{DCSS_DISCS.map(d => { const on = draft.includes(d.id); return <li key={d.id}>
+      <button type="button" className={on ? 'is-on' : undefined} aria-pressed={on} disabled={!on && draft.length >= 2}
+        onClick={() => setDraft(x => on ? x.filter(id => id !== d.id) : [...x, d.id])}>
+        <img src={A(`disc-${d.id}.webp`)} alt="" draggable={false}/><b>Xu {d.name}</b>{on && <i>Bỏ</i>}
+      </button></li>; })}</ul>
+    <footer><button type="button" className="dcss-qs-btn is-cancel" onClick={onCancel}>Huỷ</button>
+      <button type="button" className="dcss-tb-btn" disabled={draft.length !== 2} onClick={onOk}>Dùng Thẻ Khí Vận</button></footer>
+  </div>;
+}
+// ───── Vòng Quay Đặc Biệt (2026-12-04, theo 2 ảnh mẫu + 2 bảng luật người dùng gửi; máy chủ 202612040006_fco_dcss_wheel.sql) ─────
+// Trái: 10 hộp quà mốc 5 … 50 lượt chơi trả FC nối thành đường zíc zắc (ô tròn "x/50 ĐÃ CHƠI" ở đầu đường), bấm hộp đã đạt để nhận lượt quay (mốc 50 = 2 lượt).
+// Phải: vòng quay 10 ô (quà + thứ tự ở src/dcss-wheel.ts), kim chỉ cố định ở đỉnh, nút QUAY giữa = quay 1 lần. Hộp quà = ảnh người dùng gửi (gift-green.webp, 99 × 119); vòng quay vẽ SVG / CSS.
+// Vị trí mốc trên lưới 3 cột × 4 hàng (cột, hàng) đúng như ảnh mẫu; START = ô tròn đã chơi.
+const DCSS_WHEEL_START = [1, 4] as const;
+const DCSS_WHEEL_CELLS: Record<number, readonly [number, number]> = { 5: [2, 4], 10: [3, 4], 15: [3, 3], 20: [2, 3], 25: [1, 3], 30: [1, 2], 35: [2, 2], 40: [3, 2], 45: [3, 1], 50: [2, 1] };
+const dcssWheelCenter = ([c, r]: readonly [number, number]) => [(c - 1) * 102 + 45, (r - 1) * 102 + 45] as const; // hệ toạ độ 300 × 400 của khung đường mốc
+const dcssWheelName = (r: DcssWheelReward) => 'fc' in r ? `${money(r.fc)} FC` : `Gói ${findPack(r.pack)?.name ?? r.pack}`;
+export type DcssWheelView = NonNullable<DcssState['wheel']>;
+// Lưới mốc + vòng quay. rot = góc quay hiện tại của vòng (độ, tích luỹ để luôn quay xuôi chiều kim đồng hồ); busy khoá nút; canSpin = có hàm quay (máy chủ).
+export function DcssWheelBody({ wheel, rot, busy, spinMs, onClaim, onSpin }: { wheel: DcssWheelView; rot: number; busy: boolean; spinMs: number;
+  onClaim: (goal: number) => void; onSpin: (count: number) => void }) {
+  const goals = DCSS_WHEEL_RULES.goals, last = goals[goals.length - 1];
+  const path = [DCSS_WHEEL_START, ...goals.map(g => DCSS_WHEEL_CELLS[g])].map(dcssWheelCenter);
+  const reached = (g: number) => wheel.plays >= g;
+  const n = DCSS_WHEEL.length, seg = 360 / n;
+  const pt = (a: number, r: number) => `${(r * Math.sin(a * Math.PI / 180)).toFixed(2)},${(-r * Math.cos(a * Math.PI / 180)).toFixed(2)}`;
+  return <div className="dcss-wh">
+    <div className="dcss-wh-top">
+      <p>Người chơi sử dụng lượt quay để tham gia Vòng Quay Đặc Biệt. Có thể thu thập lượt quay từ Tích Lũy Lượt Quay.<br/>
+        Với mỗi 5 lần chơi trả phí bạn sẽ mở khóa 1 mốc tích lũy. Tối đa có 10 mốc trong suốt sự kiện, mốc 50 tặng thêm 1 lượt (tổng 11 lượt).<br/>
+        Lưu ý: Lượt quay chỉ sử dụng được trong thời gian sự kiện. Sau khi sự kiện kết thúc, lượt quay chưa dùng sẽ bị xóa.</p>
+      <div className="dcss-wh-bar">
+        <span className="dcss-wh-have">Lượt quay hiện có: {wheel.tickets}</span>
+        {DCSS_WHEEL_RULES.counts.map(c => <button key={c} type="button" className="dcss-wh-btn" disabled={busy || wheel.tickets < c} onClick={() => onSpin(c)}>Quay {c} lần</button>)}
+      </div>
+    </div>
+    <div className="dcss-wh-main">
+      <div className="dcss-wg" role="list" aria-label="Tích lũy lượt quay">
+        <svg className="dcss-wg-lines" viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+          {path.slice(1).map(([x, y], i) => { const [x0, y0] = path[i]; return <line key={i} x1={x0} y1={y0} x2={x} y2={y} className={reached(goals[i]) ? 'is-on' : undefined}/>; })}
+        </svg>
+        <div className="dcss-wg-start" role="listitem" style={{ left: `${(DCSS_WHEEL_START[0] - 1) * 34}%`, top: `${(DCSS_WHEEL_START[1] - 1) * 25.5}%` }}>
+          <b>{Math.min(wheel.plays, last)}/{last}</b><span>Đã chơi</span>
+        </div>
+        {goals.map((g, i) => {
+          const [c, r] = DCSS_WHEEL_CELLS[g], [pc, pr] = i ? DCSS_WHEEL_CELLS[goals[i - 1]] : DCSS_WHEEL_START;
+          const side = pc < c ? 'is-l' : pc > c ? 'is-r' : 'is-b';
+          const got = wheel.claimed.includes(g), ready = reached(g) && !got;
+          return <div key={g} role="listitem" className={`dcss-wg-cell${ready ? ' is-ready' : got ? ' is-got' : reached(g) ? '' : ' is-lock'}`} style={{ left: `${(c - 1) * 34}%`, top: `${(r - 1) * 25.5}%` }}>
+            <button type="button" disabled={!ready || busy} onClick={() => onClaim(g)}
+              aria-label={`Mốc ${g} lượt chơi: ${got ? 'đã nhận' : ready ? `nhận ${dcssWheelTickets(g)} lượt quay` : `còn ${g - wheel.plays} lượt`}`}>
+              <small>{got ? 'Đã nhận' : 'Click để nhận'}</small>
+              <img className="dcss-wg-gift" src={A('gift-green.webp')} alt="" width={99} height={119} draggable={false} decoding="async"/>
+              <em>+{dcssWheelTickets(g)} lượt</em>
+            </button>
+            <i className={`dcss-wg-num ${side}`}>{g}</i>
+          </div>;
+        })}
+      </div>
+      <div className="dcss-wv">
+        <div className="dcss-wv-rot" style={{ transform: `rotate(${rot}deg)`, transitionDuration: `${spinMs}ms` }}>
+          <svg viewBox="-100 -100 200 200" aria-hidden="true">
+            <defs>
+              <radialGradient id="dcss-wv-a" r="1" cx="0" cy="0" gradientUnits="userSpaceOnUse" gradientTransform="scale(96)"><stop offset=".25" stopColor="#2d0a8c"/><stop offset="1" stopColor="#7a1fe8"/></radialGradient>
+              <radialGradient id="dcss-wv-b" r="1" cx="0" cy="0" gradientUnits="userSpaceOnUse" gradientTransform="scale(96)"><stop offset=".25" stopColor="#24087a"/><stop offset="1" stopColor="#6815d4"/></radialGradient>
+              <linearGradient id="dcss-wv-rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#fff6cf"/><stop offset=".5" stopColor="#f2dc9a"/><stop offset="1" stopColor="#8ee6c4"/></linearGradient>
+            </defs>
+            <polygon points={Array.from({ length: n }, (_, i) => pt(i * seg + seg / 2, 99)).join(' ')} fill="url(#dcss-wv-rim)"/>
+            {DCSS_WHEEL.map((_, i) => <polygon key={i} points={`0,0 ${pt(i * seg - seg / 2, 92)} ${pt(i * seg + seg / 2, 92)}`} fill={`url(#dcss-wv-${i % 2 ? 'b' : 'a'})`} stroke="#fff3cf" strokeWidth="1.6" strokeLinejoin="round"/>)}
+          </svg>
+          {DCSS_WHEEL.map(({ reward }, i) => {
+            const pack = 'pack' in reward ? findPack(reward.pack) : undefined, a = i * seg;
+            return <span key={i} className="dcss-wv-item" title={dcssWheelName(reward)}
+              style={{ left: `${50 + 33 * Math.sin(a * Math.PI / 180)}%`, top: `${50 - 33 * Math.cos(a * Math.PI / 180)}%`, transform: `translate(-50%, -50%) rotate(${a}deg)` }}>
+              {pack ? <PackImage pack={pack}/> : 'fc' in reward ? <><img src={asset('/assets/bilac/fc-card.webp')} alt="" draggable={false}/><i>{money(reward.fc)}</i></> : null}
+            </span>;
+          })}
+        </div>
+        <button type="button" className="dcss-wv-hub" disabled={busy || wheel.tickets < 1} onClick={() => onSpin(1)} aria-label="Quay 1 lần"><span>Quay</span></button>
+      </div>
+    </div>
+  </div>;
+}
+// Kết quả quay: từng ô trúng (gói / FC).
+export function DcssWheelResult({ out, left, busy, onBack }: { out: DcssWheelSpin; left: number; busy: boolean; onBack: () => void }) {
+  return <>
+    <p className="dcss-res-sum">Quay {out.spins.length} lần · còn {left} lượt quay</p>
+    <ul className="dcss-res">{out.spins.map((s, i) => { const pack = 'pack' in s.reward ? findPack(s.reward.pack) : undefined; return <li key={i}>
+      <span className="dcss-res-art">{'fc' in s.reward ? <><img src={asset('/assets/bilac/fc-card.webp')} alt="" draggable={false}/><i>{money(s.reward.fc)}</i></> : pack ? <PackImage pack={pack}/> : null}</span>
+      <b>{dcssWheelName(s.reward)}</b>
+    </li>; })}</ul>
+    <div className="dcss-wr-foot"><button type="button" className="dcss-tb-btn" disabled={busy} onClick={onBack}>Về vòng quay</button></div>
+  </>;
+}
+// Ô chọn danh mục tự vẽ (không dùng <select> gốc: Chrome trên Windows từng vẽ mất dấu nặng "Chọn danh mục" trong ô chọn).
+function DcssQuickSelect({ id, value, options, up, onChange }: { id: string; value: string; options: { kind: string; name: string }[]; up?: boolean; onChange: (kind: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc, true);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc, true); };
+  }, [open]);
+  const name = options.find(o => o.kind === value)?.name;
+  const items = [{ kind: '', name: 'Chọn danh mục' }, ...options];
+  const choose = (kind: string) => { onChange(kind); setOpen(false); };
+  return <div ref={box} className={`dcss-qsel${open ? ' is-open' : ''}${up ? ' is-up' : ''}`}>
+    <button type="button" id={id} className={name ? '' : 'is-empty'} aria-haspopup="listbox" aria-expanded={open} onClick={() => setOpen(o => !o)}>{name ?? 'Chọn danh mục'}</button>
+    {open && <ul role="listbox">{items.map(o => <li key={o.kind || 'none'} role="option" aria-selected={o.kind === value}>
+      <button type="button" className={`${o.kind ? '' : 'is-empty'}${o.kind === value ? ' is-on' : ''}`} onClick={() => choose(o.kind)}>{o.name}</button>
+    </li>)}</ul>}
+  </div>;
+}
+export function DcssQuickSettings({ saved, draft, setDraft, onSave, onCancel, onCatalog }: { saved: string[]; draft: string[]; setDraft: (f: (d: string[]) => string[]) => void;
+  onSave: (order: string[]) => void; onCancel: () => void; onCatalog: () => void }) {
+  const changed = draft.join() !== saved.join();
+  return <div className="dcss-qs">
+    <p className="dcss-qs-sub">Thiết lập cách hệ thống tự chọn thẻ trong mỗi bảng chiến thuật.</p>
+    <section className="dcss-qs-how">
+      <h3>Cách hệ thống chọn thẻ</h3>
+      <div className="dcss-qs-rules">
+        <div><h4><i>1</i>Bậc thẻ được xét trước</h4><b>Huyền Thoại &gt; Thế Giới &gt; Chuyên Nghiệp</b><p>Nếu chỉ có một thẻ bậc cao nhất, chọn thẻ đó.</p></div>
+        <div><h4><i>2</i>Phân xử khi cùng bậc cao nhất</h4><b>Chọn theo thứ tự ưu tiên bạn đã cài đặt.</b><p>Thẻ bậc thấp hơn không được xét khi chọn.</p></div>
+      </div>
+      <p className="dcss-qs-eg">Ví dụ: Huyền Thoại + Thế Giới + Chuyên Nghiệp → Huyền Thoại · 2 Huyền Thoại + 1 Chuyên Nghiệp → chọn Huyền Thoại theo ưu tiên</p>
+    </section>
+    <section className="dcss-qs-pri">
+      <header><h3>Ưu tiên chiến thuật</h3>
+        <button type="button" className="dcss-qs-btn is-line" onClick={onCatalog}>Xem danh mục chiến thuật</button>
+        <button type="button" className="dcss-qs-btn is-ghost" onClick={() => setDraft(() => Array(6).fill(''))} disabled={draft.every(k => !k)}>Xoá hết ưu tiên</button></header>
+      <p>Danh sách: {DCSS_QUICK_KINDS.map(q => q.name).join(' • ')}</p>
+      <ol className="dcss-qs-grid">{draft.map((value, i) => <li key={i}>
+        <i>{i + 1}</i><label htmlFor={`dcss-qs-${i}`}>Ưu tiên {i + 1}</label>
+        <DcssQuickSelect id={`dcss-qs-${i}`} value={value} up={i % 3 === 2}
+          options={DCSS_QUICK_KINDS.filter(q => q.kind === value || !draft.includes(q.kind))}
+          onChange={k => setDraft(d => d.map((v, j) => j === i ? k : v))} />
+      </li>)}</ol>
+      <p className="dcss-qs-note">Lựa chọn đã dùng sẽ không xuất hiện lại trong những ô ưu tiên còn lại.</p>
+    </section>
+    <footer><p>Lựa chọn tự động được ghi nhận sau khi xử lý từng bảng và không thể thay đổi.</p>
+      <button type="button" className="dcss-qs-btn is-cancel" onClick={onCancel}>Huỷ</button>
+      <button type="button" className="dcss-qs-btn is-save" onClick={() => onSave(draft)} disabled={!changed}>Lưu cài đặt</button></footer>
+  </div>;
+}
+// Kết quả chọn nhanh: số Bảng đã xử lý, các thẻ được chọn (gộp theo cấp + loại), tổng hiệu ứng nhận được, quà Thẻ quà tặng.
+export function DcssQuickBody({ out, left, busy, onMore }: { out: DcssQuickResult; left: number; busy: boolean; onMore: () => void }) {
+  const chosen = out.picks.map(p => p.cards[p.index]);
+  const rank = { legend: 0, world: 1, pro: 2 } as const;
+  const groups = [...new Map(chosen.map(c => [`${c.tier}|${c.kind}`, c])).values()]
+    .sort((a, b) => rank[a.tier] - rank[b.tier] || DCSS_QUICK_KINDS.findIndex(q => q.kind === a.kind) - DCSS_QUICK_KINDS.findIndex(q => q.kind === b.kind))
+    .map(c => ({ c, n: chosen.filter(x => x.tier === c.tier && x.kind === c.kind).length }));
+  const sum = { coupons: [] as number[], turns: 0, x2: 0, chance: 0, luck: 0, missions: [] as string[] };
+  for (const c of chosen) {
+    const r = DCSS_TACTIC_RULES.cards[c.tier];
+    if (c.kind === 'coupon') sum.coupons.push(r.coupon);
+    if (c.kind === 'turns') sum.turns += r.turns;
+    if (c.kind === 'x2') sum.x2 += r.x2;
+    if (c.kind === 'item') { sum.chance += r.item.chance; sum.luck += r.item.luck; }
+    if (c.kind === 'mission') sum.missions.push(`chơi ${r.mission.need} lượt → ${dcssPackNames(r.mission.packs)}`);
+  }
+  const lines = [
+    sum.coupons.length && `Thẻ giảm giá: ${sum.coupons.sort((a, b) => b - a).map(p => `${p}%`).join(', ')}`,
+    sum.turns && `+${sum.turns} lượt chơi đặc biệt`,
+    sum.x2 && `+${sum.x2} lượt nhân đôi quà & điểm`,
+    sum.chance && `+${sum.chance} Thẻ Cơ Hội`, sum.luck && `+${sum.luck} Thẻ Khí Vận`,
+    ...sum.missions.map(m => `Nhiệm vụ: ${m}`),
+  ].filter(Boolean) as string[];
+  return <div className="dcss-tb">
+    <p>Đã chọn nhanh <b>{out.picks.length}</b> Bảng chiến thuật.</p>
+    <ul className="dcss-qr-cards">{groups.map(({ c, n }) => <li key={`${c.tier}|${c.kind}`} title={`${dcssTacInfo(c).card.name} · ${dcssTacInfo(c).tier.name}`}>
+      <img src={asset(dcssTacticImage(c.tier, c.kind))} alt={`${dcssTacInfo(c).card.name} · ${dcssTacInfo(c).tier.name}`} draggable={false}/><b>× {n}</b></li>)}</ul>
+    {lines.length > 0 && <ul className="dcss-qr-sum">{lines.map((l, i) => <li key={i}>{l}</li>)}</ul>}
+    {out.prizes.length > 0 && <><p>Quà từ Thẻ nhận quà:</p><ul className="dcss-res">{out.prizes.map((g, i) => <DcssPrizeItem key={i} reward={g.reward} disc={g.disc} points={null}/>)}</ul></>}
+    {left > 0 && <button type="button" className="dcss-tb-btn" onClick={onMore} disabled={busy}>Chọn nhanh tiếp (còn {left} Bảng)</button>}
+  </div>;
+}
+
 // Hộp Bảng chiến thuật: 3 thẻ úp (ảnh tac-card.webp) → "Lật cả 3 thẻ" → bấm 1 thẻ để chọn; chọn xong thẻ đó sáng, 2 thẻ kia mờ, kèm hiệu ứng / quà và nút mở Bảng kế.
 export function DcssBoardBody({ cards, picked, flipped, busy, left, need, onFlip, onPick, onNext }: { cards: DcssTacticCardRef[] | null; picked: { out: DcssTacticPick; index: number } | null;
   flipped: boolean; busy: boolean; left: number; need: number; onFlip: () => void; onPick: (index: number) => void; onNext: () => void }) {
@@ -464,9 +693,11 @@ export function DcssBoardBody({ cards, picked, flipped, busy, left, need, onFlip
   </div>;
 }
 
-export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig, onPlay, onDraw, onPick, onExit }: { preview: boolean; name: string; fc?: number; onRefresh?: () => Promise<void>;
-  loadConfig?: () => Promise<DcssConfig>; onPlay?: (count: number, opts?: { coupon?: number | null; special?: boolean }) => Promise<DcssResult | null>;
-  onDraw?: () => Promise<DcssState | null>; onPick?: (index: number) => Promise<DcssTacticPick | null>; onExit: () => void }) {
+export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig, onPlay, onDraw, onPick, onQuick, onWheelClaim, onWheelSpin, onChoose, onExit }: { preview: boolean; name: string; fc?: number; onRefresh?: () => Promise<void>;
+  loadConfig?: () => Promise<DcssConfig>; onPlay?: (count: number, opts?: { coupon?: number | null; special?: boolean; chance?: boolean; luck?: string[] | null }) => Promise<DcssResult | null>;
+  onChoose?: (set: number) => Promise<DcssResult | null>;
+  onDraw?: () => Promise<DcssState | null>; onPick?: (index: number) => Promise<DcssTacticPick | null>; onQuick?: (count: number, order: string[]) => Promise<DcssQuickResult | null>;
+  onWheelClaim?: (goal: number | null) => Promise<DcssState | null>; onWheelSpin?: (count: number) => Promise<DcssWheelSpin | null>; onExit: () => void }) {
   // Số FC đang có = ví trên máy chủ (App truyền save.fc); nút xoay cạnh "Chơi bằng" hỏi lại ví, giống trang Cờ tỷ phú / VQTG.
   const [refreshing, setRefreshing] = useState(false);
   const refreshFc = async () => { if (!onRefresh || refreshing) return; setRefreshing(true); try { await onRefresh(); } finally { setRefreshing(false); } };
@@ -520,13 +751,77 @@ export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig,
     setTacBusy(false);
     if (out) { setTacGot({ out, cards: tactic, index }); setDcss(out.state); }
   };
+  // Chọn nhanh: thứ tự ưu tiên lưu theo máy; kết quả lần chọn nhanh gần nhất hiện ở hộp quickres.
+  const [quickOrder, setQuickOrder] = useState<string[]>(dcssQuickLoad);
+  const saveQuickOrder = (order: string[]) => { setQuickOrder(order); try { localStorage.setItem(DCSS_QUICK_KEY, JSON.stringify(order)); } catch { /* trình duyệt chặn bộ nhớ */ } setPanel(null); };
+  const [quickOut, setQuickOut] = useState<{ out: DcssQuickResult; count: number } | null>(null);
+  // Bản nháp của hộp cài đặt (giữ lại khi mở "Xem danh mục chiến thuật" rồi quay về); tacBack = hộp cần quay về khi đóng Danh sách chiến thuật.
+  const [quickDraft, setQuickDraft] = useState<string[]>(quickOrder);
+  const [tacBack, setTacBack] = useState<Panel | null>(null);
+  const openQuickSettings = () => { if (!onQuick) { setPanel('soon'); return; } setQuickDraft(quickOrder); setPanel('quick'); };
+  const runQuick = async (count: number) => {
+    if (!onQuick) { setPanel('soon'); return; }
+    if (tacBusy) return;
+    if (boardsHave < 1) { setTacGot(null); setPanel('board'); return; } // hộp Bảng báo "chưa có Bảng, cần thêm … điểm"
+    setTacBusy(true);
+    const out = await onQuick(count, quickOrder.filter(Boolean));
+    setTacBusy(false);
+    if (!out) return;
+    setDcss(out.state); setTacFlip(false); setTacGot(null); setQuickOut({ out, count }); setPanel('quickres');
+  };
+  // Vòng Quay Đặc Biệt (202612040006_fco_dcss_wheel.sql): tiến độ / lượt quay lấy từ máy chủ. Quay: máy chủ chọn ô trước, vòng quay xuôi chiều kim đồng hồ
+  // ít nhất 5 vòng rồi dừng ở ô cuối cùng trúng; xong mới hiện bảng quà (nhiều lần quay thì bảng liệt kê đủ).
+  const wheel: DcssWheelView = dcss?.wheel ?? { plays: 0, claimed: [], tickets: 0, spins: 0 };
+  const wheelReady = DCSS_WHEEL_RULES.goals.filter(g => wheel.plays >= g && !wheel.claimed.includes(g)).length;
+  const [wheelRot, setWheelRot] = useState(0);
+  const [wheelBusy, setWheelBusy] = useState(false);
+  const [wheelMs, setWheelMs] = useState(0);
+  const [wheelOut, setWheelOut] = useState<DcssWheelSpin | null>(null);
+  const claimWheel = async (goal: number) => {
+    if (!onWheelClaim) { setPanel('soon'); return; }
+    if (wheelBusy) return;
+    setWheelBusy(true);
+    const st = await onWheelClaim(goal);
+    setWheelBusy(false);
+    if (st) setDcss(st);
+  };
+  const spinWheel = async (count: number) => {
+    if (!onWheelSpin) { setPanel('soon'); return; }
+    if (wheelBusy) return;
+    setWheelBusy(true);
+    const out = await onWheelSpin(count);
+    if (!out) { setWheelBusy(false); return; }
+    setDcss(out.state);
+    const seg = 360 / DCSS_WHEEL.length, slot = out.spins[out.spins.length - 1].slot;
+    const still = !fx || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const ms = still ? 0 : 4200;
+    setWheelMs(ms);
+    setWheelRot(r => { const base = r + (still ? 0 : 360 * 5); return base + (((-slot * seg - base) % 360) + 360) % 360; });
+    timers.current.push(window.setTimeout(() => { setWheelOut(out); setPanel('wheelres'); setWheelBusy(false); }, ms + (still ? 0 : 350)));
+  };
   const play = async (count: number, opts: { special?: boolean } = {}) => {
     if (!onPlay) { setPanel('soon'); return; }
     if (busy) return;
     setBusy(true);
-    const out = await onPlay(count, opts.special ? { special: true } : { coupon });
+    if (pending) { setBusy(false); setPanel('chance'); return; } // còn 2 bộ quà Thẻ Cơ Hội chưa chọn
+    const chance = useItem.star && cardsHave.star > 0, luck = useItem.heart && cardsHave.heart > 0 && luckPick.length === 2 ? luckPick : null;
+    const out = await onPlay(count, { ...(opts.special ? { special: true } : { coupon }), chance, luck });
     if (!out) { setBusy(false); return; }
     setDcss(out.state); setHit(null);
+    if (chance || luck) setUseItem({ star: false, heart: false }); // mỗi thẻ dùng cho 1 lần bấm
+    if (out.pending) { setBusy(false); setPanel('chance'); return; }
+    showPlay(out);
+  };
+  // Chọn bộ quà Thẻ Cơ Hội → diễn pha bóng + bảng Kết quả như một lần chơi thường.
+  const choose = async (set: number) => {
+    if (!onChoose || busy) return;
+    setBusy(true);
+    const out = await onChoose(set);
+    if (!out) { setBusy(false); return; }
+    setDcss(out.state); setHit(null); setPanel(null);
+    showPlay(out);
+  };
+  const showPlay = (out: DcssResult) => {
     // Nhiều lượt (10 / 50 / 100): diễn trên sân cú sút nhiều điểm nhất (trùng điểm thì cú đầu), bảng Kết quả liệt kê đủ các cú.
     const shot = out.plays.reduce((best, s) => s.points > best.points ? s : best, out.plays[0]);
     const finish = () => { setRun(null); setHit(shot); setResult(out); setPanel('result'); setBusy(false); };
@@ -560,6 +855,7 @@ export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig,
   const atSq = ([x, y]: readonly [number, number]) => ({ left: `${x / 19.2}%`, top: `${y / 6.31}%` });
   const firstDone = dcss?.firstDone ?? false;
   const [panel, setPanel] = useState<Panel | null>(null);
+  useEffect(() => { if (panel === null) setTacBack(null); }, [panel]);
   const [rankOpen, setRankOpen] = useState(false); // bảng xếp hạng đang trượt ra hay không
   const [prizeTip, setPrizeTip] = useState<string | null>(null); // tên quà đang rê chuột / chạm trên bảng lớn, hiện ở viền dưới bảng
   const [scorer, setScorer] = useState<DcssScorerId>(1); // cầu thủ vừa sút vào — ô ăn mừng của bảng lớn hiện ảnh cầu thủ này; khi có luật chơi thì gọi setScorer(id) lúc có bàn thắng
@@ -572,7 +868,20 @@ export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig,
   }, []);
   const [rankTab, setRankTab] = useState<'day' | 'all'>('day');
   const [boardTab, setBoardTab] = useState<'all' | 'day'>('all'); // tab của mục Bảng xếp hạng ở tầng 2 (khác ngăn kéo BXH của tầng 1)
-  const [useItem, setUseItem] = useState({ star: false, heart: false }); // có dùng Thẻ Cơ Hội (ngôi sao) / Khí Vận (trái tim) cho lượt chơi hay không — số thẻ thật từ máy chủ, cách dùng CHƯA có nên mới chỉ đổi trên giao diện
+  // Có dùng Thẻ Cơ Hội (ngôi sao) / Khí Vận (trái tim) cho lần bấm chơi kế tiếp (202612040007_fco_dcss_cards.sql). Khí Vận: chọn Có thì mở hộp chọn 2 xu (luckPick).
+  const [useItem, setUseItem] = useState({ star: false, heart: false });
+  const [luckPick, setLuckPick] = useState<string[]>([]);
+  const [luckDraft, setLuckDraft] = useState<string[]>([]);
+  const pickItem = (id: 'star' | 'heart', v: boolean) => {
+    if (v && cardsHave[id] < 1) return;
+    if (id === 'heart' && v) { setLuckDraft(luckPick); setPanel('luck'); return; }
+    setUseItem(s => ({ ...s, [id]: v }));
+  };
+  useEffect(() => { if (cardsHave.star < 1 || cardsHave.heart < 1) setUseItem(s => ({ star: s.star && cardsHave.star > 0, heart: s.heart && cardsHave.heart > 0 })); }, [cardsHave.star, cardsHave.heart]);
+  // 2 bộ quà Thẻ Cơ Hội đang chờ chọn (máy chủ giữ): mở trang mà còn bộ chờ thì tự mở hộp chọn.
+  const pending = dcss?.pending ?? null;
+  const pendingKey = pending ? JSON.stringify(pending.pts) + pending.count : '';
+  useEffect(() => { if (pendingKey) setPanel(p => p ?? 'chance'); }, [pendingKey]);
   // Tắt hiệu ứng: lớp is-still bỏ mọi chuyển động của trang; lựa chọn được nhớ theo máy.
   const [fx, setFx] = useState(() => { try { return localStorage.getItem('dcss-fx') !== '0'; } catch { return true; } });
   const toggleFx = () => { const next = !fx; setFx(next); try { localStorage.setItem('dcss-fx', next ? '1' : '0'); } catch { /* trình duyệt chặn bộ nhớ */ } };
@@ -746,7 +1055,7 @@ export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig,
           <img className="dcss-board-frame" src={A('board.webp')} alt="" draggable={false} decoding="async"/>
           <div className="dcss-board-screen">
             <div className="dcss-rows">
-              {DCSS_DISCS.map(d => <div key={d.id} className={`dcss-rowline${hit?.disc === d.id ? ' is-hit' : ''}`}>
+              {DCSS_DISCS.map(d => <div key={d.id} className={`dcss-rowline${hit?.disc === d.id ? ' is-hit' : ''}${useItem.heart && luckPick.includes(d.id) ? ' is-off' : ''}`}>
                 <img className="dcss-disc" src={A(`disc-${d.id}.webp`)} alt={`Đĩa ${d.name}`} draggable={false} decoding="async"/>
                 <ol className="dcss-slots" style={{ '--pill': `url(${A(`pill-${d.id}.webp`)})` } as CSSProperties}>{DCSS_POINTS.map(p => <li key={p} className={hit?.disc === d.id && hit.points === p ? 'is-hit' : undefined}><span className="dcss-pt"><b>{p}</b>điểm</span><DcssPrizeCard prize={DCSS_PRIZES[d.id][DCSS_PRIZE_POINTS.indexOf(p)]} label={`Xu ${d.name} · ${p} điểm`} onTip={setPrizeTip}/></li>)}</ol>
               </div>)}
@@ -794,9 +1103,9 @@ export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig,
           </div>
           <div className="dcss-tac-box">
             <h4>Chọn nhanh bảng chiến thuật</h4>
-            <button type="button" className="dcss-tbtn" onClick={() => setPanel('soon')}>Chọn nhanh 10 lần</button>
-            <button type="button" className="dcss-tbtn" onClick={() => setPanel('soon')}>Chọn nhanh 100 lần</button>
-            <button type="button" className="dcss-tbtn is-line" onClick={() => setPanel('soon')}>Cài đặt chọn nhanh</button>
+            <button type="button" className="dcss-tbtn" onClick={() => void runQuick(10)} disabled={tacBusy}>Chọn nhanh 10 lần</button>
+            <button type="button" className="dcss-tbtn" onClick={() => void runQuick(100)} disabled={tacBusy}>Chọn nhanh 100 lần</button>
+            <button type="button" className="dcss-tbtn is-line" onClick={openQuickSettings}>Cài đặt chọn nhanh</button>
           </div>
           <div className="dcss-tac-box dcss-tac-missions"><h4>Nhiệm vụ chiến thuật</h4>
             {missions.length || x2Left ? <ul>
@@ -809,13 +1118,16 @@ export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig,
             nút Vòng quay đặc biệt (ảnh spin-btn.webp) · hộp 2 vật phẩm (ảnh item-star / item-heart, số lượng + chọn Có / Không; theo ảnh mẫu người dùng gửi) · khung Tích lũy bảng chiến thuật (chỉnh theo ảnh mẫu + ảnh người dùng gửi: khung play-frame, nút thanh xanh, rãnh thanh tím, ảnh thẻ chiến thuật tac-card.webp ở cuối) · nút Tắt hiệu ứng (chạy thật).
             Số lượng / tiến độ là SỐ MẪU (DCSS_SAMPLE); các nút khác mới mở hộp "Chưa mở" — chờ luật chơi + máy chủ. Đứng trước .dcss-play trong DOM để ngăn kéo BXH trượt đè lên trên. */}
         {layer.id === 'pitch' && <div className="dcss-mid" style={{ left: `${336 / 19.2}%`, bottom: `${166 / 10.8}%`, '--acc-bg': `url(${A('play-frame.webp')})`, '--acc-btn-bg': `url(${A('win-jp.webp')})`, '--acc-track-bg': `url(${A('win-mini.webp')})`, '--acc-card-bg': `url(${A('tac-card.webp')})`, '--spin-bg': `url(${A('spin-btn.webp')})` } as CSSProperties}>
-          <button type="button" className="dcss-spin" onClick={() => setPanel('soon')}>Vòng quay đặc biệt</button>
+          <button type="button" className="dcss-spin" onClick={() => setPanel(onWheelSpin ? 'wheel' : 'soon')} aria-label={`Vòng quay đặc biệt${wheel.tickets + wheelReady ? ` (${wheel.tickets} lượt quay, ${wheelReady} mốc chờ nhận)` : ''}`}>Vòng quay đặc biệt{wheel.tickets + wheelReady > 0 && <em aria-hidden="true">{wheel.tickets + wheelReady}</em>}</button>
           <div className="dcss-items">
             {DCSS_ITEMS.map(it => <div key={it.id} className="dcss-item">
-              <img className="dcss-gem" src={A(it.file)} alt={it.name} draggable={false} decoding="async"/>
+              <span className="dcss-gem-wrap" tabIndex={0} aria-describedby={`dcss-tip-${it.id}`}>
+                <img className="dcss-gem" src={A(it.file)} alt={it.name} draggable={false} decoding="async"/>
+                <span className="dcss-item-tip" role="tooltip" id={`dcss-tip-${it.id}`}><b>{it.name}</b>{it.tip.map((p, i) => <span key={i}>{p}</span>)}{it.id === 'heart' && useItem.heart && luckPick.length === 2 && <em>Đang chọn bỏ: xu {luckPick.map(id => DCSS_DISCS.find(d => d.id === id)?.name).join(', xu ')}</em>}</span>
+              </span>
               <small>Số lượng: <b>{cardsHave[it.id]}</b></small>
               <div className="dcss-item-use" role="radiogroup" aria-label={`Dùng ${it.name}`}>
-                {[true, false].map(v => <label key={String(v)}><input type="radio" name={`dcss-item-${it.id}`} checked={useItem[it.id] === v} onChange={() => setUseItem(s => ({ ...s, [it.id]: v }))}/>{v ? 'Có' : 'Không'}</label>)}
+                {[true, false].map(v => <label key={String(v)} className={v && cardsHave[it.id] < 1 ? 'is-off' : undefined}><input type="radio" name={`dcss-item-${it.id}`} checked={useItem[it.id] === v} disabled={v && cardsHave[it.id] < 1} onChange={() => pickItem(it.id, v)}/>{v ? 'Có' : 'Không'}</label>)}
               </div>
             </div>)}
           </div>
@@ -880,11 +1192,19 @@ export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig,
     </div>)}
     {/* Portal ra body: trang dùng container-type nên position:fixed bên trong bị giới hạn trong khung trang. */}
     {panel && createPortal(<div className="dcss-modal" role="dialog" aria-modal="true" aria-label={PANELS[panel].title} onClick={() => setPanel(null)}>
-      {panel === 'guide' || panel === 'mid' || panel === 'end' || panel === 'tactics' ? <DcssGuideBox title={PANELS[panel].title} variant={panel === 'tactics' ? 'tactics' : undefined} onClose={() => setPanel(null)}>{panel === 'tactics' ? DCSS_TACTICS_BODY : panel === 'mid' ? DCSS_MID_GUIDE_BODY : panel === 'end' ? DCSS_END_GUIDE_BODY : DCSS_GUIDE_BODY}</DcssGuideBox> : <div className={`dcss-dialog${panel === 'result' ? ' is-result' : panel === 'board' ? ' is-board' : ''}`} onClick={e => e.stopPropagation()}>
+      {panel === 'wheel' ? <DcssGuideBox title={PANELS.wheel.title} variant="wheel" onClose={() => setPanel(null)}>
+        <DcssWheelBody wheel={wheel} rot={wheelRot} busy={wheelBusy} spinMs={wheelMs} onClaim={g => void claimWheel(g)} onSpin={c => void spinWheel(c)}/></DcssGuideBox>
+      : panel === 'quick' ? <DcssGuideBox title={PANELS.quick.title} variant="quick" onClose={() => setPanel(null)}>
+        <DcssQuickSettings saved={quickOrder} draft={quickDraft} setDraft={setQuickDraft} onSave={saveQuickOrder} onCancel={() => setPanel(null)} onCatalog={() => { setTacBack('quick'); setPanel('tactics'); }}/></DcssGuideBox>
+      : panel === 'guide' || panel === 'mid' || panel === 'end' || panel === 'tactics' ? <DcssGuideBox title={PANELS[panel].title} variant={panel === 'tactics' ? 'tactics' : undefined} onClose={() => { setPanel(panel === 'tactics' ? tacBack : null); setTacBack(null); }}>{panel === 'tactics' ? DCSS_TACTICS_BODY : panel === 'mid' ? DCSS_MID_GUIDE_BODY : panel === 'end' ? DCSS_END_GUIDE_BODY : DCSS_GUIDE_BODY}</DcssGuideBox> : <div className={`dcss-dialog${panel === 'result' ? ' is-result' : panel === 'board' || panel === 'quickres' || panel === 'wheelres' || panel === 'luck' ? ' is-board' : panel === 'chance' ? ' is-chance' : ''}`} onClick={e => e.stopPropagation()}>
         <header><h2>{panel === 'result' && result ? `${PANELS.result.title} · ${result.plays.length} lượt` : PANELS[panel].title}</h2><button type="button" onClick={() => setPanel(null)} aria-label="Đóng"><X aria-hidden="true"/></button></header>
         {panel === 'result' && result ? <DcssResultBody result={result} shown={hit}/>
           : panel === 'board' ? <DcssBoardBody cards={tacGot?.cards ?? tactic} picked={tacGot} flipped={tacFlip || !!tacGot} busy={tacBusy} left={dcss?.boards ?? 0}
               need={dcssTacticProgress(points).goal - points} onFlip={() => setTacFlip(true)} onPick={i => void pickBoard(i)} onNext={() => void openBoard()}/>
+          : panel === 'chance' ? (pending ? <DcssChanceBody pending={pending} busy={busy} onChoose={i => void choose(i)}/> : <p>Không có bộ quà nào đang chờ chọn.</p>)
+          : panel === 'luck' ? <DcssLuckBody draft={luckDraft} setDraft={setLuckDraft} onCancel={() => setPanel(null)} onOk={() => { setLuckPick(luckDraft); setUseItem(s => ({ ...s, heart: true })); setPanel(null); }}/>
+          : panel === 'wheelres' && wheelOut ? <DcssWheelResult out={wheelOut} left={wheel.tickets} busy={wheelBusy} onBack={() => setPanel('wheel')}/>
+          : panel === 'quickres' && quickOut ? <DcssQuickBody out={quickOut.out} left={dcss?.boards ?? 0} busy={tacBusy} onMore={() => void runQuick(quickOut.count)}/>
           : panel === 'coupons' ? <div className="dcss-cp">{coupons.length ? <>
               <p>Chọn 1 thẻ giảm giá cho lần mua lượt kế tiếp (1, 10, 50 hoặc 100 lần). Mỗi lần mua dùng tối đa 1 thẻ; lượt chơi đặc biệt không dùng thẻ.</p>
               <ul>{[...new Set(coupons)].sort((a, b) => b - a).map(pct => <li key={pct}><label><input type="radio" name="dcss-cp" checked={coupon === pct} onChange={() => setCoupon(pct)}/><b>Giảm {pct}%</b><small>Đang có {coupons.filter(c => c === pct).length}</small></label></li>)}

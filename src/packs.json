@@ -12854,6 +12854,214 @@
       "back": null,
       "published": true,
       "eventOnly": true
+    },
+    {
+      "id": "dcssw-lwbb-114-8",
+      "name": "LE, WB, BDO, BLD 114+ (+8)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "le",
+        "wb",
+        "bdo",
+        "bld"
+      ],
+      "minOvr": 114,
+      "topPrice": null,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 89200000,
+      "description": "Gói hỗn hợp LE · WB · BDO · BLD, cầu thủ OVR từ 114, thẻ +8. Quà Vòng Quay Đặc Biệt sự kiện Đường chuyền siêu sao.",
+      "range": "129–134",
+      "back": "/assets/custom/dcssw-lwbb-114-8-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "dcssw-cc-all-11",
+      "name": "CC All (+11)",
+      "short": "CC",
+      "title": "CC",
+      "seasons": [
+        "cc"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 1640000,
+      "description": "Gói CC, mọi cầu thủ, thẻ +11. Quà Vòng Quay Đặc Biệt sự kiện Đường chuyền siêu sao.",
+      "range": "121–134",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "dcssw-gce-111-9",
+      "name": "GRU, CU, 24EP 111+ (+9)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "gru",
+        "cu",
+        "ep24"
+      ],
+      "minOvr": 111,
+      "topPrice": null,
+      "levels": [
+        9,
+        9
+      ],
+      "price": 58000000,
+      "description": "Gói hỗn hợp GRU · CU · 24EP, cầu thủ OVR từ 111, thẻ +9. Quà Vòng Quay Đặc Biệt sự kiện Đường chuyền siêu sao.",
+      "range": "128–134",
+      "back": "/assets/custom/dcssw-gce-111-9-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "dcssw-usp-122-5",
+      "name": "UC, SPT, PTG 122+ (+5)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "uc",
+        "spt",
+        "ptg"
+      ],
+      "minOvr": 122,
+      "topPrice": null,
+      "levels": [
+        5,
+        5
+      ],
+      "price": 72100000,
+      "description": "Gói hỗn hợp UC · SPT · PTG, cầu thủ OVR từ 122, thẻ +5. Quà Vòng Quay Đặc Biệt sự kiện Đường chuyền siêu sao.",
+      "range": "128–132",
+      "back": "/assets/custom/dcssw-usp-122-5-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "dcssw-uu-117-6",
+      "name": "26UP, UC 117+ (+6)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "up26",
+        "uc"
+      ],
+      "minOvr": 117,
+      "topPrice": null,
+      "levels": [
+        6,
+        6
+      ],
+      "price": 36400000,
+      "description": "Gói hỗn hợp 26UP · UC, cầu thủ OVR từ 117, thẻ +6. Quà Vòng Quay Đặc Biệt sự kiện Đường chuyền siêu sao.",
+      "range": "125–134",
+      "back": "/assets/custom/dcssw-uu-117-6-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "dcssw-bbgc-110-8",
+      "name": "BDO, BLD, GRU, CU 110+ (+8)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "bdo",
+        "bld",
+        "gru",
+        "cu"
+      ],
+      "minOvr": 110,
+      "topPrice": null,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 19300000,
+      "description": "Gói hỗn hợp BDO · BLD · GRU · CU, cầu thủ OVR từ 110, thẻ +8. Quà Vòng Quay Đặc Biệt sự kiện Đường chuyền siêu sao.",
+      "range": "125–133",
+      "back": "/assets/custom/dcssw-bbgc-110-8-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "dcssw-wbbhg-109-78",
+      "name": "WB, BLD, BDO, 25HR, GRU 109+ (7~8)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "wb",
+        "bld",
+        "bdo",
+        "hr25",
+        "gru"
+      ],
+      "minOvr": 109,
+      "topPrice": null,
+      "levels": [
+        7,
+        8
+      ],
+      "price": 2390000,
+      "description": "Gói hỗn hợp WB · BLD · BDO · 25HR · GRU, cầu thủ OVR từ 109, thẻ +7 đến +8. Quà Vòng Quay Đặc Biệt sự kiện Đường chuyền siêu sao.",
+      "range": "120–134",
+      "back": "/assets/custom/dcssw-wbbhg-109-78-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "dcssw-bbgc-107-8",
+      "name": "BDO, BLD, GRU, CU 107+ (+8)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "bdo",
+        "bld",
+        "gru",
+        "cu"
+      ],
+      "minOvr": 107,
+      "topPrice": null,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 4140000,
+      "description": "Gói hỗn hợp BDO · BLD · GRU · CU, cầu thủ OVR từ 107, thẻ +8. Quà Vòng Quay Đặc Biệt sự kiện Đường chuyền siêu sao.",
+      "range": "122–133",
+      "back": "/assets/custom/dcssw-bbgc-107-8-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "dcssw-uu-118-5",
+      "name": "26UP, UC 118+ (+5)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "up26",
+        "uc"
+      ],
+      "minOvr": 118,
+      "topPrice": null,
+      "levels": [
+        5,
+        5
+      ],
+      "price": 27300000,
+      "description": "Gói hỗn hợp 26UP · UC, cầu thủ OVR từ 118, thẻ +5. Quà Vòng Quay Đặc Biệt sự kiện Đường chuyền siêu sao.",
+      "range": "124–132",
+      "back": "/assets/custom/dcssw-uu-118-5-back.webp",
+      "published": true,
+      "eventOnly": true
     }
   ]
 }

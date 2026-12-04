@@ -111,10 +111,19 @@ export type DcssShot = { disc: import('./dcss-prizes').DcssDiscId; slot: number;
 export type DcssTacticCardRef = { kind: import('./dcss-tactics').DcssTacticKind; tier: 'pro' | 'world' | 'legend' };
 export type DcssMission = { tier: 'pro' | 'world' | 'legend'; need: number; done: number; packs: string[] };
 export type DcssState = { points: number; plays: number; firstDone: boolean; boards?: number; board?: DcssTacticCardRef[] | null; special?: number; x2?: number; coupons?: number[];
-  cards?: { chance: number; luck: number }; missions?: DcssMission[] };
+  cards?: { chance: number; luck: number }; missions?: DcssMission[];
+  // Vòng Quay Đặc Biệt (202612040006_fco_dcss_wheel.sql): plays = lượt đã trả FC, claimed = các mốc đã nhận (5 … 50), tickets = lượt quay còn, spins = đã quay.
+  wheel?: { plays: number; claimed: number[]; tickets: number; spins: number };
+  // Thẻ Cơ Hội (202612040007_fco_dcss_cards.sql): 2 bộ quà đang chờ chọn (null = không có).
+  pending?: DcssPending | null };
+export type DcssPending = { count: number; paid: number; special: boolean; coupon: number | null; luck: string[] | null; sets: DcssShot[][]; pts: number[] };
 export type DcssConfig = { open: boolean; state: DcssState };
-export type DcssResult = { plays: DcssShot[]; paid: number; special?: boolean; coupon?: number | null; missions?: DcssMission[]; state: DcssState; wallet: Wallet; save?: ServerRecord | null };
+export type DcssResult = { plays: DcssShot[]; paid: number; special?: boolean; coupon?: number | null; missions?: DcssMission[]; pending?: DcssPending | null; luck?: string[] | null; chosen?: number;
+  state: DcssState; wallet: Wallet; save?: ServerRecord | null };
 export type DcssGift = { disc: import('./dcss-prizes').DcssDiscId; slot: number; reward: EventReward };
+// Chọn nhanh (202612040005_fco_dcss_quick_pick.sql): mỗi Bảng đã xử lý (3 thẻ + thẻ tự chọn) và quà Thẻ quà tặng gộp.
+export type DcssQuickResult = { picks: { cards: DcssTacticCardRef[]; index: number }[]; prizes: DcssGift[]; state: DcssState; wallet: Wallet; save?: ServerRecord | null };
+export type DcssWheelSpin = { spins: { slot: number; reward: import('./dcss-wheel').DcssWheelReward & { count?: number } }[]; state: DcssState; wallet: Wallet; save?: ServerRecord | null };
 export type DcssTacticPick = { card: DcssTacticCardRef; prizes: DcssGift[]; state: DcssState; wallet: Wallet; save?: ServerRecord | null };
 export type CtpResult = { plays: CtpPlay[]; paid: number; pos: number; points: number; free: number; lucky: number; jackpot: ServerJackpot; wallet: Wallet; save?: ServerRecord | null };
 export type VqtgResult = { plays: VqtgPlay[]; paid: number; picks: number; pos: number; tickets: number; bpPool: number; jackpot: ServerJackpot; wallet: Wallet; save?: ServerRecord | null; miniFeed?: VqtgMiniWin[] };
@@ -226,6 +235,11 @@ const MESSAGES: Record<string, string> = {
   FCO_DCSS_NO_BOARD: 'Bạn chưa có Bảng chiến thuật nào để mở.',
   FCO_DCSS_NO_SPECIAL: 'Bạn không đủ lượt chơi đặc biệt.',
   FCO_DCSS_NO_COUPON: 'Bạn không còn thẻ giảm giá này.',
+  FCO_DCSS_WHEEL_LOCKED: 'Chưa đạt mốc này hoặc mốc đã được nhận.',
+  FCO_DCSS_NO_TICKET: 'Bạn không đủ lượt quay.',
+  FCO_DCSS_NO_CARD: 'Bạn không đủ thẻ để dùng cho lượt chơi này.',
+  FCO_DCSS_PENDING: 'Bạn còn 2 bộ quà Thẻ Cơ Hội chưa chọn — chọn 1 bộ rồi chơi tiếp.',
+  FCO_DCSS_NO_PENDING: 'Không có bộ quà nào đang chờ chọn.',
   FCO_PACK_UNAVAILABLE: 'Gói này hiện không mở hoặc mua được.',
   FCO_PACK_EMPTY: 'Gói này chưa có cầu thủ.',
   FCO_NOT_CHOOSE_PACK: 'Gói này không phải gói chỉ định.',

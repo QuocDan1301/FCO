@@ -9,6 +9,7 @@ import { DCSS_DISC_MAN, DCSS_MAX_PASSES, DCSS_RULES, DCSS_TACTIC_RULES, dcssDisc
 import { readFileSync } from 'node:fs';
 import { findPack } from '../src/event';
 import { allPacks, getPlayer, isBilacPrizePack, isMilestonePack, isVqtgMilestonePack, packOdds } from '../src/game';
+import { DCSS_WHEEL, DCSS_WHEEL_RULES, dcssWheelTickets } from '../src/dcss-wheel';
 
 // Bảng quà Đường chuyền siêu sao (Tài liệu/quaracdcss.xlsx → scripts/build-dcss-prizes.py → src/dcss-prizes.ts).
 test('Đường chuyền siêu sao: bảng quà 8 xu × 6 mức điểm, gói có thật, chỉ nhận từ sự kiện, có ảnh', () => {
@@ -285,4 +286,26 @@ test('Đường chuyền siêu sao · 202612040003_fco_dcss_more_counts.sql: má
   assert.deepEqual(prices, DCSS_RULES.prices.map(p => ({ ...p })));
   assert.match(sql, new RegExp(`'firstPrice', ${DCSS_RULES.firstPrice}\\b`));
   assert.match(sql, /'points', '\[1,2,3,5,10,20\]'/);
+});
+
+// Vòng Quay Đặc Biệt (2 bảng người dùng gửi 2026-12-04): 10 ô quà đúng bảng, tỷ lệ máy chủ khớp src/dcss-wheel.ts, mốc 5 … 50 (mốc 50 = 2 lượt, tổng 11).
+test('Đường chuyền siêu sao · Vòng Quay Đặc Biệt (202612040006_fco_dcss_wheel.sql): 10 ô đúng bảng quà, máy chủ khớp tỷ lệ, tối đa 11 lượt quay', () => {
+  const want = ['LE, WB, BDO, BLD 114+ (+8)', 'CC All (+11)', 'GRU, CU, 24EP 111+ (+9)', 'UC, SPT, PTG 122+ (+5)', '26UP, UC 117+ (+6)', '20 FC',
+    'BDO, BLD, GRU, CU 110+ (+8)', 'WB, BLD, BDO, 25HR, GRU 109+ (7~8)', 'BDO, BLD, GRU, CU 107+ (+8)', '26UP, UC 118+ (+5)'];
+  assert.deepEqual(DCSS_WHEEL.map(s => 'fc' in s.reward ? `${s.reward.fc} FC` : findPack(s.reward.pack)?.name), want);
+  for (const s of DCSS_WHEEL) {
+    assert.ok(s.weight > 0);
+    if (!('pack' in s.reward)) continue;
+    const pack = findPack(s.reward.pack)!;
+    assert.ok(pack.eventOnly && !isBilacPrizePack(pack) && !isMilestonePack(pack), pack.id);
+    const { pool } = packOdds(pack);
+    assert.ok(pool.length > 0 && pool.every(r => pack.seasons.includes(r.player.tier)), pack.id);
+  }
+  assert.equal(DCSS_WHEEL.reduce((a, s) => a + s.weight, 0), 10000);
+  const sql = readFileSync('supabase/migrations/202612040006_fco_dcss_wheel.sql', 'utf8');
+  const rows = [...sql.matchAll(/^  \((\d+), '(\{[^']+\})', (\d+)\)/gm)].map(m => ({ idx: +m[1], reward: JSON.parse(m[2]), weight: +m[3] }));
+  assert.deepEqual(rows, DCSS_WHEEL.map((s, i) => ({ idx: i + 1, reward: { ...s.reward }, weight: s.weight })));
+  assert.deepEqual(JSON.parse(sql.match(/select '(\{"step"[^']+\})'::jsonb/)![1]), { ...DCSS_WHEEL_RULES, goals: [...DCSS_WHEEL_RULES.goals], counts: [...DCSS_WHEEL_RULES.counts] });
+  assert.equal(DCSS_WHEEL_RULES.goals.reduce((a, g) => a + dcssWheelTickets(g), 0), 11);
+  for (const id of DCSS_WHEEL.flatMap(s => 'pack' in s.reward ? [s.reward.pack] : [])) assert.ok(sql.includes(`'${id}'`), `chặn đồng bộ thiếu ${id}`);
 });
