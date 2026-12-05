@@ -23,7 +23,7 @@ test('Mùa 25TS: đứng sau DR trong TIERS, có tên mùa, gói ALL, ảnh gói
   assert.equal(seasonShort('ts25'), '25TS');
   assert.deepEqual(base.weights, TIERS.map(t => t === 'ts25' ? 100 : 0));
   for (const p of defaultPacks) assert.equal(p.weights.length, TIERS.length, p.id);
-  for (const path of [base.back, base.tunnel, '/assets/ts25-label.webp', '/assets/ts25-team.webp', '/assets/seasons/ts25.webp', '/assets/portraits/blank/ts25.webp']) {
+  for (const path of [base.back, base.tunnel, '/assets/ts25-label.webp', '/assets/ts25-team.webp', '/assets/seasons/ts25.webp', '/assets/portraits/blank/ts25-v2.webp']) {
     assert.ok(path && existsSync(`public${path.replace(/^\/FCO/, '')}`), path);
   }
   assert.ok(existsSync('scripts/data/ts25-frame.png') && existsSync('scripts/data/ts25-badge.png'));

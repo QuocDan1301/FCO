@@ -275,3 +275,8 @@
 .pa-account-bulk-gift{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;align-items:end}
 .pa-account-bulk-gift .pa-gift-note{grid-column:1/-1;margin:0}
 /* Kiểu của Quản lý nạp (TopupOrdersAdmin) đã chuyển sang src/admin/topup-admin.css (2026-12-01). */
+/* Trang Quản trị riêng (quan-tri.html, 2026-12-05): tài khoản đang đăng nhập + Vào game + Đăng xuất ở góc phải đầu trang. */
+.pa-admin-account{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.pa-admin-account>span{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#929cab}
+.pa-admin-account>a{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+@media(max-width:1100px){.pa-admin-account>span{display:none}}

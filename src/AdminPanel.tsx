@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { FormEvent, ReactNode } from 'react';
 import { BarChart3, Boxes, Coins, Copy, Gift, Receipt, RotateCcw, Search, ShieldAlert, ShieldCheck, Users, Wrench, X } from 'lucide-react';
 import TopupOrdersAdmin from './admin/TopupOrdersAdmin';
 import { money, packs } from './game';
@@ -119,15 +119,16 @@ async function loadBadges(): Promise<Badges> {
   };
 }
 
-// initialTab: nút khiên trên thanh trên cùng mở thẳng mục Chống gian lận.
-export default function AdminPanel({ onClose, initialTab }: { onClose: () => void; initialTab?: Tab }) {
+// initialTab: nút khiên trên thanh trên cùng mở thẳng mục Chống gian lận (quan-tri.html#guard).
+// Trang riêng quan-tri.html (2026-12-05, src/standalone/quan-tri-main.tsx): không có onClose; account = tài khoản đang đăng nhập + nút về game / đăng xuất.
+export default function AdminPanel({ onClose, initialTab, account }: { onClose?: () => void; initialTab?: Tab; account?: ReactNode }) {
   const [tab, setTabState] = useState<Tab>(() => initialTab ?? savedTab());
   const [badges, setBadges] = useState<Badges>({});
   const [query, setQuery] = useState('');
   // Tìm người chơi ở đầu trang: mở Tài khoản với từ khoá (key đổi để danh sách tải lại theo từ khoá mới).
   const [find, setFind] = useState({ text: '', n: 0 });
   const setTab = (next: Tab) => { setTabState(next); try { localStorage.setItem(TAB_KEY, next); } catch { /* chỉ nhớ trong phiên */ } };
-  useEffect(() => { const key = (event: KeyboardEvent) => event.key === 'Escape' && onClose(); addEventListener('keydown', key); return () => removeEventListener('keydown', key); }, [onClose]);
+  useEffect(() => { if (!onClose) return; const key = (event: KeyboardEvent) => event.key === 'Escape' && onClose(); addEventListener('keydown', key); return () => removeEventListener('keydown', key); }, [onClose]);
   useEffect(() => {
     let alive = true;
     const refresh = () => { void loadBadges().then(b => { if (alive) setBadges(b); }).catch(() => {}); };
@@ -148,7 +149,7 @@ export default function AdminPanel({ onClose, initialTab }: { onClose: () => voi
   };
   const current = GROUPS.flatMap(g => g.items).find(i => i.id === tab)!;
   const search = (event: FormEvent) => { event.preventDefault(); const text = query.trim(); setFind(f => ({ text, n: f.n + 1 })); setTab('accounts'); };
-  return <div className="pack-admin pa-admin" role="dialog" aria-modal="true" aria-label="Quản trị TFC VIP">
+  return <div className={`pack-admin pa-admin${onClose ? '' : ' is-page'}`} role={onClose ? 'dialog' : undefined} aria-modal={onClose ? true : undefined} aria-label="Quản trị TFC VIP">
     <header className="pa-header pa-admin-header">
       <div className="pa-admin-title"><h1>Quản trị TFC VIP</h1><p>Chỉ tài khoản admin thấy trang này · mọi thao tác được máy chủ kiểm tra quyền</p></div>
       <form className="pa-admin-search" role="search" onSubmit={search}>
@@ -156,7 +157,8 @@ export default function AdminPanel({ onClose, initialTab }: { onClose: () => voi
         <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Tìm người chơi: tên đăng nhập, Gmail…" aria-label="Tìm người chơi" spellCheck={false}/>
         <button type="submit" className="primary-button">Tìm</button>
       </form>
-      <button className="icon-button" onClick={onClose} aria-label="Đóng trang quản trị"><X/></button>
+      {account}
+      {onClose && <button className="icon-button" onClick={onClose} aria-label="Đóng trang quản trị"><X/></button>}
     </header>
     <div className="pa-body pa-admin-body">
       <nav className="pa-list pa-admin-nav" aria-label="Mục quản trị">

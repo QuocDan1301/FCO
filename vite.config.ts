@@ -180,6 +180,8 @@ export default defineConfig(({ mode, command }): UserConfig => (preferLocalDevEn
     rollupOptions: {
       input: {
         main: "index.html",
+        // Trang Quản trị riêng (2026-12-05): cùng bản build với game để Đồng bộ dữ liệu kho thẻ đúng mã (src/standalone/quan-tri-main.tsx).
+        admin: "quan-tri.html",
         // Trang nạp KHÔNG còn trong bản GitHub Pages: build riêng bằng `npm run build:nap` lên Cloudflare Pages (xem napSite ở trên).
       },
     },

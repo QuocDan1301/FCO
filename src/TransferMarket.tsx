@@ -10,7 +10,7 @@ import { usePricePeriod } from './use-price-period';
 import type { MarketTrade } from './market';
 import { asset } from './asset';
 import { SeasonBadge, seasonShort } from './badges';
-import { getLineups, membersOf, positionGroup, SQUAD_LIMIT } from './squad';
+import { getLineups, inventoryCount, membersOf, positionGroup, SQUAD_LIMIT } from './squad';
 import TeamColorPicker, { matchesTeamColor } from './TeamColorPicker';
 import SearchPicker, { normalizeSearch } from './SearchPicker';
 import type { PickerOption } from './SearchPicker';
@@ -301,7 +301,7 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
           <div className={`market-price${unpriced || !rowQuote.available ? ' is-unpriced' : ''}`} title={rowQuote.reason || [formatMarketPrice(shown), rowQuote.liquidityNote, `Giá đổi lúc ${nextChange}`].filter(Boolean).join(' · ')}><b>{shown === null ? '—' : money(shown)}</b>{note && <small>{note}</small>}</div>
         </article>;
       })}</div>
-      {!buying && <div className="mk-foot"><b>{mineView === 'lineup' ? inTeam : save.cards.length - inTeam}</b> / {mineView === 'lineup' ? SQUAD_LIMIT : INVENTORY_CARD_CAP}</div>}
+      {!buying && <div className="mk-foot"><b>{mineView === 'lineup' ? inTeam : inventoryCount(save)}</b> / {mineView === 'lineup' ? SQUAD_LIMIT : INVENTORY_CARD_CAP}</div>}
     </div><MarketDetail loadBook={loadBook} card={panelCard} save={save} free={free} taxPercent={taxPercent} levelBadge={levelBadge} renderCard={renderCard} onDetail={onDetail} onTrade={onTrade} onLevel={setPanelLevel}/></div> : <>{!buying && save.cards.length > 0 && <div className="market-list-panel is-mine mk-empty-seg">{mineSeg}</div>}<div className="empty-state market-empty"><Search size={32}/><h2>{!buying && !save.cards.length ? 'Kho cầu thủ đang trống' : 'Không tìm thấy cầu thủ'}</h2><p>{!buying && !save.cards.length ? 'Mở gói hoặc mua cầu thủ để bổ sung vào kho.' : 'Thử đổi tên, vị trí, mùa thẻ hoặc cấp thẻ.'}</p><button className="secondary-button" onClick={!buying && !save.cards.length ? onOpenPacks : reset}>{!buying && !save.cards.length ? 'Mở gói cầu thủ' : 'Đặt lại bộ lọc'}</button></div></>}
     </>}
     </div>

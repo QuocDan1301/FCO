@@ -283,7 +283,7 @@ const MESSAGES: Record<string, string> = {
   FCO_PROTECTION_LEVEL: 'Bảo vệ nâng cấp chỉ áp dụng cho thẻ từ +5.',
   FCO_NO_PRICE: 'Thẻ này chưa có giá.',
   FCO_NOT_ENOUGH_BP: 'Không đủ BP.',
-  FCO_INVENTORY_FULL: 'Kho thẻ đã đầy (tối đa 500 thẻ). Hãy bán hoặc xoá bớt thẻ rồi thử lại, không mất gì.',
+  FCO_INVENTORY_FULL: 'Kho thẻ đã đầy (tối đa 500 thẻ, không tính đội hình đang dùng). Hãy bán bớt thẻ hoặc mở ít gói hơn rồi thử lại, không mất gì.',
   FCO_BAD_SELL: 'Danh sách bán không hợp lệ.',
   FCO_CARD_MISSING: 'Thẻ này không còn trong kho. Hãy chọn lại cầu thủ.',
   FCO_CARD_LOCKED: 'Thẻ đang bị khóa. Mở khóa trước khi bán hoặc xóa.',

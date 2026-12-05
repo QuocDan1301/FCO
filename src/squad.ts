@@ -223,6 +223,12 @@ export function getLineups(state: Pick<Save, 'cards' | 'squad' | 'lineups'> & { 
 }
 // Mọi cầu thủ của một bộ: đá chính + Thay thế + Dự bị.
 export const membersOf = (set: Lineup): string[] => [...set.slots.filter((u): u is string => !!u), ...(set.subs ?? []), ...(set.reserve ?? [])];
+// Số thẻ tính vào giới hạn kho 500: không tính bộ đội hình đang dùng (tối đa SQUAD_LIMIT người) — như máy chủ
+// fco_inv_lineup_count (202612050002_fco_inventory_cap_lineup.sql; người dùng 2026-12-05: bán hết kho mà mở 500 gói vẫn báo đầy).
+export function inventoryCount(state: Pick<Save, 'cards' | 'squad' | 'lineups'> & { squadRules?: number }): number {
+  const l = getLineups(state), team = new Set(membersOf(l.sets[l.active]));
+  return state.cards.length - Math.min(SQUAD_LIMIT, state.cards.filter(c => team.has(c.uid)).length);
+}
 export const setCards = (state: Pick<Save, 'cards'>, set: Lineup): Card[] => { const byUid = new Map(state.cards.map(c => [c.uid, c])); return membersOf(set).flatMap(uid => byUid.get(uid) ?? []); };
 const compose = (base: Lineup, slots: (string | null)[], subs: string[], reserve: string[]): Lineup => {
   const { subs: _s, reserve: _r, ...rest } = base;

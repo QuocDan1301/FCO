@@ -22,7 +22,8 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
+// 202612050003_fco_ranked_ovr_90.sql đổi 80 % → 90 % (test riêng fco-ranked-ovr-90.pglite.mjs): bỏ qua ở đây.
+for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f < '202612050003').sort()) {
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');

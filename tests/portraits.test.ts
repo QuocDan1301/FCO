@@ -131,9 +131,9 @@ test('Đổi miniface lên ảnh thẻ bằng mặt nạ người: mọi thẻ c
   assert.ok(total > 3500, `chỉ ${total} thẻ có lựa chọn miniface`);
 });
 test('Khung trống theo mùa (26TS): thay cả vùng người bằng nền khung, miniface chỉ hiện trong vùng cho phép', async () => {
-  const blank = JSON.parse(readFileSync('src/portrait-blank.json', 'utf8')) as { tiers: Record<string, { box: number[] }> };
+  const blank = JSON.parse(readFileSync('src/portrait-blank.json', 'utf8')) as { tiers: Record<string, { box: number[]; file?: string }> };
   assert.ok(blank.tiers.stellar, 'có khung trống 26TS');
-  for (const tier of Object.keys(blank.tiers)) assert.ok(existsSync(`public/assets/portraits/blank/${tier}.webp`), `thiếu khung trống ${tier}`);
+  for (const [tier, b] of Object.entries(blank.tiers)) assert.ok(existsSync(`public/assets/portraits/blank/${b.file ?? tier}.webp`), `thiếu khung trống ${tier}`);
   const { cardSwapOf, minifaceOptions, personKey, setMinifaces } = await import('../src/portraits.ts');
   const p = players.find(c => c.tier === 'stellar' && c.cardFace && minifaceOptions(c).length >= 3)!;
   try {

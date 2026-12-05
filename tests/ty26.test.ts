@@ -23,7 +23,7 @@ test('Mùa 26TY: đứng sau mùa 25 TOTS trong TIERS, có tên mùa, gói ALL, 
   assert.equal(seasonShort('ty26'), '26TY');
   assert.deepEqual(base.weights, TIERS.map(t => t === 'ty26' ? 100 : 0));
   for (const p of defaultPacks) assert.equal(p.weights.length, TIERS.length, p.id);
-  for (const path of [base.back, base.tunnel, '/assets/ty26-team.webp', '/assets/seasons/ty26.webp', '/assets/portraits/blank/ty26.webp']) {
+  for (const path of [base.back, base.tunnel, '/assets/ty26-team.webp', '/assets/seasons/ty26.webp', '/assets/portraits/blank/ty26-v2.webp']) {
     assert.ok(path && existsSync(`public${path.replace(/^\/FCO/, '')}`), path);
   }
   assert.ok(existsSync('scripts/data/ty26-frame.png') && existsSync('scripts/data/ty26-badge.png'));

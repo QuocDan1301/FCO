@@ -161,13 +161,13 @@ FRAME.save(ROOT / 'scripts' / 'data' / 'ts25-frame.png')
 tunnel = Image.open(SOURCE / 'tunnel.png').convert('RGB')
 tunnel.resize((1672, round(tunnel.height * 1672 / tunnel.width)), Image.Resampling.LANCZOS).save(ASSETS / 'ts25-tunnel.webp', quality=94)
 
-# Khung trống cho đổi miniface (như dr): portraits/blank/ts25.webp + hộp chân dung trong portrait-blank.json.
+# Khung trống cho đổi miniface: portraits/blank/ts25-v2.webp (alpha chỉ phủ ô chân dung, trừ chữ vị trí / ô lục giác lương —
+# scripts/blank_zone.py; bản đầu lưu nguyên khung nên đổi miniface mất chữ + ô lương + hàng cờ, 2026-12-05) + hộp trong portrait-blank.json.
+sys.path.insert(0, str(ROOT / 'scripts'))
+import blank_zone
 (ASSETS / 'portraits' / 'blank').mkdir(parents=True, exist_ok=True)
-FRAME.save(ASSETS / 'portraits' / 'blank' / 'ts25.webp', quality=92, method=6)
-bp = ROOT / 'src/portrait-blank.json'
-bj = json.loads(bp.read_text(encoding='utf-8'))
-bj.setdefault('tiers', {})['ts25'] = {'box': [round(FACE / H, 4), round((FACE_X + FACE / 2) / W, 4), round(FACE_BOTTOM / H, 4)]}
-bp.write_text(json.dumps(bj, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
+blank_zone.save('ts25', blank_zone.zone_blank(FRAME, *blank_zone.ts25_spec()),
+                [round(FACE / H, 4), round((FACE_X + FACE / 2) / W, 4), round(FACE_BOTTOM / H, 4)])
 
 css = ['/* 25TS (25 TEAM OF THE SEASON): tạo bởi scripts/import-ts25.py. Thẻ dựng từ khung trống + chân dung; OVR / tên / cấp vẽ bằng HTML. */',
        '.rarity-dot.ts25{background:#3aa6ff}',

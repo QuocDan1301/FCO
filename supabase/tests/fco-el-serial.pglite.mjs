@@ -32,7 +32,7 @@ await db.query(`insert into public.fco_game_saves(user_id, data, revision) value
   JSON.stringify({ version: 1, balance: 0, history: [], inv: '1', cards: [card('a', 4085, 300), card('b', 4086, 100), card('x', 100, 50), card('c', 4085, 100)] }), Q,
   JSON.stringify({ version: 1, balance: 0, history: [], inv: '1', cards: [card('d', 4085, 200), card('e', 4085, 400, 5)] })]);
 await db.query(`insert into public.fco_mkt_orders(user_id, side, player_id, level, price, card) values ($1, 'sell', 4085, 1, 1000, $2)`, [Q, JSON.stringify(card('f', 4085, 250))]);
-for (const f of files.filter(f => f >= '202611220010')) { try { await db.exec(readFileSync(`${dir}/${f}`, 'utf8')); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); } }
+for (const f of files.filter(f => f >= '202611220010')) { try { await db.exec(readFileSync(`${dir}/${f}`, 'utf8')); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} } }
 ok(!errs.some(e => e.startsWith('202611220010')), 'Migration 202611220010_fco_el_serial.sql chạy được ' + errs.filter(e => e.startsWith('2026112200')).join(' | '));
 const saves = Object.fromEntries((await db.query(`select user_id, data from public.fco_game_saves`)).rows.map(r => [r.user_id, r.data.cards]));
 const ser = Object.fromEntries([...saves[P], ...saves[Q]].map(c => [c.uid, c.serial]));

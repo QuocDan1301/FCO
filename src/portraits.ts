@@ -80,7 +80,8 @@ const frameTf = (frameData as { tiers: Record<string, number[]> }).tiers;
 const maskTf = (maskData as { cards: Record<string, number[]> }).cards;
 // blank: khung trống của mùa (portrait-blank.json, ảnh portraits/blank/<mùa>.webp) — thay cả vùng người bằng nền thật, miniface đặt theo
 // box [cạnh / cao, tâm x / rộng, đáy y / cao] và chỉ hiện trong vùng alpha của khung (không đè thông tin, không tràn viền).
-const blankOf = (blankData as { tiers: Record<string, { box: number[] }> }).tiers;
+// file: tên ảnh khi đã làm lại khung (vd. ty26-v2 — đổi tên để khỏi dính ảnh cũ trong cache), mặc định = tên mùa.
+const blankOf = (blankData as { tiers: Record<string, { box: number[]; file?: string }> }).tiers;
 // zone: vùng an toàn của mùa (portrait-zones.json) — không xoá / đặt miniface lên thông tin in trên thẻ, không tràn viền.
 const zoneOf = (zoneData as { tiers: Record<string, { level: number[]; info: number[]; cut: number; inset: number }> }).tiers;
 const NO_CARD_SWAP = new Set<string>(['tsubasa', 'naruto', 'tkl', 'ml']); // NARUTO: thẻ vẽ chung nhân vật Naruto, không đổi miniface
@@ -95,7 +96,7 @@ export function cardSwapOf(p: Pick<Player, 'id' | 'name' | 'nation' | 'tier' | '
   const base = { key: `${p.id}|${pick}`, next: url(pick), soft: isCustomMiniface(pick), zone: zoneOf[p.tier] };
   if (sameSeason && pick === own) return null;
   const b = blankOf[p.tier];
-  if (b) return { ...base, blank: asset(`/assets/portraits/blank/${p.tier}.webp`), box: [b.box[0], b.box[1], b.box[2]], tf: [0, 0, 0] };
+  if (b) return { ...base, blank: asset(`/assets/portraits/blank/${b.file ?? p.tier}.webp`), box: [b.box[0], b.box[1], b.box[2]], tf: [0, 0, 0] };
   if (sameSeason) return { ...base, old: url(own), tf: [tf[0], tf[1], tf[2]] };
   const m = maskTf[String(p.id)];
   return m ? { ...base, mask: asset(`/assets/portraits/masks/${p.id}.webp`), tf: [m[0], m[1], m[2]] } : null;

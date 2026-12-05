@@ -156,13 +156,13 @@ FRAME.save(ROOT / 'scripts' / 'data' / 'ty26-frame.png')
 tunnel = Image.open(SOURCE / 'tunnel.png').convert('RGB')
 tunnel.resize((1672, round(tunnel.height * 1672 / tunnel.width)), Image.Resampling.LANCZOS).save(ASSETS / 'ty26-tunnel.webp', quality=94)
 
-# Khung trống cho đổi miniface (như 25TS): portraits/blank/ty26.webp + hộp chân dung trong portrait-blank.json.
+# Khung trống cho đổi miniface: portraits/blank/ty26-v2.webp (alpha chỉ phủ ô chân dung, trừ chữ vị trí / lương — scripts/blank_zone.py;
+# bản đầu lưu nguyên khung nên đổi miniface mất chữ + hàng cờ, 2026-12-05) + hộp chân dung trong portrait-blank.json.
+sys.path.insert(0, str(ROOT / 'scripts'))
+import blank_zone
 (ASSETS / 'portraits' / 'blank').mkdir(parents=True, exist_ok=True)
-FRAME.save(ASSETS / 'portraits' / 'blank' / 'ty26.webp', quality=92, method=6)
-bp = ROOT / 'src/portrait-blank.json'
-bj = json.loads(bp.read_text(encoding='utf-8'))
-bj.setdefault('tiers', {})['ty26'] = {'box': [round(FACE / H, 4), round(fx(FACE_CX) / W, 4), round(fy(FACE_BOTTOM) / H, 4)]}
-bp.write_text(json.dumps(bj, ensure_ascii=False, indent=1), encoding='utf-8', newline='\n')
+blank_zone.save('ty26', blank_zone.zone_blank(FRAME, *blank_zone.ty26_spec()),
+                [round(FACE / H, 4), round(fx(FACE_CX) / W, 4), round(fy(FACE_BOTTOM) / H, 4)])
 
 OVR_W, OVR_H, LEVEL_W, LEVEL_H, NAME_PX = 72, 44, 54, 33, 29
 css = ['/* 26TY (26 TEAM OF THE YEAR): tạo bởi scripts/import-ty26.py. Thẻ dựng từ khung trống + chân dung; OVR / tên / cấp vẽ bằng HTML. */',

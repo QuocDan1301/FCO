@@ -5,7 +5,7 @@ import { AlertTriangle, ArrowLeft, ArrowLeftRight, ArrowRight, ChevronDown, Chev
 import { INVENTORY_CARD_CAP, getPlayer, money, ovr } from './game';
 import type { Card, Player, Save, Tier } from './game';
 import { isTradeLocked, marketQuote } from './market';
-import { activeTeamColors, getLineups, isLocked, positionGroup, setCards, squadSummary, teamColorDetails, SQUAD_LIMIT, SQUAD_RESERVE_MAX, SQUAD_SUBS_MAX, SQUAD_WAGE_CAP } from './squad';
+import { activeTeamColors, getLineups, inventoryCount, isLocked, positionGroup, setCards, squadSummary, teamColorDetails, SQUAD_LIMIT, SQUAD_RESERVE_MAX, SQUAD_SUBS_MAX, SQUAD_WAGE_CAP } from './squad';
 import { teamColorName } from './teamColor';
 import type { BuffResult } from './teamColor';
 import { clubLogo } from './teamLogos';
@@ -206,7 +206,7 @@ export default function SquadManager({ save, onAdd, onRemove, onReserve, onSelec
     <div className="squad-panel squad-right">
       <header className="squad-head squad-head-owned">
         <div className="squad-title"><h2>Cầu thủ</h2><p>Chỉ những cầu thủ đã đăng ký mới có thể thi đấu. Vui lòng đăng ký cầu thủ.</p></div>
-        <div className="squad-owned"><span>Cầu thủ của tôi</span><strong>{save.cards.length}<small> /{INVENTORY_CARD_CAP}</small></strong></div>
+        <div className="squad-owned" title={`Kho: ${inventoryCount(save)} / ${INVENTORY_CARD_CAP} (không tính đội hình đang dùng) · tổng ${save.cards.length} cầu thủ`}><span>Kho cầu thủ</span><strong>{inventoryCount(save)}<small> /{INVENTORY_CARD_CAP}</small></strong></div>
       </header>
       <div className="squad-columns" role="row"><span/>{header('position', 'Vị trí')}<span/>{header('name', 'Tên cầu thủ')}{header('wage', 'Lương')}{header('ovr', 'OVR')}{header('level', 'Thẻ')}{header('price', 'Giá')}</div>
       <div className="squad-list" role="table" aria-label="Cầu thủ đang sở hữu">

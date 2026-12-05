@@ -31,7 +31,7 @@ test('Chống gian lận (202611140010): sổ nghi vấn, chống dò gift code,
   assert.match(wallet, /if \('error' in result\) throw new Error\(walletMessage\(result\.error\)\);/);
   const app = readFileSync('src/App.tsx', 'utf8');
   assert.match(app, /\{isAdmin && \(\(\) => \{ const unsafe/);
-  assert.match(app, /setAdminTab\('guard'\); setFcAdminOpen\(true\);/);
+  assert.match(app, /onClick=\{\(\) => openAdminPage\('guard'\)\}/, 'nút khiên mở trang Quản trị riêng ở mục Chống gian lận');
   const admin = readFileSync('src/AdminPanel.tsx', 'utf8');
   assert.match(admin, /id: 'guard', label: 'Chống gian lận'/);
 });
@@ -121,7 +121,12 @@ test('Admin cần mã xác thực 2 lớp (202612020002): fco_require_admin ch�
   assert.match(sql, /create or replace function public\.fco_require_admin\(\)/);
   assert.match(sql, /coalesce\(auth\.jwt\(\)->>'aal', 'aal1'\) <> 'aal2' then raise exception 'FCO_ADMIN_MFA'/);
   const app = readFileSync('src/App.tsx', 'utf8');
-  assert.match(app, /<AdminMfaGate onClose=\{[^}]*\}[^>]*><AdminPanel /, 'Trang Quản trị phải nằm trong AdminMfaGate');
+  // Từ 2026-12-05 Quản trị là trang riêng quan-tri.html: game không còn dựng AdminPanel, trang riêng bọc trong AdminMfaGate.
+  assert.doesNotMatch(app, /<AdminPanel|from '\.\/AdminPanel'/, 'Game không còn chứa bảng Quản trị');
+  const page = readFileSync('src/standalone/quan-tri-main.tsx', 'utf8');
+  assert.match(page, /<AdminMfaGate><AdminOnly><Admin /, 'Trang Quản trị phải nằm trong AdminMfaGate');
+  assert.match(readFileSync('vite.config.ts', 'utf8'), /admin: "quan-tri\.html"/, 'quan-tri.html có trong bản build game');
+  assert.match(readFileSync('quan-tri.html', 'utf8'), /src\/standalone\/quan-tri-main\.tsx/);
   assert.match(app, /!isAdmin \|\| !adminMfa \|\| !online/, 'Không tự đồng bộ dữ liệu khi chưa nhập mã');
   const { walletMessage } = await import('../src/wallet-state.ts');
   assert.match(walletMessage(new Error('FCO_ADMIN_MFA')), /mã xác thực 2 lớp/);
