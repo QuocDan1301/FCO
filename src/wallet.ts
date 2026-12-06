@@ -167,6 +167,8 @@ export const adminResetPassword = (user: string, password: string) => call<{ log
 export const adminSubCreate = (login: string, password: string, name: string, note: string) => call<{ id: string; login: string; name: string }>('fco_admin_sub_create', { p_login: login, p_password: password, p_name: name || null, p_note: note || null });
 export const adminSubSet = (id: string, sub: boolean) => call<{ login: string; sub: boolean; purged: Record<string, number> }>('fco_admin_sub_set', { p_user: id, p_sub: sub });
 export const adminConfirmEmail = (id: string) => call<{ login: string; already: boolean }>('fco_admin_confirm_email', { p_user: id });
+// Người chơi quên mật khẩu cấp 2 (202612050005_fco_second_pin.sql): admin xoá, lần đăng nhập sau người chơi tạo lại.
+export const adminPinReset = (id: string) => call<{ reset: boolean }>('fco_admin_pin_reset', { p_user: id });
 export const adminAccountLock = (id: string, locked: boolean) => call<{ locked: boolean }>('fco_admin_account_lock', { p_user: id, p_locked: locked });
 export const adminAccountReset = (id: string, resetFc: boolean) => call<{ reset: boolean; fc: number }>('fco_admin_account_reset', { p_user: id, p_reset_fc: resetFc });
 // Xoá hàng loạt (migration 202611100010): mỗi lần tối đa 200 tài khoản, remaining = số còn lại cần gọi tiếp.
@@ -230,6 +232,7 @@ export const fetchCtpTop = () => call<CtpTop>('fco_ctp_top');
 export const dcssDraft = (players: number[]) => call<DcssDraftResult>('fco_dcss_draft', { p_players: players });
 // Quà mốc từ 100 điểm (202612040016_fco_dcss_milestones.sql): chọn 1 trong 3 ở mốc (750 = lượt chọn mốc 750), mở thưởng mốc 750 / 1.500, đổi ô Shop.
 export const dcssMilestone = (act: DcssMsAction) => 'pick' in act ? call<DcssMsResult>('fco_dcss_ms_pick', { p_points: act.pick[0], p_option: act.pick[1] })
+  : 'picks' in act ? call<DcssMsResult>('fco_dcss_ms_pick_many', { p_points: act.picks[0], p_options: act.picks[1] })
   : 'spin' in act ? call<DcssMsResult>('fco_dcss_ms_spin', { p_kind: act.spin }) : call<DcssMsResult>('fco_dcss_ms_shop', { p_index: act.shop });
 export const ctpMissionAccept = () => call<{ wallet: Wallet }>('fco_ctp_mission_accept');
 export const ctpMissionClaim = () => call<{ wallet: Wallet }>('fco_ctp_mission_claim');

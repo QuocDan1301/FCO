@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
 import type { User } from '@supabase/supabase-js';
-import { ArrowRight, Eye, EyeOff } from 'lucide-react';
+import { ArrowRight, Eye, EyeOff, SkipForward } from 'lucide-react';
 import App from './App';
 import { accountClient, accountError, saveRemote } from './account-client';
 import { renameProblem } from './RenameCoach';
@@ -19,6 +19,8 @@ import type { MaintenanceState } from './maintenance-state';
 import ZaloIcon from './ZaloIcon';
 import { ZALO_GROUP } from './config';
 import { TERMS_VERSION, TermsDialog } from './Terms';
+import { clearPinOk, introPending, introSeenThisLoad, isPinOk, lockText, markIntroSeen, markPinOk, pinSet, pinStatus, pinVerify, setIntroPending, touchPinOk } from './second-pin';
+import { IntroVideo, LogoLoading, PinPad, PressAnyKey } from './SecondPin';
 import './account.css';
 
 function AccountFrame({ children }: { children: ReactNode }) {
@@ -35,6 +37,11 @@ function AccountFrame({ children }: { children: ReactNode }) {
 // Tài khoản cũ vẫn đăng nhập bằng tên đăng nhập. Mã do Supabase gửi qua SMTP riêng (mẫu email có {{ .Token }}).
 type Mode = 'login' | 'register' | 'verify' | 'forgot' | 'reset';
 const RESEND_SECONDS = 60;
+// Mail không về (2026-12-05, migration 202612050004_fco_signup_mail.sql): nhật ký Brevo cho thấy mọi Gmail có thật đều nhận được mail;
+// lỗi thật là Gmail gõ nhầm (không tồn tại) và game báo "đã gửi" khi Supabase không gửi gì (Gmail đã xác nhận / chưa có tài khoản).
+// Hỏi trạng thái Gmail trước khi gửi để báo đúng; máy chủ chưa chạy migration thì trả null và game làm như cũ.
+type GmailStatus = 'invalid' | 'none' | 'unconfirmed' | 'confirmed';
+const MAIL_HINT = 'Mail từ "FCO VIP" thường tới trong 1 phút. Không thấy thì xem Spam / Quảng cáo, hoặc gõ FCO VIP vào ô tìm kiếm của Gmail.';
 
 function AccountForm({ maintenance, onHold }: { maintenance: MaintenanceState | null; onHold: (hold: boolean) => void }) {
   const [mode, setMode] = useState<Mode>('login');
@@ -69,10 +76,19 @@ function AccountForm({ maintenance, onHold }: { maintenance: MaintenanceState | 
     finally { submitting.current = false; setBusy(false); }
   }
   const client = () => accountClient!;
+  const gmailStatus = async (email: string): Promise<GmailStatus | null> => {
+    const { data, error } = await client().rpc('fco_gmail_status', { p_email: email });
+    return !error && typeof data === 'string' ? data as GmailStatus : null;
+  };
+  const noAccount = (email: string) => new Error(`${email} chưa có tài khoản nào — có thể Gmail bị gõ nhầm. Kiểm tra lại từng chữ, hoặc bấm Đăng ký.`);
+  const toLogin = (email: string, text: string) => { setMode('login'); setIdentifier(email); setPassword(''); setConfirmation(''); setCode(''); setError(''); setMessage(text); };
+  const alreadyConfirmed = (email: string) => toLogin(email, `${email} đã xác nhận xong, không cần mã nữa. Đăng nhập bằng mật khẩu đã đặt; quên mật khẩu thì bấm "Quên mật khẩu?".`);
 
   const login = () => run(async () => {
     const email = loginIdentity(identifier);
+    setIntroPending(true);
     const { error } = await client().auth.signInWithPassword({ email, password });
+    if (error) setIntroPending(false);
     // Gmail chưa nhập mã xác nhận: chuyển sang ô nhập mã, KHÔNG tự gửi mã mới (mã mới làm mã trong mail mất hiệu lực).
     if (error && ((error as { code?: string }).code === 'email_not_confirmed' || /email not confirmed/i.test(error.message))) {
       setGmail(email); setMode('verify'); setCode(''); setCooldown(0); setError('');
@@ -91,7 +107,13 @@ function AccountForm({ maintenance, onHold }: { maintenance: MaintenanceState | 
     const email = normalizeGmail(gmail);
     if (password !== confirmation) throw new Error('Mật khẩu nhập lại chưa khớp.');
     if (!agree) throw new Error('Hãy đọc và đồng ý với Điều khoản dịch vụ để tạo tài khoản.');
-    const check = await client().rpc('fco_name_available', { p_name: coach, p_email: email });
+    // Gmail đã xác nhận: báo luôn (Supabase không gửi mail cho Gmail đã xác nhận, game cũ lại báo "đã gửi lại mã").
+    if (await gmailStatus(email) === 'confirmed') throw new Error('Gmail này đã có tài khoản. Hãy đăng nhập, hoặc dùng "Quên mật khẩu".');
+    // fco_signup_prepare: kiểm tra tên như fco_name_available; tên đang bị chính người này giữ bằng một Gmail gõ nhầm (chưa xác nhận,
+    // cùng mật khẩu) thì máy chủ xoá tài khoản gõ nhầm để đăng ký lại bằng Gmail đúng. Máy chủ chưa có hàm thì dùng hàm cũ.
+    let check = await client().rpc('fco_signup_prepare', { p_name: coach, p_email: email, p_password: password });
+    if (check.error) check = await client().rpc('fco_name_available', { p_name: coach, p_email: email });
+    if (check.data === 'FCO_NAME_PENDING') throw new Error('Tên này đang chờ một Gmail khác xác nhận. Nếu lần trước bạn gõ nhầm Gmail, hãy nhập ĐÚNG mật khẩu đã đặt lần đó để lấy lại tên; không thì chọn tên khác.');
     if (!check.error && typeof check.data === 'string' && check.data !== 'ok') throw new Error(walletMessage(new Error(check.data)));
     // Ghi phiên bản điều khoản người chơi đã đồng ý vào hồ sơ tài khoản (user metadata).
     const { data, error } = await client().auth.signUp({ email, password, options: { data: { display_name: coach, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() } } });
@@ -104,22 +126,33 @@ function AccountForm({ maintenance, onHold }: { maintenance: MaintenanceState | 
     if (data.user && data.user.identities?.length === 0) {
       const again = await client().auth.resend({ type: 'signup', email });
       if (again.error) throw new Error('Gmail này đã có tài khoản. Hãy đăng nhập, hoặc dùng "Quên mật khẩu".');
-      sentTo(email, 'verify', `Gmail này đã đăng ký nhưng chưa xác nhận. Đã gửi lại mã 6 số tới ${email}. Nếu bạn đã xác nhận rồi, hãy bấm "Quay lại đăng nhập".`);
+      sentTo(email, 'verify', `Gmail này đã đăng ký nhưng chưa xác nhận. Đã gửi lại mã 6 số tới ${email}. ${MAIL_HINT}`);
       return;
     }
-    sentTo(email, 'verify', `Đã gửi mã 6 số tới ${email}. Mở Gmail (xem cả mục Spam / Quảng cáo) và nhập mã để hoàn tất.`);
+    sentTo(email, 'verify', `Đã gửi mã 6 số tới ${email} — kiểm tra kỹ địa chỉ này, gõ nhầm thì mail không bao giờ tới (bấm Đăng ký, nhập lại Gmail đúng với cùng tên và mật khẩu). ${MAIL_HINT}`);
   });
 
   const verify = () => run(async () => {
-    const { error } = await client().auth.verifyOtp({ email: normalizeGmail(gmail), token: code.trim(), type: 'signup' });
-    if (error) throw error;
+    const email = normalizeGmail(gmail);
+    setIntroPending(true);
+    const { error } = await client().auth.verifyOtp({ email, token: code.trim(), type: 'signup' });
+    if (error) {
+      setIntroPending(false);
+      const status = await gmailStatus(email);
+      if (status === 'confirmed') return alreadyConfirmed(email);
+      if (status === 'none') throw noAccount(email);
+      throw error;
+    }
   });
 
   const forgot = () => run(async () => {
+    if (!gmail.includes('@')) throw new Error('Tài khoản tên đăng nhập cũ (không có Gmail) không tự đặt lại mật khẩu được. Hãy nhắn quản trị game qua nhóm Zalo.');
     const email = normalizeGmail(gmail);
+    // Gmail chưa có tài khoản: Supabase trả thành công mà không gửi gì — báo rõ thay vì để người chơi chờ mail.
+    if (await gmailStatus(email) === 'none') throw noAccount(email);
     const { error } = await client().auth.resetPasswordForEmail(email);
     if (error) throw error;
-    sentTo(email, 'reset', `Nếu ${email} có tài khoản, mã 6 số đã được gửi tới Gmail đó.`);
+    sentTo(email, 'reset', `Đã gửi mã đặt lại mật khẩu tới ${email}. ${MAIL_HINT}`);
   });
 
   // Đặt lại mật khẩu: nhập mã (đăng nhập tạm) rồi đổi mật khẩu; giữ màn này tới khi đổi xong mới vào game.
@@ -128,8 +161,9 @@ function AccountForm({ maintenance, onHold }: { maintenance: MaintenanceState | 
     if (password.length < 8) throw new Error('Mật khẩu mới cần ít nhất 8 ký tự.');
     onHold(true);
     try {
+      setIntroPending(true);
       const { error } = await client().auth.verifyOtp({ email: gmail, token: code.trim(), type: 'recovery' });
-      if (error) throw error;
+      if (error) { setIntroPending(false); throw error; }
       const updated = await client().auth.updateUser({ password });
       if (updated.error) { await client().auth.signOut({ scope: 'local' }); throw updated.error; }
     } finally { onHold(false); }
@@ -137,9 +171,13 @@ function AccountForm({ maintenance, onHold }: { maintenance: MaintenanceState | 
 
   const resend = () => run(async () => {
     const email = normalizeGmail(gmail);
+    const status = await gmailStatus(email);
+    if (status === 'none') throw noAccount(email);
+    // Gửi lại mã xác nhận cho Gmail đã xác nhận: Supabase không gửi gì → đưa về đăng nhập.
+    if (status === 'confirmed' && mode !== 'reset') return alreadyConfirmed(email);
     const { error } = mode === 'reset' ? await client().auth.resetPasswordForEmail(email) : await client().auth.resend({ type: 'signup', email });
     if (error) throw error;
-    setGmail(email); setCooldown(RESEND_SECONDS); setMessage(`Đã gửi lại mã tới ${email}. Chỉ mã trong mail MỚI NHẤT dùng được.`);
+    setGmail(email); setCooldown(RESEND_SECONDS); setMessage(`Đã gửi lại mã tới ${email}. Chỉ mã trong mail MỚI NHẤT dùng được. ${MAIL_HINT}`);
   });
 
   const submit = (event: FormEvent) => { event.preventDefault(); void ({ login, register, verify, forgot, reset }[mode])(); };
@@ -248,6 +286,77 @@ function SavedGame({ user, maintenance, onSignOut, onDeleted }: { user: User; ma
   return <>{deleteDialog}<App key={`${user.id}:${generation}`} online storage={store} storageKey={store.key} accountName={name} accountEmail={user.email ?? null} joined={Date.parse(user.created_at) || null} syncStatus={store.status === 'saving' ? 'Đang đồng bộ…' : store.status === 'error' ? 'Mất kết nối · đang thử lại' : 'Đã đồng bộ'} onLogout={() => void signOut()} signingOut={signingOut} onDeleteAccount={() => setDeleteOpen(true)}/>{maintenance?.enabled && <div className="maintenance-badge" role="status">Đang bảo trì · chỉ admin vào được</div>}{error && <div className="account-floating-error" role="alert">{error}<button onClick={() => setError('')}>Đóng</button></div>}</>;
 }
 
+// Màn chờ vào game (người dùng 2026-12-05): intro (vừa bấm Đăng nhập, hoặc lần đầu trong mỗi lần tải trang) rồi bảng mật khẩu cấp 2 —
+// chưa có thì tạo (nhập 2 lần); đã nhập đúng và chưa off quá 5 giờ thì xem intro xong vào thẳng game.
+// Chưa qua bước này thì chưa dựng SavedGame (chưa tải kho / chưa gửi gì lên máy chủ). Máy chủ chưa có hàm (chưa chạy migration
+// 202612050005_fco_second_pin.sql) thì cho vào thẳng.
+function EntryGate({ user }: { user: User }) {
+  // Cần xem intro: vừa bấm Đăng nhập, hoặc lần đầu trong lần tải trang này. Thứ tự (người dùng 2026-12-05): video chạy hết →
+  // "Nhấn phím bất kì" → bảng mật khẩu cấp 2 hiện trên khung cuối của video; mật khẩu còn hạn (chưa off quá 5 giờ) thì nhấn xong vào game.
+  const [withVideo] = useState(() => introPending() || !introSeenThisLoad());
+  const [phase, setPhase] = useState<'video' | 'loading' | 'press' | 'pin'>(withVideo ? 'video' : 'pin');
+  // Vừa bấm Đăng nhập / vừa đăng ký (xác nhận Gmail) / đặt lại mật khẩu: KHÔNG có nút Bỏ qua, phải xem hết video (người dùng 2026-12-05).
+  // Chỉ khi tải lại trang lúc đang đăng nhập mới được bỏ qua. Cờ intro chỉ xoá khi video đã hết nên cổng có dựng lại vẫn giữ đúng.
+  const [mustWatch] = useState(() => introPending());
+  const [mode, setMode] = useState<'verify' | 'create' | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [lockedUntil, setLockedUntil] = useState<number | null>(null);
+  const [, rerender] = useState(0);
+  const enter = () => { markPinOk(user.id); rerender(n => n + 1); window.dispatchEvent(new Event('fco-pin-ok')); };
+  // Chỉ đánh dấu "đã xem intro" khi video đã hết / bị bỏ qua — không đánh dấu lúc dựng: cổng có bị gỡ rồi dựng lại giữa chừng thì vẫn chiếu.
+  const seen = () => { markIntroSeen(); setIntroPending(false); };
+  useEffect(() => { if (phase !== 'video') seen(); }, [phase]);
+  // Nhấn phím sau video (hoặc Bỏ qua): mật khẩu còn hạn thì vào game, chưa thì hiện bảng mật khẩu cấp 2.
+  const proceed = () => {
+    seen();
+    if (isPinOk(user.id)) { window.dispatchEvent(new Event('fco-pin-ok')); return; }
+    setPhase('pin');
+  };
+  const load = () => {
+    setError(''); setBusy(true);
+    pinStatus().then(status => {
+      if (!status) { enter(); return; }
+      setMode(status.set ? 'verify' : 'create');
+      setLockedUntil(status.lockedUntil && status.lockedUntil > Date.now() ? status.lockedUntil : null);
+    }).catch(e => setError(accountError(e))).finally(() => setBusy(false));
+  };
+  useEffect(() => { if (phase === 'pin') load(); }, [phase]);
+  // Hết giờ khoá thì mở lại bàn phím.
+  useEffect(() => { if (!lockedUntil) return; const t = setTimeout(() => { setLockedUntil(null); setError(''); }, Math.max(0, lockedUntil - Date.now()) + 500); return () => clearTimeout(t); }, [lockedUntil]);
+  const submit = async (pin: string) => {
+    setBusy(true); setError(''); setNotice('');
+    try {
+      if (mode === 'create') {
+        try { await pinSet(pin); enter(); }
+        catch (e) {
+          if ((e as Error).message !== 'FCO_PIN_EXISTS') throw e;
+          setMode('verify'); setNotice('Tài khoản này đã có mật khẩu cấp 2. Hãy nhập mật khẩu đã tạo.');
+        }
+        return;
+      }
+      const r = await pinVerify(pin);
+      if (r.ok) { enter(); return; }
+      if (r.lockedUntil) { setLockedUntil(r.lockedUntil); setError(lockText(r.lockedUntil)); return; }
+      setError(`Sai mật khẩu cấp 2. Còn ${r.left ?? 0} lần thử, sai 5 lần sẽ bị khoá 15 phút.`);
+    } catch (e) { setError(e instanceof Error && !('code' in e) ? e.message : accountError(e)); }
+    finally { setBusy(false); }
+  };
+  const signOut = () => { clearPinOk(); void accountClient?.auth.signOut({ scope: 'local' }); };
+  const help = <>Quên mật khẩu cấp 2? Nhắn quản trị qua <a href={ZALO_GROUP} target="_blank" rel="noopener noreferrer">nhóm Zalo</a> để được xoá, rồi tạo lại.</>;
+  // Bảng mật khẩu kiểu FC Online, không quay về khung màn đăng nhập. Video luôn là con đầu tiên (không bị dựng lại khi đổi bước).
+  return <>
+    {/* Vừa đăng nhập / đăng ký: hết video → logo đang tải ~3 giây → nhấn phím bất kì (tải lại trang thì không có bước logo). */}
+    {withVideo && <IntroVideo onEnded={() => setPhase(p => (p === 'video' ? (mustWatch ? 'loading' : 'press') : p))}/>}
+    {phase === 'loading' && <LogoLoading onDone={() => setPhase(p => (p === 'loading' ? 'press' : p))}/>}
+    {phase === 'video' && !mustWatch && <button type="button" className="intro-skip" onClick={proceed}>Bỏ qua<SkipForward size={16}/></button>}
+    {phase === 'press' && <PressAnyKey onPress={proceed}/>}
+    {phase === 'pin' && <PinPad mode={mode} busy={busy} error={error || (lockedUntil ? lockText(lockedUntil) : '')} notice={notice} locked={!!lockedUntil}
+      onSubmit={pin => void submit(pin)} onSignOut={signOut} onRetry={load} help={help} overVideo={withVideo}/>}
+  </>;
+}
+
 export default function AccountApp() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(!!accountClient);
@@ -269,20 +378,48 @@ export default function AccountApp() {
       if (!active) return;
       if (hold.current) { held.current = session?.user ?? null; return; }
       if (_event === 'SIGNED_IN') setError('');
+      if (!session) clearPinOk();   // đăng xuất / bị out: lần sau phải nhập lại mật khẩu cấp 2
       setUser(session?.user ?? null); setLoading(false);
     });
     const kicked = () => { takeOtherDevice(); setError(OTHER_DEVICE_MESSAGE); };
     window.addEventListener(OTHER_DEVICE_EVENT, kicked);
+    const pinOk = () => setUser(u => (u ? { ...u } : u));   // EntryGate vừa cho vào: vẽ lại để mở game
+    window.addEventListener('fco-pin-ok', pinOk);
     void client.auth.getSession().then(({ data, error }) => {
       if (!active) return;
       if (error) setError(accountError(error));
       setUser(data.session?.user ?? null); setLoading(false);
     }).catch(() => { if (active) { setError('Không đọc được phiên đăng nhập. Hãy tải lại trang.'); setLoading(false); } });
-    return () => { active = false; subscription.unsubscribe(); window.removeEventListener(OTHER_DEVICE_EVENT, kicked); };
+    return () => { active = false; subscription.unsubscribe(); window.removeEventListener(OTHER_DEVICE_EVENT, kicked); window.removeEventListener('fco-pin-ok', pinOk); };
   }, []);
+  // Mật khẩu cấp 2 hết hạn khi off quá 5 giờ (người dùng 2026-12-05): đang mở game và tab đang hiện thì ghi giờ online mỗi phút,
+  // ẩn tab / rời trang thì ghi lần cuối. Quay lại (hiện tab, máy thức dậy) mà đã quá 5 giờ → gỡ game, hiện lại bảng mật khẩu cấp 2.
+  const uid = user?.id ?? null;
+  const pinWasOk = useRef(false);
+  useEffect(() => {
+    if (!uid) return;
+    pinWasOk.current = isPinOk(uid);
+    const check = () => {
+      if (document.visibilityState !== 'visible') return;
+      const ok = touchPinOk(uid);
+      if (!ok && pinWasOk.current) setUser(u => (u ? { ...u } : u));
+      pinWasOk.current = ok;
+    };
+    const leave = () => { if (document.visibilityState !== 'visible' && pinWasOk.current) pinWasOk.current = touchPinOk(uid); };
+    const unload = () => { if (pinWasOk.current) touchPinOk(uid); };
+    const timer = window.setInterval(check, 60_000);
+    const onVisible = () => { check(); leave(); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', check);
+    window.addEventListener('pagehide', unload);
+    window.addEventListener('fco-pin-ok', check);
+    return () => { clearInterval(timer); document.removeEventListener('visibilitychange', onVisible); window.removeEventListener('focus', check); window.removeEventListener('pagehide', unload); window.removeEventListener('fco-pin-ok', check); };
+  }, [uid]);
   if (loading) return <AccountFrame><h2>Đang kiểm tra đăng nhập…</h2><p>Vui lòng chờ trong giây lát.</p></AccountFrame>;
   // Chờ kiểm tra bảo trì xong mới mở game (tối đa vài giây; lỗi thì vẫn mở), kẻo người chơi thấy game lóe lên rồi bị đưa ra.
   if (user && !checked) return <AccountFrame><h2>Đang kiểm tra đăng nhập…</h2><p>Vui lòng chờ trong giây lát.</p></AccountFrame>;
+  // Mỗi lần tải trang / vừa bấm Đăng nhập: intro → mật khẩu cấp 2 (đã nhập đúng, chưa off quá 5 giờ thì sau intro vào thẳng game).
+  if (user && (!isPinOk(user.id) || !introSeenThisLoad())) return <EntryGate key={user.id} user={user}/>;
   if (user) return <SavedGame user={user} maintenance={maintenance} onDeleted={() => { setUser(null); setError('Đã xóa tài khoản và tiến trình trên máy chủ.'); }} onSignOut={async () => { const result = await accountClient!.auth.signOut({ scope: 'local' }); if (result.error) throw result.error; }}/ >;
   // Không còn chế độ khách (2026-11-07): phải đăng nhập mới vào game.
   return <>{error && <div className="account-floating-error" role="alert">{error}</div>}<AccountForm maintenance={maintenance} onHold={holdSession}/></>;

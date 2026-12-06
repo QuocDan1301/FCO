@@ -41,3 +41,7 @@ export function normalizeTopupRace(raw: RawRace): TopupRace {
 export const isAllTime = (startsAt: number) => startsAt < Date.UTC(2020, 0, 1);
 /** Khoảng tính điểm để hiện: "18.11 – 20.11", hoặc "đến 20.11" khi tính toàn bộ. */
 export const raceSpan = (startsAt: number, endsAt: number) => isAllTime(startsAt) ? `đến ${formatDayMonth(endsAt - 1)}` : `${formatDayMonth(startsAt)} – ${formatDayMonth(endsAt - 1)}`;
+
+/** Tháng ghi trên banner trang chủ "ĐẶC HUẤN · THÁNG N" (2026-12-06): từ máy chủ (month 'MM/YYYY'), thiếu thì theo giờ Việt Nam. */
+export const bannerMonth = (month: string, now = Date.now()) =>
+  Number.parseInt(month, 10) || Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Ho_Chi_Minh', month: 'numeric' }).format(now));

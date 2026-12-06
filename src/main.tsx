@@ -58,6 +58,7 @@ import './dr-cards.css';
 import './ts25-cards.css';
 import './ty26-cards.css';
 import './ml-cards.css';
+import './my-cards.css';
 import './tkl-cards.css';
 import './card-names.css';
 import './market.css';
@@ -86,6 +87,8 @@ const status = document.getElementById('boot-status')!;
 const progress = document.getElementById('boot-progress')!;
 const fill = document.getElementById('boot-fill')!;
 const detail = document.getElementById('boot-detail')!;
+// Logo màn tải: lớp vàng dâng theo % tải (index.html, .boot-mark --p); đủ 100% thì logo sáng nhấp nháy chờ vào game.
+const mark = document.getElementById('boot-mark');
 const loading = document.getElementById('boot-loading')!;
 const retry = document.getElementById('boot-retry') as HTMLButtonElement;
 const completed = new Set<string>();
@@ -110,6 +113,8 @@ async function start() {
       const pct = total ? Math.floor(loaded / total * 100) : 100;
       progress.setAttribute('aria-valuenow', String(pct));
       fill.style.width = pct + '%';
+      mark?.style.setProperty('--p', pct + '%');
+      mark?.classList.toggle('is-done', pct >= 100);
       detail.textContent = total ? `${pct}% · ${loaded}/${total} tài nguyên` : 'Dữ liệu đã tải đầy đủ';
     }, completed);
     if (tooManyFailed(failed.length, urls.length)) throw new Error(`Còn ${failed.length} tài nguyên chưa tải được. Kiểm tra kết nối rồi thử lại.`);

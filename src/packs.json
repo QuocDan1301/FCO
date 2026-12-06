@@ -13127,6 +13127,1678 @@
       "back": "/assets/custom/dcssw-uu-118-5-back.webp",
       "published": true,
       "eventOnly": true
+    },
+    {
+      "id": "tdhm-dr-c5-13",
+      "name": "DR chỉ định 5 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DERBY RIVALS",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định DR: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +13. Quà Top Đặc Huấn tháng.",
+      "range": "152–153",
+      "back": "/assets/custom/tdhm-dr-c5-13-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ws-c5-13",
+      "name": "WS chỉ định 5 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "WINNING STREAK",
+      "seasons": [
+        "ws"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 198000000000,
+      "description": "Gói chỉ định WS: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +13. Quà Top Đặc Huấn tháng.",
+      "range": "148–149",
+      "back": "/assets/custom/tdhm-ws-c5-13-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c5-8",
+      "name": "IP chỉ định 5 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 839000000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "151–151",
+      "back": "/assets/custom/tdhm-ip-c5-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-dr-c7-13",
+      "name": "DR chỉ định 7 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DERBY RIVALS",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 810000000000,
+      "description": "Gói chỉ định DR: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +13. Quà Top Đặc Huấn tháng.",
+      "range": "151–153",
+      "back": "/assets/custom/tdhm-dr-c7-13-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ws-c7-13",
+      "name": "WS chỉ định 7 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "WINNING STREAK",
+      "seasons": [
+        "ws"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 187000000000,
+      "description": "Gói chỉ định WS: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +13. Quà Top Đặc Huấn tháng.",
+      "range": "148–149",
+      "back": "/assets/custom/tdhm-ws-c7-13-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c7-8",
+      "name": "IP chỉ định 7 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 841000000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "151–151",
+      "back": "/assets/custom/tdhm-ip-c7-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-dr-c10-13",
+      "name": "DR chỉ định 10 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DERBY RIVALS",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 667000000000,
+      "description": "Gói chỉ định DR: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +13. Quà Top Đặc Huấn tháng.",
+      "range": "151–153",
+      "back": "/assets/custom/tdhm-dr-c10-13-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ws-c10-13",
+      "name": "WS chỉ định 10 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "WINNING STREAK",
+      "seasons": [
+        "ws"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 180000000000,
+      "description": "Gói chỉ định WS: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +13. Quà Top Đặc Huấn tháng.",
+      "range": "148–149",
+      "back": "/assets/custom/tdhm-ws-c10-13-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c10-8",
+      "name": "IP chỉ định 10 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 777000000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "150–151",
+      "back": "/assets/custom/tdhm-ip-c10-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-dr-c5-11",
+      "name": "DR chỉ định 5 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DERBY RIVALS",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 98500000000,
+      "description": "Gói chỉ định DR: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "146–147",
+      "back": "/assets/custom/tdhm-dr-c5-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ws-c5-11",
+      "name": "WS chỉ định 5 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "WINNING STREAK",
+      "seasons": [
+        "ws"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 18100000000,
+      "description": "Gói chỉ định WS: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "142–143",
+      "back": "/assets/custom/tdhm-ws-c5-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c5-7",
+      "name": "IP chỉ định 5 (+7)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        7,
+        7
+      ],
+      "price": 170000000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +7. Quà Top Đặc Huấn tháng.",
+      "range": "147–147",
+      "back": "/assets/custom/tdhm-ip-c5-7-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-dr-c7-11",
+      "name": "DR chỉ định 7 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DERBY RIVALS",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 74200000000,
+      "description": "Gói chỉ định DR: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "145–147",
+      "back": "/assets/custom/tdhm-dr-c7-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ws-c7-11",
+      "name": "WS chỉ định 7 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "WINNING STREAK",
+      "seasons": [
+        "ws"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 17100000000,
+      "description": "Gói chỉ định WS: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "142–143",
+      "back": "/assets/custom/tdhm-ws-c7-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c7-7",
+      "name": "IP chỉ định 7 (+7)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        7,
+        7
+      ],
+      "price": 170000000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +7. Quà Top Đặc Huấn tháng.",
+      "range": "147–147",
+      "back": "/assets/custom/tdhm-ip-c7-7-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-dr-c10-11",
+      "name": "DR chỉ định 10 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DERBY RIVALS",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 61100000000,
+      "description": "Gói chỉ định DR: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "145–147",
+      "back": "/assets/custom/tdhm-dr-c10-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ws-c10-11",
+      "name": "WS chỉ định 10 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "WINNING STREAK",
+      "seasons": [
+        "ws"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 16500000000,
+      "description": "Gói chỉ định WS: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "142–143",
+      "back": "/assets/custom/tdhm-ws-c10-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c10-7",
+      "name": "IP chỉ định 10 (+7)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        7,
+        7
+      ],
+      "price": 158000000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +7. Quà Top Đặc Huấn tháng.",
+      "range": "146–147",
+      "back": "/assets/custom/tdhm-ip-c10-7-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-dr-c5-10",
+      "name": "DR chỉ định 5 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DERBY RIVALS",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 44600000000,
+      "description": "Gói chỉ định DR: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +10. Quà Top Đặc Huấn tháng.",
+      "range": "144–145",
+      "back": "/assets/custom/tdhm-dr-c5-10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ws-c5-10",
+      "name": "WS chỉ định 5 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "WINNING STREAK",
+      "seasons": [
+        "ws"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 8200000000,
+      "description": "Gói chỉ định WS: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +10. Quà Top Đặc Huấn tháng.",
+      "range": "140–141",
+      "back": "/assets/custom/tdhm-ws-c5-10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c5-6",
+      "name": "IP chỉ định 5 (+6)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        6,
+        6
+      ],
+      "price": 51500000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +6. Quà Top Đặc Huấn tháng.",
+      "range": "144–144",
+      "back": "/assets/custom/tdhm-ip-c5-6-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-dr-c7-10",
+      "name": "DR chỉ định 7 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DERBY RIVALS",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 33500000000,
+      "description": "Gói chỉ định DR: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +10. Quà Top Đặc Huấn tháng.",
+      "range": "143–145",
+      "back": "/assets/custom/tdhm-dr-c7-10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ws-c7-10",
+      "name": "WS chỉ định 7 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "WINNING STREAK",
+      "seasons": [
+        "ws"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 7710000000,
+      "description": "Gói chỉ định WS: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +10. Quà Top Đặc Huấn tháng.",
+      "range": "140–141",
+      "back": "/assets/custom/tdhm-ws-c7-10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c7-6",
+      "name": "IP chỉ định 7 (+6)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        6,
+        6
+      ],
+      "price": 51600000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +6. Quà Top Đặc Huấn tháng.",
+      "range": "144–144",
+      "back": "/assets/custom/tdhm-ip-c7-6-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-dr-c10-10",
+      "name": "DR chỉ định 10 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DERBY RIVALS",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 27600000000,
+      "description": "Gói chỉ định DR: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +10. Quà Top Đặc Huấn tháng.",
+      "range": "143–145",
+      "back": "/assets/custom/tdhm-dr-c10-10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ws-c10-10",
+      "name": "WS chỉ định 10 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "WINNING STREAK",
+      "seasons": [
+        "ws"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 7460000000,
+      "description": "Gói chỉ định WS: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +10. Quà Top Đặc Huấn tháng.",
+      "range": "140–141",
+      "back": "/assets/custom/tdhm-ws-c10-10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c10-6",
+      "name": "IP chỉ định 10 (+6)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        6,
+        6
+      ],
+      "price": 47700000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +6. Quà Top Đặc Huấn tháng.",
+      "range": "143–144",
+      "back": "/assets/custom/tdhm-ip-c10-6-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-dr-c15-10",
+      "name": "DR chỉ định 15 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DERBY RIVALS",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 17000000000,
+      "description": "Gói chỉ định DR: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +10. Quà Top Đặc Huấn tháng.",
+      "range": "141–145",
+      "back": "/assets/custom/tdhm-dr-c15-10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ws-c15-10",
+      "name": "WS chỉ định 15 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "WINNING STREAK",
+      "seasons": [
+        "ws"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 5910000000,
+      "description": "Gói chỉ định WS: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +10. Quà Top Đặc Huấn tháng.",
+      "range": "139–141",
+      "back": "/assets/custom/tdhm-ws-c15-10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c15-6",
+      "name": "IP chỉ định 15 (+6)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        6,
+        6
+      ],
+      "price": 40700000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +6. Quà Top Đặc Huấn tháng.",
+      "range": "143–144",
+      "back": "/assets/custom/tdhm-ip-c15-6-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-el-c5-6",
+      "name": "EL chỉ định 5 (+6)",
+      "short": "CHỈ ĐỊNH",
+      "title": "ETERNAL LEGENDS",
+      "seasons": [
+        "el"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        6,
+        6
+      ],
+      "price": 56500000000,
+      "description": "Gói chỉ định EL: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +6. Quà Top Đặc Huấn tháng.",
+      "range": "144–145",
+      "back": "/assets/custom/tdhm-el-c5-6-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-tsu-c5-12",
+      "name": "TSUBASA chỉ định 5 (+12)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CAPTAIN TSUBASA",
+      "seasons": [
+        "tsubasa"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 988000000000,
+      "description": "Gói chỉ định TSUBASA: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +12. Quà Top Đặc Huấn tháng.",
+      "range": "152–154",
+      "back": "/assets/custom/tdhm-tsu-c5-12-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-prm-c5-13",
+      "name": "PRIME chỉ định 5 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "PRIME",
+      "seasons": [
+        "prm"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định PRIME: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +13. Quà Top Đặc Huấn tháng.",
+      "range": "151–153",
+      "back": "/assets/custom/tdhm-prm-c5-13-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-el-c7-6",
+      "name": "EL chỉ định 7 (+6)",
+      "short": "CHỈ ĐỊNH",
+      "title": "ETERNAL LEGENDS",
+      "seasons": [
+        "el"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        6,
+        6
+      ],
+      "price": 54700000000,
+      "description": "Gói chỉ định EL: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +6. Quà Top Đặc Huấn tháng.",
+      "range": "144–145",
+      "back": "/assets/custom/tdhm-el-c7-6-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-tsu-c7-12",
+      "name": "TSUBASA chỉ định 7 (+12)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CAPTAIN TSUBASA",
+      "seasons": [
+        "tsubasa"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 925000000000,
+      "description": "Gói chỉ định TSUBASA: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +12. Quà Top Đặc Huấn tháng.",
+      "range": "152–154",
+      "back": "/assets/custom/tdhm-tsu-c7-12-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-prm-c7-13",
+      "name": "PRIME chỉ định 7 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "PRIME",
+      "seasons": [
+        "prm"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 988000000000,
+      "description": "Gói chỉ định PRIME: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +13. Quà Top Đặc Huấn tháng.",
+      "range": "151–153",
+      "back": "/assets/custom/tdhm-prm-c7-13-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-el-c10-6",
+      "name": "EL chỉ định 10 (+6)",
+      "short": "CHỈ ĐỊNH",
+      "title": "ETERNAL LEGENDS",
+      "seasons": [
+        "el"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        6,
+        6
+      ],
+      "price": 53600000000,
+      "description": "Gói chỉ định EL: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +6. Quà Top Đặc Huấn tháng.",
+      "range": "144–145",
+      "back": "/assets/custom/tdhm-el-c10-6-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-tsu-c10-12",
+      "name": "TSUBASA chỉ định 10 (+12)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CAPTAIN TSUBASA",
+      "seasons": [
+        "tsubasa"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 744000000000,
+      "description": "Gói chỉ định TSUBASA: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +12. Quà Top Đặc Huấn tháng.",
+      "range": "151–154",
+      "back": "/assets/custom/tdhm-tsu-c10-12-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-prm-c10-13",
+      "name": "PRIME chỉ định 10 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "PRIME",
+      "seasons": [
+        "prm"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 924000000000,
+      "description": "Gói chỉ định PRIME: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +13. Quà Top Đặc Huấn tháng.",
+      "range": "151–153",
+      "back": "/assets/custom/tdhm-prm-c10-13-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-el-c15-6",
+      "name": "EL chỉ định 15 (+6)",
+      "short": "CHỈ ĐỊNH",
+      "title": "ETERNAL LEGENDS",
+      "seasons": [
+        "el"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        6,
+        6
+      ],
+      "price": 45200000000,
+      "description": "Gói chỉ định EL: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +6. Quà Top Đặc Huấn tháng.",
+      "range": "143–145",
+      "back": "/assets/custom/tdhm-el-c15-6-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-tsu-c5-11",
+      "name": "TSUBASA chỉ định 5 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CAPTAIN TSUBASA",
+      "seasons": [
+        "tsubasa"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 300000000000,
+      "description": "Gói chỉ định TSUBASA: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "149–151",
+      "back": "/assets/custom/tdhm-tsu-c5-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-prm-c5-12",
+      "name": "PRIME chỉ định 5 (+12)",
+      "short": "CHỈ ĐỊNH",
+      "title": "PRIME",
+      "seasons": [
+        "prm"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 341000000000,
+      "description": "Gói chỉ định PRIME: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +12. Quà Top Đặc Huấn tháng.",
+      "range": "148–150",
+      "back": "/assets/custom/tdhm-prm-c5-12-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-el-c5-5",
+      "name": "EL chỉ định 5 (+5)",
+      "short": "CHỈ ĐỊNH",
+      "title": "ETERNAL LEGENDS",
+      "seasons": [
+        "el"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        5,
+        5
+      ],
+      "price": 25400000000,
+      "description": "Gói chỉ định EL: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +5. Quà Top Đặc Huấn tháng.",
+      "range": "142–143",
+      "back": "/assets/custom/tdhm-el-c5-5-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-tsu-c7-11",
+      "name": "TSUBASA chỉ định 7 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CAPTAIN TSUBASA",
+      "seasons": [
+        "tsubasa"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 280000000000,
+      "description": "Gói chỉ định TSUBASA: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "149–151",
+      "back": "/assets/custom/tdhm-tsu-c7-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-prm-c7-12",
+      "name": "PRIME chỉ định 7 (+12)",
+      "short": "CHỈ ĐỊNH",
+      "title": "PRIME",
+      "seasons": [
+        "prm"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 298000000000,
+      "description": "Gói chỉ định PRIME: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +12. Quà Top Đặc Huấn tháng.",
+      "range": "148–150",
+      "back": "/assets/custom/tdhm-prm-c7-12-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-el-c10-5",
+      "name": "EL chỉ định 10 (+5)",
+      "short": "CHỈ ĐỊNH",
+      "title": "ETERNAL LEGENDS",
+      "seasons": [
+        "el"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        5,
+        5
+      ],
+      "price": 24100000000,
+      "description": "Gói chỉ định EL: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +5. Quà Top Đặc Huấn tháng.",
+      "range": "142–143",
+      "back": "/assets/custom/tdhm-el-c10-5-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-tsu-c10-11",
+      "name": "TSUBASA chỉ định 10 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CAPTAIN TSUBASA",
+      "seasons": [
+        "tsubasa"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 225000000000,
+      "description": "Gói chỉ định TSUBASA: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "148–151",
+      "back": "/assets/custom/tdhm-tsu-c10-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-prm-c10-12",
+      "name": "PRIME chỉ định 10 (+12)",
+      "short": "CHỈ ĐỊNH",
+      "title": "PRIME",
+      "seasons": [
+        "prm"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 279000000000,
+      "description": "Gói chỉ định PRIME: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +12. Quà Top Đặc Huấn tháng.",
+      "range": "148–150",
+      "back": "/assets/custom/tdhm-prm-c10-12-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-el-c15-5",
+      "name": "EL chỉ định 15 (+5)",
+      "short": "CHỈ ĐỊNH",
+      "title": "ETERNAL LEGENDS",
+      "seasons": [
+        "el"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        5,
+        5
+      ],
+      "price": 20400000000,
+      "description": "Gói chỉ định EL: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +5. Quà Top Đặc Huấn tháng.",
+      "range": "141–143",
+      "back": "/assets/custom/tdhm-el-c15-5-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-tsu-c5-10",
+      "name": "TSUBASA chỉ định 5 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CAPTAIN TSUBASA",
+      "seasons": [
+        "tsubasa"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 134000000000,
+      "description": "Gói chỉ định TSUBASA: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +10. Quà Top Đặc Huấn tháng.",
+      "range": "147–149",
+      "back": "/assets/custom/tdhm-tsu-c5-10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-prm-c5-11",
+      "name": "PRIME chỉ định 5 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "PRIME",
+      "seasons": [
+        "prm"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 104000000000,
+      "description": "Gói chỉ định PRIME: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "145–147",
+      "back": "/assets/custom/tdhm-prm-c5-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-el-c5-4",
+      "name": "EL chỉ định 5 (+4)",
+      "short": "CHỈ ĐỊNH",
+      "title": "ETERNAL LEGENDS",
+      "seasons": [
+        "el"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        4,
+        4
+      ],
+      "price": 11500000000,
+      "description": "Gói chỉ định EL: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +4. Quà Top Đặc Huấn tháng.",
+      "range": "140–141",
+      "back": "/assets/custom/tdhm-el-c5-4-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-tsu-c7-10",
+      "name": "TSUBASA chỉ định 7 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CAPTAIN TSUBASA",
+      "seasons": [
+        "tsubasa"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 126000000000,
+      "description": "Gói chỉ định TSUBASA: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +10. Quà Top Đặc Huấn tháng.",
+      "range": "147–149",
+      "back": "/assets/custom/tdhm-tsu-c7-10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-prm-c7-11",
+      "name": "PRIME chỉ định 7 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "PRIME",
+      "seasons": [
+        "prm"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 90300000000,
+      "description": "Gói chỉ định PRIME: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "145–147",
+      "back": "/assets/custom/tdhm-prm-c7-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-tsu-c10-10",
+      "name": "TSUBASA chỉ định 10 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CAPTAIN TSUBASA",
+      "seasons": [
+        "tsubasa"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 101000000000,
+      "description": "Gói chỉ định TSUBASA: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +10. Quà Top Đặc Huấn tháng.",
+      "range": "146–149",
+      "back": "/assets/custom/tdhm-tsu-c10-10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-prm-c10-11",
+      "name": "PRIME chỉ định 10 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "PRIME",
+      "seasons": [
+        "prm"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 84600000000,
+      "description": "Gói chỉ định PRIME: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "145–147",
+      "back": "/assets/custom/tdhm-prm-c10-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-tsu-c15-10",
+      "name": "TSUBASA chỉ định 15 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CAPTAIN TSUBASA",
+      "seasons": [
+        "tsubasa"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 58200000000,
+      "description": "Gói chỉ định TSUBASA: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +10. Quà Top Đặc Huấn tháng.",
+      "range": "144–149",
+      "back": "/assets/custom/tdhm-tsu-c15-10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-prm-c15-11",
+      "name": "PRIME chỉ định 15 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "PRIME",
+      "seasons": [
+        "prm"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 68100000000,
+      "description": "Gói chỉ định PRIME: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "144–147",
+      "back": "/assets/custom/tdhm-prm-c15-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-my-c5-5",
+      "name": "MY chỉ định 5 (+5)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        5,
+        5
+      ],
+      "price": 38000000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +5. Quà Top Đặc Huấn tháng.",
+      "range": "143–144",
+      "back": "/assets/custom/tdhm-my-c5-5-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c5-9",
+      "name": "IP chỉ định 5 (+9)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        9,
+        9
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +9. Quà Top Đặc Huấn tháng.",
+      "range": "153–153",
+      "back": "/assets/custom/tdhm-ip-c5-9-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-my-c7-5",
+      "name": "MY chỉ định 7 (+5)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        5,
+        5
+      ],
+      "price": 36800000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +5. Quà Top Đặc Huấn tháng.",
+      "range": "143–144",
+      "back": "/assets/custom/tdhm-my-c7-5-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c7-9",
+      "name": "IP chỉ định 7 (+9)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        9,
+        9
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +9. Quà Top Đặc Huấn tháng.",
+      "range": "153–153",
+      "back": "/assets/custom/tdhm-ip-c7-9-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-my-c10-5",
+      "name": "MY chỉ định 10 (+5)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        5,
+        5
+      ],
+      "price": 32800000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +5. Quà Top Đặc Huấn tháng.",
+      "range": "142–144",
+      "back": "/assets/custom/tdhm-my-c10-5-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c10-9",
+      "name": "IP chỉ định 10 (+9)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        9,
+        9
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +9. Quà Top Đặc Huấn tháng.",
+      "range": "152–153",
+      "back": "/assets/custom/tdhm-ip-c10-9-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-my-c15-5",
+      "name": "MY chỉ định 15 (+5)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        5,
+        5
+      ],
+      "price": 27500000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +5. Quà Top Đặc Huấn tháng.",
+      "range": "142–144",
+      "back": "/assets/custom/tdhm-my-c15-5-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c15-9",
+      "name": "IP chỉ định 15 (+9)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        9,
+        9
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +9. Quà Top Đặc Huấn tháng.",
+      "range": "152–153",
+      "back": "/assets/custom/tdhm-ip-c15-9-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-tsu-c15-12",
+      "name": "TSUBASA chỉ định 15 (+12)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CAPTAIN TSUBASA",
+      "seasons": [
+        "tsubasa"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 430000000000,
+      "description": "Gói chỉ định TSUBASA: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +12. Quà Top Đặc Huấn tháng.",
+      "range": "149–154",
+      "back": "/assets/custom/tdhm-tsu-c15-12-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-my-c5-4",
+      "name": "MY chỉ định 5 (+4)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        4,
+        4
+      ],
+      "price": 17000000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +4. Quà Top Đặc Huấn tháng.",
+      "range": "141–142",
+      "back": "/assets/custom/tdhm-my-c5-4-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-my-c10-4",
+      "name": "MY chỉ định 10 (+4)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        4,
+        4
+      ],
+      "price": 14800000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +4. Quà Top Đặc Huấn tháng.",
+      "range": "140–142",
+      "back": "/assets/custom/tdhm-my-c10-4-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-my-c15-4",
+      "name": "MY chỉ định 15 (+4)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        4,
+        4
+      ],
+      "price": 12300000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +4. Quà Top Đặc Huấn tháng.",
+      "range": "140–142",
+      "back": "/assets/custom/tdhm-my-c15-4-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c15-8",
+      "name": "IP chỉ định 15 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 663000000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "150–151",
+      "back": "/assets/custom/tdhm-ip-c15-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-tsu-c15-11",
+      "name": "TSUBASA chỉ định 15 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CAPTAIN TSUBASA",
+      "seasons": [
+        "tsubasa"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 130000000000,
+      "description": "Gói chỉ định TSUBASA: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +11. Quà Top Đặc Huấn tháng.",
+      "range": "146–151",
+      "back": "/assets/custom/tdhm-tsu-c15-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-my-c5-3",
+      "name": "MY chỉ định 5 (+3)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        3,
+        3
+      ],
+      "price": 7690000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +3. Quà Top Đặc Huấn tháng.",
+      "range": "139–140",
+      "back": "/assets/custom/tdhm-my-c5-3-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-my-c10-3",
+      "name": "MY chỉ định 10 (+3)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        3,
+        3
+      ],
+      "price": 6660000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +3. Quà Top Đặc Huấn tháng.",
+      "range": "138–140",
+      "back": "/assets/custom/tdhm-my-c10-3-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-my-c15-3",
+      "name": "MY chỉ định 15 (+3)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        3,
+        3
+      ],
+      "price": 5570000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +3. Quà Top Đặc Huấn tháng.",
+      "range": "138–140",
+      "back": "/assets/custom/tdhm-my-c15-3-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-ip-c15-7",
+      "name": "IP chỉ định 15 (+7)",
+      "short": "CHỈ ĐỊNH",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        7,
+        7
+      ],
+      "price": 134000000000,
+      "description": "Gói chỉ định IP: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +7. Quà Top Đặc Huấn tháng.",
+      "range": "146–147",
+      "back": "/assets/custom/tdhm-ip-c15-7-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
     }
   ]
 }

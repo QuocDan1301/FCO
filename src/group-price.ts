@@ -27,7 +27,8 @@ export function groupPrice(group: PriceGroup, ovr: number) {
 // Hệ số giá riêng theo mùa (người dùng chốt 2026-11-09): INFINITE PRIME và PRIME ×1,5, ICON TM (ITM) ×2.
 // ETERNAL LEGENDS (el) ×1,5 từ 2026-12-01 (người dùng: "Tăng giá cầu thủ mùa EL lên gấp 1.5 lần").
 // MYTHICAL LEGEND (ml, G. Bale 4684) ×10 từ 2026-12-04 (người dùng: "Tăng giá thẻ G.Bale này lên gấp 10 lần và hệ thống không bán").
-export const SEASON_PRICE_FACTOR: Readonly<Record<string, number>> = { prime: 1.5, prm: 1.5, eternal: 2, el: 1.5, ml: 10 };
+// MYTHIC (my, 2026-12-06) ×1,5 như EL (mùa đặt trên EL +1 OVR; mình tự chọn, người dùng chưa nói giá).
+export const SEASON_PRICE_FACTOR: Readonly<Record<string, number>> = { prime: 1.5, prm: 1.5, eternal: 2, el: 1.5, ml: 10, my: 1.5 };
 
 // Giá chuẩn của một thẻ: LIVE theo công thức riêng, các mùa khác theo nhóm + OVR rồi nhân hệ số mùa.
 export function seasonPrice(tier: string, group: PriceGroup, ovr: number, level: number) {

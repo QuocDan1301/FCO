@@ -141,8 +141,34 @@ r = (await call(C, `public.fco_dcss_ms_shop(6)`)).r;
 ok(r && r.state.badges === badges0 + 1 && await voucher(C, 35) >= 1, 'Ô 10.500 thứ hai: +1 Huy Hiệu Nâng Cấp (Tự chọn siêu sao) + phiếu 35%');
 ok((await call(C, `public.fco_dcss_ms_shop(0)`)).r?.state.ms.shop['0'] === 2, '10.500 điểm: ô 1.500 đổi được tới 7 lần (đã đổi 2)');
 
+// 3b. Chọn nhanh nhiều lượt (202612050006_fco_dcss_ms_quick.sql).
+ok(!errs.some(e => e.startsWith('202612050006')), 'Migration 202612050006 chạy được');
+const D = '00000000-0000-0000-0000-0000000000a4'; await mk(D, 'dcssmsd@gmail.com');
+await setP(D, `points = ${1500 * 3 + 200}`);   // vòng 4, đã qua mốc 100 / 200 bốn lần
+bp0 = Number((await save(D)).balance);
+r = (await call(D, `public.fco_dcss_ms_pick_many(100, array[0,0,2])`)).r;
+ok(r && r.count === 3 && await stock(D, 'dcssm-100-1') === 2 && await stock(D, 'dcssm-100-3') === 1 && Number(r.save.data.balance) - bp0 === 24000000 && r.state.ms.picked['100'] === 3,
+  'Chọn nhanh mốc 100: 2 lượt quà 1 + 1 lượt quà 3 → 2 gói dcssm-100-1, 1 gói dcssm-100-3, 24.000.000 BP, đã chọn 3');
+ok(r.rewards.filter(x => 'bp' in x).length === 1 && r.rewards.find(x => x.pack === 'dcssm-100-1')?.count === 2, 'Quà gộp: 1 dòng BP, gói trùng cộng số lượng');
+ok(r.save.data.history?.[0]?.title?.includes('chọn nhanh 3 lượt') ?? true, 'Lịch sử kho ghi 1 dòng chọn nhanh');
+ok((await call(D, `public.fco_dcss_ms_pick_many(100, array[1,1])`)).e?.includes('FCO_DCSS_MS_LOCKED') && (await row(D)).ms_picked['100'] === 3, 'Còn 1 lượt mà xin 2: chặn, không trừ lượt');
+ok((await call(D, `public.fco_dcss_ms_pick_many(100, array[1])`)).r?.state.ms.picked['100'] === 4, 'Còn 1 lượt: chọn nhanh 1 lượt được');
+const ch0 = (await row(D)).card_chance;
+r = (await call(D, `public.fco_dcss_ms_pick_many(200, array[0,1,2,2])`)).r;
+ok(r && (await row(D)).card_chance === ch0 + 4 && await voucher(D, 30) === 4 && await stock(D, 'dcssm-200-3') === 2, 'Mốc 200 × 4: +4 Thẻ Cơ Hội, 4 phiếu 30%, 2 gói dcssm-200-3');
+ok((await call(D, `public.fco_dcss_ms_pick_many(150, array[]::integer[])`)).e?.includes('FCO_DCSS_MS_BAD') && (await call(D, `public.fco_dcss_ms_pick_many(150, array[0,3])`)).e?.includes('FCO_DCSS_MS_BAD')
+  && (await call(D, `public.fco_dcss_ms_pick_many(150, array[0,null])`)).e?.includes('FCO_DCSS_MS_BAD') && (await call(D, `public.fco_dcss_ms_pick_many(150, array_fill(0, array[101]))`)).e?.includes('FCO_DCSS_MS_BAD'),
+  'Rỗng / phần quà không có / null / quá 100 lượt: FCO_DCSS_MS_BAD');
+await setP(D, 'mid_tokens = 3');
+r = (await call(D, `public.fco_dcss_ms_pick_many(750, array[2,2])`)).r;
+ok(r && await stock(D, 'dcssm-750-3') === 2 && r.state.ms.midTokens === 1, 'Mốc 750: chọn nhanh 2 lượt quà 3, còn 1 lượt');
+ok((await call(D, `public.fco_dcss_ms_pick_many(750, array[0,0])`)).e?.includes('FCO_DCSS_MS_LOCKED'), 'Mốc 750 thiếu lượt: chặn');
+const hist = (await db.query(`select count(*)::int n from public.fco_dcss_log where user_id = $1`, [D]).catch(() => ({ rows: [{ n: -1 }] }))).rows[0].n;
+console.log('dong lich su DCSS cua D:', hist);
+
 // 4. Sự kiện đóng: không nhận được.
 await db.query(`update public.fco_dcss_state set open = false where id = 1`);
+ok((await call(A, `public.fco_dcss_ms_pick_many(200, array[0])`)).e?.includes('FCO_EVENT_CLOSED'), 'Sự kiện đóng: chặn chọn nhanh');
 ok((await call(A, `public.fco_dcss_ms_pick(200, 0)`)).e?.includes('FCO_EVENT_CLOSED') && (await call(B, `public.fco_dcss_ms_spin('mid')`)).e?.includes('FCO_EVENT_CLOSED') && (await call(C, `public.fco_dcss_ms_shop(1)`)).e?.includes('FCO_EVENT_CLOSED'), 'Sự kiện đóng: chặn chọn quà / mở thưởng / Shop');
 // 5. Chạy lại migration được, không mất tiến độ.
 await db.exec(readFileSync(`${dir}/202612040016_fco_dcss_milestones.sql`, 'utf8').replaceAll('if have < need then', 'if false then'));

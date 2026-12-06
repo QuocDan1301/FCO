@@ -483,14 +483,37 @@ function DcssMsOpt({ opt, ready, style }: { opt: readonly DcssReward[]; ready: b
   return <span className={`dcss-mz-pair${opt.length > 2 ? ' is-many' : ''}${ready ? ' is-pick' : ''}`} style={st}>{dcssRws(opt)}</span>;
 }
 // Hộp "Chọn 1 trong 3" của một mốc quà: 3 bộ quà, chọn 1 rồi bấm Nhận quà (máy chủ fco_dcss_ms_pick).
-export function DcssMsPickBody({ points, opts, left, sel, setSel, busy, onOk, onCancel }: { points: number; opts: readonly (readonly DcssReward[])[]; left: number; sel: number | null;
-  setSel: (o: number) => void; busy: boolean; onOk: () => void; onCancel: () => void }) {
-  return <div className="dcss-mp">
-    <p>Mốc {dcssPts(points)} điểm · Số lần có thể chọn quà: <b>{left}</b>. Chọn 1 trong 3 phần quà rồi bấm Nhận quà, quà vào kho ngay.</p>
-    <ul>{opts.map((opt, o) => <li key={o}><button type="button" className={sel === o ? 'is-on' : undefined} aria-pressed={sel === o} onClick={() => setSel(o)}>
-      <span className="dcss-mp-art">{dcssRws(opt)}</span><b>Quà {o + 1}</b><small>{opt.map(dcssRewardName).join(' + ')}</small></button></li>)}</ul>
+// Chọn nhanh như Cờ tỷ phú (người dùng 2026-12-05): mốc còn từ 2 lượt trở lên thì mỗi phần quà có −/+/Tất cả để đặt số lượt, bấm "Nhận nhanh N lượt"
+// nhận hết một lần (máy chủ fco_dcss_ms_pick_many, 202612050006_fco_dcss_ms_quick.sql, tối đa 100 lượt mỗi lần).
+export const DCSS_MS_QUICK_MIN = 2, DCSS_MS_QUICK_MAX = 100;
+export function DcssMsPickBody({ points, opts, left, sel, setSel, busy, onOk, onCancel, quick, setQuick, onQuick }: { points: number; opts: readonly (readonly DcssReward[])[]; left: number; sel: number | null;
+  setSel: (o: number) => void; busy: boolean; onOk: () => void; onCancel: () => void; quick: number[]; setQuick: (q: number[]) => void; onQuick: (choices: number[]) => void }) {
+  const quickMode = left >= DCSS_MS_QUICK_MIN, cap = Math.min(left, DCSS_MS_QUICK_MAX);
+  const counts = opts.map((_, o) => quick[o] ?? 0), total = counts.reduce((n, c) => n + c, 0);
+  const bump = (o: number, delta: number) => {
+    const others = total - counts[o];
+    setQuick(counts.map((c, k) => k === o ? Math.max(0, Math.min(c + delta, cap - others)) : c));
+  };
+  return <div className={`dcss-mp${quickMode ? ' is-quick' : ''}`}>
+    {quickMode
+      ? <p>Mốc {dcssPts(points)} điểm · <b>Chọn nhanh</b> · còn <b>{left}</b> lượt · đã chọn <b>{total}</b>{left > DCSS_MS_QUICK_MAX ? ` (tối đa ${DCSS_MS_QUICK_MAX} lượt mỗi lần)` : ''}. Đặt số lượt cho từng phần quà rồi bấm Nhận nhanh, quà vào kho ngay.</p>
+      : <p>Mốc {dcssPts(points)} điểm · Số lần có thể chọn quà: <b>{left}</b>. Chọn 1 trong 3 phần quà rồi bấm Nhận quà, quà vào kho ngay.</p>}
+    <ul>{opts.map((opt, o) => <li key={o}>{quickMode
+      ? <div className={`dcss-mp-opt${counts[o] > 0 ? ' is-on' : ''}`}>
+          <span className="dcss-mp-art">{dcssRws(opt)}</span><b>Quà {o + 1}</b><small>{opt.map(dcssRewardName).join(' + ')}</small>
+          <div className="dcss-mp-qty" role="group" aria-label={`Số lượt chọn Quà ${o + 1}`}>
+            <button type="button" disabled={busy || !counts[o]} onClick={() => bump(o, -1)} aria-label="Bớt 1">−</button>
+            <b>{counts[o]}</b>
+            <button type="button" disabled={busy || total >= cap} onClick={() => bump(o, 1)} aria-label="Thêm 1">+</button>
+            <button type="button" className="is-all" disabled={busy} onClick={() => setQuick(opts.map((_, k) => k === o ? cap : 0))}>Tất cả</button>
+          </div>
+        </div>
+      : <button type="button" className={sel === o ? 'is-on' : undefined} aria-pressed={sel === o} onClick={() => setSel(o)}>
+          <span className="dcss-mp-art">{dcssRws(opt)}</span><b>Quà {o + 1}</b><small>{opt.map(dcssRewardName).join(' + ')}</small></button>}</li>)}</ul>
     <footer><button type="button" className="dcss-qs-btn is-cancel" onClick={onCancel}>Huỷ</button>
-      <button type="button" className="dcss-tb-btn" disabled={sel == null || busy || left < 1} onClick={onOk}>Nhận quà</button></footer>
+      {quickMode
+        ? <button type="button" className="dcss-tb-btn" disabled={busy || !total} onClick={() => onQuick(counts.flatMap((n, o) => Array.from({ length: n }, () => o)))}>Nhận nhanh {total || ''} lượt</button>
+        : <button type="button" className="dcss-tb-btn" disabled={sel == null || busy || left < 1} onClick={onOk}>Nhận quà</button>}</footer>
   </div>;
 }
 
@@ -1142,15 +1165,21 @@ export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig,
   // Hộp Chọn 1 trong 3: mốc đang mở (750 = lượt chọn quà mốc 750) và lựa chọn đang đánh dấu.
   const [msPickAt, setMsPickAt] = useState<number | null>(null);
   const [msSel, setMsSel] = useState<number | null>(null);
+  const [msQuick, setMsQuick] = useState<number[]>([]); // Chọn nhanh: số lượt đặt cho từng phần quà
   const msLeft = (p: number) => p === DCSS_MS.mid ? ms.midTokens : Math.max(0, dcssMsHits(p, points) - (ms.picked[String(p)] ?? 0));
   const openMsPick = (p: number) => {
     if (msLeft(p) < 1) { say(p === DCSS_MS.mid ? 'Bạn chưa có lượt chọn quà ở mốc 750. Mở thưởng mốc 750 (nút QUAY) không trúng thẻ cầu thủ sẽ nhận 1 lượt chọn quà.'
       : `Mốc ${dcssPts(p)} điểm chưa có lượt chọn quà: mỗi vòng 1.500 điểm, khi điểm trong vòng đạt ${dcssPts(p)} bạn được chọn 1 lần.`); return; }
-    setMsPickAt(p); setMsSel(null); setPanel('mspick');
+    setMsPickAt(p); setMsSel(null); setMsQuick([]); setPanel('mspick');
   };
   const confirmMsPick = async () => {
     if (msPickAt == null || msSel == null) return;
     const out = await runMs({ pick: [msPickAt, msSel] });
+    if (out) setPanel(null);
+  };
+  const confirmMsQuick = async (choices: number[]) => {
+    if (msPickAt == null || !choices.length) return;
+    const out = await runMs({ picks: [msPickAt, choices] });
     if (out) setPanel(null);
   };
   useEffect(() => { if (panel === null) setTacBack(null); }, [panel]);
@@ -1527,7 +1556,8 @@ export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig,
               need={dcssTacticProgress(points).goal - points} onFlip={() => setTacFlip(true)} onPick={i => void pickBoard(i)} onNext={() => void openBoard()}/>
           : panel === 'chance' ? (pending ? <DcssChanceBody pending={pending} busy={busy} onChoose={i => void choose(i)}/> : <p>Không có bộ quà nào đang chờ chọn.</p>)
           : panel === 'mspick' && msPickAt != null ? <DcssMsPickBody points={msPickAt} opts={msPickAt === DCSS_MS.mid ? DCSS_MID_PICK : DCSS_MS_PICK_REWARDS[msPickAt]} left={msLeft(msPickAt)}
-              sel={msSel} setSel={setMsSel} busy={msBusy} onCancel={() => setPanel(null)} onOk={() => void confirmMsPick()}/>
+              sel={msSel} setSel={setMsSel} busy={msBusy} onCancel={() => setPanel(null)} onOk={() => void confirmMsPick()}
+              quick={msQuick} setQuick={setMsQuick} onQuick={c => void confirmMsQuick(c)}/>
           : panel === 'luck' ? <DcssLuckBody draft={luckDraft} setDraft={setLuckDraft} onCancel={() => setPanel(null)} onOk={() => { setLuckPick(luckDraft); setUseItem(s => ({ ...s, heart: true })); setPanel(null); }}/>
           : panel === 'wheelres' && wheelOut ? <DcssWheelResult out={wheelOut} left={wheel.tickets} busy={wheelBusy} onBack={() => setPanel('wheel')}/>
           : panel === 'quickres' && quickOut ? <DcssQuickBody out={quickOut.out} left={dcss?.boards ?? 0} busy={tacBusy} onMore={() => void runQuick(quickOut.count)}/>

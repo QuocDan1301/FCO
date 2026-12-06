@@ -7,7 +7,7 @@ import { nameEffectClass } from './name-effects';
 import { clubLogoUrl } from './club-logo';
 import { findPack } from './event';
 import type { TopupRace } from './topup-race';
-import { formatDayMonth, formatPoints, isAllTime, raceSpan, topupCountdown } from './topup-race';
+import { bannerMonth, formatDayMonth, formatPoints, isAllTime, raceSpan, topupCountdown } from './topup-race';
 import './topup-race.css';
 
 // Top Đặc Huấn (migration 202611180005_fco_topup_race.sql + 202611180006_fco_topup_race_points.sql): xếp hạng điểm đặc huấn
@@ -41,20 +41,21 @@ const countdownText = (race: TopupRace, now: number) => {
   return `${cd.days > 0 ? `${cd.days} ngày ` : ''}${cd.clock}`;
 };
 
-/** Banner sự kiện dưới avatar: nhìn như ảnh quảng bá sự kiện, bấm để mở bảng xếp hạng + quà. */
+/** Banner sự kiện dưới avatar: nhìn như ảnh quảng bá sự kiện, bấm để mở bảng xếp hạng + quà.
+ *  Từ 2026-12-06 ghi "ĐẶC HUẤN · THÁNG N" (người dùng: "Thêm 1 khung banner là đặc huấn tháng 12"), tháng = bannerMonth (topup-race.ts). */
 export function TopupRaceBanner({ race, onOpen }: { race: TopupRace; onOpen: () => void }) {
   const now = useNow();
-  const rank = race.me.rank;
+  const rank = race.me.rank, month = bannerMonth(race.month, now);
   return <button type="button" className="tr-banner" onClick={onOpen} aria-haspopup="dialog"
-    aria-label={`Sự kiện Top Đặc Huấn${rank ? ` · bạn đang hạng ${rank}` : ''} · bấm để xem bảng xếp hạng và quà`}>
+    aria-label={`Sự kiện Đặc huấn tháng ${month}${rank ? ` · bạn đang hạng ${rank}` : ''} · bấm để xem bảng xếp hạng và quà`}>
     <span className="tr-bn-rays" aria-hidden="true"/>
     <span className="tr-bn-card is-left" aria-hidden="true"><Crown size={20}/></span>
     <span className="tr-bn-card is-right" aria-hidden="true"><Trophy size={20}/></span>
     <span className="tr-bn-emblem" aria-hidden="true"><span><Dumbbell size={18}/></span></span>
     <span className="tr-bn-text">
       <small>{race.stage ? `Chặng ${race.stage.name}` : 'Sự kiện nạp FC'}</small>
-      <strong>TOP ĐẶC HUẤN</strong>
-      <em>Đua top · Quà đặc huấn cực chất</em>
+      <strong>ĐẶC HUẤN</strong>
+      <em className="tr-bn-month">THÁNG {month}</em>
     </span>
     <span className="tr-bn-foot">
       <span className="tr-bn-cta">XEM NGAY</span>
@@ -96,7 +97,7 @@ export default function TopupRaceBoard({ race: live, onClose, loadStage }: { rac
   return <div className="tr-board">
     <header className="tr-head">
       <span className="tr-icon" aria-hidden="true"><Dumbbell size={20}/></span>
-      <div><h2>TOP ĐẶC HUẤN{live.month ? <em className="tr-month">Tháng {live.month}</em> : null}</h2><small>1 FC nạp = {formatPoints(race.pointsPerFc ?? 1.5)} điểm ·{race.minPoints > 0 ? ` Từ ${formatPoints(race.minPoints)} điểm ·` : ''} Top {race.topN} có quà · {race.stage ? `Chặng ${race.stage.name} ${raceSpan(race.startsAt, race.endsAt)}` : isAllTime(race.startsAt) ? 'Tính toàn bộ FC đã nạp' : raceSpan(race.startsAt, race.endsAt)}</small></div>
+      <div><h2>TOP ĐẶC HUẤN{live.month ? <em className="tr-month">Tháng {live.month}</em> : null}</h2><small>{race.stage ? `Chặng ${race.stage.name} ${raceSpan(race.startsAt, race.endsAt)}` : isAllTime(race.startsAt) ? 'Tính toàn bộ FC đã nạp' : raceSpan(race.startsAt, race.endsAt)}</small></div>
       <button type="button" className="icon-button" aria-label="Đóng Top Đặc Huấn" onClick={onClose}><X/></button>
     </header>
     {live.stages.length > 0 && <nav className="tr-stages" role="tablist" aria-label="Chặng trong tháng">{live.stages.map(s => {

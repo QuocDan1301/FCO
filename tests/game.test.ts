@@ -16,8 +16,9 @@ const cardWith = (rating: number, level = 1, skip: number[] = []) => {
   if (!player) throw new Error(`Không có cầu thủ OVR ${rating} ở +${level}`);
   return { ...makeCard(player.id), level };
 };
-test('4672 cầu thủ (thêm 1 ML, 23 26TY, 161 25TS, 35 DR, 5 TKL, 67 DCB, 41 NARUTO; 2026-11-30 bổ sung 6 thẻ thiếu so với fifaaddict): 126 ICON, 161 thẻ 26TS, 24 thẻ NO.7, 60 INFINITE PRIME, 40 VIETNAM, 20 PRIME, 40 MEDALIST, 9 FC AMBASSADOR, 112 UC, 155 WG, 134 UT, 167 CU, 176 GRU, 135 RTN, 135 DC, 111 CC, 88 BLD, 198 WB 118 SPT, 108 BDO, 195 23HW, 208 24EP, 166 PTG, 165 LE, 116 HG, 90 SPL, 95 LN, 90 FA, 90 LOL, 90 CAP, 90 BOE21, 100 BTB 100 EBS 14 JUVENTUS, 34 JNM, 20 25HR, 98 26UP, 33 LIVE, 14 24HR, 17 CA, 9 26HR, 16 LD, 98 WS, 92 EL, 18 TSUBASA và 151 CH; mọi gói đủ 100%', () => {
-  assert.equal(players.length, 4672);
+test('4772 cầu thủ (thêm 100 MY, 1 ML, 23 26TY, 161 25TS, 35 DR, 5 TKL, 67 DCB, 41 NARUTO; 2026-11-30 bổ sung 6 thẻ thiếu so với fifaaddict): 126 ICON, 161 thẻ 26TS, 24 thẻ NO.7, 60 INFINITE PRIME, 40 VIETNAM, 20 PRIME, 40 MEDALIST, 9 FC AMBASSADOR, 112 UC, 155 WG, 134 UT, 167 CU, 176 GRU, 135 RTN, 135 DC, 111 CC, 88 BLD, 198 WB 118 SPT, 108 BDO, 195 23HW, 208 24EP, 166 PTG, 165 LE, 116 HG, 90 SPL, 95 LN, 90 FA, 90 LOL, 90 CAP, 90 BOE21, 100 BTB 100 EBS 14 JUVENTUS, 34 JNM, 20 25HR, 98 26UP, 33 LIVE, 14 24HR, 17 CA, 9 26HR, 16 LD, 98 WS, 92 EL, 18 TSUBASA và 151 CH; mọi gói đủ 100%', () => {
+  assert.equal(players.length, 4772);
+  assert.equal(players.filter(p => p.tier === 'my').length, 100);
   assert.equal(players.filter(p => p.tier === 'ts25').length, 161);
   assert.equal(players.filter(p => p.tier === 'ty26').length, 23);
   assert.equal(players.filter(p => p.tier === 'ml').length, 1);

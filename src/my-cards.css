@@ -1,0 +1,15 @@
+/* MY (MYTHIC): tạo bởi scripts/import-my.py. Thẻ dựng từ khung trống (khungtheMY.mp4) + chân dung; OVR / tên / cấp vẽ bằng HTML; chữ tối trên nền cẩm thạch hồng. */
+.rarity-dot.my{background:#2bb7c4}
+.player-card.face-art.season-my{aspect-ratio:427/572}
+.player-card.face-art.season-my>.face-art-img{filter:drop-shadow(0 0 6px #5fe3ee40)}
+.season-my .face-art-ovr{left:15.41%;top:24.12%;width:21.08%;font-size:7.74cqw;color:#906651;background:none;transform:none;text-align:center;letter-spacing:-.01em;line-height:1;text-shadow:none}
+.season-my .face-art-level{left:18.22%;top:56.64%;width:11.48%;height:5.59%;transform:none;object-fit:fill}
+.season-my{--name-size:6.26cqw;--name-color:#906651;--nx:14.24%;--nw:72.13%;--ny:68.55%}
+.season-my .face-art-name{text-align:center;text-shadow:none;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-weight:700}
+.season-my .face-art-name>b::before{content:"";display:inline-block;width:1.033em;height:0.898em;margin-right:.28em;vertical-align:-.16em;background:url(/assets/seasons/my.webp) center/100% 100% no-repeat}
+[data-tone=my]{--shop-tone:#2bb7c4;--shop-tone2:#2a1420}
+.season-tag-my{color:#7fe6ef}
+.reveal-my .reveal-panel{--led:#7fe6ef;--led2:#1a0d14;border-color:#e8b9a866}
+.reveal-my .reveal-stats dt{color:#ffffff}
+.reveal-my .reveal-podium{background:linear-gradient(180deg,#0f4f58,#1a0d14);border-top-color:#e8b9a8}
+.reveal-my .reveal-podium span{color:#ffffff}

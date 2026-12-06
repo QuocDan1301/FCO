@@ -125,7 +125,8 @@ export type DcssState = { points: number; plays: number; firstDone: boolean; boa
 export type DcssMsState = { picked: Record<string, number>; midUsed: number; midTokens: number; midPity: number; endUsed: number; endPity: number; shopTokens: number; shop: Record<string, number> };
 // Kết quả chọn quà mốc / mở thưởng / đổi Shop: hit + reward khi mở thưởng trúng thẻ cầu thủ.
 export type DcssMsResult = { hit?: boolean; chance?: number; reward?: { player: number; level: number } | null; state: DcssState; wallet: Wallet; save?: ServerRecord | null };
-export type DcssMsAction = { pick: [points: number, option: number] } | { spin: 'mid' | 'end' } | { shop: number };
+// picks = Chọn nhanh nhiều lượt ở một mốc (202612050006_fco_dcss_ms_quick.sql): mỗi phần tử 1 lượt, giá trị = phần quà 0 / 1 / 2.
+export type DcssMsAction = { pick: [points: number, option: number] } | { picks: [points: number, options: number[]] } | { spin: 'mid' | 'end' } | { shop: number };
 export type DcssDraftResult = CtpDraftResult & { state: DcssState };
 export type DcssPending = { count: number; paid: number; special: boolean; coupon: number | null; luck: string[] | null; sets: DcssShot[][]; pts: number[] };
 export type DcssConfig = { open: boolean; state: DcssState };

@@ -8,6 +8,8 @@ const tracks = [
   { name: 'TABI', src: asset('/assets/TABI.mp3') },
   { name: 'HSM', src: asset('/assets/HSM.mp3') },
   { name: 'TungBui', src: asset('/assets/TungBui.mp3') },
+  { name: 'AnhBa', src: asset('/assets/AnhBa.mp3') },   // người dùng thêm 2026-12-06
+  { name: 'PhucZola', src: asset('/assets/PhucZola.mp3') },
 ];
 
 export default function UpgradeMusic({ onActiveChange }: { onActiveChange: (active: boolean) => void }) {

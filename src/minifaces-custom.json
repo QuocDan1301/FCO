@@ -1,5 +1,5 @@
 {
- "note": "Miniface tùy chọn do người dùng gửi (2026-11-16, đã tách nền): public/assets/portraits/custom/<id>.webp 160×160; person = tên|quốc tịch, hiện đầu danh sách chọn Miniface. Mùa NARUTO (2026-11-25): naruto-<tên> = ảnh ghép nhân vật + cầu thủ người dùng gửi (240×240, giữ nguyên cả hai, canh đáy), miniface mặc định của thẻ NARUTO. Mùa TKL (2026-11-26): tkl-<tên> = miniface người dùng gửi (128×128), miniface mặc định của thẻ TKL. Al Nassr (2026-12-01): nassr-<tên> = ảnh vest người dùng gửi, tách nền đen (u2net + nền đen thuần), 160×160. 2026-12-05: nassr-n-boushal (Al Nassr) + stoichkov-ballon-dor (ảnh vest cầm Quả Bóng Vàng) người dùng gửi, tách nền u2net, 160×160.",
+ "note": "Miniface tùy chọn do người dùng gửi (2026-11-16, đã tách nền): public/assets/portraits/custom/<id>.webp 160×160; person = tên|quốc tịch, hiện đầu danh sách chọn Miniface. Mùa NARUTO (2026-11-25): naruto-<tên> = ảnh ghép nhân vật + cầu thủ người dùng gửi (240×240, giữ nguyên cả hai, canh đáy), miniface mặc định của thẻ NARUTO. Mùa TKL (2026-11-26): tkl-<tên> = miniface người dùng gửi (128×128), miniface mặc định của thẻ TKL. Al Nassr (2026-12-01): nassr-<tên> = ảnh vest người dùng gửi, tách nền đen (u2net + nền đen thuần), 160×160. 2026-12-05: nassr-n-boushal (Al Nassr) + stoichkov-ballon-dor (ảnh vest cầm Quả Bóng Vàng) người dùng gửi, tách nền u2net, 160×160. 2026-12-06: 3 ảnh CR7 người dùng gửi (nassr-cristiano-ronaldo-2 / -3 áo Al Nassr, portugal-cristiano-ronaldo áo Bồ Đào Nha), tách nền u2net (nền xám đậm), 160×160. 2026-12-06 mùa MY: my-<tên> = ảnh chụp người dùng gửi cho 8 thẻ MY chưa có chân dung (Romário, A. Robben, Dida, A. Costacurta, J. Terry, G. Popescu, G. Weah, D. Villa), tách nền u2net (Weah: GrabCut giữ tay + Quả Bóng Vàng), khung theo đầu như playersAction, 160×160; nhãn MY = miniface mặc định của thẻ MY (D:/FCOvv-tmp/my/faces/cut.py).",
  "items": {
   "barca-christensen": {
    "person": "A. Christensen|Đan Mạch",
@@ -464,6 +464,50 @@
   "stoichkov-ballon-dor": {
    "person": "H. Stoichkov|Bulgaria",
    "label": "Quả Bóng Vàng"
+  },
+  "nassr-cristiano-ronaldo-2": {
+   "person": "Cristiano Ronaldo|Bồ Đào Nha",
+   "label": "Al Nassr"
+  },
+  "nassr-cristiano-ronaldo-3": {
+   "person": "Cristiano Ronaldo|Bồ Đào Nha",
+   "label": "Al Nassr"
+  },
+  "portugal-cristiano-ronaldo": {
+   "person": "Cristiano Ronaldo|Bồ Đào Nha",
+   "label": "Bồ Đào Nha"
+  },
+  "my-romario": {
+   "person": "Romário|Brazil",
+   "label": "MY"
+  },
+  "my-a-robben": {
+   "person": "A. Robben|Hà Lan",
+   "label": "MY"
+  },
+  "my-dida": {
+   "person": "Dida|Brazil",
+   "label": "MY"
+  },
+  "my-a-costacurta": {
+   "person": "A. Costacurta|Ý",
+   "label": "MY"
+  },
+  "my-j-terry": {
+   "person": "J. Terry|Anh",
+   "label": "MY"
+  },
+  "my-g-popescu": {
+   "person": "G. Popescu|Romania",
+   "label": "MY"
+  },
+  "my-g-weah": {
+   "person": "G. Weah|Liberia",
+   "label": "MY"
+  },
+  "my-d-villa": {
+   "person": "D. Villa|Tây Ban Nha",
+   "label": "MY"
   }
  }
 }

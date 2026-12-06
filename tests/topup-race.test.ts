@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { formatPoints, isAllTime, normalizeTopupRace, raceSpan, topupCountdown } from '../src/topup-race.ts';
 
 const sql = readFileSync('supabase/migrations/202611180005_fco_topup_race.sql', 'utf8');
@@ -112,4 +112,111 @@ test('Game cũ / máy chủ cũ: thiếu trường chặng thì để trống, k
   const now = normalizeTopupRace({ ...base, upcoming: true, stage: { index: 2, name: 'Tăng tốc', key: '202612-2' }, current: 1, month: '12/2026',
     stages: [{ index: 1, name: 'Khởi động', startsAt: 0, endsAt: 1 }] } as never);
   assert.equal(now.stage?.name, 'Tăng tốc'); assert.equal(now.current, 1); assert.equal(now.upcoming, true); assert.equal(now.stages.length, 1);
+});
+test('Banner trang chủ ghi "ĐẶC HUẤN · THÁNG N" (2026-12-06): tháng từ máy chủ, thiếu thì theo giờ VN', async () => {
+  const { bannerMonth } = await import('../src/topup-race.ts');
+  assert.equal(bannerMonth('12/2026'), 12);
+  assert.equal(bannerMonth('01/2027'), 1);
+  assert.equal(bannerMonth('', Date.UTC(2026, 11, 31, 18)), 1, '18h UTC 31/12 = 1h 1/1 giờ VN');
+  assert.equal(bannerMonth('', Date.UTC(2026, 11, 5)), 12);
+  const src = readFileSync('src/TopupRaceBoard.tsx', 'utf8');
+  assert.match(src, /<strong>ĐẶC HUẤN<\/strong>\s*<em className="tr-bn-month">THÁNG \{month\}<\/em>/);
+  assert.match(readFileSync('src/App.tsx', 'utf8'), /topupRace\?\.stage \? \[\{ key: 'topup', node: <TopupRaceBanner race=\{topupRace\}/, 'chỉ hiện khi máy chủ đã chạy 202612020001 (có chặng)');
+});
+
+test('Băng chuyền banner sự kiện trang chủ (2026-12-06): Đường chuyền siêu sao + Đặc huấn, 3 giây đổi, rê chuột thì dừng', () => {
+  const src = readFileSync('src/HomeEventBanners.tsx', 'utf8');
+  assert.match(src, /export const HOME_BANNER_MS = 3000;/);
+  assert.match(src, /if \(n < 2 \|\| hold\) return;/, 'đang rê chuột / tiêu điểm thì không đổi');
+  assert.match(src, /onMouseEnter=\{\(\) => setHold\(true\)\} onMouseLeave=\{\(\) => setHold\(false\)\}/);
+  assert.match(src, /\[\.\.\.banners, banners\[0\]\]/, 'bản sao banner đầu để vòng lại không trượt ngược');
+  const app = readFileSync('src/App.tsx', 'utf8');
+  assert.match(app, /EVENT_DCSS_ENABLED \? \[\{ key: 'dcss', node: <DcssHomeBanner onOpen=\{\(\) => switchView\('dcss'\)\}\/> \}\]/, 'bấm banner vào thẳng sự kiện');
+  assert.match(app, /topupRace\?\.stage \? \[\{ key: 'topup', node: <TopupRaceBanner race=\{topupRace\}/);
+  // Cột .hb-stack giữ vị trí (băng chuyền + banner Ý nghĩa các mùa thẻ bên dưới), thu nhỏ 15% quanh góc phải trên.
+  assert.match(readFileSync('src/home-banners.css', 'utf8'), /\.hb-stack\{position:absolute;top:calc\(var\(--ticker-h,30px\) \+ 10px\);right:calc\(4% \+ 80px\);z-index:6;width:268px;[^}]*scale:\.85;transform-origin:100% 0\}/, 'mép phải thẳng mép phải thanh tím trên cùng');
+});
+
+test('Banner Ý nghĩa các mùa thẻ (2026-12-06): sát dưới băng chuyền, bấm mở bảng', () => {
+  const src = readFileSync('src/HomeEventBanners.tsx', 'utf8');
+  assert.match(src, /<div className="hb-stack">\{n > 0 && <div className=\{`hb-wrap/, 'cùng cột với băng chuyền');
+  assert.match(src, /\}\{below\}<\/div>;/, 'nằm ngay dưới băng chuyền');
+  assert.match(src, /<b>Ý NGHĨA CÁC MÙA THẺ<\/b>/);
+  const app = readFileSync('src/App.tsx', 'utf8');
+  // 2026-12-06 người dùng: "Banner cập nhật nằm tại vị trí ý nghĩa các mùa thẻ" → Thông tin cập nhật ngay dưới băng chuyền, Ý nghĩa các mùa thẻ xuống dưới.
+  assert.match(app, /below=\{<><UpdateNotesBanner latest=\{latestUpdate\(\)\} fresh=\{updateFresh\} onOpen=\{openUpdateNotes\}\/><SeasonGuideBanner onOpen=\{\(\) => setSeasonGuideOpen\(true\)\}\/><\/>\}/);
+  assert.match(app, /\{seasonGuideOpen && <Modal label="Ý nghĩa các mùa thẻ"[^]*?<SeasonGuide\/><\/Modal>\}/);
+});
+
+test('Bảng Ý nghĩa các mùa thẻ: nội dung từ ynghiamuathe.docx (src/season-guide.json) phủ đủ mọi mùa trong game, 3 nhóm, lọc + tìm không dấu', async () => {
+  const { SEASON_GUIDE, filterSeasonGuide } = await import('../src/SeasonGuide.tsx');
+  const { TIERS } = await import('../src/game.ts');
+  const { EXCLUSIVE_SEASONS } = await import('../src/season-names.ts');
+  assert.deepEqual(SEASON_GUIDE.map(g => [g.key, g.items.length]), [['vn', 48], ['cn', 4], ['tfc', 2]]);
+  const items = SEASON_GUIDE.flatMap(g => g.items);
+  assert.deepEqual(items.map(i => i.no), items.map((_, i) => i + 1), 'số thứ tự liên tục');
+  assert.deepEqual([...items.map(i => i.tier)].sort(), [...TIERS].sort(), 'mỗi mùa trong game đúng một dòng');
+  for (const i of items) assert.ok(i.name && i.date && /[.!?]$/.test(i.text), i.tier);
+  assert.deepEqual(SEASON_GUIDE[2].items.map(i => i.tier).sort(), [...EXCLUSIVE_SEASONS].sort(), 'nhóm TFC VIP = mùa độc quyền');
+  assert.match(SEASON_GUIDE[1].note, /Trung Quốc/);
+  assert.deepEqual(filterSeasonGuide(SEASON_GUIDE, 'cn', '').flatMap(g => g.items.map(i => i.tier)), ['el', 'tkl', 'ml', 'tsubasa']);
+  assert.deepEqual(filterSeasonGuide(SEASON_GUIDE, 'all', 'than thoai song').flatMap(g => g.items.map(i => i.tier)), ['my']);
+  assert.deepEqual(filterSeasonGuide(SEASON_GUIDE, 'all', 'QUA BONG VANG').flatMap(g => g.items.map(i => i.tier)), ['bdo']);
+  assert.deepEqual(filterSeasonGuide(SEASON_GUIDE, 'vn', 'naruto'), []);
+  assert.match(readFileSync('src/home-banners.css', 'utf8'), /\.sg-modal \.modal-panel\{width:min\(1060px,100%\)/);
+});
+
+test('Quà Top Đặc Huấn tháng 12/2026 theo chặng (202612060004) khớp dachuanT12_2026.xlsx: 3 chặng × Top 1–10, gói tdhm-* chỉ định có ảnh', () => {
+  const rw = readFileSync('supabase/migrations/202612060004_fco_topup_race_t12_rewards.sql', 'utf8');
+  const table = JSON.parse(readFileSync('scripts/data/topup-race-rewards.json', 'utf8')) as { stages: { season: string; code: string; choose: number; level: number }[][][] };
+  const packs = (JSON.parse(readFileSync('src/packs.json', 'utf8')) as { packs: { id: string; seasons: string[]; topPrice: number | null; levels: number[]; eventOnly?: boolean; choose?: boolean; back: string | null; price: number }[] }).packs;
+  const byId = new Map(packs.map(p => [p.id, p]));
+  const rows = [...rw.matchAll(/^ {2}\((\d), (\d+), (\d+), '(\[.*?\])', ''\)/gm)].map(m => ({ stage: +m[1], from: +m[2], to: +m[3], rewards: JSON.parse(m[4]) as { pack: string; count: number }[] }));
+  assert.equal(rows.length, 30);
+  assert.deepEqual(table.stages.map(s => s.length), [10, 10, 10]);
+  for (const r of rows) {
+    assert.equal(r.from, r.to, 'mỗi hạng một dòng');
+    const want = table.stages[r.stage - 1][r.from - 1];
+    assert.deepEqual(r.rewards.map(w => { const p = byId.get(w.pack); assert.ok(p?.eventOnly && p.choose && p.back && existsSync(`public${p.back}`), `gói ${w.pack} là gói chỉ định quà, có ảnh`); assert.equal(w.count, 1); return [p!.seasons[0], p!.topPrice, p!.levels[0]]; }),
+      want.map(x => [x.season, x.choose, x.level]), `chặng ${r.stage} hạng ${r.from}`);
+  }
+  // Vài ô đối chiếu thẳng với Excel (B2, C5, D11).
+  assert.deepEqual(rows[0].rewards.map(w => w.pack), ['tdhm-dr-c5-13', 'tdhm-ws-c5-13', 'tdhm-ip-c5-8']);
+  assert.deepEqual(rows[13].rewards.map(w => w.pack), ['tdhm-el-c15-6', 'tdhm-tsu-c5-11', 'tdhm-prm-c5-12']);
+  assert.deepEqual(rows[29].rewards.map(w => w.pack), ['tdhm-my-c15-3', 'tdhm-ip-c15-7', 'tdhm-tsu-c15-10']);
+  const ids = new Set(rows.flatMap(r => r.rewards.map(w => w.pack)));
+  assert.equal(packs.filter(p => p.id.startsWith('tdhm-')).length, ids.size, 'không thừa gói tdhm-*');
+  assert.ok(rw.includes(`) < ${ids.size} then`), 'bước chặn đếm đủ gói trên máy chủ');
+  for (const id of ids) assert.match(rw, new RegExp(`'${id}'`));
+  assert.ok(packs.filter(p => p.id.startsWith('tdhm-')).every(p => p.price > 0 && p.price <= 1e12), 'giá gói trong trần 1.000 tỷ');
+});
+
+test('Băng chuyền banner có mũi tên trái / phải chuyển nhanh (2026-12-06), phím ← / →', () => {
+  const src = readFileSync('src/HomeEventBanners.tsx', 'utf8');
+  assert.match(src, /className="hb-arrow is-prev" aria-label="Banner trước" onClick=\{prev\}/);
+  assert.match(src, /className="hb-arrow is-next" aria-label="Banner sau" onClick=\{next\}/);
+  assert.match(src, /e\.key === 'ArrowLeft'[^]*?prev\(\)[^]*?e\.key === 'ArrowRight'[^]*?next\(\)/);
+  assert.match(src, /setSmooth\(false\); setAt\(n\);/, 'lùi từ banner đầu: nhảy sang bản sao rồi trượt lùi về banner cuối');
+  assert.match(readFileSync('src/home-banners.css', 'utf8'), /\.hb-arrow\{position:absolute;top:50%;z-index:8;/);
+});
+
+test('Banner Thông tin cập nhật (2026-12-06): dưới Ý nghĩa các mùa thẻ, nhãn MỚI tới khi mở, bảng liệt kê đợt mới nhất trước', async () => {
+  const { UPDATE_NOTES, updateUnseen, UPDATE_SEEN_KEY } = await import('../src/update-notes.ts');
+  assert.equal(UPDATE_NOTES[0].date, '06/12/2026');
+  assert.deepEqual(UPDATE_NOTES[0].items, ['Thêm mùa Mythic (MY) độc quyền TFC VIP', 'Thêm intro và mật khẩu cấp 2', 'Thay đổi giao diện trang chủ với chủ đề Naruto',
+    'Khởi động chặng đua Đặc huấn tháng 12', 'Thêm trang Ý nghĩa các mùa thẻ', 'Sửa một vài lỗi']);
+  for (const n of UPDATE_NOTES) assert.match(n.date, /^\d{2}\/\d{2}\/\d{4}$/);
+  assert.equal(updateUnseen(() => null), true, 'chưa mở: hiện MỚI');
+  assert.equal(updateUnseen(k => k === UPDATE_SEEN_KEY ? '06/12/2026' : null), false, 'đã mở bản mới nhất: ẩn MỚI');
+  assert.equal(updateUnseen(() => '01/12/2026'), true, 'có bản mới hơn bản đã xem: hiện MỚI lại');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { createElement } = await import('react');
+  const { UpdateNotes, UpdateNotesBanner } = await import('../src/UpdateNotes.tsx');
+  const html = renderToStaticMarkup(createElement(UpdateNotes, { notes: UPDATE_NOTES }));
+  assert.match(html, /Cập nhật ngày 06\/12\/2026<em>Mới nhất<\/em>/);
+  assert.equal((html.match(/<li>/g) ?? []).length, 6);
+  assert.match(renderToStaticMarkup(createElement(UpdateNotesBanner, { latest: UPDATE_NOTES[0], fresh: true, onOpen() {} })), /THÔNG TIN CẬP NHẬT[^]*hb-news-new/);
+  assert.doesNotMatch(renderToStaticMarkup(createElement(UpdateNotesBanner, { latest: UPDATE_NOTES[0], fresh: false, onOpen() {} })), /hb-news-new/);
+  const app = readFileSync('src/App.tsx', 'utf8');
+  assert.match(app, /\{updateNotesOpen && <Modal label="Thông tin cập nhật" className="un-modal"[^]*?<UpdateNotes notes=\{UPDATE_NOTES\}\/><\/Modal>\}/);
 });

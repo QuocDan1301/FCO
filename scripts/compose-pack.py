@@ -67,6 +67,9 @@ SEASONS = {
     # 25TS: ảnh gói người dùng gửi 848×1264 (2026-11-30, nền trắng đã bỏ → ts25-back.png 780×1218). Tiêu đề hai dòng TEAM OF THE SEASON / 25 TOTS chữ kem.
     # 26TY: ảnh gói người dùng gửi 848×1264 (2026-12-03, nền trắng đã bỏ → ty26-back.png 805×1253). Tiêu đề một dòng 26 TOTY chữ kem.
     # ML: ảnh gói người dùng gửi 422×660 (2026-12-04, nền trong suốt, phóng x2 → ml-back.png 752×1238). Tiêu đề hai dòng MYTHICAL / LEGEND chữ kem, bóng đổ tối.
+    # MY: ảnh gói người dùng gửi 457×656 (2026-12-06, nền trong suốt, phóng ×2 → my-back.png 914×1312). Tiêu đề hai dòng MYTHIC / MY chữ kim loại hồng viền nâu,
+    # nhãn mùa ô chữ nhật góc dưới trái. Mực chữ = điểm tối hơn hoặc hồng đậm hơn nền cẩm thạch.
+    'my': dict(art='my-back.png', shadow=8, badge=(160, 864, 290, 980), title=[(210, 215, 712, 324), (356, 326, 562, 428)], ink=lambda r, g, b: (np.minimum(np.minimum(r, g), b) < 200) | ((r - b) > 45)),
     'ml': dict(art='ml-back.png', shadow=10, badge=(68, 956, 206, 1090), title=[(120, 122, 632, 222), (170, 224, 582, 326)], ink=lambda r, g, b: (r > 190) & (g > 160) & (b > 100)),
     'ty26': dict(art='ty26-back.png', badge=(58, 1042, 172, 1134), title=[(255, 203, 556, 294)], ink=lambda r, g, b: (r > 200) & (g > 180) & (b > 130)),
     'ts25': dict(art='ts25-back.png', badge=(52, 1005, 163, 1093), title=[(148, 122, 632, 172), (232, 190, 557, 270)], ink=lambda r, g, b: (r > 200) & (g > 180) & (b > 130)),
@@ -103,7 +106,7 @@ SEASONS = {
 KEEP_TITLES = {'stellar': '26 TOTS', 'origin': 'NUMBER 7', 'amb': 'FC AMBASSADOR', 'eternal': 'THE MOMENT', 'prime': 'INFINITE PRIME',
                'vietnam': 'VIET NAM', 'prm': 'PRIME', 'mdl': 'MEDALIST', 'uc': 'UC', 'wg': 'WG', 'ut': 'UT', 'cu': 'CU', 'gru': 'GRU', 'rtn': 'RTN', 'dc': 'DC', 'cc': 'CC', 'bld': 'BEST LEGENDS', 'wb': 'WONDERBOYS', 'spt': 'SPARTAN', 'bdo': 'BALLON D’OR', 'hw23': '23 HARD WORKER', 'ep24': '24 ENERGETIC PLAYER', 'ptg': 'PATH TO GLORY',
                'le': 'LEGEND OF EUROPA', 'hg': 'HOME GROWN', 'spl': 'SPOTLIGHT', 'ln': 'LEGENDARY NUMBERS', 'fa': 'FREE AGENT', 'lol': 'LEGEND OF THE LOAN',
-               'hr24': '24 HEROES', 'chelsea': 'AMBASSADOR CHELSEA FC', 'hr26': '26 HEROES', 'ld': 'LAST DANCE', 'ws': 'WINNING STREAK', 'el': 'ETERNAL LEGENDS', 'tsubasa': 'CAPTAIN TSUBASA', 'ch': 'CONTINENTAL HEROES', 'naruto': 'NARUTO SHIPPUDEN', 'dcb': 'DRAMATIC COMEBACKS', 'dr': 'DERBY RIVALS', 'ts25': '25 TEAM OF THE SEASON', 'ty26': '26 TEAM OF THE YEAR', 'ml': 'MYTHICAL LEGEND', 'tkl': 'THREE KINGDOMS LEGEND', 'cap': 'CAPTAIN CLASS', 'boe21': 'BEST OF EUROPE 21', 'btb': 'BACK TO BACK', 'ebs': 'EUROPEAN BEST STARS', 'juventus': 'AMBASSADOR JUVENTUS', 'jnm': 'JOURNEYMAN', 'hr25': '25 HEROES', 'up26': '26 UP', 'live': 'LIVE'}
+               'hr24': '24 HEROES', 'chelsea': 'AMBASSADOR CHELSEA FC', 'hr26': '26 HEROES', 'ld': 'LAST DANCE', 'ws': 'WINNING STREAK', 'el': 'ETERNAL LEGENDS', 'tsubasa': 'CAPTAIN TSUBASA', 'ch': 'CONTINENTAL HEROES', 'naruto': 'NARUTO SHIPPUDEN', 'dcb': 'DRAMATIC COMEBACKS', 'dr': 'DERBY RIVALS', 'ts25': '25 TEAM OF THE SEASON', 'ty26': '26 TEAM OF THE YEAR', 'ml': 'MYTHICAL LEGEND', 'my': 'MYTHIC MY', 'tkl': 'THREE KINGDOMS LEGEND', 'cap': 'CAPTAIN CLASS', 'boe21': 'BEST OF EUROPE 21', 'btb': 'BACK TO BACK', 'ebs': 'EUROPEAN BEST STARS', 'juventus': 'AMBASSADOR JUVENTUS', 'jnm': 'JOURNEYMAN', 'hr25': '25 HEROES', 'up26': '26 UP', 'live': 'LIVE'}
 
 # Góc OVR theo khung thẻ (tỉ lệ trong hộp bao của thẻ, đo từ mẫu): mép chéo đi từ mép phải ở 57% chiều cao xuống 34% bề ngang ở đáy.
 PANEL_LINE = ((1.0, .569), (.338, .973))

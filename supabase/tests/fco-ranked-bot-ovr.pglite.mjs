@@ -21,7 +21,7 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
+for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f < '202612060005').sort()) {   // 202612060005_fco_ranked_bot_easy.sql thay công thức này
   // Bỏ bước chặn 'chưa đồng bộ gói ctp-*' (máy thử không có dữ liệu kho thẻ).
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');

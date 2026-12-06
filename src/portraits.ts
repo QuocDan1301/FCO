@@ -23,14 +23,15 @@ const url = (spid: string) => asset(isCustomMiniface(spid) ? `/assets/portraits/
 // Thẻ NARUTO… (người dùng 2026-11-25 "lấy miniface tôi gửi làm miniface luôn"): có miniface người dùng gửi (minifaces-custom.json) cùng cầu thủ
 // và cùng CLB trên thẻ (nhãn Barça ↔ Barcelona, Real Madrid) thì dùng làm miniface mặc định; không có thì chân dung mùa mới nhất của cùng cầu thủ.
 const CUSTOM_LABEL_CLUB: Record<string, string> = { 'Barça': 'Barcelona', 'Real Madrid': 'Real Madrid' };
-const CUSTOM_DEFAULT_TIERS: ReadonlySet<string> = new Set(['naruto', 'tkl']);   // TKL: miniface người dùng gửi 2026-11-26
+// MY: ảnh người dùng gửi 2026-12-06 cho 8 thẻ chưa có chân dung (my-<tên>, nhãn MY) — chỉ theo nhãn mùa, không theo nhãn CLB.
+const CUSTOM_DEFAULT_TIERS: ReadonlySet<string> = new Set(['naruto', 'tkl', 'my']);   // TKL: miniface người dùng gửi 2026-11-26
 let playerById: Map<number, Player> | null = null;
 export function customDefaultOf(playerId: number): string | undefined {
   playerById ??= new Map(players.map(p => [p.id, p]));
   const p = playerById.get(playerId);
   if (!p || !CUSTOM_DEFAULT_TIERS.has(p.tier)) return undefined;
   const own = customOf[personKey(p)] ?? [];
-  return own.find(id => custom[id].label === seasons[p.tier]) ?? own.find(id => CUSTOM_LABEL_CLUB[custom[id].label] === p.club);
+  return own.find(id => custom[id].label === seasons[p.tier]) ?? (p.tier === 'my' ? undefined : own.find(id => CUSTOM_LABEL_CLUB[custom[id].label] === p.club));
 }
 export const portraitOf = (playerId: number): string | undefined => {
   const mine = customDefaultOf(playerId);

@@ -33,7 +33,7 @@ test('Mùa ML: đứng sau 26TY trong TIERS, có tên mùa, gói ALL, ảnh gói
 test('1 thẻ ML (G. Bale) khớp scripts/data/ml.csv, có ảnh, giá tăng theo cấp, logo mùa, CSA vàng, chân dung, migration fco_player_tiers; không đổi miniface lên thẻ', () => {
   assert.equal(roster.length, 1);
   assert.deepEqual(roster.map(p => p.id), [4684]);
-  assert.equal(Math.max(...players.map(p => p.id)), 4684, 'id kế tiếp 4685');
+  assert.ok(!players.some(p => p.tier !== 'ml' && p.id === 4684), 'id 4684 chỉ của ML (mùa MY bắt đầu 4685)');
   const sql = readFileSync('supabase/migrations/202612040001_fco_season_ml.sql', 'utf8');
   roster.forEach((p, i) => {
     const [id, name, o, pos, wage, nation, flag, club] = rows[i];

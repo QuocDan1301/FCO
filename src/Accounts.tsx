@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, ArrowUpDown, CircleMinus, Coins, Gift, Lock, Pause, Play, RotateCcw, Trash2, Unlock , MailCheck, UserPlus, Users } from 'lucide-react';
+import { ArrowDown, ArrowUp, ArrowUpDown, CircleMinus, Coins, Gift, Lock, Pause, Play, RotateCcw, Trash2, Unlock , MailCheck, UserPlus, Users, KeyRound } from 'lucide-react';
 import { money, packs } from './game';
 import { ago, hours, vnd } from './Stats';
 import { giftRewardText } from './gift-codes';
-import { adminSubCreate, adminSubSet, adminAccountDelete, adminAccountLock, adminConfirmEmail, adminAccountTier, adminCreditStp, adminResetPassword, adminAccountReset, adminAccounts, adminAccountsDelete, adminAccountsPause, adminCredit, adminGiftList, adminLedger, adminSendGift, LEDGER_REASONS, adminGiftBulk, adminDeduct, adminTopupBp, adminBpTopups, BP_PER_VND, BP_TOPUP_MIN_VND, BP_TOPUP_MAX_VND, adminUpgradeBoost, adminUpgradeBoosts } from './wallet';
+import { adminSubCreate, adminSubSet, adminAccountDelete, adminAccountLock, adminConfirmEmail, adminPinReset, adminAccountTier, adminCreditStp, adminResetPassword, adminAccountReset, adminAccounts, adminAccountsDelete, adminAccountsPause, adminCredit, adminGiftList, adminLedger, adminSendGift, LEDGER_REASONS, adminGiftBulk, adminDeduct, adminTopupBp, adminBpTopups, BP_PER_VND, BP_TOPUP_MIN_VND, BP_TOPUP_MAX_VND, adminUpgradeBoost, adminUpgradeBoosts } from './wallet';
 import type { AdminAccount, AdminAccountList, AdminGift, LedgerRow } from './wallet';
 import { CreditKindField, LedgerKindButton } from './LedgerKind';
 import type { CreditKind } from './LedgerKind';
@@ -357,6 +357,11 @@ function ManageAccount({ account, onChanged, onDeleted }: { account: AdminAccoun
       {section === 'tier' && <><AccountTierField account={account} busy={busy} run={task => void run(task)}/><UpgradeBoostField account={account} busy={busy} run={task => void run(task)}/></>}
       {section === 'security' && <><ResetPasswordField account={account} busy={busy} run={task => void run(task)}/>
       <SubAccountField account={account} busy={busy} run={task => void run(task)}/>
+      <div className="pa-account-danger">
+        <h3>Mật khẩu cấp 2</h3>
+        <p className="pa-gift-note">Người chơi quên 4 số mật khẩu cấp 2: xoá đi, lần đăng nhập sau người chơi tự tạo lại. Chỉ xoá khi chắc người nhờ là chủ tài khoản.</p>
+        <button type="button" className="secondary-button" disabled={busy} onClick={() => { if (confirm(`Xoá mật khẩu cấp 2 của ${login}? Lần đăng nhập sau người chơi phải tạo mật khẩu cấp 2 mới.`)) void run(async () => { const r = await adminPinReset(account.id); return r.reset ? `Đã xoá mật khẩu cấp 2 của ${login}.` : `${login} chưa tạo mật khẩu cấp 2.`; }); }}><KeyRound size={16}/>Xoá mật khẩu cấp 2</button>
+      </div>
       {account.unconfirmed && <div className="pa-account-danger">
         <h3>Gmail chưa xác nhận</h3>
         <p className="pa-gift-note">Người chơi đã đăng ký nhưng chưa nhập mã 6 số (không nhận được mail, mail vào Spam…). Chỉ xác nhận hộ khi chắc Gmail là của người đó.</p>

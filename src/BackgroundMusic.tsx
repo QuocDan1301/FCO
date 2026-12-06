@@ -2,14 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { asset } from './asset';
 
-export type MusicType = 'instrumental' | 'vocals';
+// theme = Nhạc chủ đề Naruto (người dùng 2026-12-06): mặc định phát thay nhạc gốc, tắt ô "Nhạc chủ đề" trong Cài đặt thì về nhạc gốc (instrumental / vocals).
+// Một bài nên hết bài thì playNextTrack phát lại từ đầu.
+export type MusicType = 'instrumental' | 'vocals' | 'theme';
 const tracksByType: Record<MusicType, string[]> = {
   instrumental: ['/assets/NenChill.mp3'],
   vocals: ['/assets/SGD.mp3', '/assets/RTI.mp3', '/assets/background-music.mp3'],
+  theme: ['/assets/NhacNenNaruto.mp3'],
 };
 
 // enabled: bật / tắt từ Cài đặt (người dùng 2026-11-24: "Thêm bật nhạc trong cài đặt"); showButton: hiện nút loa riêng (hiện không dùng,
-// nút loa trên thanh trên cùng đã bỏ 2026-11-23). Không tự bật: chỉ phát khi người chơi bật trong Cài đặt.
+// nút loa trên thanh trên cùng đã bỏ 2026-11-23). Từ 2026-12-06 App mặc định enabled = true nên vào game là tự phát (xem App.tsx musicOn).
 export default function BackgroundMusic({ suspended = false, musicType = 'vocals', enabled, showButton = true }: { suspended?: boolean; musicType?: MusicType; enabled?: boolean; showButton?: boolean }) {
   const tracks = tracksByType[musicType];
   const currentType = useRef(musicType);
@@ -86,16 +89,31 @@ export default function BackgroundMusic({ suspended = false, musicType = 'vocals
     }
   }, [musicType]);
 
-  // Bật / tắt từ Cài đặt: bấm ô bật là một thao tác của người chơi nên trình duyệt cho phát nhạc ngay.
+  // Bật / tắt từ Cài đặt, và tự bật khi vào game (enabled = true ngay lúc dựng). Thường đã có thao tác trước đó (nhấn phím bất kì sau intro,
+  // đăng nhập) nên trình duyệt cho phát ngay; nếu trình duyệt vẫn chặn tự phát (NotAllowedError) thì chờ lần chạm / bấm phím đầu tiên rồi phát.
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio || enabled === undefined) return;
     if (!enabled) { resumeWanted.current = false; audio.pause(); return; }
     if (suspendedRef.current) { resumeWanted.current = true; return; }
     if (!audio.paused) return;
+    let alive = true;
+    const gestures = ['pointerdown', 'pointerup', 'keydown', 'touchend', 'click'] as const;
+    const off = () => gestures.forEach(t => document.removeEventListener(t, retry, true));
+    const retry = () => {
+      off();
+      if (!alive || !audio.paused) return;
+      if (suspendedRef.current) { resumeWanted.current = true; return; }
+      void audio.play().catch(() => setError('Không phát được nhạc. Tắt rồi bật lại nhạc nền trong Cài đặt để thử lại.'));
+    };
     setError('');
     setLoading(true);
-    void audio.play().catch(() => setError('Không phát được nhạc. Tắt rồi bật lại nhạc nền trong Cài đặt để thử lại.')).finally(() => setLoading(false));
+    void audio.play().catch((e: unknown) => {
+      if (!alive) return;
+      if ((e as { name?: string } | null)?.name === 'NotAllowedError') gestures.forEach(t => document.addEventListener(t, retry, true));
+      else setError('Không phát được nhạc. Tắt rồi bật lại nhạc nền trong Cài đặt để thử lại.');
+    }).finally(() => setLoading(false));
+    return () => { alive = false; off(); };
   }, [enabled]);
 
   const toggleMusic = async () => {

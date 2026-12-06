@@ -439,3 +439,17 @@ test('Lịch sử nhận quà (202612040020_fco_dcss_history.sql): hàm trao qu�
   assert.ok(page.includes(`onClick={() => setPanel('history')}`) && !page.includes('onHistory'), 'nút Lịch sử mở bảng Lịch sử nhận quà của sự kiện');
   assert.match(readFileSync('src/App.tsx', 'utf8'), /loadHistory=\{fetchDcssHistory\}/);
 });
+
+test('Quà mốc: Chọn nhanh nhiều lượt như Cờ tỷ phú (202612050006_fco_dcss_ms_quick.sql)', () => {
+  const sql = readFileSync('supabase/migrations/202612050006_fco_dcss_ms_quick.sql', 'utf8');
+  assert.match(sql, /create or replace function public\.fco_dcss_ms_pick_many\(p_points integer, p_options integer\[\]\)/);
+  assert.match(sql, /n < 1 or n > 100/, 'tối đa 100 lượt mỗi lần như fco_ctp_claim');
+  assert.match(sql, /mid_tokens < n/); assert.match(sql, /avail < n/);
+  assert.match(sql, /grant execute on function public\.fco_dcss_ms_pick_many\(integer, integer\[\]\) to authenticated;/);
+  assert.match(readFileSync('src/wallet.ts', 'utf8'), /'picks' in act \? call<DcssMsResult>\('fco_dcss_ms_pick_many', \{ p_points: act\.picks\[0\], p_options: act\.picks\[1\] \}\)/);
+  const page = readFileSync('src/DcssPage.tsx', 'utf8');
+  assert.match(page, /export const DCSS_MS_QUICK_MIN = 2, DCSS_MS_QUICK_MAX = 100;/);
+  assert.match(page, /const quickMode = left >= DCSS_MS_QUICK_MIN, cap = Math\.min\(left, DCSS_MS_QUICK_MAX\);/, 'còn từ 2 lượt thì Chọn nhanh');
+  assert.ok(page.includes('>Tất cả</button>') && page.includes('Nhận nhanh {total || \'\'} lượt'));
+  assert.match(page, /runMs\(\{ picks: \[msPickAt, choices\] \}\)/);
+});

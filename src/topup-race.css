@@ -1,7 +1,7 @@
 /* Top Đặc Huấn (TopupRaceBoard.tsx). Banner sự kiện góc phải trên của trang chủ, ngay dưới avatar: nền tím đêm có tia sáng,
    huy hiệu ngôi sao vàng, hai thẻ nghiêng hai bên, chữ vàng; bấm mở bảng đầy đủ trong Modal (.tr-modal). Hiệu ứng chỉ dùng transform/opacity. */
 .tr-banner{position:absolute;top:calc(var(--ticker-h,30px) + 10px);right:1.6%;z-index:6;width:268px;height:150px;padding:0;overflow:hidden;cursor:pointer;
-  border-radius:12px;border:1px solid #f5c95a8c;color:#fff;text-align:center;font-family:var(--display,inherit);
+  border-radius:0;border:1px solid #f5c95a8c;color:#fff;text-align:center;font-family:var(--display,inherit);
   background:radial-gradient(120% 90% at 50% 30%,#5a2fb0 0%,#2b1466 42%,#120a33 78%,#0a0820 100%);
   box-shadow:0 12px 30px #000b,0 0 0 1px #00000066,inset 0 0 22px #b48cff33;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
 .tr-banner:hover{transform:translateY(-2px);border-color:#ffd76a;box-shadow:0 16px 36px #000c,0 0 18px #ffd76a40,inset 0 0 22px #b48cff40}
@@ -22,11 +22,14 @@
 .tr-bn-emblem>span{width:56px;height:53px;display:grid;place-items:center;color:#ffe7a0;padding-top:7px;
   background:radial-gradient(60% 60% at 50% 55%,#4f27a8,#170b3d);clip-path:polygon(50% 0,63% 33%,99% 36%,71% 58%,81% 95%,50% 74%,19% 95%,29% 58%,1% 36%,37% 33%)}
 .tr-bn-emblem svg{filter:drop-shadow(0 0 3px #ffd76a)}
-.tr-bn-text{top:64px;left:64px;right:64px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.tr-bn-text{top:59px;left:64px;right:64px;display:flex;flex-direction:column;align-items:center;gap:1px}
 .tr-bn-text small{padding:1px 7px;border-radius:3px;background:linear-gradient(90deg,#0000,#7d4dff 20%,#7d4dff 80%,#0000);font-size:8.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#efe6ff}
 .tr-bn-text strong{display:block;white-space:nowrap;font-size:21px;font-weight:900;line-height:1.05;letter-spacing:.02em;
   background:linear-gradient(180deg,#fffbe8 0%,#ffe08a 45%,#e7a42c 60%,#fff0b8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 0 #4a1d00) drop-shadow(0 0 6px #ffb84d66)}
 .tr-bn-text em{font-size:9px;font-style:normal;font-weight:600;color:#d8ccff;white-space:nowrap}
+/* "THÁNG 12" dưới chữ ĐẶC HUẤN: dải vàng như nút XEM NGAY (2026-12-06). */
+.tr-bn-text em.tr-bn-month{margin-top:2px;padding:2px 12px 1px;border-radius:4px;background:linear-gradient(180deg,#fff0b8,#f2c34b 50%,#c77d16);color:#2a1500;
+  font-size:12px;font-weight:900;letter-spacing:.14em;line-height:1.1;box-shadow:0 2px 6px #0009,inset 0 1px 0 #fffa,0 0 10px #ffd76a55}
 .tr-bn-foot{left:10px;right:10px;bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .tr-bn-cta{padding:3px 10px;border-radius:999px;background:linear-gradient(180deg,#ffe28a,#e3a12b);color:#2a1500;font-size:10px;font-weight:900;letter-spacing:.06em;box-shadow:0 2px 6px #0008,inset 0 1px 0 #fff8}
 .tr-bn-date{font-size:10px;font-weight:700;letter-spacing:.06em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}

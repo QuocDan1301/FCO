@@ -101,10 +101,17 @@ test('Âm thanh sân: không có Web Audio thì không lỗi; nhạc nền tạm
   const a = new CrowdAudio(false);
   assert.doesNotThrow(() => { a.start(); a.kick(); a.netHit(); a.postHit(); a.save(); a.setMuted(true); a.pause(); a.dispose(); });
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-  // 2026-11-23: người dùng bỏ nút nhạc nền trên thanh trên cùng và không cho nhạc tự bật. 2026-11-24: bật / tắt nhạc nền trong Cài đặt
-  // (mặc định tắt), App dựng BackgroundMusic không có nút loa, vẫn tạm dừng ở Penalty.
+  // 2026-11-23: người dùng bỏ nút nhạc nền trên thanh trên cùng. 2026-11-24: bật / tắt nhạc nền trong Cài đặt, App dựng BackgroundMusic
+  // không có nút loa, vẫn tạm dừng ở Penalty. 2026-12-06: "Tự động bật nhạc" — mặc định bật, tắt trong Cài đặt thì nhớ 'off'.
   assert.match(app, /<BackgroundMusic enabled=\{musicOn\} showButton=\{false\} suspended=\{[^}]*view === 'penalty'/);
-  assert.match(app, /const \[musicOn, setMusicOn\] = useState\(false\);/);
+  assert.match(app, /localStorage\.getItem\('fco-background-music'\) !== 'off'/, 'mặc định bật nhạc nền');
+  // 2026-12-06: Nhạc chủ đề Naruto mặc định phát, ô "Nhạc chủ đề" trong Cài đặt tắt thì về nhạc gốc theo Loại nhạc nền.
+  assert.match(app, /localStorage\.getItem\('fco-theme-music'\) !== 'off'/, 'nhạc chủ đề mặc định bật');
+  assert.match(app, /musicType=\{themeMusic \? 'theme' : musicType\}/, 'tắt nhạc chủ đề thì về nhạc gốc');
+  assert.match(app, /aria-label="Nhạc chủ đề" checked=\{themeMusic\} onChange=\{e => setThemeMusic\(e\.target\.checked\)\}/);
+  assert.match(app, /localStorage\.setItem\('fco-background-music', on \? 'on' : 'off'\)/, 'nhớ lựa chọn tắt / bật');
+  const bgm = readFileSync(new URL('../src/BackgroundMusic.tsx', import.meta.url), 'utf8');
+  assert.match(bgm, /name === 'NotAllowedError'\) gestures\.forEach\(t => document\.addEventListener\(t, retry, true\)\)/, 'trình duyệt chặn tự phát thì phát ở lần chạm đầu');
   assert.match(app, /aria-label="Bật nhạc nền" checked=\{musicOn\}/);
   const html = renderToStaticMarkup(createElement(PenaltyPage, { online: true, reduced: false, onStart: async () => ({ streak: 0, best: 0 }), onShoot: async () => ({ goal: true, over: false, streak: 1, best: 1, keeper: { x: 0, y: 0 } }) }));
   assert.match(html, /class="pk-sound"[^>]*aria-label="Tắt tiếng khán giả"/);

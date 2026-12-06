@@ -75,6 +75,8 @@ export class CloudSaveStore {
     return value;
   }
   private persist(value: CachedSave) { this.disk.setItem(this.key, JSON.stringify(value)); }
+  // Báo game (App nghe sự kiện 'storage') rằng bản lưu trên máy vừa được thay ngoài setItem của game.
+  private announce() { if (typeof window !== 'undefined' && typeof StorageEvent !== 'undefined') window.dispatchEvent(new StorageEvent('storage', { key: this.key })); }
   getItem = (_key: string): string | null => {
     const value = this.cached();
     return value ? JSON.stringify(value.data) : null;
@@ -140,6 +142,9 @@ export class CloudSaveStore {
             const newer = saved.revision > latest.revision;
             const data = newer ? mergeProtected(latest.data, saved.data) : latest.data;
             this.persist({ revision: Math.max(saved.revision, latest.revision), data, dirty: !sameSettings(latest.data, pending.data) });
+            // Bản trên máy vừa đổi (thẻ / BP / quà máy chủ cộng thêm, khoá taxVouchers…) mà game không biết: báo game đọc lại. Thiếu bước này thì
+            // thao tác kế tiếp (thêm cầu thủ, chọn bộ B / C…) bị coi là "tab khác vừa đổi dữ liệu" và bị bỏ — lỗi đội hình không lưu (2026-12-06).
+            if (newer && JSON.stringify(data) !== JSON.stringify(latest.data)) this.announce();
             continue;
           }
           // Another tab may already have acknowledged this write.
@@ -179,7 +184,7 @@ export class CloudSaveStore {
       if (local.dirty) return; // A gameplay action arrived while the read was in flight.
       this.persist({ ...remote, dirty: false });
       this.notify('saved');
-      if (typeof window !== 'undefined') window.dispatchEvent(new StorageEvent('storage', { key: this.key }));
+      this.announce();
     } catch (error) {
       // Tài khoản đã bị xoá / phiên hết hạn: phải đăng nhập lại, nên chặn màn chơi để người chơi đọc được thông báo.
       if (error instanceof Error && /bị xóa|hết hạn/.test(error.message)) this.ready = false;

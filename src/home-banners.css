@@ -1,0 +1,168 @@
+/* Băng chuyền banner sự kiện góc phải trên trang chủ (HomeEventBanners.tsx): đúng chỗ banner Đặc huấn cũ (268 × 150), không bo góc như banner Đặc huấn. */
+/* Cột banner góc phải trên: băng chuyền sự kiện + banner Ý nghĩa các mùa thẻ sát dưới (2026-12-06).
+   Mép phải thẳng mép phải thanh tím trên cùng (người dùng 2026-12-06): thanh = lề phải .topbar (4%; màn ≥ 1550px là max(4%, (100% − 1325px) / 2),
+   styles.css) + margin-right 80px của .topbar-bar (home.css). Hero rộng bằng màn nên % ở đây cùng gốc với lề của thanh.
+   Thu nhỏ 15% (người dùng 2026-12-06): co cả cột quanh góc phải trên nên mép phải vẫn thẳng thanh tím, chữ / ảnh bên trong giữ bố cục. */
+.hb-stack{position:absolute;top:calc(var(--ticker-h,30px) + 10px);right:calc(4% + 80px);z-index:6;width:268px;display:flex;flex-direction:column;gap:6px;scale:.85;transform-origin:100% 0}
+@media(min-width:1550px){.hb-stack{right:calc(max(4%, (100% - 1325px) / 2) + 80px)}}
+.hb-wrap{position:relative;width:268px;height:150px}
+.hb-wrap::before{content:"";position:absolute;inset:0;box-shadow:0 12px 30px #000b,0 0 0 1px #00000066;pointer-events:none}
+.hb-wrap>.hb-track{position:absolute;inset:0;display:flex}
+/* Cắt ngang các banner đang chờ (sát mép, không lộ vạch banner kế); viền tiêu điểm vẽ vào trong. */
+.hb-wrap{clip-path:inset(0)}
+.hb-slide>:focus-visible{outline-offset:-3px}
+.hb-slide{position:relative;flex:0 0 100%;height:100%}
+/* Banner Đặc huấn trong băng chuyền: lấp đầy ô, không nhấc lên khi rê chuột (bị cắt mép). */
+.hb-slide>.tr-banner{top:0;right:0;width:100%;height:100%}
+.hb-slide>.tr-banner:hover{transform:none}
+/* Hai chấm chọn banner đè lên banner (người dùng 2026-12-06): giữa mép dưới, nền tối nhỏ cho nổi trên mọi banner. */
+.hb-dots{position:absolute;left:50%;bottom:5px;z-index:8;translate:-50% 0;display:flex;align-items:center;gap:5px;padding:3px 6px;border-radius:999px;background:#0a0618b3;box-shadow:0 0 0 1px #ffffff1f}
+.hb-dots>button{width:6px;height:6px;padding:0;border:0;border-radius:999px;background:#ffffff66;box-shadow:0 1px 3px #000a;cursor:pointer;transition:width .25s,background .25s}
+.hb-dots>button.is-on{width:16px;background:#ffd76a}
+/* Mũi tên chuyển banner nhanh (2026-12-06): hai bên, giữa chiều cao; mờ khi để yên, sáng khi rê chuột vào băng chuyền. */
+.hb-arrow{position:absolute;top:50%;z-index:8;display:grid;place-items:center;width:24px;height:24px;padding:0;translate:0 -50%;border:0;border-radius:999px;
+  background:#0a0618b3;box-shadow:0 0 0 1px #ffffff2e,0 2px 6px #000a;color:#fff;cursor:pointer;opacity:.7;transition:opacity .2s,background .2s,color .2s,scale .15s}
+.hb-arrow.is-prev{left:5px}.hb-arrow.is-next{right:5px}
+.hb-arrow>svg{width:16px;height:16px;stroke-width:3}
+.hb-wrap:hover>.hb-arrow,.hb-arrow:focus-visible{opacity:1}
+.hb-arrow:hover{background:#ffd76a;color:#1a1030}
+.hb-arrow:active{scale:.9}
+.hb-arrow:focus-visible{outline:2px solid #ffd76a;outline-offset:1px}
+
+/* Banner Đường chuyền siêu sao (làm lại 2026-12-06): nền sân tím–xanh của sự kiện tối dần sang trái, logo lớn trái, cầu thủ áo tím phải. */
+.hb-dcss{position:absolute;inset:0;width:100%;height:100%;padding:0;overflow:hidden;border:1px solid #9d6bff;border-radius:0;background:#0d0724;cursor:pointer;
+  box-shadow:inset 0 0 0 1px #ffffff14,inset 0 0 26px #7a3dff55;transition:border-color .18s,box-shadow .18s}
+.hb-dcss:hover{border-color:#5cffb4;box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 0 26px #5cffb455,0 0 16px #5cffb455}
+.hb-dcss:focus-visible{outline:2px solid #5cffb4;outline-offset:-3px}
+.hb-dcss>*{position:absolute;pointer-events:none}
+.hb-dcss-bg{inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%;filter:saturate(1.25) brightness(.95)}
+/* Tối dần sang trái cho logo nổi, tối dưới đáy cho nút; vạch đáy tím → xanh. */
+.hb-dcss::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#0d0724f2 0%,#0d0724c7 38%,#0d072400 72%),linear-gradient(0deg,#0d0724e6 0%,#0d072400 42%);pointer-events:none}
+.hb-dcss::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;z-index:4;background:linear-gradient(90deg,#b45cff,#5cffb4);box-shadow:0 0 10px #5cffb4aa;pointer-events:none}
+.hb-dcss-glow{z-index:1;right:-18px;top:6px;width:150px;height:150px;border-radius:50%;background:radial-gradient(closest-side,#b06bffaa,#6a2cff44 55%,#0000);filter:blur(2px)}
+.hb-dcss-man{z-index:2;right:-4px;bottom:4px;transform:scaleX(-1);height:138px;width:auto;filter:drop-shadow(0 0 6px #c79bffaa) drop-shadow(0 6px 8px #000c);animation:hb-kick 2.6s ease-in-out infinite;transform-origin:60% 90%}
+.hb-dcss-ball{z-index:2;right:94px;bottom:48px;width:15px;height:15px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff 0 35%,#d9d9e6 60%,#8b8ba3 100%);box-shadow:0 0 8px #5cffb4,0 0 0 1px #0006;animation:hb-ball 2.6s ease-in-out infinite}
+.hb-dcss-logo{z-index:3;left:6px;top:10px;width:176px;height:auto;filter:drop-shadow(0 4px 8px #000d)}
+.hb-dcss-foot{z-index:3;left:10px;bottom:17px;display:flex;align-items:center;gap:8px}
+.hb-dcss-cta{padding:4px 13px;border-radius:999px;background:linear-gradient(180deg,#8dffcd,#1fbf7a);color:#062814;font-size:10.5px;font-weight:900;letter-spacing:.07em;
+  box-shadow:0 2px 8px #000a,inset 0 1px 0 #fffa,0 0 12px #5cffb466}
+.hb-dcss-foot>small{color:#e6dcff;font-size:9.5px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 2px #000}
+.hb-dcss-shine{z-index:5;top:0;bottom:0;left:0;width:34%;background:linear-gradient(100deg,#fff0 0%,#ffffff26 50%,#fff0 100%);transform:translateX(-120%) skewX(-18deg);
+  animation:tr-shine 5.5s ease-in-out 1.2s infinite;will-change:transform}
+/* Banner Ý nghĩa các mùa thẻ: dẹt, nền xanh đêm viền vàng, 2 huy hiệu mùa chồng nhau bên trái, chữ vàng, mũi tên ở dòng phụ. Góc vuông như banner trên. */
+.hb-season{position:relative;display:flex;align-items:center;gap:8px;width:268px;height:58px;padding:0 6px 0 8px;overflow:hidden;border:1px solid #f5c95a8c;border-radius:0;cursor:pointer;
+  background:linear-gradient(100deg,#1d1450 0%,#14123a 55%,#0d1b3a 100%);box-shadow:0 10px 24px #000a,inset 0 0 18px #b48cff26;color:#fff;text-align:left;transition:border-color .18s,box-shadow .18s}
+.hb-season:hover{border-color:#ffd76a;box-shadow:0 10px 24px #000a,inset 0 0 18px #ffd76a33,0 0 14px #ffd76a40}
+.hb-season:focus-visible{outline:2px solid #ffd76a;outline-offset:-3px}
+.hb-season-badges{display:flex;flex:none;align-items:center;padding-left:2px}
+.hb-season-badges>img{height:26px;width:auto;filter:drop-shadow(0 2px 4px #000c)}
+.hb-season-badges>img+img{margin-left:-9px}
+/* line-height 1.35: nền chữ (background-clip:text) chỉ tô trong hộp chữ, thấp quá thì mất dấu trên chữ hoa (Ý, Ĩ, Ẻ). */
+.hb-season-text{display:grid;gap:0;min-width:0;flex:1}
+.hb-season-text>b{font-family:var(--display,inherit);font-size:13.5px;font-weight:900;letter-spacing:0;line-height:1.35;white-space:nowrap;padding-top:1px;
+  background:linear-gradient(180deg,#fffbe8 0%,#ffe08a 45%,#e7a42c 62%,#fff0b8 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 1px 0 #4a1d00)}
+.hb-season-text>small{font-size:10px;font-weight:600;color:#d8ccff;white-space:nowrap}
+.hb-season-text>small>i{display:inline-block;margin-left:2px;font-style:normal;font-weight:900;color:#ffd76a;transition:translate .18s}
+.hb-season:hover .hb-season-text>small>i{translate:3px 0}
+.hb-season-shine{position:absolute;top:0;bottom:0;left:0;width:30%;background:linear-gradient(100deg,#fff0 0%,#ffffff24 50%,#fff0 100%);transform:translateX(-120%) skewX(-18deg);
+  animation:tr-shine 6.5s ease-in-out 2.4s infinite;pointer-events:none}
+.reduced-motion .hb-season-shine{animation:none;opacity:0}
+@media (prefers-reduced-motion:reduce){.hb-season-shine{animation:none;opacity:0}}
+/* Banner Thông tin cập nhật (2026-12-06): khuôn .hb-season, loa vàng trong ô tròn thay huy hiệu mùa, nhãn MỚI đỏ góc phải. */
+.hb-news-icon{display:grid;flex:none;place-items:center;width:34px;height:34px;margin-left:2px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff1b8,#f5c95a 55%,#b07a1c);
+  box-shadow:0 2px 6px #000b,inset 0 -2px 4px #0004;color:#3a2206}
+.hb-news-icon>svg{width:18px;height:18px;stroke-width:2.4;transform:rotate(-12deg)}
+.hb-news:hover .hb-news-icon>svg{animation:hb-news-ring .6s ease-in-out}
+@keyframes hb-news-ring{0%,100%{transform:rotate(-12deg)}25%{transform:rotate(-24deg)}75%{transform:rotate(0)}}
+.hb-news-new{position:absolute;top:5px;right:6px;padding:1px 6px;border-radius:999px;background:linear-gradient(180deg,#ff6b6b,#d91f3a);color:#fff;font-size:9px;font-weight:900;letter-spacing:.06em;
+  box-shadow:0 0 0 1px #ffffff40,0 0 10px #ff4d6d99;animation:hb-news-pulse 1.6s ease-in-out infinite}
+@keyframes hb-news-pulse{50%{box-shadow:0 0 0 1px #ffffff40,0 0 16px #ff4d6dcc}}
+.reduced-motion .hb-news-new,.reduced-motion .hb-news:hover .hb-news-icon>svg{animation:none}
+@media (prefers-reduced-motion:reduce){.hb-news-new,.hb-news:hover .hb-news-icon>svg{animation:none}}
+/* Bảng Thông tin cập nhật. */
+.un-modal .modal-panel{width:min(560px,100%);max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;padding:22px 24px 20px}
+.un-modal .modal-heading{flex:none;margin-bottom:10px}
+.un-modal .modal-heading h2{font-size:22px;font-weight:700;letter-spacing:0;color:#f3e7c6}
+.un{display:grid;gap:12px;min-height:0;overflow:auto;padding-right:4px}
+.un-block{padding:14px 16px 12px;border:1px solid #ffffff1f;border-radius:10px;background:#ffffff08}
+.un-block.is-latest{border-color:#f5c95a73;background:linear-gradient(180deg,#f5c95a14,#ffffff05)}
+.un-block>h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:16px;font-weight:800;color:#ffd76a}
+.un-block>h3>em{padding:2px 8px;border-radius:999px;background:#ffd76a26;color:#ffd76a;font-size:11px;font-style:normal;font-weight:800}
+.un-block>ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.un-block li{position:relative;padding-left:18px;font-size:14.5px;line-height:1.45;color:#e8ecf3}
+.un-block li::before{content:"";position:absolute;left:3px;top:.55em;width:7px;height:7px;border-radius:2px;background:#f5c95a;transform:rotate(45deg);box-shadow:0 0 6px #f5c95a88}
+.un-empty{color:#aab6c6}
+@keyframes hb-kick{0%,100%{transform:scaleX(-1) translateY(0) rotate(0)}50%{transform:scaleX(-1) translateY(-3px) rotate(-2.5deg)}}
+@keyframes hb-ball{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,-8px)}}
+.reduced-motion .hb-dcss-man,.reduced-motion .hb-dcss-ball,.reduced-motion .hb-dcss-shine{animation:none}.reduced-motion .hb-dcss-shine{opacity:0}
+@media (prefers-reduced-motion:reduce){.hb-dcss-man,.hb-dcss-ball,.hb-dcss-shine{animation:none}.hb-dcss-shine{opacity:0}.hb-dots>button{transition:none}}
+
+/* Bảng Ý nghĩa các mùa thẻ (SeasonGuide.tsx; nội dung từ ynghiamuathe.docx của người dùng 2026-12-06 → src/season-guide.json).
+   Bảng rộng, phần danh sách cuộn riêng; mỗi mùa một hàng: số thứ tự · huy hiệu mùa · tên · thời gian ra mắt · ý nghĩa. Ba nhóm ba màu nhấn. */
+.sg-modal .modal-panel{width:min(1060px,100%);max-height:92dvh;display:flex;flex-direction:column;overflow:hidden;padding:22px 24px 18px}
+.sg-modal .modal-heading{flex:none;margin-bottom:6px}
+.sg-modal .modal-heading h2{font-size:22px;font-weight:700;letter-spacing:0;color:#f3e7c6}
+.sg{display:flex;flex-direction:column;min-height:0;flex:1}
+.sg-intro{flex:none;font-size:14px;line-height:1.5;color:#aab6c6}
+.sg-intro b{color:#f0f1f3;font-weight:700}
+.sg-tools{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:14px 0 12px}
+.sg-chips{display:flex;flex-wrap:wrap;gap:8px}
+.sg-chip{--sg-accent:#d9ba76;display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 12px;border:1px solid #34445a;border-radius:17px;background:#172231;color:#c5cfdc;font-size:14px;font-weight:600;white-space:nowrap}
+.sg-chip>i{min-width:22px;padding:1px 6px;border-radius:9px;background:#0b121b;color:var(--sg-accent);font-style:normal;font-size:12px;font-weight:700;font-variant-numeric:tabular-nums;text-align:center}
+.sg-chip:hover{border-color:var(--sg-accent);color:#fff}
+.sg-chip.is-on{border-color:var(--sg-accent);background:color-mix(in srgb,var(--sg-accent) 20%,#172231);color:#fff}
+.sg-group{--sg-accent:#d9ba76}
+.sg-chip-vn,.sg-group-vn{--sg-accent:#62c3ff}
+.sg-chip-cn,.sg-group-cn{--sg-accent:#ff8f8a}
+.sg-chip-tfc,.sg-group-tfc{--sg-accent:#f5c95a}
+.sg-search{display:flex;align-items:center;gap:8px;height:34px;width:230px;padding:0 10px;border:1px solid #34445a;border-radius:6px;background:#0d1520;color:#8fa0b4}
+.sg-search:focus-within{border-color:#62c3ff}
+.sg-search>input{flex:1;min-width:0;border:0;outline:0;background:none;color:#f0f1f3;font-size:14px}
+.sg-search>input::placeholder{color:#7b8a9d}
+.sg-search>input::-webkit-search-cancel-button{display:none}
+.sg-search>button{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#aab6c6}
+.sg-search>button:hover{background:#243247;color:#fff}
+.sg-body{flex:1;min-height:0;overflow-y:auto;margin-right:-10px;padding-right:10px;scrollbar-width:thin;scrollbar-color:#40566d #101b27}
+.sg-empty{margin:18px 0 8px;padding:26px 16px;border:1px dashed #ffffff33;border-radius:6px;text-align:center;color:#b9c4d2}
+.sg-group+.sg-group{margin-top:22px}
+.sg-group>header{padding:2px 0 10px 12px;border-left:3px solid var(--sg-accent)}
+.sg-group>header>h3{display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;font-size:17px;font-weight:700;line-height:1.3;color:#fff}
+.sg-group>header>h3>i{font-style:normal;font-size:13px;font-weight:600;color:var(--sg-accent)}
+.sg-group>header>p{margin-top:5px;max-width:860px;font-size:13px;line-height:1.5;color:#9fadbe}
+.sg-head,.sg-list>li{display:grid;grid-template-columns:30px 52px minmax(0,200px) 156px minmax(0,1fr);column-gap:14px;align-items:center}
+.sg-head{position:sticky;top:0;z-index:1;padding:8px 14px;border-radius:6px 6px 0 0;background:#1b2838;color:#93a3b8;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.sg-head>span:nth-child(2){grid-column:2/4}
+.sg-list{margin:0;padding:0;list-style:none;border:1px solid #223042;border-top:0;border-radius:0 0 6px 6px;overflow:hidden}
+.sg-list>li{padding:11px 14px;background:#141e2b}
+.sg-list>li:nth-child(even){background:#172231}
+.sg-list>li+li{border-top:1px solid #223042}
+.sg-list>li:hover{background:#1d2b3d}
+.sg-no{color:#6f8096;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.sg-list>li>.season-badge{justify-self:center;font-size:21px;filter:drop-shadow(0 2px 3px #0009)}
+.sg-name{display:grid;gap:2px;min-width:0}
+.sg-name>b{font-size:16px;font-weight:700;line-height:1.25;color:#fff;overflow-wrap:anywhere}
+.sg-name>small{font-size:13px;line-height:1.3;color:#9fadbe}
+.sg-date{display:grid;gap:3px;justify-items:start;min-width:0}
+.sg-date>time{padding:3px 9px;border:1px solid color-mix(in srgb,var(--sg-accent) 45%,transparent);border-radius:4px;background:color-mix(in srgb,var(--sg-accent) 12%,transparent);color:var(--sg-accent);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sg-date>small{font-size:12px;line-height:1.3;color:#8fa0b4}
+.sg-text{font-size:14.5px;line-height:1.55;color:#dbe2ec}
+/* Màn hẹp (điện thoại cầm ngang, cửa sổ nhỏ): ý nghĩa xuống dòng riêng dưới tên, bỏ hàng tiêu đề cột. */
+@media(max-width:860px){
+  .sg-modal .modal-panel{padding:16px 14px 12px}
+  .sg-search{width:100%;order:-1}
+  .sg-head{display:none}
+  .sg-list{border-top:1px solid #223042;border-radius:6px}
+  .sg-list>li{grid-template-columns:44px minmax(0,1fr) auto;grid-template-areas:"badge name date" "badge text text";row-gap:6px;column-gap:10px;align-items:start;padding:10px}
+  .sg-no{display:none}
+  .sg-list>li>.season-badge{grid-area:badge;margin-top:2px;font-size:18px}
+  .sg-name{grid-area:name}.sg-date{grid-area:date;justify-items:end;text-align:right}.sg-text{grid-area:text;font-size:14px}
+}
+/* Màn thấp (điện thoại cầm ngang): cả bảng cuộn chung để danh sách không bị ép còn vài dòng; bỏ câu dẫn. */
+@media(max-height:560px){
+  .sg{overflow-y:auto;margin-right:-8px;padding-right:8px;scrollbar-width:thin;scrollbar-color:#40566d #101b27}
+  .sg-intro{display:none}
+  .sg-tools{margin:4px 0 10px}
+  .sg-body{flex:none;overflow:visible;margin-right:0;padding-right:0}
+  .sg-head{position:static}
+}

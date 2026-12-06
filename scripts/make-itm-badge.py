@@ -11,6 +11,9 @@
       public/assets/update/khungEL.mp4, 1382×1080, 120 hình/giây, 1044 khung ≈ 8,7 s: nền trắng huy hiệu vàng → nền tối → về nền trắng.
       Dải đen hai bên như khungIP (hình ở cột 69–1312) nên cắt bỏ; thu về 70×60 như ảnh khung mùa EL cũ.
 
+  my (MYTHIC, mùa mới chưa có cầu thủ) — người dùng 2026-12-06 gửi public/assets/update/khungMY.mp4: 1236×1080, 120 hình/giây, 572 khung ≈ 4,8 s:
+      huy hiệu ngọc có cánh trên nền cẩm thạch hồng → nền xanh ngọc đậm, ngọc xanh lam → về hồng. Không có dải đen; thu về 69×60 (đúng tỉ lệ video).
+
 Thu về 76×60 (cỡ ảnh khung mùa ×2; EL 70×60), 15 hình/giây, 6 khung cuối hoà về khung đầu để lặp liền mạch.
 Ra scripts/data/<tier>-badge-anim.webp (WebP động, lặp vô hạn); scripts/season-badges.py chép thành public/assets/seasons/<tier>-vN.webp.
 Chạy: python -I scripts/make-itm-badge.py [eternal|prime|el ...]   (không ghi mùa = dựng tất cả)
@@ -27,6 +30,7 @@ SOURCES = {
     'eternal': ('khungITM.mp4', None, 8),
     'prime': ('khungIP.mp4', (69, 0, 1313, 1080), 4),
     'el': ('khungEL.mp4', (69, 0, 1313, 1080), 8, (70, 60)),
+    'my': ('khungMY.mp4', None, 8, (69, 60)),
 }
 
 for tier in sys.argv[1:] or SOURCES:

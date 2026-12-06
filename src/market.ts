@@ -139,7 +139,7 @@ export const isTradeLocked = (card: Pick<Card, 'playerId'>) => TRADE_LOCKED_TIER
 // 2026-11-25: NARUTO cũng không có hệ thống bán (migration 202611250003_fco_naruto_no_system_sale.sql).
 // 2026-11-26: TKL cũng không có hệ thống bán (migration 202611260002_fco_tkl_no_system_sale.sql).
 // 2026-12-04: ML (G. Bale) cũng không có hệ thống bán (migration 202612040015_fco_ml_no_system_sale.sql).
-export const NO_SYSTEM_SALE_TIERS: ReadonlySet<string> = new Set(['el', 'tsubasa', 'naruto', 'tkl', 'ml']);
+export const NO_SYSTEM_SALE_TIERS: ReadonlySet<string> = new Set(['el', 'tsubasa', 'naruto', 'tkl', 'ml', 'my']);
 export const NO_SYSTEM_SALE = 'Hệ thống không bán thẻ mùa này: chỉ mua được từ người chơi khác (đặt mua trên TTCN).';
 export const hasSystemSale = (card: Pick<Card, 'playerId'>) => !isTradeLocked(card) && !NO_SYSTEM_SALE_TIERS.has(getPlayer(card).tier);
 

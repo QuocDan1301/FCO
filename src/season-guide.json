@@ -1,0 +1,407 @@
+{
+ "note": "Tạo bởi scripts/build-season-guide.py từ ynghiamuathe.docx của người dùng, đừng sửa tay.",
+ "groups": [
+  {
+   "key": "vn",
+   "label": "FC Online Việt Nam",
+   "title": "Các mùa thẻ phát hành tại máy chủ FC Online Việt Nam",
+   "note": "",
+   "items": [
+    {
+     "no": 1,
+     "tier": "live",
+     "name": "LIVE",
+     "date": "06/2018 (cập nhật hàng năm)",
+     "text": "Mùa thẻ hiện tại, cập nhật chỉ số hàng tuần theo phong độ thi đấu thực tế (Live Performance) của cầu thủ."
+    },
+    {
+     "no": 2,
+     "tier": "vietnam",
+     "name": "Vietnam",
+     "date": "06/2019 (bổ sung nhiều đợt)",
+     "text": "Tôn vinh các tuyển thủ và huyền thoại của bóng đá Việt Nam qua nhiều thế hệ."
+    },
+    {
+     "no": 3,
+     "tier": "boe21",
+     "name": "BOE21 (Best of Europe 21)",
+     "date": "07/2021",
+     "text": "Vinh danh các cầu thủ tỏa sáng nhất tại Euro 2020 (tổ chức năm 2021) và vòng loại châu Âu."
+    },
+    {
+     "no": 4,
+     "tier": "ebs",
+     "name": "EBS (European Best Stars)",
+     "date": "09/2021",
+     "text": "Tôn vinh những ngôi sao xuất sắc nhất trong lịch sử các kỳ Euro và giải đấu hàng đầu châu Âu."
+    },
+    {
+     "no": 5,
+     "tier": "cap",
+     "name": "CAP (Captain)",
+     "date": "10/2021",
+     "text": "Vinh danh những người đội trưởng mẫu mực, thủ lĩnh tinh thần xuất sắc nhất ở cấp CLB và ĐTQG."
+    },
+    {
+     "no": 6,
+     "tier": "btb",
+     "name": "BTB (Back to Back)",
+     "date": "12/2021",
+     "text": "Tôn vinh các cầu thủ từng vô địch liên tiếp (từ 2 lần trở lên) ở các giải đấu lớn cấp CLB hoặc ĐTQG."
+    },
+    {
+     "no": 7,
+     "tier": "fa",
+     "name": "FA (Free Agent)",
+     "date": "03/2022",
+     "text": "Vinh danh những bản hợp đồng chuyển nhượng tự do (miễn phí) thành công nhất lịch sử bóng đá."
+    },
+    {
+     "no": 8,
+     "tier": "lol",
+     "name": "LOL (Lighting on World)",
+     "date": "05/2022",
+     "text": "Tôn vinh những ngôi sao từng tỏa sáng rực rỡ, làm bùng nổ sân khấu bóng đá thế giới."
+    },
+    {
+     "no": 9,
+     "tier": "ln",
+     "name": "LN (Legendary Numbers)",
+     "date": "07/09/2022",
+     "text": "Vinh danh những cầu thủ gắn liền với các số áo biểu tượng, huyền thoại (số 7, 10, 14, 21...)."
+    },
+    {
+     "no": 10,
+     "tier": "spl",
+     "name": "SPL (Spotlight)",
+     "date": "10/2022",
+     "text": "Tôn vinh các cầu thủ gây chú ý mạnh mẽ và có màn trình diễn nổi bật ở mùa giải 2021/22."
+    },
+    {
+     "no": 11,
+     "tier": "chelsea",
+     "name": "Ambassador Chelsea FC",
+     "date": "12/2022",
+     "text": "Mùa thẻ đại sứ hợp tác cùng CLB Chelsea, vinh danh các huyền thoại và biểu tượng của \"The Blues\"."
+    },
+    {
+     "no": 12,
+     "tier": "hg",
+     "name": "HG (Home Grown)",
+     "date": "04/2023",
+     "text": "Tôn vinh những cầu thủ \"cây nhà lá vườn\", trưởng thành từ chính lò đào tạo trẻ của CLB mà họ thi đấu."
+    },
+    {
+     "no": 13,
+     "tier": "rtn",
+     "name": "Returnees (RTN)",
+     "date": "04/2023",
+     "text": "Vinh danh những ngôi sao từng rời đi nhưng sau đó quay trở lại khoác áo đội bóng cũ."
+    },
+    {
+     "no": 14,
+     "tier": "eternal",
+     "name": "ICON TM (ICON The Moment)",
+     "date": "09/2023 (bổ sung nhiều đợt)",
+     "text": "Mùa thẻ tối thượng bắt trọn khoảnh khắc thi đấu đỉnh cao nhất trong sự nghiệp của các Huyền thoại."
+    },
+    {
+     "no": 15,
+     "tier": "amb",
+     "name": "FC Ambassador (FCA)",
+     "date": "09/2023",
+     "text": "Ra mắt nhân dịp đổi tên thành FC Online, tôn vinh các đại sứ thương hiệu mới đồng hành cùng game."
+    },
+    {
+     "no": 16,
+     "tier": "hw23",
+     "name": "23 Hard Worker (23HW)",
+     "date": "10/2023",
+     "text": "Tôn vinh các cầu thủ thi đấu bền bỉ, năng nổ và có cường độ hoạt động ấn tượng nhất mùa giải 2022/23."
+    },
+    {
+     "no": 17,
+     "tier": "cc",
+     "name": "Century Club (CC)",
+     "date": "10/2023",
+     "text": "Vinh danh những cầu thủ đạt cột mốc từ 100 lần khoác áo Đội tuyển Quốc gia trở lên."
+    },
+    {
+     "no": 18,
+     "tier": "juventus",
+     "name": "JUVENTUS (Juventus FC Ambassadors)",
+     "date": "11/2023",
+     "text": "Mùa thẻ đặc biệt hợp tác với CLB Juventus, tái hiện lịch sử huy hoàng và vinh danh các huyền thoại đại sứ của đội bóng."
+    },
+    {
+     "no": 19,
+     "tier": "dc",
+     "name": "Decade (DC)",
+     "date": "12/2023",
+     "text": "Tôn vinh những cầu thủ duy trì phong độ đỉnh cao và cống hiến bền bỉ suốt một thập kỷ (10 năm)."
+    },
+    {
+     "no": 20,
+     "tier": "hr24",
+     "name": "24 HEROES (24HR)",
+     "date": "03/2024",
+     "text": "Phiên bản năm 2024 của dòng thẻ Heroes, vinh danh những \"người hùng\" tạo nên dấu ấn khó quên cho CLB/ĐTQG."
+    },
+    {
+     "no": 21,
+     "tier": "jnm",
+     "name": "JNM (Journeyman)",
+     "date": "03/04/2024",
+     "text": "Vinh danh những cầu thủ \"lữ khách\" không ngừng chinh phục thử thách, từng thi đấu cho từ 8 CLB trở lên trong sự nghiệp."
+    },
+    {
+     "no": 22,
+     "tier": "ut",
+     "name": "Unexpected Transfer (UT)",
+     "date": "26/04/2024",
+     "text": "Tôn vinh những thương vụ chuyển nhượng \"bom tấn\" gây bất ngờ lớn nhất lịch sử làng túc cầu."
+    },
+    {
+     "no": 23,
+     "tier": "ld",
+     "name": "Last Dance (LD)",
+     "date": "30/07/2024",
+     "text": "\"Vũ khúc cuối cùng\" – tôn vinh các lão tướng tỏa sáng rực rỡ ở chặng cuối sự nghiệp hoặc giải đấu lớn cuối cùng."
+    },
+    {
+     "no": 24,
+     "tier": "mdl",
+     "name": "Medalist (MDL)",
+     "date": "31/07/2024",
+     "text": "Vinh danh những cầu thủ từng giành huy chương và tỏa sáng tại đấu trường bóng đá Olympic / giải trẻ mùa hè."
+    },
+    {
+     "no": 25,
+     "tier": "cu",
+     "name": "Champions of Europe (CU)",
+     "date": "29/08/2024",
+     "text": "Tôn vinh những ngôi sao có đóng góp quan trọng giúp đội bóng vô địch châu Âu (Cúp C1) ở mọi thời đại."
+    },
+    {
+     "no": 26,
+     "tier": "ep24",
+     "name": "24 Energetic Player (24EP)",
+     "date": "30/09/2024",
+     "text": "Tôn vinh các cầu thủ thi đấu giàu năng lượng, bền bỉ và đóng góp tích cực trong mùa giải 2023/24."
+    },
+    {
+     "no": 27,
+     "tier": "bld",
+     "name": "Best Legends (BLD)",
+     "date": "10/2024",
+     "text": "Vinh danh những ngôi sao xuất chúng và những huyền thoại vĩ đại nhất của làng bóng đá thế giới."
+    },
+    {
+     "no": 28,
+     "tier": "bdo",
+     "name": "Ballon d'Or (BDO)",
+     "date": "14/11/2024",
+     "text": "Tôn vinh những huyền thoại (đã giải nghệ) từng giành chiến thắng hoặc được đề cử Quả Bóng Vàng."
+    },
+    {
+     "no": 29,
+     "tier": "gru",
+     "name": "Greatest Runner-Ups (GRU)",
+     "date": "10/12/2024",
+     "text": "Tôn vinh những \"Á quân vĩ đại\" – các cầu thủ kiên cường cạnh tranh chức vô địch đến vòng cuối cùng dù về nhì."
+    },
+    {
+     "no": 30,
+     "tier": "hr25",
+     "name": "25 HEROES (25HR)",
+     "date": "25/03/2025",
+     "text": "Phiên bản năm 2025 của dòng thẻ Heroes, tôn vinh những người hùng thực thụ đã tạo nên kỳ tích cùng đội bóng."
+    },
+    {
+     "no": 31,
+     "tier": "wb",
+     "name": "Wonderboys (WB)",
+     "date": "25/04/2025",
+     "text": "Vinh danh những \"thần đồng\" tạo dấu ấn mạnh mẽ trên toàn cầu ngay từ khi chưa tròn 21 tuổi."
+    },
+    {
+     "no": 32,
+     "tier": "le",
+     "name": "LE (Legend of Europa)",
+     "date": "04/06/2025",
+     "text": "Tôn vinh các huyền thoại và ngôi sao từng chinh phục, tỏa sáng tại các đấu trường châu Âu (Europa League / cúp châu Âu)."
+    },
+    {
+     "no": 33,
+     "tier": "prm",
+     "name": "Prime (PRM)",
+     "date": "13/06/2025",
+     "text": "Mùa thẻ đặc biệt dịp sinh nhật 7 tuổi FC Online VN, tái hiện thời kỳ phong độ đỉnh cao nhất của các siêu sao."
+    },
+    {
+     "no": 34,
+     "tier": "ts25",
+     "name": "25TOTS (25 Team of the Season)",
+     "date": "01/07/2025",
+     "text": "Đội hình tiêu biểu xuất sắc nhất mùa giải bóng đá 2024/25."
+    },
+    {
+     "no": 35,
+     "tier": "origin",
+     "name": "NO.7 (Number 7)",
+     "date": "17/07/2025",
+     "text": "Mùa thẻ đặc biệt tri ân sinh nhật 7 tuổi FC Online VN, dành riêng cho các huyền thoại và siêu sao mặc áo số 7."
+    },
+    {
+     "no": 36,
+     "tier": "ch",
+     "name": "Continental Heroes (CH)",
+     "date": "28/07/2025",
+     "text": "Vinh danh những người hùng đã dẫn dắt Đội tuyển Quốc gia vô địch các giải đấu cấp châu lục."
+    },
+    {
+     "no": 37,
+     "tier": "dcb",
+     "name": "Dramatic Comebacks (DCB)",
+     "date": "29/08/2025",
+     "text": "Tôn vinh những người hùng tạo nên các màn lội ngược dòng siêu kinh điển trong lịch sử bóng đá."
+    },
+    {
+     "no": 38,
+     "tier": "ws",
+     "name": "Winning Streak (WS)",
+     "date": "30/09/2025",
+     "text": "Tập hợp các cầu thủ từng góp công lớn tạo nên những chuỗi trận toàn thắng / bất bại lịch sử."
+    },
+    {
+     "no": 39,
+     "tier": "ty26",
+     "name": "26TOTY (26 Team of the Year)",
+     "date": "01/2026",
+     "text": "Đội hình xuất sắc nhất năm 2026 do cộng đồng và chuyên gia bình chọn."
+    },
+    {
+     "no": 40,
+     "tier": "hr26",
+     "name": "26 HEROES (26HR)",
+     "date": "01/04/2026",
+     "text": "Phiên bản năm 2026 của dòng thẻ Heroes, vinh danh các cầu thủ hóa thân thành người hùng mang về chiến thắng danh giá."
+    },
+    {
+     "no": 41,
+     "tier": "wg",
+     "name": "Warriors of Glory (WG)",
+     "date": "24/04/2026",
+     "text": "Tôn vinh những chiến binh huyền thoại đã tỏa sáng rực rỡ vì màu cờ sắc áo đội tuyển quốc gia."
+    },
+    {
+     "no": 42,
+     "tier": "ptg",
+     "name": "Path to Glory (PTG)",
+     "date": "01/06/2026",
+     "text": "Mùa thẻ hướng tới World Cup 2026, tôn vinh các tuyển thủ quốc gia và tích hợp cơ chế tăng chỉ số Live-Performance theo kết quả thực tế."
+    },
+    {
+     "no": 43,
+     "tier": "prime",
+     "name": "Infinite Prime",
+     "date": "12/06/2026 (bổ sung nhiều đợt)",
+     "text": "Mùa thẻ đặc biệt tôn vinh những \"biểu tượng vĩnh cửu\" giữ vững đỉnh cao suốt sự nghiệp, sở hữu chỉ số ẩn vàng và miniface thay đổi linh hoạt."
+    },
+    {
+     "no": 44,
+     "tier": "stellar",
+     "name": "26TOTS (26 Team of the Season)",
+     "date": "01/07/2026",
+     "text": "Đội hình tiêu biểu xuất sắc nhất mùa giải bóng đá 2025/26."
+    },
+    {
+     "no": 45,
+     "tier": "spt",
+     "name": "Spartan (SPT)",
+     "date": "08/2026",
+     "text": "Tôn vinh những \"chiến binh thép\" thi đấu quyết liệt, máu lửa và không khoan nhượng vì chiến thắng."
+    },
+    {
+     "no": 46,
+     "tier": "uc",
+     "name": "Untouchable Champions (UC)",
+     "date": "28/08/2026",
+     "text": "Quy tụ 120 cầu thủ từng giúp đội bóng vô địch áp đảo giải quốc nội với cách biệt từ 10 điểm trở lên."
+    },
+    {
+     "no": 47,
+     "tier": "up26",
+     "name": "26 Undroppable Player (26UP)",
+     "date": "21/10/2026",
+     "text": "Tôn vinh hơn 200 trụ cột \"không thể thay thế\", có số lần ra sân nhiều nhất cho CLB tại các giải quốc nội mùa 2025/26."
+    },
+    {
+     "no": 48,
+     "tier": "dr",
+     "name": "Derby Rivals (DR)",
+     "date": "26/11/2026",
+     "text": "Tôn vinh những huyền thoại từng tỏa sáng và góp công lớn giúp đội bóng đánh bại các đối thủ truyền kiếp (trận Derby)."
+    }
+   ]
+  },
+  {
+   "key": "cn",
+   "label": "Máy chủ Trung Quốc",
+   "title": "Các mùa thẻ đặc biệt / độc quyền máy chủ Trung Quốc",
+   "note": "Các mùa thẻ dưới đây xuất hiện trên cơ sở dữ liệu quốc tế (như FIFAAddict) nhưng phát hành chủ yếu/độc quyền tại máy chủ FC Online Trung Quốc, không có lịch ra mắt đại trà ở server Việt Nam.",
+   "items": [
+    {
+     "no": 49,
+     "tier": "el",
+     "name": "Eternal Legends (EL)",
+     "date": "Khoảng 2024 – 2025",
+     "text": "Mùa thẻ \"Huyền thoại vĩnh cửu\", tôn vinh những siêu sao và huyền thoại có tầm ảnh hưởng bất diệt trong lịch sử bóng đá."
+    },
+    {
+     "no": 50,
+     "tier": "tkl",
+     "name": "Three Kingdoms Legend",
+     "date": "Khoảng 2025 – 2026",
+     "text": "Mùa thẻ chủ đề văn hóa Tam Quốc (三国), kết hợp hình tượng các danh tướng Tam Quốc với các huyền thoại bóng đá."
+    },
+    {
+     "no": 51,
+     "tier": "ml",
+     "name": "Mythical Legend",
+     "date": "Khoảng 2025 – 2026",
+     "text": "Mùa thẻ chủ đề Thần Thoại (神话), tôn vinh các huyền thoại sân cỏ với tạo hình và bộ chỉ số mang tính thần thoại."
+    },
+    {
+     "no": 52,
+     "tier": "tsubasa",
+     "name": "Captain Tsubasa",
+     "date": "Khoảng 2026",
+     "text": "Mùa thẻ hợp tác (collab) với bộ manga/anime bóng đá huyền thoại Captain Tsubasa tại máy chủ FC Online Trung Quốc."
+    }
+   ]
+  },
+  {
+   "key": "tfc",
+   "label": "Độc quyền TFC VIP",
+   "title": "Các mùa thẻ độc quyền TFC VIP",
+   "note": "",
+   "items": [
+    {
+     "no": 53,
+     "tier": "naruto",
+     "name": "Naruto Shippuden",
+     "date": "25/11/2026",
+     "text": "Mùa thẻ kết hợp giữa các ninja trong bộ manga/anime đình đám Naruto."
+    },
+    {
+     "no": 54,
+     "tier": "my",
+     "name": "Mythic (MY)",
+     "date": "06/12/2026",
+     "text": "Mùa thẻ vinh danh các thần thoại sống, những cầu thủ đạt đến ngưỡng phi thường."
+    }
+   ]
+  }
+ ]
+}

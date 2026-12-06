@@ -174,8 +174,10 @@
 /* Cụm thẻ cầu thủ + bệ đỡ + dòng ghi chú căn giữa khung sân theo chiều ngang và hạ xuống 100px. */
 .view-packs .hero .hero-cards{position:absolute;left:50%;top:calc(var(--ticker-h) + 12px);bottom:12px;width:49%;height:auto;translate:calc(-50% + 60px) 90px;scale:1.2}
 .view-packs .hero-modes-wrap{position:relative;z-index:4}
-/* Nền trang chủ: ảnh sân bóng hoàng hôn người dùng gửi (1440x700, public/assets/home-stadium-bg.webp) thay hình vẽ SVG; ảnh có sẵn đèn pha nên bỏ tia sáng và sương. */
-.view-packs .stadium{background:#0b0f1a url(/assets/home-stadium-bg.webp) center bottom/cover no-repeat}
+/* Nền trang chủ: sân bóng làng lá + núi tượng mặt người dùng gửi 2026-12-05 (1285x712, public/assets/home-konoha-bg.webp; ảnh cũ
+   home-stadium-bg.webp đã xoá). Neo dọc 62% để màn thấp (điện thoại ngang) không cắt mất các khuôn mặt trên núi; ảnh có sẵn
+   đèn pha nên vẫn bỏ tia sáng và sương. */
+.view-packs .stadium{background:#0b0f1a url(/assets/home-konoha-bg.webp) center 62%/cover no-repeat}
 .view-packs .stadium-structure,.view-packs .light-beam,.view-packs .stadium-fog{display:none}
 .view-packs .stadium-vignette{opacity:.45}
 /* Thanh menu dưới dùng chung hiệu ứng màu với thanh bar tím trên cùng: nền loang, hai đầu mờ dần 120px, theo màu hiệu ứng avatar / tên (Premium, Luxury) và vệt sáng lướt.

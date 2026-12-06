@@ -44,12 +44,14 @@ test('Migration CSA vàng thêm: hàm đặt CSA, trigger xoá khi tụt cấp, 
   assert.match(sql, /grant execute on function public\.fco_inv_gold\(text, text, text\) to authenticated/);
 });
 
-test('NARUTO có ô CSA vàng +7: máy chủ (202611250006) khớp tên mùa của game cho mọi mùa trong GOLD_EXTRA_TIERS', async () => {
+test('Ô CSA vàng +7 (NARUTO, MY…): máy chủ (bản mới nhất 202612060003) khớp tên mùa của game cho mọi mùa trong GOLD_EXTRA_TIERS / GOLD_EL5_TIERS', async () => {
   const { seasons } = await import('../src/game.ts');
-  const { GOLD_EXTRA_TIERS } = await import('../src/gold-traits.ts');
-  const sql = readFileSync('supabase/migrations/202611250007_fco_gold_el_5.sql', 'utf8');
+  const { GOLD_EXTRA_TIERS, GOLD_EL5_TIERS } = await import('../src/gold-traits.ts');
+  const sql = readFileSync('supabase/migrations/202612060003_fco_gold_my.sql', 'utf8');
   const list = /k = '7' and \(lv < 7 or coalesce\(season, ''\) not in \(([^)]*)\)\)/.exec(sql)![1].split(',').map(s => s.trim().replace(/'/g, ''));
   assert.deepEqual([...list].sort(), GOLD_EXTRA_TIERS.map(t => seasons[t]).sort());
+  const list5 = /k = '5' and \(lv < 5 or coalesce\(season, ''\) not in \(([^)]*)\)\)/.exec(sql)![1].split(',').map(s => s.trim().replace(/'/g, ''));
+  assert.deepEqual([...list5].sort(), GOLD_EL5_TIERS.map(t => seasons[t]).sort());
   assert.match(sql, /k = '11' and lv < 11/);
 });
 
@@ -67,4 +69,14 @@ test('Mùa EL: ô CSA vàng +5 (ngoài +7, +11), tụt dưới +5 thì mất; m�
   assert.match(sql, /foreach k in array array\['11', '7', '5'\]/);
   assert.match(sql, /k = '5' and \(lv < 5 or coalesce\(season, ''\) not in \('EL'\)\)/);
   assert.match(sql, /p_slot not in \(''5'', ''7'', ''11''\)/);
+});
+
+test('Mùa MY: 3 ô CSA vàng +5 / +7 / +11 như EL (người dùng 2026-12-06)', () => {
+  const my = pick(p => p.tier === 'my' && p.pos !== 'GK');
+  const native = goldTraitId(my.id), free = goldChoicesFor(my.pos).filter(id => id !== native);
+  assert.equal(goldSlotOpen('my', 4, '5'), false); assert.equal(goldSlotOpen('my', 5, '5'), true); assert.equal(goldSlotOpen('my', 7, '7'), true);
+  const card = { uid: 'm', playerId: my.id, level: 11, received: 0, gold: { '5': free[0], '7': free[1], '11': free[2] } };
+  assert.deepEqual(goldExtras(card, my.tier, my.pos), [free[0], free[1], free[2]]);
+  assert.deepEqual(goldExtras({ ...card, level: 6 }, my.tier, my.pos), [free[0]]);
+  assert.deepEqual(dropClosedGold({ ...card, level: 6 }, my.tier).gold, { '5': free[0] });
 });

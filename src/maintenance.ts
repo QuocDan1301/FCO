@@ -17,15 +17,17 @@ async function fetchMaintenance(): Promise<MaintenanceState | null> {
 // Không hỏi được thì giữ kết quả trước đó (chưa có gì thì coi như không bảo trì, xem maintenanceBlocks).
 export function useMaintenance(userId: string | null) {
   const [state, setState] = useState<MaintenanceState | null>(null);
-  const [checked, setChecked] = useState(false);
+  // Nhớ đã kiểm tra cho tài khoản nào: vừa đăng nhập thì cờ của lúc chưa đăng nhập không được tính (trước đây checked còn true một
+  // nhịp → cổng intro dựng lên rồi bị gỡ ngay, dựng lại thì mất intro — người dùng 2026-12-05 "đăng nhập vẫn hiện mật khẩu trước").
+  const key = userId ?? '';
+  const [checkedFor, setCheckedFor] = useState<string | null>(null);
   useEffect(() => {
     let active = true, latest = 0;
     const check = () => {
       const id = ++latest;
-      void fetchMaintenance().then(next => { if (!active || id !== latest) return; if (next) setState(next); setChecked(true); });
+      void fetchMaintenance().then(next => { if (!active || id !== latest) return; if (next) setState(next); setCheckedFor(key); });
     };
     const whenVisible = () => { if (document.visibilityState === 'visible') check(); };
-    setChecked(false);
     check();
     const timer = window.setInterval(whenVisible, POLL_MS);
     window.addEventListener('focus', whenVisible);
@@ -33,5 +35,5 @@ export function useMaintenance(userId: string | null) {
     window.addEventListener(MAINTENANCE_CHANGED, check);
     return () => { active = false; clearInterval(timer); window.removeEventListener('focus', whenVisible); document.removeEventListener('visibilitychange', whenVisible); window.removeEventListener(MAINTENANCE_CHANGED, check); };
   }, [userId]);
-  return { state, checked };
+  return { state, checked: checkedFor === key };
 }

@@ -440,3 +440,13 @@ span.pd-season-check{background:none}
 .pd-modal.pd-nar .pd-stats{align-content:start;max-height:480px;overflow-y:auto;padding-right:4px}
 .pd-modal.pd-nar .pd-stats li{height:29px;padding:0 4px;font-size:14px;line-height:1}.pd-modal.pd-nar .pd-stats b{font-size:19px;line-height:1}
 @media(max-width:900px){.pd-modal.pd-nar .modal-panel{aspect-ratio:auto;background:#fdf6ea;border:2px solid #e8c9a2}.pd-modal.pd-nar .modal-panel::before{display:none}}
+/* Khung Thông tin cầu thủ mùa MY (người dùng 2026-12-06 gửi nền cẩm thạch hồng, chỉ vàng hồng, ngọc xanh hai góc, 1536×1024): nền cả bảng như khung ITM.
+   Người dùng "bỏ viền ngoài đi": dải be ngoài đường chỉ vàng đã làm trong suốt (scripts/make-pd-my-frame.py scripts/data/pd-my-frame-src.png public/assets/pd-my-frame-v3.webp <ảnh xem thử>), chỉ còn hai cụm ngọc thò ra.
+   Đường chỉ vàng (24, 36)–(1513, 993) trong ảnh khớp đúng mép bảng: ::before rộng 1536/1489, cao 1024/957 cỡ bảng, lệch −24 / −36 px ảnh. */
+.pd-modal.pd-my .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;border-radius:0;box-shadow:0 18px 50px #000a}
+.pd-modal.pd-my .modal-panel::before{content:'';position:absolute;z-index:0;left:-1.612%;top:-3.762%;width:103.157%;height:107.001%;background:url(/assets/pd-my-frame-v3.webp) center/100% 100% no-repeat;pointer-events:none}
+.pd-modal.pd-my .pd{position:relative;z-index:1;height:100%}
+.pd-modal.pd-my .pd-tabs{background:#0000000f}
+.pd-modal.pd-my .pd-stats{align-content:start;max-height:480px;overflow-y:auto;padding-right:4px}
+.pd-modal.pd-my .pd-stats li{height:29px;padding:0 4px;font-size:14px;line-height:1}.pd-modal.pd-my .pd-stats b{font-size:19px;line-height:1}
+@media(max-width:900px){.pd-modal.pd-my .modal-panel{aspect-ratio:auto;background:#fbf0ec;border:2px solid #d9b39a}.pd-modal.pd-my .modal-panel::before{display:none}}

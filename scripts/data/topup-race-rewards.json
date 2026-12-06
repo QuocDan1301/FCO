@@ -1,0 +1,616 @@
+{
+ "source": "dachuanT12_2026.xlsx",
+ "stageNames": [
+  "Chặng 1",
+  "Chặng 2",
+  "Chặng tổng kết"
+ ],
+ "stages": [
+  [
+   [
+    {
+     "season": "dr",
+     "code": "dr",
+     "choose": 5,
+     "level": 13
+    },
+    {
+     "season": "ws",
+     "code": "ws",
+     "choose": 5,
+     "level": 13
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 5,
+     "level": 8
+    }
+   ],
+   [
+    {
+     "season": "dr",
+     "code": "dr",
+     "choose": 7,
+     "level": 13
+    },
+    {
+     "season": "ws",
+     "code": "ws",
+     "choose": 7,
+     "level": 13
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 7,
+     "level": 8
+    }
+   ],
+   [
+    {
+     "season": "dr",
+     "code": "dr",
+     "choose": 10,
+     "level": 13
+    },
+    {
+     "season": "ws",
+     "code": "ws",
+     "choose": 10,
+     "level": 13
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 10,
+     "level": 8
+    }
+   ],
+   [
+    {
+     "season": "dr",
+     "code": "dr",
+     "choose": 5,
+     "level": 11
+    },
+    {
+     "season": "ws",
+     "code": "ws",
+     "choose": 5,
+     "level": 11
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 5,
+     "level": 7
+    }
+   ],
+   [
+    {
+     "season": "dr",
+     "code": "dr",
+     "choose": 7,
+     "level": 11
+    },
+    {
+     "season": "ws",
+     "code": "ws",
+     "choose": 7,
+     "level": 11
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 7,
+     "level": 7
+    }
+   ],
+   [
+    {
+     "season": "dr",
+     "code": "dr",
+     "choose": 10,
+     "level": 11
+    },
+    {
+     "season": "ws",
+     "code": "ws",
+     "choose": 10,
+     "level": 11
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 10,
+     "level": 7
+    }
+   ],
+   [
+    {
+     "season": "dr",
+     "code": "dr",
+     "choose": 5,
+     "level": 10
+    },
+    {
+     "season": "ws",
+     "code": "ws",
+     "choose": 5,
+     "level": 10
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 5,
+     "level": 6
+    }
+   ],
+   [
+    {
+     "season": "dr",
+     "code": "dr",
+     "choose": 7,
+     "level": 10
+    },
+    {
+     "season": "ws",
+     "code": "ws",
+     "choose": 7,
+     "level": 10
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 7,
+     "level": 6
+    }
+   ],
+   [
+    {
+     "season": "dr",
+     "code": "dr",
+     "choose": 10,
+     "level": 10
+    },
+    {
+     "season": "ws",
+     "code": "ws",
+     "choose": 10,
+     "level": 10
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 10,
+     "level": 6
+    }
+   ],
+   [
+    {
+     "season": "dr",
+     "code": "dr",
+     "choose": 15,
+     "level": 10
+    },
+    {
+     "season": "ws",
+     "code": "ws",
+     "choose": 15,
+     "level": 10
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 15,
+     "level": 6
+    }
+   ]
+  ],
+  [
+   [
+    {
+     "season": "el",
+     "code": "el",
+     "choose": 5,
+     "level": 6
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 5,
+     "level": 12
+    },
+    {
+     "season": "prm",
+     "code": "prm",
+     "choose": 5,
+     "level": 13
+    }
+   ],
+   [
+    {
+     "season": "el",
+     "code": "el",
+     "choose": 7,
+     "level": 6
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 7,
+     "level": 12
+    },
+    {
+     "season": "prm",
+     "code": "prm",
+     "choose": 7,
+     "level": 13
+    }
+   ],
+   [
+    {
+     "season": "el",
+     "code": "el",
+     "choose": 10,
+     "level": 6
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 10,
+     "level": 12
+    },
+    {
+     "season": "prm",
+     "code": "prm",
+     "choose": 10,
+     "level": 13
+    }
+   ],
+   [
+    {
+     "season": "el",
+     "code": "el",
+     "choose": 15,
+     "level": 6
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 5,
+     "level": 11
+    },
+    {
+     "season": "prm",
+     "code": "prm",
+     "choose": 5,
+     "level": 12
+    }
+   ],
+   [
+    {
+     "season": "el",
+     "code": "el",
+     "choose": 5,
+     "level": 5
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 7,
+     "level": 11
+    },
+    {
+     "season": "prm",
+     "code": "prm",
+     "choose": 7,
+     "level": 12
+    }
+   ],
+   [
+    {
+     "season": "el",
+     "code": "el",
+     "choose": 10,
+     "level": 5
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 10,
+     "level": 11
+    },
+    {
+     "season": "prm",
+     "code": "prm",
+     "choose": 10,
+     "level": 12
+    }
+   ],
+   [
+    {
+     "season": "el",
+     "code": "el",
+     "choose": 15,
+     "level": 5
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 5,
+     "level": 10
+    },
+    {
+     "season": "prm",
+     "code": "prm",
+     "choose": 5,
+     "level": 11
+    }
+   ],
+   [
+    {
+     "season": "el",
+     "code": "el",
+     "choose": 5,
+     "level": 4
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 7,
+     "level": 10
+    },
+    {
+     "season": "prm",
+     "code": "prm",
+     "choose": 7,
+     "level": 11
+    }
+   ],
+   [
+    {
+     "season": "el",
+     "code": "el",
+     "choose": 5,
+     "level": 4
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 10,
+     "level": 10
+    },
+    {
+     "season": "prm",
+     "code": "prm",
+     "choose": 10,
+     "level": 11
+    }
+   ],
+   [
+    {
+     "season": "el",
+     "code": "el",
+     "choose": 5,
+     "level": 4
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 15,
+     "level": 10
+    },
+    {
+     "season": "prm",
+     "code": "prm",
+     "choose": 15,
+     "level": 11
+    }
+   ]
+  ],
+  [
+   [
+    {
+     "season": "my",
+     "code": "my",
+     "choose": 5,
+     "level": 5
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 5,
+     "level": 9
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 5,
+     "level": 12
+    }
+   ],
+   [
+    {
+     "season": "my",
+     "code": "my",
+     "choose": 7,
+     "level": 5
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 7,
+     "level": 9
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 7,
+     "level": 12
+    }
+   ],
+   [
+    {
+     "season": "my",
+     "code": "my",
+     "choose": 10,
+     "level": 5
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 10,
+     "level": 9
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 10,
+     "level": 12
+    }
+   ],
+   [
+    {
+     "season": "my",
+     "code": "my",
+     "choose": 15,
+     "level": 5
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 15,
+     "level": 9
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 15,
+     "level": 12
+    }
+   ],
+   [
+    {
+     "season": "my",
+     "code": "my",
+     "choose": 5,
+     "level": 4
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 5,
+     "level": 8
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 5,
+     "level": 11
+    }
+   ],
+   [
+    {
+     "season": "my",
+     "code": "my",
+     "choose": 10,
+     "level": 4
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 10,
+     "level": 8
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 10,
+     "level": 11
+    }
+   ],
+   [
+    {
+     "season": "my",
+     "code": "my",
+     "choose": 15,
+     "level": 4
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 15,
+     "level": 8
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 15,
+     "level": 11
+    }
+   ],
+   [
+    {
+     "season": "my",
+     "code": "my",
+     "choose": 5,
+     "level": 3
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 5,
+     "level": 7
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 5,
+     "level": 10
+    }
+   ],
+   [
+    {
+     "season": "my",
+     "code": "my",
+     "choose": 10,
+     "level": 3
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 10,
+     "level": 7
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 10,
+     "level": 10
+    }
+   ],
+   [
+    {
+     "season": "my",
+     "code": "my",
+     "choose": 15,
+     "level": 3
+    },
+    {
+     "season": "prime",
+     "code": "ip",
+     "choose": 15,
+     "level": 7
+    },
+    {
+     "season": "tsubasa",
+     "code": "tsu",
+     "choose": 15,
+     "level": 10
+    }
+   ]
+  ]
+ ]
+}

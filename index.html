@@ -122,12 +122,67 @@
         width: min(360px, 100%);
         text-align: center;
       }
+      /* Hiệu ứng tải từ logo TFC VIP (người dùng 2026-12-05): logo mờ xám làm nền, lớp logo vàng dâng từ dưới lên theo % tải
+         (--p do src/main.tsx đặt), vệt sáng lướt qua phần đã đầy (mặt nạ là chính logo, --logo do script cuối trang đặt). */
+      .boot-mark {
+        --p: 0%;
+        position: relative;
+        width: 168px;
+        height: 168px;
+        margin: 0 auto 22px;
+      }
       .boot-logo {
+        position: absolute;
+        inset: 0;
         display: block;
-        width: 96px;
-        height: 96px;
+        width: 100%;
+        height: 100%;
         object-fit: contain;
-        margin: 0 auto 24px;
+      }
+      .boot-logo-base {
+        filter: grayscale(1) brightness(0.42);
+        opacity: 0.5;
+        animation: boot-breathe 2.4s ease-in-out infinite;
+      }
+      .boot-logo-fill,
+      .boot-shine {
+        clip-path: inset(calc(100% - var(--p)) -40px -40px -40px);
+        transition: clip-path 0.35s ease-out;
+      }
+      .boot-logo-fill {
+        filter: drop-shadow(0 0 12px rgba(229, 190, 100, 0.4));
+      }
+      .boot-shine {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(105deg, transparent 38%, rgba(255, 246, 214, 0.9) 50%, transparent 62%) 0 0 / 260% 100% no-repeat;
+        -webkit-mask: var(--logo) center / contain no-repeat;
+        mask: var(--logo) center / contain no-repeat;
+        mix-blend-mode: screen;
+        animation: boot-sweep 2s ease-in-out infinite;
+      }
+      /* Đủ 100%: bỏ cắt để quầng sáng không bị cắt vuông. */
+      .boot-mark.is-done .boot-logo-fill {
+        clip-path: none;
+        animation: boot-glow 1.4s ease-in-out infinite;
+      }
+      @keyframes boot-breathe {
+        50% {
+          opacity: 0.32;
+        }
+      }
+      @keyframes boot-sweep {
+        from {
+          background-position: 120% 0;
+        }
+        to {
+          background-position: -20% 0;
+        }
+      }
+      @keyframes boot-glow {
+        50% {
+          filter: drop-shadow(0 0 22px rgba(240, 205, 120, 0.75)) brightness(1.08);
+        }
       }
       .boot-content h1 {
         font-size: 24px;
@@ -201,8 +256,15 @@
         }
       }
       @media (prefers-reduced-motion: reduce) {
-        .boot-spinner {
+        .boot-spinner,
+        .boot-logo-base,
+        .boot-shine,
+        .boot-mark.is-done .boot-logo-fill {
           animation: none;
+        }
+        .boot-logo-fill,
+        .boot-shine {
+          transition: none;
         }
         .boot-fill {
           transition: none;
@@ -399,13 +461,18 @@
       aria-busy="true"
     >
       <div class="boot-content">
-        <img
-          class="boot-logo"
-          src="/assets/tfc-vip-logo.webp"
-          alt=""
-          width="96"
-          height="96"
-        />
+        <div id="boot-mark" class="boot-mark" aria-hidden="true">
+          <img class="boot-logo boot-logo-base" src="/assets/tfc-vip-logo.webp" alt="" width="168" height="168" />
+          <img id="boot-logo-fill" class="boot-logo boot-logo-fill" src="/assets/tfc-vip-logo.webp" alt="" width="168" height="168" />
+          <span class="boot-shine"></span>
+        </div>
+        <script>
+          // Mặt nạ vệt sáng = chính ảnh logo (lấy đường dẫn đã qua base /FCO/ từ thẻ img, không viết tay).
+          (function () {
+            var img = document.getElementById("boot-logo-fill");
+            document.getElementById("boot-mark").style.setProperty("--logo", 'url("' + img.src + '")');
+          })();
+        </script>
         <h1 id="boot-title">TFC VIP</h1>
         <p id="boot-status" role="status">Đang tải game…</p>
         <div

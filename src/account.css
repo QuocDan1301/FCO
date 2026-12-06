@@ -23,3 +23,54 @@
 .account-zalo:focus-visible{box-shadow:0 0 0 2px #7bc9ff}
 .account-zalo .zalo-icon{display:block;flex:none}
 @media(max-width:440px){.account-zalo{margin-left:auto}}
+/* Intro sau đăng nhập + mật khẩu cấp 2 (2026-12-05). */
+.intro-screen{position:fixed;inset:0;z-index:10000;background:#000;display:grid;place-items:center}
+.intro-video{width:100%;height:100%;object-fit:contain;background:#000}
+.intro-skip{position:fixed;z-index:10001;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:40px;padding:8px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.55);color:#fff;font:600 14px/1 inherit;cursor:pointer}
+.intro-skip:hover{background:rgba(0,0,0,.8)}
+/* Bảng mật khẩu cấp 2 sau intro (ảnh mẫu kiểu FC Online): nền tối, khung sáng 2 cột, ô số 5×2. */
+.pin-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at center,#1b1e22 0%,#08090b 75%);font-family:"Be Vietnam Pro",system-ui,sans-serif;overflow:auto}
+.intro-press{position:fixed;inset:0;z-index:10001;display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(11vh,calc(env(safe-area-inset-bottom) + 24px));cursor:pointer}.intro-press>span{padding:12px 30px;border-radius:999px;background:rgba(0,0,0,.66);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:clamp(16px,2.3vw,24px);font-weight:700;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 6px 24px rgba(0,0,0,.45);animation:intro-press 1.6s ease-in-out infinite}
+@keyframes intro-press{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.intro-press>span{animation:none}}
+.pin-screen.has-video{background:transparent}
+/* Logo TFC VIP đang tải ~3 giây sau intro khi vừa đăng nhập / đăng ký: đúng chỗ dòng "Nhấn phím bất kì" (cùng khoảng cách đáy với .intro-press),
+   không phủ tối cả màn; quầng tối mờ sau logo cho dễ nhìn trên khung cuối video. */
+.logo-load{position:fixed;inset:0;z-index:10001;display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(11vh,calc(env(safe-area-inset-bottom) + 24px));pointer-events:none;animation:logo-load-in .35s ease-out}
+.logo-load-mark{position:relative;width:clamp(76px,16vmin,128px);aspect-ratio:1;margin-bottom:-30px}
+.logo-load-mark::before{content:"";position:absolute;inset:-38%;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.88),rgba(0,0,0,.7) 60%,transparent)}
+.logo-load-mark>img,.logo-load-shine{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.logo-load-base{filter:grayscale(1) brightness(.55);opacity:.7}
+.logo-load-fill,.logo-load-shine{clip-path:inset(100% -40px -40px -40px);animation:logo-load-fill var(--ms,3000ms) cubic-bezier(.45,.05,.4,1) forwards}
+.logo-load-fill{filter:drop-shadow(0 0 12px rgba(229,190,100,.5))}
+.logo-load-shine{background:linear-gradient(105deg,transparent 38%,rgba(255,246,214,.9) 50%,transparent 62%) 0 0/260% 100% no-repeat;-webkit-mask:var(--logo) center/contain no-repeat;mask:var(--logo) center/contain no-repeat;mix-blend-mode:screen;animation:logo-load-fill var(--ms,3000ms) cubic-bezier(.45,.05,.4,1) forwards,logo-load-sweep 1.6s ease-in-out infinite}
+@keyframes logo-load-fill{to{clip-path:inset(0 -40px -40px -40px)}}
+@keyframes logo-load-sweep{from{background-position:120% 0}to{background-position:-20% 0}}
+@keyframes logo-load-in{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.logo-load,.logo-load-shine{animation:none}.logo-load-fill{animation:none;clip-path:none}}
+.pin-panel{position:relative;z-index:1;width:min(880px,100%);min-height:min(620px,calc(100dvh - 32px));display:grid;grid-template-columns:38% 1fr;background:#f6f6f2;color:#232524;box-shadow:0 24px 80px rgba(0,0,0,.6)}
+.pin-side{background:#ebebe7;padding:34px 30px 26px 46px;display:flex;flex-direction:column;align-items:flex-start;gap:26px}
+.pin-side>strong{font-size:16px;font-weight:700;letter-spacing:-.01em}
+.pin-shield{width:136px;height:auto;color:#a9a9a5}
+.pin-side-foot{margin-top:auto;display:grid;gap:10px;font-size:12px;color:#7a7c7b;line-height:1.5}.pin-side-foot p{margin:0}.pin-side-foot a{color:#4c504e}
+.pin-side-foot button{justify-self:start;display:flex;align-items:center;gap:6px;padding:6px 0;border:0;background:none;color:#4c504e;font:inherit;font-weight:600;cursor:pointer}.pin-side-foot button:hover{color:#111}
+.pin-main{padding:84px 86px 48px 66px;display:flex;flex-direction:column}
+.pin-main>h2{margin:0 0 12px;font-size:24px;font-weight:700;letter-spacing:-.01em;color:#202221}
+.pin-sub{margin:0;color:#868886;font-size:15px;line-height:1.6;max-width:380px}
+.pin-entry{margin-top:auto;padding-top:40px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px}
+.pin-fields{display:grid;gap:12px}.pin-field{display:grid;gap:6px;cursor:default}.pin-label{font-size:12px;color:#9a9c9a}.pin-field.active .pin-label{color:#3d413f;font-weight:600}
+.pin-squares{display:flex;gap:6px}.pin-squares span{width:19px;height:19px;background:#dcdcd7;transition:background .12s}.pin-squares span.on{background:#5d6260}.pin-field.active .pin-squares span:not(.on){box-shadow:inset 0 0 0 2px #c5c6c1}
+.pin-tools{display:flex;gap:4px}.pin-tools button{width:44px;height:30px;display:grid;place-items:center;border:0;border-radius:2px;background:#6f7472;color:#f2f2ee;cursor:pointer}
+.pin-tools button:hover:not(:disabled){background:#555a58}.pin-tools button:disabled{opacity:.55;cursor:default}
+.pin-grid{margin-top:10px;display:grid;grid-template-columns:repeat(5,1fr);border:2px solid #dcdcd7;background:#dcdcd7;gap:2px}
+.pin-grid button{height:76px;border:0;border-radius:0;background:#f1f1ec;color:#9b9d9b;font:500 32px/1 "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer;transition:background .1s,color .1s}
+.pin-grid button:hover:not(:disabled){background:#e6e6e0;color:#5a5e5c}.pin-grid button:active:not(:disabled){background:#d9d9d2;color:#2f3231}.pin-grid button:disabled{cursor:default;opacity:.6}
+.pin-msg{min-height:44px;padding-top:10px}.pin-msg p{margin:0;font-size:13px;line-height:1.45}.pin-error{color:#c0392b}.pin-note{color:#6d706e}
+.pin-confirm{align-self:flex-end;width:196px;height:40px;margin-top:auto;border:0;border-radius:999px;background:#2f3433;color:#fff;font:600 14px "Be Vietnam Pro",system-ui,sans-serif;cursor:pointer}
+.pin-confirm:hover:not(:disabled){background:#1f2322}.pin-confirm:disabled{background:#6c706e;color:#8f9391;cursor:default;opacity:1}
+/* Màn thấp (điện thoại cầm ngang): thu nhỏ khoảng cách + ô số để vừa 1 màn không cuộn. */
+@media (max-height:560px){.pin-screen{padding:8px}.pin-panel{min-height:0;grid-template-columns:30% 1fr}.pin-side{padding:16px 16px 14px 20px;gap:12px}.pin-side>strong{font-size:14px}.pin-shield{width:72px}
+.pin-side-foot{font-size:11px;gap:4px}.pin-main{padding:16px 24px 14px 24px}.pin-main>h2{font-size:19px;margin-bottom:4px}.pin-sub{font-size:12.5px;line-height:1.45}
+.pin-entry{padding-top:10px}.pin-fields{gap:6px}.pin-field{gap:3px}.pin-label{font-size:11px}.pin-squares span{width:16px;height:16px}.pin-tools button{width:40px;height:28px}
+.pin-grid{margin-top:6px}.pin-grid button{height:46px;font-size:24px}.pin-msg{min-height:22px;padding-top:4px}.pin-msg p{font-size:12px}.pin-confirm{height:34px;width:170px}}
+@media (max-width:700px) and (min-height:561px){.pin-panel{grid-template-columns:1fr}.pin-side{flex-direction:row;align-items:center;padding:16px 20px}.pin-shield{width:44px;order:-1}.pin-side-foot{margin:0 0 0 auto}.pin-main{padding:24px 20px}}

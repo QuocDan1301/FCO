@@ -18,7 +18,29 @@ function otherDevice() {
   setTimeout(() => { void accountClient?.auth.signOut({ scope: 'local' }).catch(() => {}); }, 0);
 }
 const sessionGuard = createSessionGuard(otherDevice);
-export const accountClient = url && key ? createClient(url, key, { global: { fetch: sessionGuard.fetch((input, init) => fetch(input, init)) } }) : null;
+// "Failed to fetch" lúc đăng nhập (người dùng 2026-12-05, ảnh màn đăng nhập): máy chủ vẫn chạy, là mạng của máy người chơi chập chờn
+// (Wi-Fi / 4G rớt, đổi mạng, VPN / chặn quảng cáo). Yêu cầu ĐĂNG NHẬP / LÀM MỚI PHIÊN / ĐỌC (GET) lỗi mạng thì tự thử lại 2 lần (0,8 s, 2 s).
+// Lệnh ghi (RPC mở gói, bán…) và gửi / nhập mã (signup, resend, recover, verify) KHÔNG thử lại: lần đầu có thể đã tới máy chủ, gửi lại là làm hai lần
+// (mail thứ hai làm mã đầu mất hiệu lực, mã đã dùng thì báo hết hạn).
+export const NETWORK_RETRY_DELAYS = [800, 2000];
+export function retryableRequest(input: RequestInfo | URL, init?: RequestInit) {
+  const method = (init?.method ?? (input instanceof Request ? input.method : 'GET')).toUpperCase();
+  const path = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url, 'http://x').pathname;
+  return method === 'GET' || method === 'HEAD' || /\/auth\/v1\/token$/.test(path);
+}
+export function withNetworkRetry(send: typeof fetch, delays = NETWORK_RETRY_DELAYS, wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms))): typeof fetch {
+  return async (input, init) => {
+    for (let attempt = 0; ; attempt++) {
+      try { return await send(input, init); }
+      catch (error) {
+        // AbortError (hết giờ / huỷ) và lệnh ghi: trả lỗi ngay.
+        if (!(error instanceof TypeError) || attempt >= delays.length || init?.signal?.aborted || !retryableRequest(input, init)) throw error;
+        await wait(delays[attempt]);
+      }
+    }
+  };
+}
+export const accountClient = url && key ? createClient(url, key, { global: { fetch: sessionGuard.fetch(withNetworkRetry((input, init) => fetch(input, init))) } }) : null;
 if (accountClient && typeof window !== 'undefined') sessionGuard.watch(accountClient);
 
 function record(value: unknown): CloudRecord {
@@ -59,6 +81,11 @@ export function saveRemote(userId: string): SaveRemote {
   };
 }
 
+export const NETWORK_MESSAGE = 'Không kết nối được tới máy chủ tài khoản. Kiểm tra mạng (Wi-Fi / 4G), tắt VPN hoặc trình chặn quảng cáo, rồi bấm lại. Vẫn lỗi thì thử trình duyệt khác hoặc mạng khác.';
+export function isNetworkError(error: unknown) {
+  const e = error as { name?: string; message?: string; status?: number } | null;
+  return !!e && (e.name === 'AuthRetryableFetchError' || /failed to fetch|load failed|networkerror|network request failed|fetch failed/i.test(e.message ?? ''));
+}
 export function accountError(error: unknown) {
   const code = (error as { code?: string })?.code;
   const messages: Record<string, string> = {
@@ -76,6 +103,10 @@ export function accountError(error: unknown) {
     over_request_rate_limit: 'Có quá nhiều yêu cầu. Hãy đợi một lúc rồi thử lại.',
     signup_disabled: 'Máy chủ đang tạm dừng đăng ký tài khoản mới.',
   };
+  // Không tới được máy chủ (đã tự thử lại): fetch báo "Failed to fetch" (Chrome) / "Load failed" (Safari) / "NetworkError…" (Firefox).
+  if (isNetworkError(error)) return NETWORK_MESSAGE;
+  const wait = /after (\d+) seconds?/i.exec((error as { message?: string })?.message ?? '');
+  if (wait && (code === 'over_email_send_rate_limit' || !code)) return `Vừa gửi mã xong. Đợi ${wait[1]} giây rồi bấm lại (mã cũ vẫn dùng được nếu chưa có mail mới).`;
   if (code && messages[code]) return messages[code];
   // Lỗi chưa có câu riêng (thường là gửi email thất bại do cấu hình SMTP): hiện kèm chi tiết để admin tra trong Supabase.
   const detail = (error as { message?: string })?.message?.trim();

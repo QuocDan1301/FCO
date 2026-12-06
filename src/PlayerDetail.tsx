@@ -28,7 +28,7 @@ const SEASON_TITLES: Partial<Record<string, string>> = { origin: 'Number 7', ste
   spl: 'Spotlight', ln: 'Legendary Numbers', fa: 'Free Agent', lol: 'Legend of the Loan', cap: 'Captain Class', boe21: 'Best of Europe 21', btb: 'Back to Back',
   ebs: 'European Best Stars', juventus: 'Ambassador Juventus', jnm: 'Journeyman', hr25: '25 Heroes', up26: '26 Up', live: 'Live', hr24: '24 Heroes',
   chelsea: 'Ambassador Chelsea FC', hr26: '26 Heroes', ld: 'Last Dance', ws: 'Winning Streak', el: 'Eternal Legends', tsubasa: 'Captain Tsubasa', ch: 'Continental Heroes',
-  naruto: 'Naruto Shippuden', dcb: 'Dramatic Comebacks', tkl: 'Three Kingdoms Legend', dr: 'Derby Rivals', ts25: '25 Team of the Season', ty26: '26 Team of the Year', ml: 'Mythical Legend' };
+  naruto: 'Naruto Shippuden', dcb: 'Dramatic Comebacks', tkl: 'Three Kingdoms Legend', dr: 'Derby Rivals', ts25: '25 Team of the Season', ty26: '26 Team of the Year', ml: 'Mythical Legend', my: 'Mythic' };
 const seasonTitle = (tier: string) => SEASON_TITLES[tier] ?? seasons[tier as keyof typeof seasons] ?? tier;
 
 // Thanh tên: bấm mở danh sách mọi mùa của cùng cầu thủ (cùng tên + quốc tịch), mùa mới trước; chọn để xem thông tin mùa đó (chỉ xem, thẻ thật không đổi).
@@ -173,7 +173,8 @@ export default function PlayerDetail({ card: owned, bonus: realBonus = 0, maxLev
     host.classList.toggle('pd-el', p.tier === 'el');
     host.classList.toggle('pd-itm', p.tier === 'eternal');
     host.classList.toggle('pd-nar', p.tier === 'naruto');   // NARUTO: nền mây kem (người dùng 2026-12-01), cùng cách khung ITM
-    const frameH = p.tier === 'prime' ? 753 : p.tier === 'tsubasa' || p.tier === 'el' ? 760 : p.tier === 'eternal' || p.tier === 'naruto' ? 751 : 0;
+    host.classList.toggle('pd-my', p.tier === 'my');   // MY: nền cẩm thạch hồng góc ngọc (người dùng 2026-12-06), cùng cách khung ITM
+    const frameH = p.tier === 'prime' ? 753 : p.tier === 'tsubasa' || p.tier === 'el' ? 760 : p.tier === 'eternal' || p.tier === 'naruto' || p.tier === 'my' ? 751 : 0;
     if (!frameH) return;
     const fit = () => host.style.setProperty('--pd-ip-zoom', String(Math.min(.8332, (window.innerWidth - 24) / 1120, (window.innerHeight - 24) / frameH)));
     fit(); window.addEventListener('resize', fit);

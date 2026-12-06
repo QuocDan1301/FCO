@@ -80,9 +80,13 @@ test('EL và TSUBASA mở giao dịch giữa người chơi nhưng hệ thống 
   ranges.push(...[...readFileSync('supabase/migrations/202611300001_fco_add_missing_cards.sql', 'utf8').matchAll(/\('(\w+)', (\d+), (\d+)\)/g)].map(m => [m[1], +m[2], +m[3]] as const));
   // 2026-12-04: ML (G. Bale) cũng không có hệ thống bán (202612040015).
   ranges.push(...[...readFileSync('supabase/migrations/202612040015_fco_ml_no_system_sale.sql', 'utf8').matchAll(/\('(\w+)', (\d+), (\d+)\)/g)].map(m => [m[1], +m[2], +m[3]] as const));
+  // 2026-12-06: MY (MYTHIC, 50 thẻ) cũng không có hệ thống bán, như EL (202612060001).
+  ranges.push(...[...readFileSync('supabase/migrations/202612060001_fco_season_my.sql', 'utf8').matchAll(/\('(\w+)', (\d+), (\d+)\)/g)].map(m => [m[1], +m[2], +m[3]] as const));
+  // MY đợt 2 (100 thẻ): 202612060002 nới khoảng 'MY' thành 4685–4784 (cùng nhãn, ghi đè khoảng cũ).
+  ranges.push(...[...readFileSync('supabase/migrations/202612060002_fco_season_my_2.sql', 'utf8').matchAll(/\('(\w+)', (\d+), (\d+)\)/g)].map(m => [m[1], +m[2], +m[3]] as const));
   for (const p of players) {
     const inRange = ranges.some(([, a, b]) => p.id >= a && p.id <= b);
-    assert.equal(inRange, p.tier === 'el' || p.tier === 'tsubasa' || p.tier === 'naruto' || p.tier === 'tkl' || p.tier === 'ml', `${p.name} (${p.tier}, id ${p.id})`);
+    assert.equal(inRange, p.tier === 'el' || p.tier === 'tsubasa' || p.tier === 'naruto' || p.tier === 'tkl' || p.tier === 'ml' || p.tier === 'my', `${p.name} (${p.tier}, id ${p.id})`);
     assert.equal(isTradeLocked({ playerId: p.id }), false, p.name);
     assert.equal(hasSystemSale({ playerId: p.id }), !inRange, p.name);
   }
