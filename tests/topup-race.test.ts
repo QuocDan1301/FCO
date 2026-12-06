@@ -220,3 +220,15 @@ test('Banner Thông tin cập nhật (2026-12-06): dưới Ý nghĩa các mùa t
   const app = readFileSync('src/App.tsx', 'utf8');
   assert.match(app, /\{updateNotesOpen && <Modal label="Thông tin cập nhật" className="un-modal"[^]*?<UpdateNotes notes=\{UPDATE_NOTES\}\/><\/Modal>\}/);
 });
+
+test('Chặng Tổng kết tính tổng cả 3 chặng (202612060006): máy chủ trả stage.countFrom, bảng ghi "tính tổng điểm cả 3 chặng"', async () => {
+  const { stageCumulative } = await import('../src/topup-race.ts');
+  const start = Date.parse('2026-12-22T00:00:00+07:00'), month = Date.parse('2026-12-01T00:00:00+07:00');
+  assert.equal(stageCumulative({ startsAt: start, stage: { index: 3, name: 'Tổng kết', key: '202612-3', countFrom: month } }), true);
+  assert.equal(stageCumulative({ startsAt: month, stage: { index: 1, name: 'Khởi động', key: '202612-1', countFrom: month } }), false);
+  assert.equal(stageCumulative({ startsAt: start, stage: { index: 3, name: 'Tổng kết', key: '202612-3' } }), false, 'máy chủ chưa chạy 0006: không ghi');
+  assert.match(readFileSync('src/TopupRaceBoard.tsx', 'utf8'), /stageCumulative\(race\) \? ' · tính tổng điểm cả 3 chặng' : ''/);
+  assert.doesNotMatch(readFileSync('src/TopupRaceBoard.tsx', 'utf8'), /Mỗi tháng 3 chặng: Khởi động/, 'đã bỏ đoạn thể lệ dưới bảng quà (người dùng 2026-12-06)');
+  const sql = readFileSync('supabase/migrations/202612060006_fco_topup_race_final_total.sql', 'utf8');
+  assert.match(sql, /when p_idx = 3 then date_trunc\('month', p_starts at time zone 'Asia\/Ho_Chi_Minh'\) at time zone 'Asia\/Ho_Chi_Minh' else p_starts end/);
+});

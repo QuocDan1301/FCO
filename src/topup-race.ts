@@ -8,7 +8,8 @@ export type TopupStage = { index: number; name: string; startsAt: number; endsAt
 export type TopupRace = {
   startsAt: number; endsAt: number; ended: boolean; topN: number; pointsPerFc: number;
   // Máy chủ cũ (trước 202612020001) không có các trường chặng: stage / stages / current / month để trống.
-  upcoming: boolean; stage: { index: number; name: string; key: string } | null; stages: TopupStage[]; current: number | null; month: string;
+  // stage.countFrom (202612060006): mốc bắt đầu tính điểm — chặng Tổng kết tính từ ngày 1 (cộng cả 3 chặng), sớm hơn startsAt.
+  upcoming: boolean; stage: { index: number; name: string; key: string; countFrom?: number } | null; stages: TopupStage[]; current: number | null; month: string;
   // Điểm tối thiểu để vào bảng / nhận quà (migration 202611200001_fco_topup_race_min_points.sql); 0 = không giới hạn.
   minPoints: number;
   top: TopupRaceRow[];
@@ -45,3 +46,6 @@ export const raceSpan = (startsAt: number, endsAt: number) => isAllTime(startsAt
 /** Tháng ghi trên banner trang chủ "ĐẶC HUẤN · THÁNG N" (2026-12-06): từ máy chủ (month 'MM/YYYY'), thiếu thì theo giờ Việt Nam. */
 export const bannerMonth = (month: string, now = Date.now()) =>
   Number.parseInt(month, 10) || Number(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Ho_Chi_Minh', month: 'numeric' }).format(now));
+
+// Chặng tính điểm cộng dồn từ trước lúc chặng bắt đầu (chặng Tổng kết = tổng cả 3 chặng, 202612060006).
+export const stageCumulative = (race: Pick<TopupRace, 'stage' | 'startsAt'>) => !!race.stage?.countFrom && race.stage.countFrom < race.startsAt;

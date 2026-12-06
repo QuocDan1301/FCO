@@ -7,7 +7,7 @@ import { nameEffectClass } from './name-effects';
 import { clubLogoUrl } from './club-logo';
 import { findPack } from './event';
 import type { TopupRace } from './topup-race';
-import { bannerMonth, formatDayMonth, formatPoints, isAllTime, raceSpan, topupCountdown } from './topup-race';
+import { bannerMonth, formatDayMonth, formatPoints, isAllTime, raceSpan, stageCumulative, topupCountdown } from './topup-race';
 import './topup-race.css';
 
 // Top Đặc Huấn (migration 202611180005_fco_topup_race.sql + 202611180006_fco_topup_race_points.sql): xếp hạng điểm đặc huấn
@@ -97,7 +97,7 @@ export default function TopupRaceBoard({ race: live, onClose, loadStage }: { rac
   return <div className="tr-board">
     <header className="tr-head">
       <span className="tr-icon" aria-hidden="true"><Dumbbell size={20}/></span>
-      <div><h2>TOP ĐẶC HUẤN{live.month ? <em className="tr-month">Tháng {live.month}</em> : null}</h2><small>{race.stage ? `Chặng ${race.stage.name} ${raceSpan(race.startsAt, race.endsAt)}` : isAllTime(race.startsAt) ? 'Tính toàn bộ FC đã nạp' : raceSpan(race.startsAt, race.endsAt)}</small></div>
+      <div><h2>TOP ĐẶC HUẤN{live.month ? <em className="tr-month">Tháng {live.month}</em> : null}</h2><small>{race.stage ? `Chặng ${race.stage.name} ${raceSpan(race.startsAt, race.endsAt)}${stageCumulative(race) ? ' · tính tổng điểm cả 3 chặng' : ''}` : isAllTime(race.startsAt) ? 'Tính toàn bộ FC đã nạp' : raceSpan(race.startsAt, race.endsAt)}</small></div>
       <button type="button" className="icon-button" aria-label="Đóng Top Đặc Huấn" onClick={onClose}><X/></button>
     </header>
     {live.stages.length > 0 && <nav className="tr-stages" role="tablist" aria-label="Chặng trong tháng">{live.stages.map(s => {
@@ -125,8 +125,6 @@ export default function TopupRaceBoard({ race: live, onClose, loadStage }: { rac
         <span className="tr-rw-items">{w.rewards.length ? w.rewards.map((r, i) => <RewardTile key={i} reward={r}/>) : <span className="tr-rw-note">{w.note}</span>}</span>
       </li>)}</ul>
         : <p>Quà theo hạng {race.stage ? `của chặng ${race.stage.name} ` : ''}sẽ được công bố sớm.</p>}
-      <small>{race.stage ? <>Mỗi tháng 3 chặng: Khởi động (ngày 1–10), Tăng tốc (11–21), Tổng kết (22–cuối tháng); mỗi chặng xếp hạng riêng, điểm tính lại từ đầu. Mỗi 1 FC nạp (admin cộng sau khi kiểm bill) trong chặng = {formatPoints(race.pointsPerFc ?? 1.5)} điểm đặc huấn.</>
-        : <>Mỗi 1 FC nạp (admin cộng sau khi kiểm bill) {isAllTime(race.startsAt) ? 'từ trước tới nay' : `từ 0h ${formatDayMonth(race.startsAt).replace('.', '/')}`} tới khi sự kiện Vòng Quanh Thế Giới kết thúc = {formatPoints(race.pointsPerFc ?? 1.5)} điểm đặc huấn.</>}{race.minPoints > 0 && <> Cần từ <b>{formatPoints(race.minPoints)}</b> điểm trở lên mới vào bảng xếp hạng và nhận quà.</>} Bằng điểm thì ai đạt trước xếp trên. Quà gửi vào Quà từ Admin sau khi {race.stage ? 'chặng' : 'sự kiện'} kết thúc.</small>
     </aside>
     </div>
   </div>;
