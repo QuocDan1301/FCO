@@ -7,10 +7,11 @@ import type { BuffResult, TeamColorReport } from './teamColor';
 
 // Đội hình riêng: tối đa 50 thẻ, mỗi cầu thủ (playerId) chỉ một thẻ. 350 là mốc lương tham khảo (2026-11-18: 310 → 330 → 350): được phép vượt, chỉ đổi màu cảnh báo.
 // Quy tắc đội hình (2026-11-23, người dùng): ĐH chính tối đa 11 (không quá 1 thủ môn), Thay thế tối đa 7 (không giới hạn thủ môn), Dự bị (danh sách ngoài) tối đa 10
-// và không tính vào đội 18 người (11 + 7) → tổng đăng ký tối đa 28. Chỉ xét bộ đội hình đang chọn.
-export const SQUAD_LIMIT = 28;
+// và không tính vào đội 18 người (11 + 7) → tổng đăng ký tối đa 50 (người dùng 2026-12-06: "tăng số lượng cầu thủ bên đội hình lên 50 người"; trước 28 = 10 dự bị).
+// Chỉ xét bộ đội hình đang chọn. Máy chủ (giới hạn kho 500 không tính đội hình) trừ tối đa SQUAD_LIMIT: 202612060007_fco_squad_limit_50.sql.
+export const SQUAD_LIMIT = 50;
 export const SQUAD_SUBS_MAX = 7;
-export const SQUAD_RESERVE_MAX = 10;
+export const SQUAD_RESERVE_MAX = 32;
 export const SQUAD_RULES_VERSION = 3;
 export const SQUAD_WAGE_CAP = 350;
 
@@ -33,10 +34,10 @@ export function squadSummary(cards: Card[]) {
 export function addToSquad(state: Save, uid: string): Save {
   const card = state.cards.find(c => c.uid === uid);
   if (!card) throw new Error('Thẻ không còn trong kho.');
-  // Mỗi bộ A / B / C là một đội riêng: thêm vào bộ đang chọn, luôn vào nhóm Dự bị (tối đa 10), tổng tối đa 28, mỗi cầu thủ một thẻ.
+  // Mỗi bộ A / B / C là một đội riêng: thêm vào bộ đang chọn, luôn vào nhóm Dự bị (tối đa SQUAD_RESERVE_MAX), tổng tối đa SQUAD_LIMIT, mỗi cầu thủ một thẻ.
   const lineups = getLineups(state), set = lineups.sets[lineups.active], mine = membersOf(set), byUid = new Map(state.cards.map(c => [c.uid, c]));
   if (mine.includes(uid)) throw new Error('Cầu thủ đã có trong đội hình.');
-  if (mine.length >= SQUAD_LIMIT) throw new Error(`Đội hình đã đủ ${SQUAD_LIMIT} cầu thủ (11 đá chính + 7 thay thế + 10 dự bị).`);
+  if (mine.length >= SQUAD_LIMIT) throw new Error(`Đội hình đã đủ ${SQUAD_LIMIT} cầu thủ (11 đá chính + ${SQUAD_SUBS_MAX} thay thế + ${SQUAD_RESERVE_MAX} dự bị).`);
   if (mine.some(u => byUid.get(u)?.playerId === card.playerId)) throw new Error(`${getPlayer(card).name} đã có một thẻ khác trong đội hình.`);
   if ((set.reserve ?? []).length >= SQUAD_RESERVE_MAX) throw new Error(`Dự bị đã đủ ${SQUAD_RESERVE_MAX} cầu thủ. Hãy chuyển bớt lên Thay thế hoặc đội hình chính trước khi thêm.`);
   const squad = [...new Set([...squadCards(state).map(c => c.uid), uid])];
@@ -434,7 +435,7 @@ export function lineupSummary(state: Pick<Save, 'cards' | 'squad'>, set: Lineup)
 
 // Chuyển dữ liệu cũ sang quy tắc đội hình mới (chạy MỘT lần cho mỗi tài khoản, đánh dấu squadRules): mỗi bộ A / B / C thành một đội riêng với danh sách rõ ràng
 // (đá chính / Thay thế / Dự bị). Bộ đang chọn nhận toàn bộ cầu thủ đã đăng ký (Thay thế = người chưa ra sân và chưa ở Dự bị); bộ còn lại chỉ giữ người đã
-// xếp ra sân hoặc Dự bị (không có Thay thế). Mỗi bộ: 1 thủ môn đá chính, Dự bị tối đa 10, Thay thế tối đa 7 (người dư xuống Dự bị rồi rời đội hình), tối đa 28.
+// xếp ra sân hoặc Dự bị (không có Thay thế). Mỗi bộ: 1 thủ môn đá chính, Dự bị tối đa SQUAD_RESERVE_MAX, Thay thế tối đa 7 (người dư xuống Dự bị rồi rời đội hình), tối đa SQUAD_LIMIT.
 // Thẻ rời đội hình vẫn còn trong kho; danh sách đăng ký chung = hợp của mọi bộ.
 export function normalizeSquad(state: Save): Save {
   if (state.squadRules === SQUAD_RULES_VERSION) return state;

@@ -31,8 +31,10 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
 let fails = 0;
 const ok = (cond, msg) => { console.log(cond ? 'PASS' : 'FAIL', msg); if (!cond) fails++; };
 const MIG = '202612050002_fco_inventory_cap_lineup.sql';
-ok(!errs.some(e => e.startsWith('20261205')), `Migration ${MIG} chạy được ` + errs.filter(e => e.startsWith('20261205')).join(' | '));
-let again = null; try { await db.exec(readFileSync(`${dir}/${MIG}`, 'utf8')); } catch (e) { again = e.message; }
+// Chỉ xét 2 migration của phần này (máy thử thiếu dữ liệu gói nên vài migration sự kiện khác lỗi sẵn, không liên quan).
+const MIG50 = '202612060007_fco_squad_limit_50.sql';
+ok(!errs.some(e => e.startsWith(MIG) || e.startsWith(MIG50)), `Migration ${MIG} + ${MIG50} chạy được ` + errs.filter(e => e.startsWith(MIG) || e.startsWith(MIG50)).join(' | '));
+let again = null; try { await db.exec(readFileSync(`${dir}/${MIG}`, 'utf8')); await db.exec(readFileSync(`${dir}/${MIG50}`, 'utf8')); } catch (e) { again = e.message; }
 ok(again === null, 'Chạy lại được ' + (again ?? ''));
 const A = 'dddddddd-0000-0000-0000-000000000001', B = 'dddddddd-0000-0000-0000-000000000002', L = 'dddddddd-0000-0000-0000-000000000003', G = 'dddddddd-0000-0000-0000-000000000004';
 const cards = (n, tag) => Array.from({ length: n }, (_, i) => ({ uid: `${tag}${i}`, playerId: 10, level: 1, received: 0 }));
@@ -59,9 +61,9 @@ ok(e1?.includes('FCO_INVENTORY_FULL') && await n(A) === CAP + 18, `Kho ${CAP} (n
 // Đội hình ở bộ khác (không đang dùng) thì vẫn tính vào kho.
 const e2 = await put(B, save([...team, ...cards(CAP, 'p')], { squad: uidsOf(team), lineups: { ...lineup(uidsOf(team)), active: 1 } }));
 ok(e2?.includes('FCO_INVENTORY_FULL'), 'Cầu thủ ở bộ đội hình không đang dùng vẫn tính vào 500');
-// Sửa bản lưu nhét 40 thẻ vào đội hình: chỉ trừ tối đa 28.
-ok(await cnt(save(cards(40, 'x'), { lineups: { active: 0, sets: [{ formation: '4-3-3', slots: uidsOf(cards(11, 'x')), subs: uidsOf(cards(40, 'x')).slice(11), reserve: [] }] } })) === 28, 'Đội hình sửa tay 40 người: chỉ trừ 28');
-ok((await put(L, save([...cards(40, 'x'), ...cards(CAP - 11, 'p')], { squad: uidsOf(cards(40, 'x')), lineups: lineup(uidsOf(cards(40, 'x'))) })))?.includes('FCO_INVENTORY_FULL'), `40 người "đội hình" + ${CAP - 11} thẻ: 12 người dư tính vào kho → bị chặn`);
+// Sửa bản lưu nhét 60 thẻ vào đội hình: chỉ trừ tối đa 50 (202612060007_fco_squad_limit_50.sql, trước 28).
+ok(await cnt(save(cards(60, 'x'), { lineups: { active: 0, sets: [{ formation: '4-3-3', slots: uidsOf(cards(11, 'x')), subs: uidsOf(cards(60, 'x')).slice(11), reserve: [] }] } })) === 50, 'Đội hình sửa tay 60 người: chỉ trừ 50');
+ok((await put(L, save([...cards(60, 'x'), ...cards(CAP - 9, 'p')], { squad: uidsOf(cards(60, 'x')), lineups: lineup(uidsOf(cards(60, 'x'))) })))?.includes('FCO_INVENTORY_FULL'), `60 người "đội hình" + ${CAP - 9} thẻ: 10 người dư tính vào kho → bị chặn`);
 // Thẻ không có thật / trùng / null trong đội hình không được trừ.
 ok(await cnt(save(cards(3, 'k'), { lineups: { active: 0, sets: [{ formation: '4-3-3', slots: ['k0', 'k0', null, 'ghost', 7], subs: ['k1'], reserve: ['k1'] }] } })) === 2, 'Không trừ thẻ ma / trùng / null');
 // Dữ liệu cũ chưa có bộ đội hình: lấy danh sách đăng ký.

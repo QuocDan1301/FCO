@@ -769,7 +769,7 @@ export const getPackStock = (state: Save, pack: Pack): number => state.unopened?
 // Mở / mua tối đa mỗi lượt (2026-11-18: 150 → 500 theo người dùng). Máy chủ đọc từ bộ dữ liệu (rules.maxOpen) → admin phải Đồng bộ dữ liệu.
 export const MAX_INVENTORY_OPEN = 500;
 // Kho tối đa 500 thẻ (2026-11-25: 200 → 500; máy chủ chặn bằng trigger, migration 202611230002 → 202611250012; tài khoản >200 thẻ lúc áp dụng giới hạn cũ và acc phụ được miễn).
-// Từ 202612050002: không tính bộ đội hình đang dùng (tối đa 28) — đếm bằng inventoryCount ở squad.ts.
+// Từ 202612050002: không tính bộ đội hình đang dùng (tối đa SQUAD_LIMIT = 50 từ 202612060007) — đếm bằng inventoryCount ở squad.ts.
 export const INVENTORY_CARD_CAP = 500;
 
 // Gói trong Shop mua bằng FC (giá gói = số FC). Mở gói luôn miễn phí, dù gói mua ở Shop hay nhận làm quà. catalog = danh sách gói được bán (test truyền gói mẫu).

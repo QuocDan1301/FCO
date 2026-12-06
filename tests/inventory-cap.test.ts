@@ -24,8 +24,8 @@ test('Kho 500 không tính đội hình đang dùng: game đếm như máy chủ
 });
 
 test('Máy chủ dùng đúng giới hạn 500 và trừ tối đa SQUAD_LIMIT người đội hình; lời báo đầy kho nói rõ', () => {
-  const sql = readFileSync('supabase/migrations/202612050002_fco_inventory_cap_lineup.sql', 'utf8');
+  const sql = readFileSync('supabase/migrations/202612060007_fco_squad_limit_50.sql', 'utf8');   // 50 người từ 2026-12-06 (trước 202612050002, 28)
   assert.match(sql, new RegExp(`least\\(${SQUAD_LIMIT},`), `máy chủ trừ tối đa ${SQUAD_LIMIT}`);
-  assert.match(sql, new RegExp(`fco_inv_lineup_count\\(new\\.data\\) <= ${INVENTORY_CARD_CAP}`), `máy chủ giới hạn ${INVENTORY_CARD_CAP}`);
+  assert.match(readFileSync('supabase/migrations/202612050002_fco_inventory_cap_lineup.sql', 'utf8'), new RegExp(`fco_inv_lineup_count\\(new\\.data\\) <= ${INVENTORY_CARD_CAP}`), `máy chủ giới hạn ${INVENTORY_CARD_CAP}`);
   assert.match(walletMessage(new Error('FCO_INVENTORY_FULL')), /không tính đội hình đang dùng/);
 });

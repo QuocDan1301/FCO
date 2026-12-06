@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeCard, players, validateSave } from '../src/game.ts';
 import type { Save } from '../src/game.ts';
 import { initialSave } from './stocked-save.ts';
-import { addToSquad, getLineups, lineupSlots, membersOf, normalizeSquad, placeCard, removeFromSet, removeFromSquad, selectLineup, setReserve, squadCards, swapPositions, SQUAD_LIMIT, SQUAD_RULES_VERSION } from '../src/squad.ts';
+import { addToSquad, getLineups, lineupSlots, membersOf, normalizeSquad, placeCard, removeFromSet, removeFromSquad, selectLineup, setReserve, squadCards, swapPositions, SQUAD_LIMIT, SQUAD_RESERVE_MAX, SQUAD_RULES_VERSION } from '../src/squad.ts';
 
 // Nhóm Thay thế / Dự bị của đội hình (2026-11-23): Lineup.reserve, mỗi bộ A/B/C riêng.
 const build = () => {
@@ -67,14 +67,14 @@ test('Đội hình chính chỉ một thủ môn; Thay thế không giới hạn
   assert.equal(squadCards(state).filter(c => c.uid === g2.uid).length, 1, 'Thủ môn thứ hai nằm ở Thay thế');
 });
 
-test('Dự bị tối đa 10; Thay thế tối đa 7; tổng đăng ký tối đa 28', () => {
-  const { state: base, cards } = stateOf(fieldIds(12));
+test('Dự bị tối đa 32; Thay thế tối đa 7; tổng đăng ký tối đa 50 (2026-12-06, trước 10 / 28)', () => {
+  const { state: base, cards } = stateOf(fieldIds(SQUAD_RESERVE_MAX + 2));
   let state = base;
   for (const c of cards.slice(0, 7)) state = addToSquad(state, c.uid);
   for (const c of cards.slice(0, 7)) state = setReserve(state, 0, c.uid, true);
-  for (const c of cards.slice(7, 10)) { state = addToSquad(state, c.uid); state = setReserve(state, 0, c.uid, true); }
-  assert.equal(getLineups(state).sets[0].reserve!.length, 10);
-  assert.throws(() => addToSquad(state, cards[10].uid), /Dự bị đã đủ 10/);
+  for (const c of cards.slice(7, SQUAD_RESERVE_MAX)) { state = addToSquad(state, c.uid); state = setReserve(state, 0, c.uid, true); }
+  assert.equal(getLineups(state).sets[0].reserve!.length, SQUAD_RESERVE_MAX);
+  assert.throws(() => addToSquad(state, cards[SQUAD_RESERVE_MAX].uid), /Dự bị đã đủ 32/);
   // Đủ 7 Thay thế thì không đưa người từ Dự bị lên lại.
   let seven = base;
   for (const c of cards.slice(0, 8)) { seven = addToSquad(seven, c.uid); seven = setReserve(seven, 0, c.uid, true); }
@@ -82,8 +82,8 @@ test('Dự bị tối đa 10; Thay thế tối đa 7; tổng đăng ký tối đ
   assert.throws(() => setReserve(seven, 0, cards[7].uid, false), /Thay thế đã đủ/);
 });
 
-test('Chuyển dữ liệu cũ một lần: 2 thủ môn đá chính còn 1, quá 28 người tự rời đội hình (thẻ còn trong kho)', () => {
-  const gks = gkIds().map(id => makeCard(id)), field = fieldIds(30).map(id => makeCard(id));
+test('Chuyển dữ liệu cũ một lần: 2 thủ môn đá chính còn 1, quá 50 người tự rời đội hình (thẻ còn trong kho)', () => {
+  const gks = gkIds().map(id => makeCard(id)), field = fieldIds(SQUAD_LIMIT + 2).map(id => makeCard(id));
   const cards = [...gks.slice(0, 2), ...field];
   const old: Save = { ...initialSave(), cards: [...initialSave().cards, ...cards], squad: cards.map(c => c.uid) };
   const slotsDef = lineupSlots(getLineups(old).sets[0]), gkSlot = slotsDef.findIndex(s => s.role === 'GK'), other = slotsDef.findIndex(s => s.role !== 'GK');
@@ -93,14 +93,14 @@ test('Chuyển dữ liệu cũ một lần: 2 thủ môn đá chính còn 1, qu�
   const fixed = normalizeSquad(dirty);
   const set = getLineups(fixed).sets[0];
   assert.equal(set.slots.filter(u => u === gks[0].uid || u === gks[1].uid).length, 1, 'chỉ còn 1 thủ môn đá chính');
-  assert.equal(squadCards(fixed).length, 27, '10 đá chính + 7 thay thế + 10 dự bị');
-  assert.equal(set.reserve!.length, 10, 'người dư chuyển xuống Dự bị');
+  assert.equal(squadCards(fixed).length, 10 + 7 + SQUAD_RESERVE_MAX, '10 đá chính + 7 thay thế + 32 dự bị');
+  assert.equal(set.reserve!.length, SQUAD_RESERVE_MAX, 'người dư chuyển xuống Dự bị');
   assert.ok(squadCards(fixed).length <= SQUAD_LIMIT);
   assert.ok(fixed.cards.length > squadCards(fixed).length, 'thẻ vẫn còn trong kho');
   assert.equal(fixed.squadRules, SQUAD_RULES_VERSION);
   assert.equal(normalizeSquad(fixed), fixed, 'chạy lần hai không đổi gì');
-  const reserveHeavy = { ...fixed, squadRules: undefined, lineups: { ...fixed.lineups!, sets: fixed.lineups!.sets.map((s, i) => i === 0 ? { ...s, reserve: squadCards(fixed).slice(12, 24).map(c => c.uid) } : s) } } as Save;
-  assert.equal(getLineups(normalizeSquad(reserveHeavy)).sets[0].reserve!.length, 10, 'Dự bị cắt còn 10');
+  const reserveHeavy = { ...fixed, squadRules: undefined, lineups: { ...fixed.lineups!, sets: fixed.lineups!.sets.map((s, i) => i === 0 ? { ...s, reserve: squadCards(fixed).slice(11, 11 + SQUAD_RESERVE_MAX + 2).map(c => c.uid) } : s) } } as Save;
+  assert.equal(getLineups(normalizeSquad(reserveHeavy)).sets[0].reserve!.length, SQUAD_RESERVE_MAX, 'Dự bị cắt còn 32');
 });
 
 test('Đổi vị trí 2 cầu thủ: ô-ô, ô-thay thế, thay thế-dự bị, cùng nhóm bị chặn, không làm 2 thủ môn', () => {

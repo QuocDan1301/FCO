@@ -4,7 +4,7 @@ import { getPlayer, makeCard, ovr, players, upgrade, validateSave } from '../src
 import type { Save, Tier } from '../src/game.ts';
 import clubHistory from '../src/player-club-history.json';
 import { initialSave } from './stocked-save.ts';
-import { activeTeamColors, addToSquad, clearLineup, DEFAULT_FORMATION, FORMATIONS, getLineups, isLocked, lineupSlots, lineupSummary, moveSlot, optimizeLineup, placeCard, playerClubs, playerPenalty, playerPositions, positionPenalty, releaseCard, removeFromSquad, resetPositions, selectLineup, setFormation, setReserve, slotOvr, squadCards, squadSummary, teamColorBonuses, teamColorDetails, toggleLock, LINEUP_BONUS, zoneAt, SQUAD_LIMIT, SQUAD_WAGE_CAP, XI } from '../src/squad.ts';
+import { activeTeamColors, addToSquad, clearLineup, DEFAULT_FORMATION, FORMATIONS, getLineups, isLocked, lineupSlots, lineupSummary, moveSlot, optimizeLineup, placeCard, playerClubs, playerPenalty, playerPositions, positionPenalty, releaseCard, removeFromSquad, resetPositions, selectLineup, setFormation, setReserve, slotOvr, squadCards, squadSummary, teamColorBonuses, teamColorDetails, toggleLock, LINEUP_BONUS, zoneAt, SQUAD_LIMIT, SQUAD_RESERVE_MAX, SQUAD_SUBS_MAX, SQUAD_WAGE_CAP, XI } from '../src/squad.ts';
 import { sellPlayer } from '../src/market.ts';
 import { readFileSync } from 'node:fs';
 
@@ -190,24 +190,24 @@ test('Chặn thêm trùng thẻ, trùng cầu thủ, thẻ không có; cho phép
   assert.throws(() => addToSquad(state, b.uid), /thẻ khác/);
   assert.throws(() => addToSquad(state, 'khong-co'), /không còn/);
   const pricey = [...players].filter(p => p.pos !== 'GK').sort((x, y) => (y.wage ?? 0) - (x.wage ?? 0));
-  const big = pricey.slice(0, 40).map(p => makeCard(p.id)), gk = makeCard(players.find(p => p.pos === 'GK')!.id);
+  const big = pricey.slice(0, SQUAD_LIMIT + 10).map(p => makeCard(p.id)), gk = makeCard(players.find(p => p.pos === 'GK')!.id);
   let full = { ...initialSave(), cards: [...big, gk] };
-  // Người mới đăng ký luôn vào Dự bị (tối đa 10): người thứ 11 bị chặn.
-  for (const c of big.slice(0, 10)) full = addToSquad(full, c.uid);
-  assert.equal(getLineups(full).sets[0].reserve!.length, 10);
-  assert.throws(() => addToSquad(full, big[10].uid), /Dự bị đã đủ 10/);
+  // Người mới đăng ký luôn vào Dự bị (tối đa SQUAD_RESERVE_MAX = 32): người kế tiếp bị chặn.
+  for (const c of big.slice(0, SQUAD_RESERVE_MAX)) full = addToSquad(full, c.uid);
+  assert.equal(getLineups(full).sets[0].reserve!.length, SQUAD_RESERVE_MAX);
+  assert.throws(() => addToSquad(full, big[SQUAD_RESERVE_MAX].uid), new RegExp(`Dự bị đã đủ ${SQUAD_RESERVE_MAX}`));
   // Đưa 10 người ra các ô ngoài sân + thủ môn vào ô GK = đội hình chính đủ 11; Dự bị trống chỗ.
   const defs = lineupSlots(getLineups(full).sets[0]), fieldSlots = defs.map((d, i) => d.role === 'GK' ? -1 : i).filter(i => i >= 0), gkSlot = defs.findIndex(d => d.role === 'GK');
   big.slice(0, 10).forEach((c, i) => { full = placeCard(full, 0, fieldSlots[i], c.uid); });
   full = placeCard(addToSquad(full, gk.uid), 0, gkSlot, gk.uid);
   assert.equal(getLineups(full).sets[0].slots.filter(Boolean).length, 11);
-  // 7 người Thay thế rồi 10 người Dự bị: tổng 28, người thứ 29 bị chặn.
-  for (const c of big.slice(10, 17)) full = setReserve(addToSquad(full, c.uid), 0, c.uid, false);
-  for (const c of big.slice(17, 27)) full = addToSquad(full, c.uid);
+  // 7 người Thay thế rồi lấp Dự bị: tổng 50 (11 + 7 + 32), người thứ 51 bị chặn (người dùng 2026-12-06).
+  for (const c of big.slice(SQUAD_RESERVE_MAX, SQUAD_RESERVE_MAX + 7)) full = setReserve(addToSquad(full, c.uid), 0, c.uid, false);
+  for (const c of big.slice(SQUAD_RESERVE_MAX + 7, SQUAD_LIMIT - 1)) full = addToSquad(full, c.uid);
   assert.equal(squadCards(full).length, SQUAD_LIMIT);
-  assert.equal(SQUAD_LIMIT, 28);
+  assert.deepEqual([SQUAD_LIMIT, SQUAD_SUBS_MAX, SQUAD_RESERVE_MAX], [50, 7, 32]);
   assert.ok(squadSummary(squadCards(full).slice(0, 18)).wage > SQUAD_WAGE_CAP);
-  assert.throws(() => addToSquad(full, big[27].uid), /đủ 28/);
+  assert.throws(() => addToSquad(full, big[SQUAD_LIMIT - 1].uid), /đủ 50/);
 });
 
 test('Thẻ bị bán / dùng làm nguyên liệu tự rơi khỏi đội hình; bản lưu hỏng được làm sạch', () => {

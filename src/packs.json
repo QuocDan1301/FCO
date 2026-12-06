@@ -14799,6 +14799,27 @@
       "published": true,
       "eventOnly": true,
       "choose": true
+    },
+    {
+      "id": "mythic-my",
+      "name": "Gói MY All",
+      "short": "MYTHIC",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 440000000,
+      "description": "Gói MY.",
+      "range": "130–138",
+      "back": "/assets/custom/mythic-my-back.webp",
+      "published": true,
+      "eventOnly": true
     }
   ]
 }
