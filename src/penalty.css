@@ -259,3 +259,83 @@
 .pk-tag.is-striker{left:50%;bottom:4%;border:1px solid #3ddc7a99;color:#c8ffd9}
 .pk-pvp-wait{position:absolute;z-index:7;left:50%;top:46%;transform:translate(-50%,-50%);padding:10px 22px;border-radius:999px;background:#0b1220e6;color:#fff;font-weight:800;font-size:16px;box-shadow:0 10px 30px #000a}
 .pk-overlay.is-pvp{z-index:20}
+
+/* ===== Penalty kiểu FC Online (2026-12-07): chạy đà, vòng sai số, thanh lực, nút cảm ứng (src/penaltyUI.tsx) ===== */
+.pk-stage.is-touch{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+/* Cầu thủ chạy đà: vị trí dịch bằng thuộc tính translate (JS), đầu ngoái theo --look, nhún khi chạy. */
+.pk-striker .pk-head{rotate:var(--look,0deg);transition:transform .35s ease-out,rotate .18s ease-out}
+.pk-striker.is-running .pk-striker-body{animation:pk-run-bob .26s ease-in-out infinite}
+@keyframes pk-run-bob{50%{transform:translateY(-3%) rotate(-2deg)}}
+/* Thủ môn đổ người: trượt tới tư thế (một phần tử duy nhất, left / bottom chuyển động). */
+.pk-keeper.is-moving{transition:left .3s cubic-bezier(.15,.8,.3,1),bottom .3s cubic-bezier(.15,.8,.3,1)}
+/* Vòng sai số quanh điểm ngắm: càng to càng dễ lệch (lực ngoài vùng xanh, áp lực). */
+.pk-err-ring{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:2px dashed rgba(255,236,170,.95);box-shadow:0 0 10px rgba(255,215,106,.35);background:radial-gradient(ellipse,rgba(255,215,106,.12),rgba(255,215,106,.03) 70%);pointer-events:none;z-index:3;transition:width .08s linear,height .08s linear,opacity .15s}
+.pk-err-ring.is-hidden{opacity:0}
+/* Vạch ngắm nhỏ lại để thấy rõ vòng sai số quanh nó. */
+.pk-stage .pk-marker{width:3.2%;border-width:1.5px}
+/* Thanh lực (đứng, bên phải sân). */
+.pk-power{position:absolute;right:2%;top:12%;height:38%;z-index:6;display:grid;grid-template-rows:1fr auto auto;justify-items:center;gap:3px;pointer-events:none}
+.pk-power-track{position:relative;width:14px;height:100%;border-radius:999px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.22);overflow:hidden}
+.pk-power-sweet{position:absolute;left:0;right:0;background:rgba(61,220,122,.35);border-top:1px solid #3ddc7a;border-bottom:1px solid #3ddc7a}
+.pk-power-over{position:absolute;left:0;right:0;top:0;background:rgba(255,77,58,.3)}
+.pk-power-fill{position:absolute;left:2px;right:2px;bottom:2px;border-radius:999px;background:linear-gradient(0deg,#ffd76a,#ffb43c);box-shadow:0 0 8px rgba(255,200,80,.7)}
+.pk-power.is-finesse .pk-power-fill{background:linear-gradient(0deg,#9be0ff,#41a9ff)}
+.pk-power.is-panenka .pk-power-fill{background:linear-gradient(0deg,#e8c6ff,#b06cff)}
+.pk-power.is-danger .pk-power-fill{background:linear-gradient(0deg,#ff9b6a,#ff3b2f)}
+.pk-power span{color:#fff;font:800 13px var(--display);text-shadow:0 1px 3px #000}
+.pk-power small{color:#e5e9f0;font-size:10.5px;font-weight:700;white-space:nowrap;text-shadow:0 1px 3px #000}
+.pk-pressure{border-color:rgba(255,93,58,.7)!important;color:#ffb3a3!important;font-weight:800;letter-spacing:.5px;box-shadow:0 0 12px rgba(255,93,58,.3)}
+/* Phím điều khiển + bật / tắt nút cảm ứng (dưới sân). */
+.pk-legend{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:0;color:var(--muted);font-size:12.5px}
+.pk-legend>svg{color:#d7dce4}
+.pk-legend span{display:inline-flex;align-items:center;gap:3px}
+.pk-legend kbd{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:5px;border:1px solid #3a4658;background:#121a26;color:#fff;font:700 11px var(--display)}
+.pk-touch-toggle{display:inline-flex;align-items:center;gap:6px;flex:none;height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:#d7dce4;font-weight:700;font-size:12.5px;cursor:pointer}
+.pk-touch-toggle.is-on{border-color:#62c3ff;color:#fff;box-shadow:0 0 10px rgba(98,195,255,.25)}
+.pk-retry{margin-left:10px;height:28px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:#fff;font-weight:700;cursor:pointer}
+/* Nút cảm ứng phủ trên sân (không chiếm chỗ dưới sân). Cỡ theo % bề ngang sân + đơn vị cqw: điện thoại dựng game ở khung ảo
+   ≥ 1536 × 826 rồi thu nhỏ ~0,45 (index.html screen-fit), nút tính bằng px sẽ chỉ còn ~40 px thật — quá nhỏ cho ngón cái. */
+.pk-stage.is-touch{container-type:inline-size}
+.pk-touch{position:absolute;inset:0;z-index:7;pointer-events:none}
+.pk-touch button,.pk-joy,.pk-swipe{pointer-events:auto;-webkit-tap-highlight-color:transparent;touch-action:none}
+.pk-joy{position:absolute;left:3%;bottom:5%;width:19%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.08),rgba(255,255,255,.02) 70%);border:.25cqw solid rgba(255,255,255,.3);display:grid;place-items:center}
+.pk-joy.is-off{opacity:.35}
+.pk-joy-arrows{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 10%;color:rgba(255,255,255,.55);pointer-events:none}
+.pk-joy-arrows svg{width:2.4cqw;height:2.4cqw}
+.pk-joy-knob{width:44%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#c7d1de 60%,#8994a5);box-shadow:0 3px 10px rgba(0,0,0,.6);pointer-events:none}
+.pk-touch-kicks{position:absolute;right:3%;bottom:5%;width:30%;display:grid;grid-template-columns:1fr 1.3fr;grid-template-areas:". p" "f n";gap:1cqw;align-items:end;justify-items:center}
+.pk-hold{position:relative;display:grid;place-items:center;width:100%;max-width:11cqw;aspect-ratio:1;border-radius:50%;border:.25cqw solid rgba(255,255,255,.5);background:rgba(10,16,26,.62);color:#fff;font:800 1.45cqw var(--display);letter-spacing:.3px;line-height:1.05;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none}
+.pk-hold.is-normal{grid-area:n;max-width:14.5cqw;border-color:#ffd76a;background:radial-gradient(circle at 50% 35%,rgba(255,215,106,.45),rgba(120,80,10,.7));font-size:2cqw}
+.pk-hold.is-finesse{grid-area:f;border-color:#62c3ff;background:radial-gradient(circle at 50% 35%,rgba(98,195,255,.4),rgba(10,40,70,.72))}
+.pk-hold.is-panenka{grid-area:p;border-color:#c48bff;background:radial-gradient(circle at 50% 35%,rgba(196,139,255,.4),rgba(50,20,80,.72))}
+.pk-hold.is-charging{transform:scale(.95);box-shadow:0 0 18px rgba(255,215,106,.6)}
+.pk-hold:disabled{opacity:.35}
+.pk-hold b{position:relative;z-index:1;padding:0 4px}
+.pk-ring{position:absolute;inset:-8%;width:116%;height:116%;rotate:-90deg;pointer-events:none}
+.pk-ring circle{fill:none;stroke-width:4}
+.pk-ring-bg{stroke:rgba(0,0,0,.45)}
+.pk-ring-fg{stroke:#ffd76a;stroke-linecap:round}
+.pk-ring-fg.is-sweet{stroke:#3ddc7a}
+.pk-ring-fg.is-danger{stroke:#ff4d3a}
+.pk-touch-steps{position:absolute;left:3%;bottom:5%;width:27%;display:flex;gap:1.5cqw}
+.pk-step{display:grid;place-items:center;flex:1;aspect-ratio:1;border-radius:50%;border:.25cqw solid rgba(255,255,255,.45);background:rgba(10,16,26,.62);color:#fff;cursor:pointer}
+.pk-step svg{width:40%;height:40%}
+.pk-step:active{background:rgba(98,195,255,.35)}
+.pk-step:disabled{opacity:.35}
+.pk-swipe{position:absolute;right:2%;top:18%;width:34%;height:34%;display:flex;align-items:center;justify-content:center;gap:.8cqw;border-radius:1.6cqw;border:.2cqw dashed rgba(125,255,154,.55);background:rgba(125,255,154,.06);color:#d8ffe2;font-size:1.5cqw;font-weight:700}
+.pk-swipe svg{width:2.2cqw;height:2.2cqw}
+.pk-swipe.is-off{opacity:.35}
+.pk-quick{position:absolute;right:2%;bottom:4%;width:24%;display:grid;grid-template-columns:repeat(3,1fr);gap:.6cqw}
+.pk-quick button{aspect-ratio:1.35;border-radius:.9cqw;border:1px solid rgba(125,255,154,.5);background:rgba(10,26,16,.65);cursor:pointer;padding:0}
+.pk-quick button:active{background:rgba(125,255,154,.45)}
+.pk-quick button:disabled{opacity:.35}
+.pk-quick .is-tl{grid-area:1/1}.pk-quick .is-tc{grid-area:1/2}.pk-quick .is-tr{grid-area:1/3}
+.pk-quick .is-ml{grid-area:2/1}.pk-quick .is-mc{grid-area:2/2}.pk-quick .is-mr{grid-area:2/3}
+.pk-quick .is-bl{grid-area:3/1}.pk-quick .is-br{grid-area:3/3}
+.pk-quick button::after{color:#d8ffe2;font:800 1.7cqw/1 var(--display)}
+.pk-quick .is-tl::after{content:'↖'}.pk-quick .is-tc::after{content:'↑'}.pk-quick .is-tr::after{content:'↗'}.pk-quick .is-ml::after{content:'←'}.pk-quick .is-mc::after{content:'●';font-size:1.1cqw}.pk-quick .is-mr::after{content:'→'}.pk-quick .is-bl::after{content:'↙'}.pk-quick .is-br::after{content:'↘'}
+.pk-stage.is-touch .pk-power{top:8%;height:30%}
+@media(max-width:640px){.pk-legend{font-size:11.5px;gap:4px 10px}}
+@media(max-height:560px){.pk-legend{display:none}.pk-controls{justify-content:flex-end}}
+@media(prefers-reduced-motion:reduce){.pk-striker.is-running .pk-striker-body{animation:none}.pk-keeper.is-moving{transition-duration:.12s}}
+.penalty-page.is-reduced .pk-striker.is-running .pk-striker-body{animation:none}

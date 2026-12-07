@@ -1,21 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Eye, Radio } from 'lucide-react';
 import PenaltyPage from './PenaltyPage';
-import type { PenaltyKeep, PenaltyShot } from './penalty';
+import { toKickResult } from './penalty';
 import { PVP_LIVE_POLL_MS, PVP_POLL_MS, PVP_RULES, REASON_LABEL, roundLabel, secondsLeft, shooterOf, watchKicks, watchLabel, watchScore } from './pvp';
-import type { PvpLiveRow, PvpOutcome, PvpShot, PvpWatch, PvpWatchRound } from './pvp';
+import type { PvpLiveRow, PvpOutcome, PvpWatch, PvpWatchRound } from './pvp';
 import { clubLogoUrl } from './club-logo';
 
 // XEM TRỰC TIẾP Penalty đối kháng (người dùng 2026-11-29: "Thêm cơ chế người chơi có thể xem trận đấu penalty đang diễn ra" — "Xem trực tiếp").
 // Máy chủ (202611290002_fco_pvp_spectate.sql) chỉ trả các quả ĐÃ có kết quả; mỗi quả mới diễn lại trên sân Penalty (PenaltyPage chế độ
-// spectator) đúng điểm sút / kiểu sút / hướng bay người thật. Vào giữa trận thì bắt đầu từ quả đang đá, không diễn lại các quả cũ.
+// spectator) đúng kiểu sút / điểm rơi / hướng + thời điểm đổ người thật (cơ chế FC Online, 202612070001_fco_penalty_fco.sql). Vào giữa trận thì bắt đầu từ quả đang đá, không diễn lại các quả cũ.
 
 const dot = (o: PvpOutcome | undefined) => o === 'goal' ? 'is-goal' : o ? 'is-fail' : '';
-const missKind = (shot: PvpShot) => shot.kind === 'power' || shot.y > .6 ? 'bar' as const : 'post' as const;
-const toShot = (r: PvpWatchRound): PenaltyShot => ({ goal: r.o === 'goal', over: false, streak: 0, best: 0, keeper: r.dive, saved: r.o === 'save', miss: r.o === 'miss' ? missKind(r.shot) : null, kind: r.shot.kind });
 const noStart = async () => ({ streak: 0, best: 0 });
-const noShoot = async (): Promise<PenaltyShot> => { throw new Error('Đang xem trực tiếp.'); };
-const noKeep = async (): Promise<PenaltyKeep> => { throw new Error('Đang xem trực tiếp.'); };
+const noPlay = async (): Promise<never> => { throw new Error('Đang xem trực tiếp.'); };
 const Logo = ({ club }: { club: string | null }) => clubLogoUrl(club) ? <img src={clubLogoUrl(club)!} alt="" width={22} height={22}/> : <i className="pvp-noclub"/>;
 
 // Danh sách trận đang đá (sảnh đối kháng). Tự làm mới khi tab đang mở.
@@ -40,7 +37,7 @@ export function LiveMatches({ live, onWatch }: { live: () => Promise<PvpLiveRow[
             <strong>{r.score[0]} – {r.score[1]}</strong>
             <span className="is-p2"><b>{r.p2.name}</b><Logo club={r.p2.club}/></span>
           </div>
-          <small>{roundLabel(Math.max(1, r.round))} · {r.mode === 'random' ? 'Xếp hạng' : 'Giao hữu'}</small>
+          <small>{roundLabel(Math.max(1, r.round))} · {r.mode === 'random' ? 'Xếp hạng' : r.mode === 'cup' ? 'Giải đấu' : 'Giao hữu'}</small>
           <button type="button" className="secondary-button" onClick={() => onWatch(r.id)}><Eye size={15}/>Xem</button>
         </li>)}</ul>}
   </section>;
@@ -114,7 +111,7 @@ export default function PenaltyWatch({ id, watch, reduced = false, onBack }: { i
       {back}
       <span className="pvp-live-tag"><Radio size={13}/>TRỰC TIẾP</span>
       <span className="pvp-watch-note">{match.stale ? 'Hai bên đang mất kết nối…' : anim ? `${names[anim.shooter - 1]} sút…` : waitingKick ? `${names[shooter - 1]} chuẩn bị sút · ${names[2 - shooter]} bắt${vis.length ? ` · Quả trước: ${watchLabel(vis[vis.length - 1], names)}` : ''}` : ''}</span>
-      <small>{match.mode === 'random' ? 'Xếp hạng' : 'Giao hữu'}</small>
+      <small>{match.mode === 'random' ? 'Xếp hạng' : match.mode === 'cup' ? 'Giải đấu' : 'Giao hữu'}</small>
     </div>
   </div>;
   const winnerName = match.winner === 1 || match.winner === 2 ? names[match.winner - 1] : null;
@@ -127,11 +124,10 @@ export default function PenaltyWatch({ id, watch, reduced = false, onBack }: { i
     <div className="pvp-actions"><button type="button" className="primary-button" onClick={onBack}><Eye size={16}/>Xem trận khác</button></div>
   </div> : undefined;
   // Người xem luôn đứng sau lưng người sút: tag thủ môn = người bắt, tag cầu thủ = người sút.
-  return <PenaltyPage online reduced={reduced} onStart={noStart} onShoot={noShoot} pvp={{
+  return <PenaltyPage online reduced={reduced} onStart={noStart} onKick={noPlay} pvp={{
     role: 'shooter', kick, deadline: null, header: head, meName: names[shooter - 1], oppName: names[2 - shooter], overlay, spectator: true,
-    auto: anim ? { key: `${match.id}:${anim.r}`, shot: anim.shot } : undefined,
-    onShoot: async () => { const r = animRef.current; if (!r) throw new Error('Không có quả để diễn.'); return toShot(r); },
-    onKeep: noKeep,
+    auto: anim ? { key: `${match.id}:${anim.r}`, result: toKickResult(anim.shot, anim.dive, anim.o) } : undefined,
+    onShoot: noPlay, onKeep: noPlay,
     onShown: () => { const r = animRef.current; if (r) { setShown(r.r); setAnim(null); } },
   }}/>;
 }

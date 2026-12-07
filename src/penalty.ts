@@ -1,81 +1,131 @@
-// Phần thuần của mini game Sút phạt đền (src/PenaltyPage.tsx). Vị trí tính theo % sân khấu 16:10, khớp hình vẽ khung thành:
+// Penalty (src/PenaltyPage.tsx): kiểu dữ liệu trao đổi với máy chủ + toạ độ sân khấu + đường bay để diễn.
+// Luật / công thức nằm ở src/penaltyEngine.ts (bộ máy kiểu FC Online, 2026-12-07); máy chủ tính kết quả bằng bản SQL giống hệt
+// (supabase/migrations/202612070001_fco_penalty_fco.sql). Vị trí tính theo % sân khấu 16:10, khớp hình vẽ khung thành:
 // cột trái 24%, cột phải 76%, xà ngang 20%, vạch cầu môn 56% (theo chiều cao).
-export type ShotKind = 'normal' | 'curl' | 'power' | 'trivela';
+import { DIVES, HITBOXES, TUNING, bestDive, diveSide, isDive, isKickKind } from './penaltyEngine';
+import type { Dive, KickKind, KickOutcome } from './penaltyEngine';
+
 export type PenaltyStart = { streak: number; best: number };
-// miss: 'bar' vọt xà / 'post' dội cột (máy chủ, migration 202611110006). Bản máy chủ cũ không có saved / miss / kind.
-export type PenaltyShot = { goal: boolean; over: boolean; streak: number; best: number; keeper: { x: number; y: number }; saved?: boolean; miss?: 'bar' | 'post' | null; kind?: ShotKind };
+// Người sút gửi (đã khoá hướng ở progress 0,75): kiểu sút, lực 0…1, hướng −1…1.
+export type KickShot = { kind: KickKind; power: number; x: number };
+// Thủ môn gửi: vị trí trên vạch vôi, hướng đổ người, thời điểm (ms so với lúc bóng rời chân, âm = đổ trước).
+export type KickDive = { pos: number; dive: Dive; dt: number };
+// Kết quả một quả (máy chủ): điểm rơi cuối (fx, fy) sau sai số + lựa chọn thủ môn + phân xử.
+export type KickResult = { outcome: KickOutcome; shot: KickShot & { fx: number; fy: number }; dive: KickDive; pressure?: boolean };
+// Đấu máy: thêm chuỗi / kỷ lục / hết lượt.
+export type PenaltyRun = KickResult & { streak: number; best: number; over: boolean };
+// Vai trò: cầu thủ sút hoặc thủ môn, đổi được giữa hai lượt; sút vào hay bắt được đều +1 chuỗi.
+export type PenaltyRole = 'shooter' | 'keeper';
 
-// Kiểu sút: phím tắt 1–4. Tỷ lệ phải khớp fco_penalty_save_chance / fco_penalty_miss_chance (tests/penalty.test.ts kiểm tra).
-export const SHOT_KINDS: { id: ShotKind; name: string; key: string; hint: string }[] = [
-  { id: 'normal', name: 'Thường', key: '1', hint: 'Vòng cung nhẹ, không rủi ro.' },
-  { id: 'curl', name: 'Xoáy', key: '2', hint: 'Cong vào góc: sát cột càng khó bắt, sút giữa khung dễ bị bắt.' },
-  { id: 'power', name: 'Căng', key: '3', hint: 'Rất nhanh, thủ môn khó phản xạ; ngắm quá cao dễ vọt xà.' },
-  { id: 'trivela', name: 'Trivela', key: '4', hint: 'Má ngoài cong ngược, khó bắt; sát cột dễ dội cột.' },
-];
-export const isShotKind = (value: unknown): value is ShotKind => SHOT_KINDS.some(kind => kind.id === value);
-
-// Điểm ngắm x: −1 (sát cột trái) … 1 (sát cột phải), y: 0 (sát đất) … 1 (sát xà) → vị trí trên sân khấu.
-export const aimToStage = (x: number, y: number) => ({ left: 50 + Math.max(-1, Math.min(1, x)) * 23.5, top: 52.5 - Math.max(0, Math.min(1, y)) * 28.5 });
-// Thủ môn đứng giữa vạch cầu môn; bay theo hướng máy chủ trả về (x −1…1, y 0…1).
-export const keeperToStage = (x: number, y: number) => ({ left: 50 + x * 19, bottom: 44 + y * 14 });
-// Tốc độ lắc của vạch ngắm (rad/giây): chuỗi càng cao càng nhanh, +0,3 mỗi bàn (người dùng yêu cầu 2026-11-11), tối đa 7 từ chuỗi 18.
-export const SWEEP_BASE = 1.7, SWEEP_STEP = .3, SWEEP_MAX = 7;
-export const goalSweepSpeed = (streak: number) => Math.min(SWEEP_MAX, SWEEP_BASE + SWEEP_STEP * Math.max(0, streak));
-// Hệ số so với lúc bắt đầu, hiện trên màn chơi (×1,0 … ×4,1).
-export const sweepMultiplier = (streak: number) => Math.round(goalSweepSpeed(streak) / SWEEP_BASE * 10) / 10;
-
-// Tỷ lệ thủ môn bắt / sút hỏng — giống máy chủ (chỉ để hiển thị / kiểm thử, máy chủ mới là nơi quyết định).
-export function saveChance(x: number, y: number, streak: number, kind: ShotKind = 'normal') {
-  const base = Math.max(.15, .8 - .45 * Math.abs(x) - .15 * y - .05 * Math.abs(x) * y) + Math.min(.15, .01 * Math.max(0, streak));
-  const bonus = kind === 'curl' ? -.12 * Math.abs(x) + (Math.abs(x) < .3 ? .06 : 0) : kind === 'power' ? -.12 : kind === 'trivela' ? -.08 : 0;
-  return Math.min(.95, Math.max(.1, base + bonus));
-}
-export function missChance(x: number, y: number, kind: ShotKind = 'normal') {
-  if (kind === 'power') return Math.min(.3, Math.max(0, (y - .75) * 1.2));
-  if (kind === 'trivela') return Math.min(.2, Math.max(0, Math.abs(x) - .8));
-  return 0;
+// Điểm trên khung thành (x −1…1, y 0…1; ngoài khoảng là ra ngoài / vọt xà) → vị trí trên sân khấu (%). Ngoài khung thì kẹp trong màn.
+export const aimToStage = (x: number, y: number) => ({ left: 50 + Math.max(-1.9, Math.min(1.9, x)) * 23.5, top: 52.5 - Math.max(0, Math.min(1.7, y)) * 28.5 });
+// Đứng trên vạch vôi: vị trí ngang của thủ môn (đơn vị khung thành) → % sân khấu.
+export const keeperLeft = (pos: number) => 50 + pos * 23.5;
+// Tư thế thủ môn khi đổ người: thân người nằm giữa phần hitbox phía xa (với tới), cao theo tâm hitbox.
+export function diveStage(dive: Dive, pos: number) {
+  const b = HITBOXES[dive], side = diveSide(dive);
+  const cx = pos + (side < 0 ? b.x0 + (b.x1 - b.x0) * .38 : side > 0 ? b.x0 + (b.x1 - b.x0) * .62 : (b.x0 + b.x1) / 2), cy = (b.y0 + b.y1) / 2;
+  const rotate = dive.startsWith('up_') ? -26 : dive.startsWith('down_') ? 8 : side ? -6 : 0;
+  return { left: keeperLeft(cx), bottom: side ? Math.max(42.5, 39.8 + 28.5 * cy) : dive === 'up' ? 54 : 44, rotate, side, lying: side !== 0 };
 }
 
-// Đường bay: đường cong bậc hai từ chấm phạt đền tới đích, điểm điều khiển lệch theo kiểu sút (xoáy cong ra rồi cuộn vào, trivela cong ngược,
-// căng gần như thẳng và nhanh). Thời gian tính bằng mili giây.
 export type Point = { left: number; top: number };
+export type DivePose = ReturnType<typeof diveStage>;
+
+// ----- Khớp hình với kết quả (2026-12-07) -----
+// Găng tay của tư thế thủ môn trên sân (% left / top). Hình: KeeperDive rộng 19% sân (viewBox 110 × 56, găng ở x ≈ 98), KeeperReady rộng 10,5%
+// (viewBox 64 × 84, găng ở hai bên x = 5 / 59, y = 19); xoay quanh 50% 85% như CSS .pk-keeper. Đơn vị dọc đổi theo tỉ lệ sân 16:10.
+const ASPECT = 10 / 16;
+const size = (s: DivePose) => { const W = s.lying ? 19 : 10.5; return { W, H: s.lying ? W * 56 / 110 : W * 84 / 64 }; };
+// Điểm trong hình thủ môn (lx: ngang so với tâm, ly: cao so với tâm xoay — đơn vị bề ngang sân, hình hướng phải) → điểm trên sân.
+function poseToStage(s: DivePose, lx: number, ly: number, side: number): Point {
+  const { H } = size(s), r = (s.lying ? s.rotate : 0) * Math.PI / 180;
+  const x = (lx * Math.cos(r) + ly * Math.sin(r)) * side, y = -lx * Math.sin(r) + ly * Math.cos(r);
+  return { left: s.left + x, top: 100 - (s.bottom + .15 * H / ASPECT + y / ASPECT) };
+}
+const lyingSide = (s: DivePose, toward?: Point) => s.lying ? (s.side < 0 ? -1 : 1) : (toward && toward.left < s.left ? -1 : 1);
+export function glovePoint(s: DivePose, toward?: Point): Point {
+  const { W, H } = size(s);
+  return s.lying ? poseToStage(s, (98 / 110 - .5) * W, (1 - 19 / 56) * H - .15 * H, lyingSide(s))
+    : poseToStage(s, (27 / 64) * W, (1 - 19 / 84) * H - .15 * H, lyingSide(s, toward));
+}
+// Thân thủ môn như một đoạn thẳng (đổ người: từ bàn chân tới găng; đứng: từ gối lên đầu) — bóng sát đoạn này là trúng người.
+function bodySegment(s: DivePose): [Point, Point] {
+  const { W, H } = size(s);
+  return s.lying ? [poseToStage(s, -.42 * W, (1 - 33 / 56) * H - .15 * H, lyingSide(s)), glovePoint(s)]
+    : [poseToStage(s, 0, .05 * H, 1), poseToStage(s, 0, .7 * H, 1)];
+}
+const BODY_HALF = 2.6, BODY_CLEAR = 4.5;   // nửa bề dày thân; khoảng cách thân ↔ bóng tối thiểu khi bóng vào lưới (đơn vị bề ngang sân)
+// Khoảng cách bóng ↔ thân + điểm gần nhất trên thân.
+function bodyGap(s: DivePose, ball: Point) {
+  const [p, q] = bodySegment(s), vx = q.left - p.left, vy = (q.top - p.top) * ASPECT, wx = ball.left - p.left, wy = (ball.top - p.top) * ASPECT;
+  const t = Math.max(0, Math.min(1, (wx * vx + wy * vy) / (vx * vx + vy * vy || 1)));
+  return { d: Math.hypot(wx - t * vx, wy - t * vy), at: { left: p.left + t * vx, top: p.top + t * vy / ASPECT } };
+}
+// Khoảng cách găng ↔ bóng theo đơn vị bề ngang sân.
+const gap = (a: Point, b: Point) => Math.hypot(a.left - b.left, (a.top - b.top) * ASPECT);
+// Bắt được / chạm tay vẫn vào (contact): bóng trúng thân thì giữ nguyên; không thì kéo thủ môn về phía bóng (tối đa 7% sân) và cho bóng chạm đúng găng.
+// Bóng vào lưới / ra ngoài / dội cột: đẩy thủ môn ra để găng cách bóng ≥ 6% sân, thân ≥ 4,5% (không chạm bóng trên hình).
+export const GLOVE_CLEAR = 6, GLOVE_PULL = 7;
+export function fitDive(s: DivePose, ball: Point, contact: boolean): { pose: DivePose; ball: Point } {
+  const g = glovePoint(s, ball), d = gap(g, ball);
+  const move = (dx: number, dyTop: number) => ({ ...s, left: Math.max(18, Math.min(82, s.left + dx)), bottom: Math.max(38, Math.min(62, s.bottom - dyTop)) });
+  if (contact) {
+    // Bóng đã trúng thân thủ môn: giữ đúng điểm rơi (thân chắn bóng), không kéo về găng.
+    if (bodyGap(s, ball).d <= BODY_HALF) return { pose: s, ball };
+    const k = d > GLOVE_PULL ? GLOVE_PULL / d : 1;
+    const pose = move((ball.left - g.left) * k, (ball.top - g.top) * k);
+    return { pose, ball: glovePoint(pose, ball) };
+  }
+  // Không chạm: dời thủ môn ít nhất có thể (ngang hoặc dọc, mỗi bước 0,5% sân) tới khi găng cách ≥ GLOVE_CLEAR và thân cách ≥ BODY_CLEAR.
+  const clear = (q: DivePose) => gap(glovePoint(q, ball), ball) >= GLOVE_CLEAR && bodyGap(q, ball).d >= BODY_CLEAR;
+  let pose = s;
+  if (!clear(s)) {
+    const dirs: [number, number][] = [[Math.sign(s.left - ball.left) || 1, 0], [-(Math.sign(s.left - ball.left) || 1), 0], [0, -1], [0, 1]];
+    search: for (let m = .5; m <= 20; m += .5) for (const [dx, dy] of dirs) {
+      const q = { ...s, left: s.left + dx * m, bottom: s.bottom + dy * m / ASPECT };
+      if (q.left < 14 || q.left > 86 || q.bottom < 36 || q.bottom > 64) continue;
+      if (clear(q)) { pose = q; break search; }
+    }
+  }
+  return { pose, ball };
+}
 export const BALL_SPOT: Point = { left: 50, top: 87 };
-export function flightPath(kind: ShotKind, to: Point, from: Point = BALL_SPOT) {
+// Điểm bóng "bay thẳng" lúc chưa lộ hướng (vai thủ môn đấu máy: máy chủ chỉ trả cú sút sau khi thủ môn chốt).
+export const NEUTRAL_SPOT: Point = { left: 50, top: 74 };
+// Hệ số làm chậm khi diễn (bóng thật bay 0,3–0,5 s, quá nhanh để xem).
+export const FLIGHT_VISUAL = 1.25;
+// Đường bay: bậc hai từ a tới đích; thường vòng cung nhẹ, cứa lòng cong ra rồi cuộn vào (độ xoáy TUNING.FINESSE_CURVE), panenka bổng cao.
+export function flightPath(kind: KickKind, to: Point, from: Point = BALL_SPOT) {
   const side = to.left > 50.5 ? 1 : to.left < 49.5 ? -1 : 1;
   const mid = { left: (from.left + to.left) / 2, top: (from.top + to.top) / 2 };
   const top = Math.min(from.top, to.top);
-  if (kind === 'power') return { duration: 380, control: { left: mid.left, top: mid.top - 3 } };
-  if (kind === 'curl') return { duration: 760, control: { left: mid.left - side * 17, top: top - 12 } };
-  if (kind === 'trivela') return { duration: 700, control: { left: mid.left + side * 15, top: top - 8 } };
-  return { duration: 620, control: { left: mid.left, top: top - 14 } };
+  if (kind === 'finesse') return { left: mid.left - side * TUNING.FINESSE_CURVE * 80, top: top - 10 };
+  if (kind === 'panenka') return { left: mid.left, top: top - 30 };
+  return { left: mid.left, top: top - 12 };
 }
 export const bezier = (a: Point, c: Point, b: Point, t: number): Point => ({
   left: (1 - t) ** 2 * a.left + 2 * (1 - t) * t * c.left + t ** 2 * b.left,
   top: (1 - t) ** 2 * a.top + 2 * (1 - t) * t * c.top + t ** 2 * b.top,
 });
-// Đích của cú sút hỏng: vọt xà = chạm mép trên xà rồi bay lên khán đài; dội cột = chạm cột gần điểm ngắm rồi bật ra ngoài.
-export function missTargets(miss: 'bar' | 'post', aim: Point) {
-  if (miss === 'bar') return { hit: { left: aim.left, top: 18.6 }, after: { left: aim.left + (aim.left - 50) * .3, top: 2 } };
-  const post = aim.left >= 50 ? 76 : 24, out = aim.left >= 50 ? 1 : -1;
-  return { hit: { left: post - out * 1.4, top: aim.top }, after: { left: post + out * 13, top: Math.min(70, aim.top + 18) } };
+// Bóng chạm xà (|y − 1| nhỏ) hay chạm cột dọc.
+export const hitsBar = (x: number, y: number) => Math.abs(y - 1) <= TUNING.BAR_BAND && Math.abs(x) <= 1 + TUNING.POST_BAND && Math.abs(Math.abs(x) - 1) > TUNING.POST_BAND;
+// Sau khi chạm cột / xà: bật ra ngoài (cột) hoặc lên khán đài (xà).
+export function reboundFrom(hit: Point, bar: boolean) {
+  if (bar) return { left: hit.left + (hit.left - 50) * .3, top: 2 };
+  const out = hit.left >= 50 ? 1 : -1;
+  return { left: hit.left + out * 13, top: Math.min(70, hit.top + 18) };
 }
-// Vai trò (người dùng yêu cầu 2026-11-12): cầu thủ sút hoặc thủ môn, đổi được sau mỗi lượt; sút vào hay bắt được đều +1 chuỗi.
-export type PenaltyRole = 'shooter' | 'keeper';
-// Kết quả khi làm thủ môn (fco_penalty_keep, migration 202611120013): goal = bị thủng lưới (hết lượt); saved = bắt được; miss = máy sút hỏng.
-export type PenaltyKeep = { saved: boolean; goal: boolean; over: boolean; miss?: 'bar' | 'post' | null; shot: { x: number; y: number; kind: ShotKind }; streak: number; best: number };
-// Tỷ lệ bắt được khi làm thủ môn: theo khoảng cách điểm bay người (kx, ky) tới điểm bóng (sx, sy), lệch ngang tính nặng gấp đôi lệch dọc;
-// 5% … 90%, chuỗi càng dài càng khó. Khớp fco_penalty_keep_chance.
-export function keepChance(kx: number, ky: number, sx: number, sy: number, streak: number) {
-  const dist = Math.hypot(1.2 * (sx - kx), .6 * (sy - ky));
-  return Math.max(.05, Math.min(.9, 1 - .7 * dist) - Math.min(.15, .01 * Math.max(0, streak)));
+
+// Dữ liệu cũ (quả đối kháng đá trước 202612070001: shot {x, y, kind cũ}, dive {x, y}) → kết quả kiểu mới để vẫn diễn được.
+export type LooseShot = { kind?: string; power?: number; x?: number; y?: number; fx?: number; fy?: number; res?: string };
+export type LooseDive = { pos?: number; dive?: string; dt?: number; x?: number; y?: number };
+const OUTCOMES: KickOutcome[] = ['goal', 'deflected', 'saved', 'post', 'miss'];
+export function toKickResult(shot: LooseShot, dive: LooseDive, o?: 'goal' | 'save' | 'miss'): KickResult {
+  const kind: KickKind = isKickKind(shot.kind) ? shot.kind : shot.kind === 'curl' || shot.kind === 'trivela' ? 'finesse' : 'normal';
+  const x = shot.x ?? 0, fx = shot.fx ?? x, fy = shot.fy ?? shot.y ?? .4;
+  const outcome: KickOutcome = OUTCOMES.includes(shot.res as KickOutcome) ? shot.res as KickOutcome : o === 'goal' ? 'goal' : o === 'save' ? 'saved' : 'miss';
+  const d: Dive = isDive(dive.dive) ? dive.dive : bestDive(dive.x ?? 0, dive.y ?? .3);
+  return { outcome, shot: { kind, power: shot.power ?? .7, x, fx, fy }, dive: { pos: dive.pos ?? 0, dive: d, dt: dive.dt ?? 0 } };
 }
-// Máy sút hỏng: 4% + rủi ro của kiểu sút.
-export const machineMissChance = (x: number, y: number, kind: ShotKind) => .04 + missChance(x, y, kind);
-// Điểm bấm trên sân khấu (%) → điểm bay người (ngược với aimToStage), luôn trong khung thành.
-export const stageToAim = (left: number, top: number) => ({ x: Math.max(-1, Math.min(1, (left - 50) / 23.5)), y: Math.max(0, Math.min(1, (52.5 - top) / 28.5)) });
-// Ô chọn nhanh hướng bay người (phím ← → ↑ ↓ di chuyển từng nấc 0,25).
-export const KEEPER_ZONES = [
-  { id: 'tl', name: 'Trái cao', x: -.75, y: .75 }, { id: 'tc', name: 'Giữa cao', x: 0, y: .75 }, { id: 'tr', name: 'Phải cao', x: .75, y: .75 },
-  { id: 'bl', name: 'Trái thấp', x: -.75, y: .2 }, { id: 'bc', name: 'Giữa thấp', x: 0, y: .2 }, { id: 'br', name: 'Phải thấp', x: .75, y: .2 },
-] as const;
-export const KEEPER_STEP = .25;
+export { DIVES };

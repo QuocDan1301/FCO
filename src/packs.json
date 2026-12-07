@@ -14820,6 +14820,90 @@
       "back": "/assets/custom/mythic-my-back.webp",
       "published": true,
       "eventOnly": true
+    },
+    {
+      "id": "the-moment-11",
+      "name": "Gói ITM 124+ (+11)",
+      "short": "THE",
+      "title": "THE MOMENT",
+      "seasons": [
+        "eternal"
+      ],
+      "minOvr": 124,
+      "topPrice": null,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 48400000000,
+      "description": "Gói TM, thẻ +11.",
+      "range": "145–148",
+      "back": "/assets/custom/the-moment-11-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "naruto-shippuden-8",
+      "name": "Gói NARUTO SHIPPUDEN All (+8)",
+      "short": "NARUTO",
+      "title": "NARUTO SHIPPUDEN",
+      "seasons": [
+        "naruto"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 41200000000,
+      "description": "Gói NARUTO, thẻ +8.",
+      "range": "147–151",
+      "back": "/assets/custom/naruto-shippuden-8-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "captain-tsubasa-8",
+      "name": "Gói CAPTAIN TSUBASA All (+8)",
+      "short": "CAPTAIN",
+      "title": "CAPTAIN TSUBASA",
+      "seasons": [
+        "tsubasa"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 6990000000,
+      "description": "Gói TSUBASA, thẻ +8.",
+      "range": "139–145",
+      "back": "/assets/custom/captain-tsubasa-8-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "number-7-13",
+      "name": "Gói No.7 All (+13)",
+      "short": "NUMBER",
+      "title": "NUMBER 7",
+      "seasons": [
+        "origin"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 17900000000,
+      "description": "Gói NO.7, thẻ +13.",
+      "range": "142–146",
+      "back": "/assets/custom/number-7-13-back.webp",
+      "published": true,
+      "eventOnly": true
     }
   ]
 }

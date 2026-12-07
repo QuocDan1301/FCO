@@ -1,4 +1,5 @@
-import type { PvpAccess, PvpBoard, PvpLiveRow, PvpMatch, PvpPoint, PvpShot, PvpWatch } from './pvp';
+import type { PvpAccess, PvpBoard, PvpDive, PvpLiveRow, PvpMatch, PvpShot, PvpWatch } from './pvp';
+import type { CupSize, PkCup } from './pkcup';
 import { accountClient } from './account-client';
 import type { AdminTopupEvents, AdminTopupGifts, AdminTopupList, AdminTopupOrder, TopupConfig, TopupGiftState, TopupGiftTier, TopupOrder, TopupTier, TopupTierState } from './topup-orders';
 import { deviceId } from './device-id';
@@ -17,7 +18,7 @@ import type { MaintenanceState } from './maintenance-state';
 import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
-import type { PenaltyKeep, PenaltyShot, PenaltyStart, ShotKind } from './penalty';
+import type { KickDive, KickShot, PenaltyRun, PenaltyStart } from './penalty';
 import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacResult, BilacReward, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
 import { checkForUpdate, requestReload } from './update-check';
 export * from './wallet-state';
@@ -205,18 +206,27 @@ export const pvpFind = () => call<PvpMatch>('fco_pvp_find');
 export const pvpRoomCreate = () => call<PvpMatch>('fco_pvp_room_create');
 export const pvpRoomJoin = (code: string) => call<PvpMatch>('fco_pvp_room_join', { p_code: code });
 export const pvpState = (id: number) => call<PvpMatch>('fco_pvp_state', { p_id: id });
-export const pvpPick = (id: number, round: number, shot: PvpShot | null, dive: PvpPoint | null) => call<PvpMatch>('fco_pvp_pick', { p_id: id, p_round: round, p_shot: shot, p_dive: dive });
+export const pvpPick = (id: number, round: number, shot: PvpShot | null, dive: PvpDive | null) => call<PvpMatch>('fco_pvp_pick', { p_id: id, p_round: round, p_shot: shot, p_dive: dive });
 export const pvpLeave = (id: number) => call<PvpMatch>('fco_pvp_leave', { p_id: id });
 export const pvpBoard = () => call<PvpBoard>('fco_pvp_board');
 export const pvpAccess = () => call<PvpAccess>('fco_pvp_access');
 // Xem trực tiếp trận đối kháng (202611290002_fco_pvp_spectate.sql): chỉ đọc.
 export const pvpLive = () => call<PvpLiveRow[]>('fco_pvp_live');
 export const pvpWatch = (id: number) => call<PvpWatch>('fco_pvp_watch', { p_id: id });
-export const adminPvpOpen = (open: boolean) => call<PvpAccess>('fco_admin_pvp_open', { p_open: open });export const penaltyStart = () => call<PenaltyStart>('fco_penalty_start');
+export const adminPvpOpen = (open: boolean) => call<PvpAccess>('fco_admin_pvp_open', { p_open: open });
+// Giải đấu Penalty loại trực tiếp (202612070003_fco_pk_cup.sql).
+export const cupCurrent = () => call<PkCup | null>('fco_pk_cup_current');
+export const cupCreate = (size: CupSize) => call<PkCup>('fco_pk_cup_create', { p_size: size });
+export const cupJoin = (code: string) => call<PkCup>('fco_pk_cup_join', { p_code: code });
+export const cupLeave = (id: number) => call<PkCup>('fco_pk_cup_leave', { p_id: id });
+export const cupStart = (id: number) => call<PkCup>('fco_pk_cup_start', { p_id: id });
+export const cupState = (id: number) => call<PkCup>('fco_pk_cup_state', { p_id: id });
+export const penaltyStart = () => call<PenaltyStart>('fco_penalty_start');
 // Kiểu sút (migration 202611110006): kiểu Thường không gửi p_kind để máy chủ chưa chạy migration mới vẫn nhận.
-export const penaltyShoot = (x: number, y: number, kind: ShotKind = 'normal') => call<PenaltyShot>('fco_penalty_shoot', { p_x: x, p_y: y, ...(kind === 'normal' ? {} : { p_kind: kind }) });
-// Làm thủ môn: gửi điểm bay người, máy chủ tung cú sút của máy (migration 202611120013).
-export const penaltyKeep = (x: number, y: number) => call<PenaltyKeep>('fco_penalty_keep', { p_x: x, p_y: y });
+// Penalty kiểu FC Online (202612070001_fco_penalty_fco.sql): vai sút gửi kiểu / lực / hướng lúc khoá; vai bắt: máy chọn sẵn cú sút rồi gửi lựa chọn thủ môn.
+export const penaltyKick = (shot: KickShot) => call<PenaltyRun>('fco_penalty_kick', { p_kind: shot.kind, p_power: shot.power, p_x: shot.x });
+export const penaltyKeepStart = () => call<{ ready: boolean; streak: number; pressure: boolean }>('fco_penalty_keep_start');
+export const penaltySave = (d: KickDive) => call<PenaltyRun>('fco_penalty_save', { p_pos: d.pos, p_dive: d.dive, p_dt: Math.round(d.dt) });
 export const fetchBilacConfig = () => call<BilacConfig>('fco_bilac_config');
 export const playBilac = (count: number, mode: 'fc' | 'free') => call<BilacResult>('fco_bilac_play', { p_count: count, p_mode: mode });
 export const claimBilac = (index: number, choice: number | null) => call<{ rewards: BilacReward[]; wallet: Wallet; save?: ServerRecord | null }>('fco_bilac_claim', { p_index: index, p_choice: choice });

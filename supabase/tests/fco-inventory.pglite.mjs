@@ -303,7 +303,7 @@ if (files.some(f => f.includes('202611110004'))) {
   console.log('name effect OK');
 }
 // 13. Sút phạt đền (202611110005): máy chủ quyết định, mỗi bàn +1, bị bắt là hết lượt; kỷ lục lên BXH; chặn ngắm sai / sút quá nhanh.
-if (files.some(f => f.includes('202611110005'))) {
+if (files.some(f => f.includes('202611110005')) && !files.some(f => f.includes('202612070001'))) {  // cơ chế Penalty cũ, thay ở 202612070001_fco_penalty_fco.sql
   await assert.rejects(as(B, `select public.fco_penalty_shoot(0, 0)`), /FCO_PENALTY_NO_RUN/);
   assert.equal((await as(B, `select public.fco_penalty_start()`)).streak, 0);
   await assert.rejects(as(B, `select public.fco_penalty_shoot(1.5, 0)`), /FCO_PENALTY_BAD_AIM/);
@@ -327,7 +327,7 @@ if (files.some(f => f.includes('202611110005'))) {
   console.log(`penalty OK (${goals} bàn trước khi bị bắt)`);
 }
 // 14. Kiểu sút (202611110006): sai kiểu bị chặn; căng ngắm sát xà có lúc vọt xà, trivela sát cột có lúc dội cột; game cũ gọi 2 tham số vẫn chạy.
-if (files.some(f => f.includes('202611110006'))) {
+if (files.some(f => f.includes('202611110006')) && !files.some(f => f.includes('202612070001'))) {  // cơ chế Penalty cũ, thay ở 202612070001_fco_penalty_fco.sql
   await as(B, `select public.fco_penalty_start()`);
   await assert.rejects(as(B, `select public.fco_penalty_shoot(0, 0, 'chip')`), /FCO_PENALTY_BAD_KIND/);
   const seen = { bar: 0, post: 0, saved: 0, goal: 0 };
@@ -345,7 +345,7 @@ if (files.some(f => f.includes('202611110006'))) {
   console.log(`penalty kinds OK ${JSON.stringify(seen)}`);
 }
 // 14b. Làm thủ môn (202611120013): chuỗi dùng chung với vai sút, bắt được / máy sút hỏng +1, thủng lưới hết lượt; chặn điểm sai / quá nhanh.
-if (files.some(f => f.includes('202611120013'))) {
+if (files.some(f => f.includes('202611120013')) && !files.some(f => f.includes('202612070001'))) {  // cơ chế Penalty cũ, thay ở 202612070001_fco_penalty_fco.sql
   await db.query(`update public.fco_penalty_runs set active = false where user_id = $1`, [B]);
   await assert.rejects(as(B, `select public.fco_penalty_keep(0, 0)`), /FCO_PENALTY_NO_RUN/);
   await as(B, `select public.fco_penalty_start()`);

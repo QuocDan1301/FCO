@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PVP_RULES, fromSvg, kickDeadline, pvpSaveChance, kickLabel, kicksOf, roundLabel, secondsLeft, shooterOf, toSvg, watchKicks, watchLabel, watchScore } from '../src/pvp.ts';
+import { PVP_RULES, kickDeadline, kickLabel, kicksOf, roundLabel, secondsLeft, shooterOf, watchKicks, watchLabel, watchScore } from '../src/pvp.ts';
+import { toKickResult } from '../src/penalty.ts';
 import type { PvpWatchRound } from '../src/pvp.ts';
 
 // Penalty đối kháng (202611240006_fco_penalty_pvp.sql); máy chủ chạy thật ở supabase/tests/fco-pvp.pglite.mjs.
@@ -22,13 +23,6 @@ test('Luật đối kháng khớp máy chủ (202611240010): mỗi người 5 qu
   assert.match(sql, /raise exception 'FCO_SUB_ACCOUNT' using errcode = 'P0001', hint = 'pvp'/);
 });
 
-test('Toạ độ khung thành: đổi qua lại SVG ↔ điểm sút giữ nguyên, kẹp trong khung', () => {
-  for (const p of [{ x: -1, y: 0 }, { x: 0, y: .5 }, { x: .73, y: .91 }, { x: 1, y: 1 }]) {
-    const s = toSvg(p); assert.deepEqual(fromSvg(s.cx, s.cy), p);
-  }
-  assert.deepEqual(fromSvg(-50, 200), { x: -1, y: 0 }, 'bấm ra ngoài khung thì kẹp về mép');
-});
-
 test('Nhãn lượt, đồng hồ lượt theo giờ máy chủ, trang được gắn vào App', () => {
   assert.equal(roundLabel(1), 'Lượt 1/5'); assert.equal(roundLabel(2), 'Lượt 1/5'); assert.equal(roundLabel(10), 'Lượt 5/5');
   assert.equal(roundLabel(11), 'Luân lưu · lượt 6');
@@ -36,7 +30,7 @@ test('Nhãn lượt, đồng hồ lượt theo giờ máy chủ, trang được 
   assert.equal(secondsLeft(10_000, 2_000, 0), 8, 'máy chủ chạy nhanh hơn 2 giây');
   assert.equal(secondsLeft(null, 0), 0);
   const app = readFileSync('src/App.tsx', 'utf8');
-  assert.match(app, /\{view === 'pvp' && <PenaltyPvp online=\{online\} reduced=\{!!save\.reduced\} onBack=\{\(\) => switchView\('penalty'\)\}\/>\}/);
+  assert.match(app, /\{view === 'pvp' && <PenaltyPvp online=\{online\} reduced=\{!!save\.reduced\} onBack=\{\(\) => switchView\('penalty'\)\} onRefresh=\{refreshWallet\}\/>\}/);
   assert.match(app, /onPvp=\{pvpAllowed \? \(\) => switchView\('pvp'\) : undefined\}/, 'chỉ hiện lối vào khi được chơi');
 });
 test('Chế độ thử nghiệm (202611240008): mặc định đóng, chỉ admin + acc phụ; mở thì mọi người trừ acc phụ; admin bật / tắt', () => {
@@ -58,35 +52,37 @@ test('Luân phiên: người sút đổi mỗi quả, khớp công thức máy c
   assert.equal(kickLabel({ shooter: 'opp', o: 'goal' }), 'Thủng lưới');
   const rounds = [{ r: 1, shooter: 'me', o: 'goal' }, { r: 2, shooter: 'opp', o: 'save' }, { r: 3, shooter: 'me', o: 'miss' }] as never;
   assert.deepEqual(kicksOf(rounds, 'me'), ['goal', 'miss']); assert.deepEqual(kicksOf(rounds, 'opp'), ['save']);
-  // Trận diễn trên sân Penalty có sẵn: người sút chỉ gửi điểm sút, thủ môn chỉ gửi hướng bay người; diễn xong mới sang quả sau.
+  // Trận diễn trên sân Penalty (cơ chế FC Online 202612070001): người sút gửi {kind, power, x} lúc khoá, thủ môn gửi {pos, dive, dt};
+  // chưa có kết quả thì dừng ngay trước khi chạm bóng (không lộ hướng), diễn xong mới sang quả sau.
   const page = readFileSync('src/PenaltyPvp.tsx', 'utf8'), stage = readFileSync('src/PenaltyPage.tsx', 'utf8');
   assert.match(page, /<PenaltyPage online reduced=\{reduced\}[^>]*pvp=\{\{/);
-  assert.match(page, /onShoot: \(x: number, y: number, kind: ShotKind\) => submit\(kick, \{ x, y, kind \}, null, toShot\)/);
-  assert.match(page, /onKeep: \(x: number, y: number\) => submit\(kick, null, \{ x, y \}, toKeep\)/);
-  assert.match(stage, /setPhase\('waiting'\);\s*try \{ shot = await live\.onShoot\(x, y, shotKind\); \}/, 'chờ đối thủ chốt rồi mới diễn cú sút');
-  assert.match(stage, /setPhase\('waiting'\);\s*try \{ res = await live\.onKeep\(x, y\); \}/, 'chờ đối thủ chốt rồi mới diễn cú bay người');
+  assert.match(page, /onShoot: \(shot: KickShot\) => submit\(kick, shot, null, toResult\)/);
+  assert.match(page, /onKeep: \(dive: KickDive\) => submit\(kick, null, dive, toResult\)/);
+  assert.match(page, /pressure: isPressureKick\(Math\.ceil\(kick \/ 2\)\)/, 'áp lực từ quả thứ 4 của mỗi người');
+  assert.match(stage, /\(live \? live\.onShoot\(shot\) : api\.current\.onKick\(shot\)\)/);
+  assert.match(stage, /const call = live \? live\.onKeep\(pick\) : api\.current\.onSave\?\.\(pick\);/);
+  assert.match(stage, /const hold = r\.needResult && !res && m\.phase === 'LOCK_AND_KICK' && m\.progress >= \.9;/, 'người sút dừng trước khi chạm bóng tới khi đối thủ chốt');
 });
 test('Mỗi quả 10 giây từ lúc quả hiện trên sân, không quá hạn máy chủ; hết giờ máy tự sút / tự bắt (hướng ngẫu nhiên nếu chưa chọn)', () => {
   assert.equal(kickDeadline(null, 1000), null);
   assert.equal(kickDeadline(100_000, 50_000), 60_000);
   assert.equal(kickDeadline(55_000, 50_000), 55_000);
   const page = readFileSync('src/PenaltyPage.tsx', 'utf8'), pvp = readFileSync('src/PenaltyPvp.tsx', 'utf8');
-  assert.match(page, /if \(!diveTouched\.current\) \{ const z = KEEPER_ZONES\[Math\.floor\(Math\.random\(\) \* KEEPER_ZONES\.length\)\]/);
-  assert.match(page, /diveTouched\.current = false; resetScene\(\)/);
+  // Hết giờ: người sút tự thả lực (chưa giữ thì sút thường lực 70), thủ môn chưa đổ người thì chốt đứng bắt giữa.
+  assert.match(page, /Date\.now\(\) > live\.deadline - 1600\) \{\s*if \(!m\.charging \|\| m\.power < \.3\) m\.power = \.7;/);
+  assert.match(page, /const timeUp = live\?\.deadline && Date\.now\(\) > live\.deadline - 600;/);
+  assert.match(page, /resetScene\(\); setMessage\(null\); setError\(''\); go\('aiming'\);/);
   assert.match(pvp, /deadline: match\.picked \? null : pickBy,/);
 });
 
-test('Thủ môn chỉ cản được khi bay người với tới bóng (202611240012): sai hướng / đứng giữa khi bóng vào góc là chắc chắn vào', () => {
-  const near = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} ≠ ${b}`);
-  near(pvpSaveChance({ x: .75, y: .75 }, { x: .75, y: .75 }), .9);
-  near(pvpSaveChance({ x: .75, y: .5 }, { x: -.75, y: .5 }), 0);
-  near(pvpSaveChance({ x: .75, y: .2 }, { x: 0, y: .2 }), 0);
-  near(pvpSaveChance({ x: -.75, y: .75 }, { x: -.75, y: .2 }), .9 * (.55 - .33) / .35);
-  near(pvpSaveChance({ x: 0, y: .5, kind: 'power' }, { x: 0, y: .5 }), .9 * .85);
-  const sql = readFileSync('supabase/migrations/202611240012_fco_pvp_reach_save.sql', 'utf8');
-  assert.match(sql, /least\(\.9, \.9 \* least\(1, greatest\(0, \(\.55 - sqrt\(power\(1\.2 \*/);
-  assert.match(sql, /random\(\) < public\.fco_pvp_save_chance\(p_shot, p_dive\)/);
-  assert.match(readFileSync('src/PenaltyPage.tsx', 'utf8'), /live && shot\.saved \? aimToStage\(shot\.keeper\.x \* \.8 \+ x \* \.2/);
+test('Đối kháng kiểu FC Online (202612070001): máy chủ tính sai số + hitbox; quả cũ vẫn diễn được', () => {
+  const sql = readFileSync('supabase/migrations/202612070001_fco_penalty_fco.sql', 'utf8');
+  assert.match(sql, /create or replace function public\.fco_pvp_resolve\(p_id bigint\)[\s\S]*?fco_pk_judge/);
+  assert.match(sql, /create or replace function public\.fco_pvp_pick[\s\S]*?FCO_PENALTY_UPDATE/, 'bản game cũ gửi kiểu cũ thì báo cập nhật');
+  const r = toKickResult({ x: -.75, y: .75, kind: 'trivela' }, { x: -.75, y: .2 }, 'save');
+  assert.equal(r.outcome, 'saved'); assert.equal(r.dive.dive, 'down_left'); assert.equal(r.shot.kind, 'finesse');
+  const watch = readFileSync('src/PenaltyWatch.tsx', 'utf8');
+  assert.match(watch, /auto: anim \? \{ key: `\$\{match\.id\}:\$\{anim\.r\}`, result: toKickResult\(anim\.shot, anim\.dive, anim\.o\) \}/);
 });
 
 test('Xem trực tiếp (202611290002): máy chủ chỉ đọc, không lộ lựa chọn đang giấu; game diễn từng quả, tỉ số chỉ tính quả đã diễn', () => {
@@ -113,8 +109,10 @@ test('Xem trực tiếp (202611290002): máy chủ chỉ đọc, không lộ l�
   // Màn xem: gắn vào sảnh đối kháng; sân Penalty ở chế độ người xem không có nút điều khiển và tự diễn đúng cú sút thật.
   const lobby = readFileSync('src/PenaltyPvp.tsx', 'utf8'), page = readFileSync('src/PenaltyPage.tsx', 'utf8'), view = readFileSync('src/PenaltyWatch.tsx', 'utf8');
   assert.match(lobby, /<LiveMatches live=\{api\.live\} onWatch=\{setWatching\}\/>/);
-  assert.match(page, /\{pvp\?\.spectator \? null : keeping \?/, 'người xem không có nút SÚT / BẮT');
-  assert.match(page, /if \(pvpRef\.current\?\.spectator && !fromAuto\) return;/, 'người xem không tự sút được bằng phím');
-  assert.match(page, /aimX\.current = a\.shot\.x; heightRef\.current = a\.shot\.y; kindRef\.current = a\.shot\.kind;/, 'diễn đúng điểm / kiểu sút thật');
+  assert.match(page, /const controls = !spectator && /, 'người xem không có thanh lực / nút cảm ứng');
+  assert.match(page, /\{!spectator && <div className="pk-controls">/);
+  assert.match(page, /useEffect\(\(\) => \{ input\.enabled = !spectator; \}, \[input, spectator\]\);/, 'người xem không điều khiển được bằng phím');
+  assert.match(page, /const ownShoot = roleRef\.current === 'shooter' && !spec, ownKeep = roleRef\.current === 'keeper' && !spec;/);
+  assert.match(page, /takeResult\(a\.result\);/, 'diễn đúng kiểu sút / điểm rơi / đổ người thật');
   assert.match(view, /setShown\(s => s === null \? w\.rounds\.length : s\)/, 'vào giữa trận không diễn lại các quả cũ');
 });

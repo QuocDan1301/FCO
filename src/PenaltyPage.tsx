@@ -1,32 +1,43 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import type { ReactNode } from 'react';
-import { ChevronDown, ChevronUp, Hand, RotateCcw, Target, Trophy, Volume2, VolumeX, Swords } from 'lucide-react';
+import { Hand, Keyboard, RotateCcw, Swords, Target, Volume2, VolumeX } from 'lucide-react';
 import { CrowdAudio, savePenaltyMute, savedPenaltyMute } from './penalty-audio';
 import { setUpdateHold } from './update-check';
-import { BALL_SPOT, KEEPER_STEP, KEEPER_ZONES, SHOT_KINDS, SWEEP_MAX, aimToStage, bezier, flightPath, goalSweepSpeed, keeperToStage, missTargets, stageToAim, sweepMultiplier } from './penalty';
-import type { PenaltyKeep, PenaltyRole, PenaltyShot, PenaltyStart, Point, ShotKind } from './penalty';
+import { BALL_SPOT, FLIGHT_VISUAL, NEUTRAL_SPOT, aimToStage, bezier, diveStage, fitDive, flightPath, hitsBar, keeperLeft, reboundFrom } from './penalty';
+import type { DivePose, KickDive, KickResult, KickShot, PenaltyRole, PenaltyRun, PenaltyStart, Point } from './penalty';
+import { DEFAULT_SHOOTER, KeeperMachine, ShooterMachine, TUNING, diveSide, errorRadius, flightSeconds, isGoal, isPressureKick, shotTarget } from './penaltyEngine';
+import type { Dive, KickKind, KickOutcome } from './penaltyEngine';
+import { PenaltyInput } from './penaltyInput';
+import { PowerGauge, RunHud, TouchControls, TouchToggle, saveTouch, savedTouch } from './penaltyUI';
 
-// Mini game Penalty — sút phạt đền (nút "Penalty" ở menu trang chủ, trước là mục "Sút phạt" trên thanh dưới). Vạch ngắm lắc qua lại trên khung thành, ↑ / ↓ chỉnh độ cao, chọn kiểu sút
-// (Thường / Xoáy / Căng / Trivela, phím 1–4), SÚT (hoặc Space). Máy chủ quyết định vào / bị bắt / vọt xà / dội cột
-// (supabase/migrations/202611110005_fco_penalty.sql, 202611110006_fco_penalty_kinds.sql): mỗi bàn +1 điểm, không vào là hết lượt,
+// Mini game Penalty kiểu FC Online (người dùng 2026-12-07, thay cơ chế vạch ngắm lắc cũ) — nút "Penalty" ở menu trang chủ.
+// Ba lớp: src/penaltyEngine.ts (máy trạng thái, công thức, hitbox), src/penaltyInput.ts (bàn phím + cảm ứng), src/penaltyUI.tsx
+// (thanh lực, HUD, nút cảm ứng). Trang này nối ba lớp với máy chủ và diễn cảnh trên sân.
+//   Vai SÚT: giữ D / Z + D / Q + D (hoặc nút SÚT / CỨA LÒNG / PANENKA) lên lực, thả để chạy đà; ← / → (joystick) chỉnh hướng tới mốc
+//   khoá 0,75 → game gửi máy chủ (kiểu, lực, hướng); máy chủ tung sai số + thủ môn máy, trả điểm rơi + kết quả để diễn.
+//   Vai BẮT: máy chủ chọn sẵn cú sút (kín); máy chạy đà, người chơi bước ngang (← / →) và đổ người (D + mũi tên / vuốt) tới 250 ms
+//   sau khi bóng rời chân; lúc đó máy chủ mới lộ cú sút và phân xử.
+// Kết quả do máy chủ quyết (supabase/migrations/202612070001_fco_penalty_fco.sql): mỗi lượt thành công +1 chuỗi, thất bại là hết lượt,
 // kỷ lục lên BXH. Hình vẽ bằng SVG riêng của TFC VIP; vị trí tính theo % sân khấu 16:10 (src/penalty.ts).
-type Phase = 'idle' | 'starting' | 'aiming' | 'waiting' | 'shooting' | 'result' | 'over';
-// onKeep: làm thủ môn (migration 202611120013). Không có thì chỉ có vai sút.
-type Props = { online: boolean; reduced: boolean; onStart: () => Promise<PenaltyStart>; onShoot: (x: number, y: number, kind: ShotKind) => Promise<PenaltyShot>; onPvp?: () => void; onKeep?: (x: number, y: number) => Promise<PenaltyKeep>; pvp?: PvpStage };
-// Penalty đối kháng dùng chung sân này (người dùng 2026-11-24: "hiển thị cả 2 bên giống như chế độ đá penalty sẵn có, việc sút và bắt gôn diễn ra cùng lúc"):
-// vai của quả hiện tại do trận quyết (role), người sút canh vạch ngắm + SÚT, thủ môn chọn hướng + BẮT; chốt xong chờ đối thủ, đủ hai bên mới
-// diễn cảnh sút + bay người cùng lúc (kết quả máy chủ). kick đổi = sang quả mới (đặt lại sân). Hết giờ (deadline) thì tự sút / tự bay người.
-export type PvpStage = { role: PenaltyRole; kick: number; deadline: number | null; header: ReactNode; meName: string; oppName: string; overlay?: ReactNode;
-  onShoot: (x: number, y: number, kind: ShotKind) => Promise<PenaltyShot>; onKeep: (x: number, y: number) => Promise<PenaltyKeep>; onShown: () => void;
-  // Xem trực tiếp (src/PenaltyWatch.tsx, 2026-11-29): không có nút / phím điều khiển; auto đổi key thì tự diễn cú sút tại đúng điểm, kiểu sút đó.
-  spectator?: boolean; auto?: { key: string; shot: { x: number; y: number; kind: ShotKind } } };
+type Phase = 'idle' | 'starting' | 'aiming' | 'runup' | 'flight' | 'result' | 'over';
+type Props = { online: boolean; reduced: boolean; onStart: () => Promise<PenaltyStart>; onKick: (shot: KickShot) => Promise<PenaltyRun>;
+  // Vai thủ môn (đấu máy): bước 1 máy chọn sẵn cú sút, bước 2 gửi lựa chọn thủ môn. Không có thì chỉ có vai sút.
+  onKeepStart?: () => Promise<unknown>; onSave?: (dive: KickDive) => Promise<PenaltyRun>;
+  onPvp?: () => void; pvp?: PvpStage };
+// Penalty đối kháng / xem trực tiếp dùng chung sân này: vai của quả hiện tại do trận quyết (role). Người sút chạy đà + khoá hướng như đấu máy,
+// thủ môn thấy đối thủ chạy đà và đổ người; chốt xong chờ bên kia, đủ hai bên máy chủ mới tính và cả hai máy diễn cùng một kết quả.
+// kick đổi = sang quả mới. Hết giờ (deadline) người sút tự thả lực. pressure: quả thứ 4, 5 / luân lưu của người sút.
+export type PvpStage = { role: PenaltyRole; kick: number; deadline: number | null; header: ReactNode; meName: string; oppName: string; overlay?: ReactNode; pressure?: boolean;
+  onShoot: (shot: KickShot) => Promise<KickResult>; onKeep: (dive: KickDive) => Promise<KickResult>; onShown: () => void;
+  // Xem trực tiếp (src/PenaltyWatch.tsx): không có nút / phím điều khiển; auto đổi key thì diễn lại đúng quả đó (chạy đà, điểm rơi, đổ người).
+  spectator?: boolean; auto?: { key: string; result: KickResult } };
 
-const HEIGHT_STEP = .1;
+const SWING_MS = 300;                 // từ lúc vung chân tới lúc chạm bóng
+const PVP_KEEPER_DELAY_MS = 900;      // đối kháng, vai bắt: quả hiện lên → đối thủ bắt đầu chạy đà
 const SHADOW_SPOT = { left: 50, top: 89.6 };
 const CONFETTI = ['#ffd76a', '#ffffff', '#ff5d3a', '#62c3ff', '#d9ba76', '#7dff9a'];
 // Số bóng mờ kéo theo khi bóng bay (vệt màu theo kiểu sút).
 const GHOSTS = 6;
-const RESULT_TEXT = { goal: 'VÀO!', saved: 'BỊ BẮT!', bar: 'VỌT XÀ!', post: 'DỘI CỘT!', caught: 'BẮT ĐƯỢC!', conceded: 'THỦNG LƯỚI!' } as const;
 // Vai đang chơi (cầu thủ sút / thủ môn), nhớ trên máy này; đổi được giữa hai lượt sút, chuỗi dùng chung.
 const ROLE_KEY = 'fco-penalty-role';
 const savedRole = (): PenaltyRole => { try { return localStorage.getItem(ROLE_KEY) === 'keeper' ? 'keeper' : 'shooter'; } catch { return 'shooter'; } };
@@ -36,7 +47,6 @@ const SHOOTERS: { id: Shooter; name: string; foot: string }[] = [{ id: 'messi', 
 const SHOOTER_KEY = 'fco-penalty-shooter';
 const savedShooter = (): Shooter => { try { return localStorage.getItem(SHOOTER_KEY) === 'ronaldo' ? 'ronaldo' : 'messi'; } catch { return 'messi'; } };
 
-// Màu dùng chung cho hai tư thế thủ môn (luôn có trên trang, kể cả khi chỉ vẽ một tư thế).
 function SharedDefs() {
   return <svg className="pk-defs" width="0" height="0" aria-hidden="true">
     <defs>
@@ -460,101 +470,187 @@ function Pitch() {
   </svg>;
 }
 
-export default function PenaltyPage({ online, reduced, onStart, onShoot, onKeep, onPvp, pvp }: Props) {
+
+// ---------- Trang ----------
+const RUNUP_MS = TUNING.RUNUP_S * 1000;
+// Chỗ cầu thủ đứng trước khi chạy đà (dịch theo % cỡ hình cầu thủ): Messi (chân trái) chạy chéo từ phải, Ronaldo (chân phải) từ trái.
+const RUN_FROM: Record<Shooter, [number, number]> = { messi: [70, 6], ronaldo: [-70, 6] };
+// Đầu cầu thủ ngoái (độ): người chơi sút thì theo hướng đang ngắm; máy / đối thủ thì giả hướng tới mốc khoá 0,75.
+const LOOK_DEG = 14;
+const msg = (e: unknown) => (e as Error)?.message || 'Có lỗi, hãy thử lại.';
+const clampN = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
+// Chữ kết quả theo vai người xem (người sút / thủ môn).
+function resultText(o: KickOutcome, keeper: boolean, bar: boolean, over: boolean) {
+  if (o === 'goal') return keeper ? 'THỦNG LƯỚI!' : 'VÀO!';
+  if (o === 'deflected') return keeper ? 'CHẠM TAY · VẪN VÀO' : 'VÀO! · chạm tay';
+  if (o === 'saved') return keeper ? 'BẮT ĐƯỢC!' : 'BỊ BẮT!';
+  if (o === 'post') return bar ? 'DỘI XÀ!' : 'DỘI CỘT!';
+  return over ? 'VỌT XÀ!' : 'RA NGOÀI!';
+}
+
+// Số đổi mỗi khung hình (lực, kiểu đang giữ): kho nhỏ để chỉ thanh lực / vòng lực vẽ lại, không vẽ lại cả sân 60 lần mỗi giây.
+type LiveValue = { power: number; charging: KickKind | null; kind: KickKind };
+function liveStore() {
+  let v: LiveValue = { power: 0, charging: null, kind: 'normal' };
+  const subs = new Set<() => void>();
+  return {
+    get: () => v,
+    set(power: number, charging: KickKind | null, kind: KickKind) {
+      if (Math.abs(power - v.power) < .004 && charging === v.charging && kind === v.kind) return;
+      v = { power, charging, kind }; subs.forEach(f => f());
+    },
+    sub(f: () => void) { subs.add(f); return () => { subs.delete(f); }; },
+  };
+}
+type Live = ReturnType<typeof liveStore>;
+function LiveGauge({ live, active }: { live: Live; active: boolean }) {
+  const v = useSyncExternalStore(live.sub, live.get);
+  return <PowerGauge power={v.power} kind={v.charging ?? v.kind} active={active}/>;
+}
+function LiveTouch({ live, ...rest }: Omit<Parameters<typeof TouchControls>[0], 'power' | 'charging'> & { live: Live }) {
+  const v = useSyncExternalStore(live.sub, live.get);
+  return <TouchControls {...rest} power={v.power} charging={v.charging}/>;
+}
+
+// Một lượt sút trên sân: thời điểm chạy đà / chạm bóng, cờ đã gửi, đã đổ người…
+type Run = {
+  start: number;            // lúc bắt đầu chạy đà (performance.now); 0 = chưa
+  auto: boolean;            // cầu thủ sút do máy / đối thủ / bản diễn lại (không phải người chơi điều khiển)
+  needResult: boolean;      // đối kháng: dừng ngay trước khi chạm bóng tới khi máy chủ có kết quả
+  kicked: boolean; kickAt: number;   // đã vung chân; lúc bóng rời chân thật
+  plannedKickAt: number;    // vai bắt: mốc bóng rời chân dự kiến để tính thời điểm đổ người (dt)
+  sent: boolean;            // vai bắt: đã gửi lựa chọn
+  dove: boolean;            // thủ môn máy / đối thủ đã đổ người trên màn
+  fake: number;             // hướng giả của cầu thủ máy (−1 / 1)
+  gkPos: number;            // vị trí ngang thủ môn đang vẽ
+};
+const freshRun = (): Run => ({ start: 0, auto: false, needResult: false, kicked: false, kickAt: 0, plannedKickAt: 0, sent: false, dove: false, fake: Math.random() < .5 ? -1 : 1, gkPos: 0 });
+
+export default function PenaltyPage({ online, reduced, onStart, onKick, onKeepStart, onSave, onPvp, pvp }: Props) {
   const pvpRef = useRef(pvp); pvpRef.current = pvp;
+  const api = useRef({ onStart, onKick, onKeepStart, onSave }); api.current = { onStart, onKick, onKeepStart, onSave };
+  const spectator = !!pvp?.spectator;
   const [phase, setPhase] = useState<Phase>('idle');
+  const phaseRef = useRef<Phase>('idle');
+  const go = (p: Phase) => { phaseRef.current = p; setPhase(p); };
   // Đang trong lượt sút: không tải lại sang bản mới giữa chừng.
   useEffect(() => { setUpdateHold('penalty', phase !== 'idle' && phase !== 'over'); return () => setUpdateHold('penalty', false); }, [phase]);
   const [streak, setStreak] = useState(0);
   const [best, setBest] = useState(0);
-  const [height, setHeight] = useState(.3);
-  const [kind, setKind] = useState<ShotKind>('normal');
+  const streakRef = useRef(0); streakRef.current = streak;
   const [shooter, setShooter] = useState<Shooter>(savedShooter);
+  const shooterRef = useRef(shooter); shooterRef.current = shooter;
   // Âm thanh sân (src/penalty-audio.ts): khán đài rì rào + tiếng chạm bóng / lưới / cột / găng; nút tắt tiếng nhớ trên máy.
   const [muted, setMuted] = useState(savedPenaltyMute);
   const audio = useRef<CrowdAudio | null>(null);
   if (!audio.current) audio.current = new CrowdAudio(muted);
   const started = useRef(false);
+  const wake = () => { audio.current?.start(); started.current = true; };
   const toggleMute = () => { const next = !muted; setMuted(next); savePenaltyMute(next); audio.current?.setMuted(next); if (!next && started.current) audio.current?.start(); };
   useEffect(() => {
     const visible = () => { if (document.visibilityState === 'visible') { if (started.current) audio.current?.start(); } else audio.current?.pause(); };
     document.addEventListener('visibilitychange', visible);
     return () => { document.removeEventListener('visibilitychange', visible); audio.current?.dispose(); };
   }, []);
-  const [roleState, setRole] = useState<PenaltyRole>(() => onKeep ? savedRole() : 'shooter');
+  const canKeep = !!(onKeepStart && onSave);
+  const [roleState, setRole] = useState<PenaltyRole>(() => canKeep ? savedRole() : 'shooter');
   const role: PenaltyRole = pvp ? pvp.role : roleState;
-  // Điểm thủ môn (người chơi) sẽ bay người tới: x −1…1, y 0…1.
-  const [dive, setDive] = useState({ x: 0, y: .2 });
+  const roleRef = useRef(role); roleRef.current = role;
+  const keeping = role === 'keeper';
+  // Nút cảm ứng: mặc định bật trên máy cảm ứng, bật / tắt được (nhớ trên máy).
+  const [touch, setTouch] = useState(savedTouch);
+  const pickTouch = (on: boolean) => { setTouch(on); saveTouch(on); };
   const pickShooter = (next: Shooter) => { setShooter(next); try { localStorage.setItem(SHOOTER_KEY, next); } catch { /* chỉ nhớ trong phiên này */ } };
-  // good: lượt thành công (+1 chuỗi) — sút vào, hoặc làm thủ môn bắt được / máy sút hỏng.
-  const [message, setMessage] = useState<{ kind: keyof typeof RESULT_TEXT; text: string; good: boolean } | null>(null);
+  // good: lượt thành công với người chơi (sút vào / bắt được / đối thủ sút hỏng).
+  const [message, setMessage] = useState<{ text: string; good: boolean } | null>(null);
   const [error, setError] = useState('');
-  const [keeper, setKeeper] = useState({ x: 0, y: 0 });
+  const [keepFailed, setKeepFailed] = useState(false);
+  // Tư thế thủ môn đã đổ người (src/penalty.ts diveStage / fitDive; null = đứng trên vạch vôi).
+  const [dive, setDiveView] = useState<DivePose | null>(null);
   const [kicking, setKicking] = useState(false);
-  // Bóng lăn trên nền lưới sau khi vào (hoạ tiết bóng cuộn).
   const [rolling, setRolling] = useState(false);
-  // Điệu bộ sau cú sút: celebrate = ăn mừng (Messi chỉ tay lên trời, Ronaldo bật nhảy xoay người dang tay), sad = chống hông lắc đầu.
+  // Điệu bộ sau cú sút: celebrate = ăn mừng (Messi chỉ tay lên trời, Ronaldo bật nhảy xoay người), sad = chống hông lắc đầu.
   const [pose, setPose] = useState<'celebrate' | 'sad' | null>(null);
   // Máy quay: zoom dần vào khung thành khi sút, giật zoom khi ghi bàn, lùi nhẹ khi không vào.
   const [camera, setCamera] = useState<'idle' | 'shoot' | 'goal' | 'miss'>('idle');
-  const [flying, setFlying] = useState<ShotKind | null>(null);
-  // net: bóng rung lưới (bàn thắng); bắt được thì chỉ pháo giấy.
+  const [flying, setFlying] = useState<KickKind | null>(null);
   const [burst, setBurst] = useState<{ id: number; left: number; top: number; net?: boolean } | null>(null);
   const [shake, setShake] = useState(0);
-  const stage = useRef<HTMLDivElement>(null), marker = useRef<HTMLDivElement>(null), line = useRef<SVGLineElement>(null);
+  // Đối kháng: đã chốt, đang chờ đối thủ.
+  const [waitOpp, setWaitOpp] = useState(false);
+  const waitRef = useRef(false);
+  const setWait = (v: boolean) => { if (waitRef.current !== v) { waitRef.current = v; setWaitOpp(v); } };
+
+  const stage = useRef<HTMLDivElement>(null), marker = useRef<HTMLDivElement>(null), ring = useRef<HTMLDivElement>(null), line = useRef<SVGLineElement>(null);
   const ball = useRef<HTMLDivElement>(null), shadow = useRef<HTMLDivElement>(null), ghosts = useRef<(HTMLDivElement | null)[]>([]);
-  const aimX = useRef(0), phaseRef = useRef<Phase>('idle'), heightRef = useRef(height), streakRef = useRef(0), kindRef = useRef(kind), roleRef = useRef(role), diveRef = useRef(dive);
-  phaseRef.current = phase; heightRef.current = height; streakRef.current = streak; kindRef.current = kind; roleRef.current = role; diveRef.current = dive;
-  // Đổi vai: chỉ giữa hai lượt (đang chờ sút / trước khi bắt đầu / hết lượt).
-  const canSwitch = phase === 'aiming' || phase === 'idle' || phase === 'over';
-  const pickRole = (next: PenaltyRole) => { if (!onKeep || !(phaseRef.current === 'aiming' || phaseRef.current === 'idle' || phaseRef.current === 'over')) return; setRole(next); try { localStorage.setItem(ROLE_KEY, next); } catch { /* chỉ nhớ trong phiên này */ } };
-  const diveFree = () => phaseRef.current === 'aiming' || phaseRef.current === 'idle' || phaseRef.current === 'over';
-  // Đối kháng: người chơi đã tự chọn hướng bay người ở quả này chưa (chưa thì hết giờ máy chọn ngẫu nhiên).
-  const diveTouched = useRef(false);
-  const setDiveAt = (at: { x: number; y: number }) => { if (diveFree()) diveTouched.current = true; if (diveFree()) setDive({ x: Math.max(-1, Math.min(1, at.x)), y: Math.max(0, Math.min(1, at.y)) }); };
-  const moveDive = (dx: number, dy: number) => { if (diveFree()) diveTouched.current = true; if (diveFree()) setDive(d => ({ x: Math.max(-1, Math.min(1, Math.round((d.x + dx) * 100) / 100)), y: Math.max(0, Math.min(1, Math.round((d.y + dy) * 100) / 100)) })); };
-  // Pháo giấy khi ghi bàn: vị trí / màu / độ trễ cố định theo lượt nổ.
+  const keeperEl = useRef<HTMLDivElement>(null), strikerEl = useRef<HTMLDivElement>(null);
+  // Bộ máy (src/penaltyEngine.ts) + điều khiển (src/penaltyInput.ts).
+  const sm = useRef(new ShooterMachine()), km = useRef(new KeeperMachine());
+  const input = useMemo(() => new PenaltyInput(), []);
+  const meter = useMemo(liveStore, []);
+  const run = useRef<Run>(freshRun());
+  // Kết quả máy chủ của quả hiện tại; gen tăng mỗi lần đặt lại sân để bỏ qua kết quả / hoạt cảnh của quả cũ.
+  const result = useRef<KickResult | null>(null);
+  const waiters = useRef<((r: KickResult | null) => void)[]>([]);
+  const gen = useRef(0);
+  // Khớp hình với kết quả (2026-12-07): bắt được / chạm tay vẫn vào thì găng chạm bóng (bóng tới đúng găng); vào lưới / ra ngoài / dội cột
+  // thì thủ môn được đẩy ra để găng không chạm bóng. Tính ngay khi có kết quả, trước khi thủ môn máy đổ người / bóng tới.
+  const fit = useRef<{ pose: DivePose; ball: Point } | null>(null);
+  const takeResult = (r: KickResult) => {
+    result.current = r;
+    fit.current = fitDive(diveStage(r.dive.dive, r.dive.pos), aimToStage(r.shot.fx, r.shot.fy), r.outcome === 'saved' || r.outcome === 'deflected');
+    // Người chơi làm thủ môn đã thấy mình đổ người: chỉnh tư thế theo lựa chọn máy chủ ghi nhận (không đổ = đứng bắt tại chỗ).
+    if (roleRef.current === 'keeper' && !pvpRef.current?.spectator) setDiveView(fit.current.pose);
+  };
+  const deliver = (g: number, r: KickResult | null) => {
+    if (g !== gen.current) return;
+    if (r) takeResult(r);
+    const w = waiters.current; waiters.current = []; w.forEach(f => f(r));
+  };
+  const awaitResult = () => result.current ? Promise.resolve(result.current) : new Promise<KickResult | null>(res => { waiters.current.push(res); });
+
+  // Pháo giấy: vị trí / màu / độ trễ cố định theo lượt nổ.
   const confetti = useMemo(() => burst ? Array.from({ length: 36 }, (_, i) => ({
     left: Math.random() * 100, delay: Math.random() * .35, drift: (Math.random() - .5) * 30, color: CONFETTI[i % CONFETTI.length], spin: Math.random() * 720 - 360, size: 5 + Math.random() * 6,
   })) : [], [burst?.id]);
 
-  // Vạch ngắm lắc qua lại (sin theo thời gian), nhanh dần theo chuỗi bàn; vẽ thẳng vào DOM để không vẽ lại cả trang mỗi khung hình.
-  useEffect(() => {
-    let frame = 0, last = performance.now(), angle = 0;
-    const tick = (now: number) => {
-      const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
-      if (phaseRef.current === 'aiming') { angle += dt * goalSweepSpeed(streakRef.current); aimX.current = Math.sin(angle); }
-      const at = aimToStage(aimX.current, heightRef.current);
-      if (marker.current) { marker.current.style.left = `${at.left}%`; marker.current.style.top = `${at.top}%`; }
-      if (line.current) { line.current.setAttribute('x2', String(at.left * 1.6)); line.current.setAttribute('y2', String(at.top)); }
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, []);
-
-  // Đặt bóng / bóng đổ trực tiếp vào DOM (bóng bay theo đường cong nên không dùng transition CSS).
+  // ----- Vẽ trực tiếp vào DOM (bóng, thủ môn đứng, cầu thủ chạy đà) để không vẽ lại cả trang mỗi khung hình -----
   const place = (at: Point, scale: number, shadowAt: Point, shadowScale: number) => {
     if (ball.current) { ball.current.style.left = `${at.left}%`; ball.current.style.top = `${at.top}%`; ball.current.style.transform = `translate(-50%, -50%) scale(${scale})`; }
     if (shadow.current) { shadow.current.style.left = `${shadowAt.left}%`; shadow.current.style.top = `${shadowAt.top}%`; shadow.current.style.transform = `translate(-50%, -50%) scale(${shadowScale})`; }
   };
   const hideGhosts = () => ghosts.current.forEach(g => { if (g) g.style.opacity = '0'; });
-  useEffect(() => { place(BALL_SPOT, 1, SHADOW_SPOT, 1); }, []);
-  // Bay từ a tới b qua điểm điều khiển c trong duration ms; tỷ lệ bóng / bóng đổ đổi tuyến tính; vệt bóng mờ theo sau.
-  // opts.trail = false: không kéo vệt bóng mờ (bóng rơi / lăn trong lưới); opts.shadowScale: cỡ bóng đổ đầu → cuối.
+  const drawKeeperPos = (pos: number) => { run.current.gkPos = pos; if (keeperEl.current) keeperEl.current.style.left = `${keeperLeft(pos)}%`; };
+  const drawStriker = (p: number, look: number, running: boolean) => {
+    const el = strikerEl.current; if (!el) return;
+    const [dx, dy] = RUN_FROM[shooterRef.current], k = 1 - p;
+    el.style.translate = `${dx * k}% ${dy * k}%`;
+    el.style.setProperty('--look', `${look}deg`);
+    el.classList.toggle('is-running', running);
+  };
+  // Tư thế thủ môn theo hướng đổ người (src/penalty.ts diveStage); đứng thì đặt lại vị trí trên vạch.
+  useLayoutEffect(() => {
+    const el = keeperEl.current; if (!el) return;
+    if (!dive) { el.style.bottom = '44%'; el.style.transform = ''; el.style.left = `${keeperLeft(run.current.gkPos)}%`; return; }
+    const s = dive;
+    el.style.left = `${s.left}%`; el.style.bottom = `${s.bottom}%`;
+    el.style.transform = s.lying ? `translateX(-50%) scaleX(${s.side < 0 ? -1 : 1}) rotate(${s.rotate}deg)` : '';
+  }, [dive]);
+  useEffect(() => { place(BALL_SPOT, 1, SHADOW_SPOT, 1); drawStriker(0, 0, false); }, []);
+  useEffect(() => { drawStriker(sm.current.phase === 'AIMING' && !run.current.start ? 0 : 1, 0, false); }, [shooter]);
+
+  // Bay từ a tới b qua điểm điều khiển c trong duration ms; cỡ bóng / bóng đổ đổi tuyến tính; vệt bóng mờ theo sau.
   const fly = (a: Point, c: Point, b: Point, duration: number, scale: [number, number], shadowTop: [number, number], ease = (t: number) => 1 - (1 - t) ** 2, opts: { trail?: boolean; shadowScale?: [number, number] } = {}) => new Promise<void>(resolve => {
     const trailOn = opts.trail ?? true, sh = opts.shadowScale ?? [1, .5];
-    // Mốc bắt đầu lấy từ khung hình đầu tiên (thời gian của requestAnimationFrame có thể sớm hơn performance.now()),
-    // tiến độ luôn trong 0…1 để bóng không bị đẩy ra ngoài và lần bay chắc chắn kết thúc.
     const ms = reduced ? Math.min(220, duration) : duration, trail: Point[] = [];
-    let started = -1, done = false;
+    let begun = -1, done = false;
     const finish = () => { if (done) return; done = true; place(b, scale[1], { left: b.left, top: shadowTop[1] }, sh[1]); hideGhosts(); resolve(); };
-    // Dự phòng: trình duyệt tạm dừng khung hình (chuyển tab, máy yếu) thì vẫn đặt bóng vào đích và đi tiếp, không kẹt lượt sút.
+    // Dự phòng: trình duyệt tạm dừng khung hình (chuyển tab, máy yếu) thì vẫn đặt bóng vào đích và đi tiếp, không kẹt lượt.
     const fallback = setTimeout(finish, ms + 250);
     const step = (now: number) => {
       if (done) return;
-      if (started < 0) started = now;
-      const raw = Math.max(0, Math.min(1, (now - started) / ms)), t = ease(raw), at = bezier(a, c, b, t);
+      if (begun < 0) begun = now;
+      const raw = Math.max(0, Math.min(1, (now - begun) / ms)), t = ease(raw), at = bezier(a, c, b, t);
       const s = scale[0] + (scale[1] - scale[0]) * t, st = shadowTop[0] + (shadowTop[1] - shadowTop[0]) * t;
       place(at, s, { left: at.left, top: st }, sh[0] + (sh[1] - sh[0]) * t);
       trail.push(at);
@@ -568,12 +664,21 @@ export default function PenaltyPage({ online, reduced, onStart, onShoot, onKeep,
     };
     requestAnimationFrame(step);
   });
+  const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, reduced ? Math.min(ms, 250) : ms));
 
-  const resetScene = () => { place(BALL_SPOT, 1, SHADOW_SPOT, 1); hideGhosts(); setKeeper({ x: 0, y: 0 }); setKicking(false); setPose(null); setCamera('idle'); setFlying(null); setRolling(false); setBurst(null); };
-  // Sau khi vào: bóng chạm lưới rồi rơi xuống nền trong khung thành (rơi nhanh dần), nảy nhẹ một lần, lăn thêm một đoạn rồi dừng.
-  const settleInNet = async (at: Point, kind: ShotKind) => {
-    // Bóng luôn nằm trong khung (giữa hai cột 24 % … 76 %); sát lưới hông thì lăn ngược vào giữa như bật ra khỏi lưới.
-    const floor = 54.4, shadowTop = 55.2, dir = (at.left >= 50 ? 1 : -1) * (kind === 'trivela' ? -1 : 1);
+  // Đặt lại sân cho quả mới.
+  const resetScene = () => {
+    gen.current++;
+    const w = waiters.current; waiters.current = []; w.forEach(f => f(null));
+    sm.current = new ShooterMachine(); km.current = new KeeperMachine(); run.current = freshRun(); result.current = null; fit.current = null;
+    input.clear(); meter.set(0, null, 'normal'); setWait(false);
+    place(BALL_SPOT, 1, SHADOW_SPOT, 1); hideGhosts();
+    drawKeeperPos(0); drawStriker(0, 0, false);
+    setDiveView(null); setKicking(false); setPose(null); setCamera('idle'); setFlying(null); setRolling(false); setBurst(null);
+  };
+  // Sau khi vào: bóng chạm lưới rồi rơi xuống nền trong khung thành, nảy nhẹ một lần, lăn thêm một đoạn rồi dừng.
+  const settleInNet = async (at: Point) => {
+    const floor = 54.4, shadowTop = 55.2, dir = at.left >= 50 ? 1 : -1;
     const inside = (x: number) => Math.max(27, Math.min(73, x));
     const land = { left: inside(at.left + dir * 1.2), top: floor };
     await fly(at, { left: at.left + dir * .8, top: at.top }, land, Math.max(240, (floor - at.top) * 16), [.42, .4], [shadowTop, shadowTop], t => t * t, { trail: false, shadowScale: [.3, .55] });
@@ -585,15 +690,215 @@ export default function PenaltyPage({ online, reduced, onStart, onShoot, onKeep,
     await fly(hop, { left: (hop.left + stop.left) / 2, top: floor }, stop, 650, [.4, .4], [shadowTop, shadowTop], t => 1 - (1 - t) ** 3, { trail: false, shadowScale: [.55, .55] });
     setRolling(false);
   };
-  // Đối kháng: sang quả mới (kick đổi) thì đặt lại sân và cho chọn tiếp.
-  useEffect(() => { if (!pvp) return; diveTouched.current = false; resetScene(); setMessage(null); setError(''); setPhase('aiming'); }, [pvp?.kick]);
-  // Đối kháng: hết 10 giây mà chưa chốt thì máy tự sút (vạch ngắm đang ở đâu sút đó) / tự bay người (hướng đang chọn; chưa chọn thì ngẫu nhiên 1 trong 6 hướng).
+
+  // ----- Vai BẮT (đấu máy): máy chủ chọn sẵn cú sút, máy chạy đà sau một nhịp -----
+  const prepareKeep = async () => {
+    const g = gen.current, call = api.current.onKeepStart;
+    if (!call) return;
+    setKeepFailed(false);
+    try { await call(); }
+    catch (e) { if (g === gen.current) { setError(msg(e)); setKeepFailed(true); } return; }
+    if (g !== gen.current) return;
+    const s = performance.now() + (reduced ? 250 : 700);
+    Object.assign(run.current, { start: s, auto: true, plannedKickAt: s + RUNUP_MS + SWING_MS });
+  };
+  // Đối kháng, vai bắt: đối thủ (hình mô phỏng tại máy) chạy đà sau một nhịp; chạm bóng thật chờ máy chủ có kết quả.
+  const armPvpKeeper = () => {
+    const s = performance.now() + (reduced ? 300 : PVP_KEEPER_DELAY_MS);
+    Object.assign(run.current, { start: s, auto: true, needResult: true, plannedKickAt: s + RUNUP_MS + SWING_MS });
+  };
+  // Gửi thất bại (mạng, máy chủ): đặt lại quả, cho chơi lại quả đó.
+  const fail = (g: number, e: unknown) => {
+    if (g !== gen.current) return;
+    deliver(g, null);
+    resetScene(); setError(msg(e)); setMessage(null); go('aiming');
+    const live = pvpRef.current;
+    if (live) { if (live.role === 'keeper' && !live.spectator) armPvpKeeper(); }
+    else if (roleRef.current === 'keeper') void prepareKeep();
+  };
+  const sendShot = () => {
+    const g = gen.current, shot = sm.current.shot, live = pvpRef.current;
+    if (live) run.current.needResult = true;
+    (live ? live.onShoot(shot) : api.current.onKick(shot)).then(r => deliver(g, r), e => fail(g, e));
+  };
+  const sendKeep = () => {
+    const r = run.current;
+    if (r.sent) return;
+    r.sent = true;
+    const g = gen.current, pick = km.current.pick, live = pvpRef.current;
+    const call = live ? live.onKeep(pick) : api.current.onSave?.(pick);
+    if (!call) return;
+    call.then(res => deliver(g, res), e => fail(g, e));
+  };
+  // Người chơi làm thủ môn đổ người (bàn phím D + mũi tên, vuốt, nút bấm nhanh).
+  const onDive = (d: Dive) => {
+    const r = run.current, ph = phaseRef.current;
+    if (roleRef.current !== 'keeper' || pvpRef.current?.spectator || r.sent || !r.plannedKickAt || (ph !== 'aiming' && ph !== 'runup' && ph !== 'flight')) return;
+    if (!km.current.commit(d, performance.now() - r.plannedKickAt)) return;
+    setDiveView(diveStage(d, km.current.pos));
+    sendKeep();
+  };
+  const onDiveRef = useRef(onDive); onDiveRef.current = onDive;
+
+  // ----- Vung chân → bóng rời chân → bay → kết quả -----
+  const swing = (now: number) => {
+    const r = run.current, g = gen.current;
+    r.kicked = true; r.kickAt = now + SWING_MS;
+    setKicking(true); setCamera('shoot');
+    setTimeout(() => { if (g === gen.current) audio.current?.kick(); }, reduced ? 0 : SWING_MS * .9);
+    setTimeout(() => void launch(g), SWING_MS);
+  };
+  const launch = async (g: number) => {
+    if (g !== gen.current) return;
+    go('flight');
+    let from = BALL_SPOT, res = result.current;
+    if (!res) {
+      // Chưa có kết quả (vai bắt: thủ môn chưa chốt / mạng chậm): bóng đi thẳng một đoạn, có kết quả thì bẻ về điểm rơi thật.
+      setFlying('normal');
+      const neutral = fly(BALL_SPOT, { left: 50, top: 82 }, NEUTRAL_SPOT, 240, [1, .82], [SHADOW_SPOT.top, 81], t => t, { shadowScale: [1, .8] });
+      res = await awaitResult();
+      await neutral;
+      from = NEUTRAL_SPOT;
+    }
+    if (!res || g !== gen.current) return;
+    // Bắt được / chạm tay: bóng bay tới găng thủ môn (sát điểm rơi thật); còn lại tới đúng điểm rơi.
+    const real = aimToStage(res.shot.fx, res.shot.fy), contact = res.outcome === 'saved' || res.outcome === 'deflected';
+    const kind = res.shot.kind, target = contact && fit.current ? fit.current.ball : real, path = flightPath(kind, target, from);
+    const ms = flightSeconds(kind, res.shot.power) * 1000 * FLIGHT_VISUAL * (from === BALL_SPOT ? 1 : .75);
+    setFlying(kind);
+    await fly(from, path, target, ms, [from === BALL_SPOT ? 1 : .82, .42], [from === BALL_SPOT ? SHADOW_SPOT.top : 81, 56.6], undefined, { shadowScale: [from === BALL_SPOT ? 1 : .8, .5] });
+    if (g !== gen.current) return;
+    setFlying(null);
+    await outcome(g, res, target, real);
+  };
+  const outcome = async (g: number, res: KickResult, target: Point, real: Point) => {
+    const keeperView = roleRef.current === 'keeper', live = pvpRef.current;
+    // Thủ môn máy / đối thủ chưa kịp đổ người (dt lớn) thì đổ ngay khi bóng tới.
+    if (!run.current.dove && !(keeperView && !live?.spectator)) { run.current.dove = true; setDiveView(fit.current?.pose ?? diveStage(res.dive.dive, res.dive.pos)); }
+    const goal = isGoal(res.outcome), bar = res.outcome === 'post' && hitsBar(res.shot.fx, res.shot.fy), over = res.outcome === 'miss' && res.shot.fy > 1;
+    const good = keeperView ? !goal : goal;
+    if (res.outcome === 'deflected') audio.current?.save();
+    else if (goal) audio.current?.netHit(); else if (res.outcome === 'saved') audio.current?.save(); else if (res.outcome === 'post') audio.current?.postHit();
+    const runRes = live ? null : res as PenaltyRun;
+    if (runRes) { setStreak(runRes.streak); setBest(runRes.best); }
+    setMessage({ text: resultText(res.outcome, keeperView, bar, over), good });
+    setPose(goal ? 'celebrate' : 'sad'); setCamera(goal ? 'goal' : 'miss'); go('result');
+    if (goal) {
+      // Chạm tay vẫn vào: bóng chạm găng rồi đổi hướng nhẹ vào điểm rơi thật trong lưới.
+      if (res.outcome === 'deflected') { await fly(target, { left: (target.left + real.left) / 2, top: Math.min(target.top, real.top) - 1 }, real, 170, [.42, .42], [56.6, 56.6], t => t, { trail: false }); audio.current?.netHit(); }
+      setBurst({ id: Date.now(), left: real.left, top: real.top, net: true });
+      void settleInNet(real);
+    } else {
+      setShake(n => n + 1);
+      if (good) setBurst({ id: Date.now(), left: target.left, top: target.top });
+      let after: Point;
+      // Bắt được: thủ môn đẩy bóng bật hẳn ra ngoài khung, về phía trước sân (bóng to dần như lao về phía máy quay).
+      if (res.outcome === 'saved') { const side = diveSide(res.dive.dive) || Math.sign(res.shot.fx) || 1; after = { left: clampN(target.left + side * 24, 3, 97), top: 78 }; }
+      else if (res.outcome === 'post') after = reboundFrom(target, bar);
+      else after = over ? { left: target.left + (target.left - 50) * .3, top: 2 } : { left: clampN(target.left + Math.sign(target.left - 50 || 1) * 9, 2, 98), top: Math.max(4, target.top - 3) };
+      const high = after.top < 20, parry = res.outcome === 'saved';
+      await fly(target, { left: (target.left + after.left) / 2, top: Math.min(target.top, after.top) - (parry ? 12 : 4) }, after, parry ? 620 : 520, [.42, high ? .3 : parry ? .8 : .55], [56.6, high ? 50 : after.top + 2]);
+    }
+    await wait(goal ? 1700 : 1000);
+    if (g !== gen.current) return;
+    if (live) { live.onShown(); return; }
+    if (runRes?.over) { go('over'); return; }
+    setMessage(null); resetScene();
+    await wait(380);
+    go('aiming');
+    if (roleRef.current === 'keeper') void prepareKeep();
+  };
+
+  // ----- Vòng lặp khung hình: đọc điều khiển, chạy máy trạng thái, vẽ cầu thủ / thủ môn / vạch ngắm -----
+  const frame = (now: number, dt: number) => {
+    const ph = phaseRef.current, r = run.current, live = pvpRef.current, spec = !!live?.spectator, res = result.current;
+    const ownShoot = roleRef.current === 'shooter' && !spec, ownKeep = roleRef.current === 'keeper' && !spec;
+    const ctl = input.read();
+    const active = ph === 'aiming' || ph === 'runup';
+    let progress = 0, look = 0, running = false;
+    if (ownShoot) {
+      const m = sm.current;
+      // Đối kháng: hết giờ mà chưa thả nút thì tự thả (đang giữ thì lấy lực hiện tại, chưa giữ thì sút thường lực 70).
+      if (live?.deadline && m.phase === 'AIMING' && ph === 'aiming' && Date.now() > live.deadline - 1600) {
+        if (!m.charging || m.power < .3) m.power = .7;
+        m.kind = m.charging ?? 'normal'; m.charging = null; m.phase = 'RUN_UP'; m.progress = 0;
+        r.start = now; go('runup'); wake();
+      }
+      const hold = r.needResult && !res && m.phase === 'LOCK_AND_KICK' && m.progress >= .9;
+      setWait(hold);
+      if (active && !hold) for (const e of m.step(dt, ctl)) {
+        if (e === 'charge') wake();
+        else if (e === 'release') { r.start = now; go('runup'); }
+        else if (e === 'lock') sendShot();
+        else if (e === 'kick') swing(now);
+      }
+      meter.set(m.power, m.charging, m.charging ?? m.kind);
+      progress = m.phase === 'AIMING' ? 0 : m.progress;
+      running = m.phase === 'RUN_UP' || (m.phase === 'LOCK_AND_KICK' && !r.kicked && !hold);
+      look = m.aim * LOOK_DEG;
+      // Vạch ngắm + vòng sai số (chỉ trước mốc khoá).
+      const show = ph === 'aiming' || (ph === 'runup' && m.phase === 'RUN_UP');
+      const kind = m.charging ?? m.kind, t = shotTarget(kind, m.power, m.aim), at = aimToStage(t.x, t.y);
+      const pressure = live ? !!live.pressure : isPressureKick(streakRef.current + 1);
+      const rad = errorRadius(kind, m.power, DEFAULT_SHOOTER, pressure);
+      if (marker.current) { marker.current.style.left = `${at.left}%`; marker.current.style.top = `${at.top}%`; marker.current.classList.toggle('is-hidden', !show); }
+      if (ring.current) {
+        ring.current.style.left = `${at.left}%`; ring.current.style.top = `${at.top}%`;
+        ring.current.style.width = `${rad * 2 * 23.5}%`; ring.current.style.height = `${rad * TUNING.ERROR_Y * 2 * 28.5}%`;
+        ring.current.classList.toggle('is-hidden', !show);
+      }
+      if (line.current) { line.current.setAttribute('x2', String(at.left * 1.6)); line.current.setAttribute('y2', String(at.top)); line.current.style.opacity = show ? '1' : '0'; }
+    } else if (r.auto && r.start && !r.kicked) {
+      // Cầu thủ máy / đối thủ / bản diễn lại: chạy đà theo thời gian, đối kháng thì dừng trước khi chạm bóng tới khi có kết quả.
+      if (now >= r.start && ph === 'aiming') go('runup');
+      progress = clampN((now - r.start) / RUNUP_MS, 0, 1);
+      const hold = r.needResult && !res && progress >= .95;
+      setWait(hold && (!ownKeep || r.sent));
+      if (hold) progress = .95;
+      running = progress > 0 && progress < 1;
+      look = (progress < TUNING.LOCK_AT ? r.fake : res ? Math.sign(res.shot.fx) || r.fake : -r.fake) * LOOK_DEG * Math.min(1, progress * 3);
+      if (progress >= 1) swing(now);
+    } else if (r.kicked || ph === 'result' || ph === 'flight') progress = 1;
+    drawStriker(progress, look, running);
+
+    // Thủ môn: người chơi bước ngang; máy / đối thủ nhún qua lại rồi về vị trí máy chủ đã chọn.
+    if (ownKeep) {
+      if ((ph === 'aiming' || ph === 'runup') && !r.sent) { km.current.step(dt, ctl.stepAxis); drawKeeperPos(km.current.pos); }
+      // Hết cửa sổ 250 ms sau khi bóng rời chân mà chưa đổ người: chốt đứng im tại chỗ. Đối kháng sắp hết giờ cũng chốt.
+      const late = r.plannedKickAt && now > r.plannedKickAt + TUNING.DIVE_WINDOW_MS;
+      const timeUp = live?.deadline && Date.now() > live.deadline - 600;
+      if (!r.sent && r.plannedKickAt && (late || timeUp)) sendKeep();
+    } else if (active || ph === 'flight') {
+      const target = res ? res.dive.pos : Math.sin(now / 420) * .06;
+      if (!r.dove) drawKeeperPos(r.gkPos + (target - r.gkPos) * Math.min(1, dt * 6));
+      // Đổ người đúng thời điểm máy chủ ghi (dt so với lúc bóng rời chân; âm = đổ trước).
+      if (res && !r.dove) {
+        const kickAt = r.kicked ? r.kickAt : (r.auto ? r.start + RUNUP_MS : now + (1 - progress) * RUNUP_MS) + SWING_MS;
+        if (now >= kickAt + res.dive.dt) { r.dove = true; setDiveView(fit.current?.pose ?? diveStage(res.dive.dive, res.dive.pos)); }
+      }
+    }
+  };
+  const frameRef = useRef(frame); frameRef.current = frame;
   useEffect(() => {
-    if (!pvp?.deadline) return;
-    const id = setInterval(() => { const live = pvpRef.current; if (!live?.deadline || phaseRef.current !== 'aiming' || Date.now() < live.deadline - 400) return; if (roleRef.current === 'keeper') { if (!diveTouched.current) { const z = KEEPER_ZONES[Math.floor(Math.random() * KEEPER_ZONES.length)]; diveRef.current = { x: z.x, y: z.y }; setDive({ x: z.x, y: z.y }); } void keep(); } else void shoot(); }, 250);
-    return () => clearInterval(id);
-  }, [pvp?.deadline, pvp?.kick]);
-  // Xem trực tiếp: quả mới có kết quả (auto.key đổi) → chờ sân về tư thế ngắm rồi diễn cú sút đúng điểm / kiểu sút của người sút thật.
+    let id = 0, last = performance.now();
+    const tick = (now: number) => { const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now; frameRef.current(now, dt); id = requestAnimationFrame(tick); };
+    id = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(id);
+  }, []);
+  // Bàn phím + sự kiện đổ người.
+  useEffect(() => { input.enabled = !spectator; }, [input, spectator]);
+  useEffect(() => {
+    const off = input.attach(window), offDive = input.onDive(d => onDiveRef.current(d));
+    return () => { offDive(); off(); };
+  }, [input]);
+
+  // Đối kháng: sang quả mới (kick đổi) thì đặt lại sân; vai bắt thì đối thủ bắt đầu chạy đà sau một nhịp.
+  useEffect(() => {
+    if (!pvp) return;
+    resetScene(); setMessage(null); setError(''); go('aiming');
+    if (pvp.role === 'keeper' && !pvp.spectator) armPvpKeeper();
+  }, [pvp?.kick]);
+  // Xem trực tiếp: quả mới có kết quả (auto.key đổi) → chờ sân về tư thế chờ rồi diễn lại đúng quả đó.
   useEffect(() => {
     const a = pvp?.auto;
     if (!a) return;
@@ -601,239 +906,102 @@ export default function PenaltyPage({ online, reduced, onStart, onShoot, onKeep,
     const id = setInterval(() => {
       if (phaseRef.current !== 'aiming') { if (++tries > 40) clearInterval(id); return; }
       clearInterval(id);
-      aimX.current = a.shot.x; heightRef.current = a.shot.y; kindRef.current = a.shot.kind;
-      setHeight(a.shot.y); setKind(a.shot.kind);
-      void shoot(true);
+      takeResult(a.result);
+      const s = performance.now();
+      Object.assign(run.current, { start: s, auto: true, needResult: false, plannedKickAt: s + RUNUP_MS + SWING_MS });
     }, reduced ? 120 : 600);
     return () => clearInterval(id);
   }, [pvp?.auto?.key]);
+
   const start = async () => {
     if (pvpRef.current || !online || phaseRef.current === 'starting') return;
     // Bật tiếng khán đài ngay trong lần bấm (trình duyệt chỉ cho phát âm thanh sau thao tác của người chơi).
-    audio.current?.start(); started.current = true;
-    setPhase('starting'); setError(''); setMessage(null);
+    wake();
+    go('starting'); setError(''); setMessage(null); setKeepFailed(false);
     try {
-      const run = await onStart();
-      setStreak(run.streak); setBest(run.best); resetScene();
-      setPhase('aiming'); stage.current?.focus();
-    } catch (e) { setError((e as Error).message); setPhase('idle'); }
+      const r = await api.current.onStart();
+      setStreak(r.streak); setBest(r.best); resetScene();
+      go('aiming'); stage.current?.focus();
+      if (roleRef.current === 'keeper') void prepareKeep();
+    } catch (e) { setError(msg(e)); go('idle'); }
   };
-  const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, reduced ? Math.min(ms, 250) : ms));
-  const shoot = async (fromAuto = false) => {
-    if (phaseRef.current !== 'aiming') return;
-    if (pvpRef.current?.spectator && !fromAuto) return;
-    const x = Math.round(aimX.current * 1000) / 1000, y = Math.round(heightRef.current * 1000) / 1000, shotKind = kindRef.current;
-    const live = pvpRef.current;
-    setError('');
-    let shot: PenaltyShot;
-    if (live) {
-      // Đối kháng: chốt điểm sút, chờ thủ môn đối thủ chốt rồi mới diễn cú sút (cùng lúc với cú bay người).
-      audio.current?.start(); started.current = true;
-      setPhase('waiting');
-      try { shot = await live.onShoot(x, y, shotKind); }
-      catch (e) { setError((e as Error).message); setPhase('aiming'); return; }
-      setPhase('shooting'); setKicking(true); setCamera('shoot');
-      setTimeout(() => audio.current?.kick(), reduced ? 0 : 280);
-      await wait(300);
-    } else {
-      setPhase('shooting');
-      // Cầu thủ lấy đà ngay khi bấm; kết quả máy chủ thường về trước khi chân chạm bóng.
-      setKicking(true); setCamera('shoot');
-      setTimeout(() => audio.current?.kick(), reduced ? 0 : 280);
-      try { [shot] = await Promise.all([onShoot(x, y, shotKind), wait(300)]); }
-      catch (e) { setError((e as Error).message); setKicking(false); setCamera('idle'); setPhase('aiming'); return; }
-    }
-    const aim = aimToStage(x, y), miss = shot.miss ?? null;
-    // Đối kháng: bị cản thì bóng tới tay thủ môn (gần điểm bay người của đối thủ), giống vai thủ môn.
-    const target = miss ? missTargets(miss, aim).hit : live && shot.saved ? aimToStage(shot.keeper.x * .8 + x * .2, shot.keeper.y * .8 + y * .2) : aim, path = flightPath(shotKind, target);
-    setFlying(shotKind);
-    if (shotKind === 'power') setShake(n => n + 1);
-    const flight = fly(BALL_SPOT, path.control, target, path.duration, [1, .42], [SHADOW_SPOT.top, 56.6], shotKind === 'power' ? t => t : undefined);
-    await wait(Math.min(90, path.duration / 5));
-    setKeeper(shot.keeper);
-    await flight;
-    setFlying(null);
-    // Tiếng va chạm đúng lúc bóng tới: lưới / cột hoặc xà / găng thủ môn.
-    if (shot.goal) audio.current?.netHit(); else if (miss) audio.current?.postHit(); else audio.current?.save();
-    if (shot.goal) {
-      setStreak(shot.streak); setBest(shot.best);
-      setBurst({ id: Date.now(), left: target.left, top: target.top, net: true });
-      setPose('celebrate'); setCamera('goal');
-      setMessage({ kind: 'goal', text: RESULT_TEXT.goal, good: true }); setPhase('result');
-      void settleInNet(target, shotKind);
-      await wait(1700);
-      if (live) { live.onShown(); return; }
-      setMessage(null); resetScene();
-      await wait(380);
-      setPhase('aiming');
-      return;
-    }
-    setBest(shot.best);
-    setPose('sad'); setCamera('miss');
-    if (miss) {
-      // Vọt xà: bóng bay tiếp lên khán đài; dội cột: bóng bật ra ngoài.
-      const after = missTargets(miss, aim).after;
-      setShake(n => n + 1);
-      setMessage({ kind: miss, text: RESULT_TEXT[miss], good: false }); setPhase('result');
-      await fly(target, { left: (target.left + after.left) / 2, top: Math.min(target.top, after.top) - (miss === 'bar' ? 4 : 2) }, after, 520, [.42, miss === 'bar' ? .3 : .5], [56.6, miss === 'bar' ? 50 : after.top + 2]);
-    } else {
-      // Thủ môn đẩy bóng: bóng bật ra rồi rơi xuống cỏ, sân rung nhẹ.
-      const keeperAt = keeperToStage(shot.keeper.x, shot.keeper.y), side = shot.keeper.x >= 0 ? 1 : -1;
-      const out = { left: Math.max(6, Math.min(94, keeperAt.left + side * 16)), top: 66 };
-      setShake(n => n + 1);
-      setMessage({ kind: 'saved', text: RESULT_TEXT.saved, good: false }); setPhase('result');
-      await fly(target, { left: (target.left + out.left) / 2, top: Math.min(target.top, out.top) - 6 }, out, 520, [.42, .62], [56.6, 68]);
-    }
-    await wait(900);
-    if (live) { setPhase('result'); live.onShown(); return; }
-    setPhase('over');
+  // Đổi vai: giữa hai lượt, hoặc khi đang chờ quả mới (chưa chạy đà).
+  const canSwitch = !pvp && (phase === 'idle' || phase === 'over' || phase === 'aiming');
+  const pickRole = (next: PenaltyRole) => {
+    if (!canKeep || pvpRef.current || next === roleRef.current) return;
+    const ph = phaseRef.current;
+    if (!(ph === 'idle' || ph === 'over' || ph === 'aiming')) return;
+    setRole(next); roleRef.current = next;
+    try { localStorage.setItem(ROLE_KEY, next); } catch { /* chỉ nhớ trong phiên này */ }
+    if (ph === 'aiming') { resetScene(); setError(''); if (next === 'keeper') void prepareKeep(); }
   };
-  // Làm thủ môn: chốt điểm bay người rồi máy mới sút (máy chủ quyết định). Bắt được / máy sút hỏng: +1 chuỗi, đá tiếp; thủng lưới: hết lượt.
-  const keep = async () => {
-    const live = pvpRef.current;
-    if (phaseRef.current !== 'aiming' || (!onKeep && !live) || live?.spectator) return;
-    const { x, y } = diveRef.current;
-    setError('');
-    let res: PenaltyKeep;
-    if (live) {
-      // Đối kháng: chốt hướng bay người, chờ đối thủ chốt điểm sút rồi mới diễn (sút + bay người cùng lúc).
-      audio.current?.start(); started.current = true;
-      setPhase('waiting');
-      try { res = await live.onKeep(x, y); }
-      catch (e) { setError((e as Error).message); setPhase('aiming'); return; }
-      setPhase('shooting'); setKicking(true); setCamera('shoot');
-      setTimeout(() => audio.current?.kick(), reduced ? 0 : 280);
-      await wait(300);
-    } else {
-      setPhase('shooting');
-      setKicking(true); setCamera('shoot');
-      setTimeout(() => audio.current?.kick(), reduced ? 0 : 280);
-      try { [res] = await Promise.all([onKeep!(x, y), wait(300)]); }
-      catch (e) { setError((e as Error).message); setKicking(false); setCamera('idle'); setPhase('aiming'); return; }
-    }
-    const shotAt = aimToStage(res.shot.x, res.shot.y), miss = res.miss ?? null;
-    // Bắt được: bóng tới tay thủ môn (gần điểm bay người); thủng lưới / sút hỏng: tới đúng điểm máy sút.
-    const target = miss ? missTargets(miss, shotAt).hit : res.saved ? aimToStage(x * .8 + res.shot.x * .2, y * .8 + res.shot.y * .2) : shotAt;
-    const path = flightPath(res.shot.kind, target);
-    setFlying(res.shot.kind);
-    if (res.shot.kind === 'power') setShake(n => n + 1);
-    const flight = fly(BALL_SPOT, path.control, target, path.duration, [1, .42], [SHADOW_SPOT.top, 56.6], res.shot.kind === 'power' ? t => t : undefined);
-    await wait(Math.min(90, path.duration / 5));
-    setKeeper({ x, y });
-    await flight;
-    setFlying(null);
-    if (res.goal) audio.current?.netHit(); else if (miss) audio.current?.postHit(); else audio.current?.save();
-    setBest(res.best);
-    if (!res.goal) {
-      setStreak(res.streak);
-      setPose('sad'); setCamera('miss'); setShake(n => n + 1);
-      setBurst({ id: Date.now(), left: target.left, top: target.top });
-      setMessage({ kind: miss ?? 'caught', text: miss ? RESULT_TEXT[miss] : RESULT_TEXT.caught, good: true }); setPhase('result');
-      if (miss) {
-        const after = missTargets(miss, shotAt).after;
-        await fly(target, { left: (target.left + after.left) / 2, top: Math.min(target.top, after.top) - (miss === 'bar' ? 4 : 2) }, after, 520, [.42, miss === 'bar' ? .3 : .5], [56.6, miss === 'bar' ? 50 : after.top + 2]);
-      } else {
-        const keeperAt = keeperToStage(x, y), side = x >= 0 ? 1 : -1;
-        const out = { left: Math.max(6, Math.min(94, keeperAt.left + side * 16)), top: 66 };
-        await fly(target, { left: (target.left + out.left) / 2, top: Math.min(target.top, out.top) - 6 }, out, 520, [.42, .62], [56.6, 68]);
-      }
-      await wait(1000);
-      if (live) { live.onShown(); return; }
-      setMessage(null); resetScene();
-      await wait(380);
-      setPhase('aiming');
-      return;
-    }
-    setPose('celebrate'); setCamera('goal');
-    setBurst({ id: Date.now(), left: target.left, top: target.top, net: true });
-    setMessage({ kind: 'conceded', text: RESULT_TEXT.conceded, good: false }); setPhase('result');
-    void settleInNet(target, res.shot.kind);
-    await wait(1700);
-    if (live) { setPhase('result'); live.onShown(); return; }
-    setPhase('over');
-  };
-  const nudge = (delta: number) => { if (phaseRef.current === 'aiming' || phaseRef.current === 'idle' || phaseRef.current === 'over') setHeight(h => Math.max(0, Math.min(1, Math.round((h + delta) * 10) / 10))); };
-  const choose = (next: ShotKind) => { if (phaseRef.current !== 'shooting' && phaseRef.current !== 'result' && phaseRef.current !== 'waiting') setKind(next); };
+  // Enter / Space trên sân lúc chờ: bắt đầu.
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement)?.closest?.('input, textarea, select') || pvpRef.current?.spectator) return;
-      if (roleRef.current === 'keeper') {
-        const step: Record<string, [number, number]> = { ArrowLeft: [-KEEPER_STEP, 0], ArrowRight: [KEEPER_STEP, 0], ArrowUp: [0, KEEPER_STEP], ArrowDown: [0, -KEEPER_STEP] };
-        if (step[e.key]) { e.preventDefault(); moveDive(...step[e.key]); return; }
-        if (e.key === ' ' || e.key === 'Enter') {
-          if (phaseRef.current === 'aiming') { e.preventDefault(); void keep(); }
-          else if ((phaseRef.current === 'idle' || phaseRef.current === 'over') && document.activeElement === stage.current) { e.preventDefault(); void start(); }
-        }
-        return;
-      }
-      const picked = SHOT_KINDS.find(k => k.key === e.key);
-      if (picked) { choose(picked.id); return; }
-      if (e.key === 'ArrowUp') { e.preventDefault(); nudge(HEIGHT_STEP); }
-      else if (e.key === 'ArrowDown') { e.preventDefault(); nudge(-HEIGHT_STEP); }
-      else if (e.key === ' ' || e.key === 'Enter') {
-        if (phaseRef.current === 'aiming') { e.preventDefault(); void shoot(); }
-        else if ((phaseRef.current === 'idle' || phaseRef.current === 'over') && document.activeElement === stage.current) { e.preventDefault(); void start(); }
-      }
+      if ((e.key === ' ' || e.key === 'Enter') && (phaseRef.current === 'idle' || phaseRef.current === 'over') && document.activeElement === stage.current) { e.preventDefault(); void start(); }
     };
     addEventListener('keydown', key);
     return () => removeEventListener('keydown', key);
   });
-  // Bay người sang hai bên; bóng gần giữa thì bật nhảy tại chỗ (tư thế đứng, nâng lên theo độ cao).
-  const diving = Math.abs(keeper.x) >= .2;
-  const keeperAt = keeperToStage(keeper.x, keeper.y);
-  const keeping = role === 'keeper';
-  const diveAt = aimToStage(dive.x, dive.y);
-  const zoneOn = (z: { x: number; y: number }) => Math.abs(z.x - dive.x) < .01 && Math.abs(z.y - dive.y) < .01;
-  const aiming = phase === 'aiming' || phase === 'idle';
-  const current = SHOT_KINDS.find(k => k.id === kind)!;
+
+  const ds = dive;
+  const playing = phase === 'aiming' || phase === 'runup';
+  const pressure = pvp ? !!pvp.pressure : isPressureKick(streak + 1);
+  const controls = !spectator && (!!pvp || phase !== 'idle');
+  const legend = keeping
+    ? <><span><kbd>←</kbd><kbd>→</kbd> bước ngang</span><span><kbd>D</kbd>+<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> đổ người (chéo: D + ← + ↑)</span><span>Không đổ người = đứng bắt giữa</span></>
+    : <><span><kbd>D</kbd> giữ: sút thường</span><span><kbd>Z</kbd>+<kbd>D</kbd> cứa lòng</span><span><kbd>Q</kbd>+<kbd>D</kbd> panenka</span><span><kbd>←</kbd><kbd>→</kbd> hướng (khoá ở 3/4 đà)</span></>;
 
   return <section className={`workspace penalty-page${reduced ? ' is-reduced' : ''}`} aria-label="Penalty">
     <header className="pk-head">
       {pvp ? pvp.header : <h1><Target aria-hidden="true"/>Penalty</h1>}
-      {/* Penalty đối kháng giữa người chơi (src/PenaltyPvp.tsx, người dùng 2026-11-24). */}
+      {/* Penalty đối kháng giữa người chơi (src/PenaltyPvp.tsx). */}
       {!pvp && onPvp && <button type="button" className="pk-pvp" onClick={onPvp}><Swords size={16} aria-hidden="true"/>Đấu với người chơi</button>}
-      {!pvp && onKeep && <div className="pk-roles" role="radiogroup" aria-label="Vai trò (đổi được sau mỗi lượt sút)">
+      {!pvp && canKeep && <div className="pk-roles" role="radiogroup" aria-label="Vai trò (đổi được giữa hai lượt)">
         <button type="button" role="radio" aria-checked={!keeping} onClick={() => pickRole('shooter')} disabled={!canSwitch}><Target size={15} aria-hidden="true"/>Cầu thủ sút</button>
         <button type="button" role="radio" aria-checked={keeping} onClick={() => pickRole('keeper')} disabled={!canSwitch}><Hand size={15} aria-hidden="true"/>Thủ môn</button>
       </div>}
-      <div className="pk-score" role="status">
-        <button type="button" className="pk-sound" onClick={toggleMute} aria-pressed={!muted} aria-label={muted ? 'Bật tiếng khán giả' : 'Tắt tiếng khán giả'} title={muted ? 'Bật tiếng khán giả' : 'Tắt tiếng khán giả'}>{muted ? <VolumeX size={16}/> : <Volume2 size={16}/>}</button>{!pvp && !keeping && <span className={`pk-speed${goalSweepSpeed(streak) >= SWEEP_MAX ? ' is-max' : streak > 0 ? ' is-up' : ''}`} title="Vạch ngắm lắc nhanh dần theo chuỗi">Tốc độ <b>×{sweepMultiplier(streak).toLocaleString('vi-VN')}</b></span>}{!pvp && <><span title="Sút vào hoặc bắt được đều +1">Chuỗi <b>{streak}</b></span><span><Trophy size={14} aria-hidden="true"/>Kỷ lục <b>{best}</b></span></>}</div>
+      {pvp ? <div className="pk-score"><button type="button" className="pk-sound" onClick={toggleMute} aria-pressed={!muted} aria-label={muted ? 'Bật tiếng khán giả' : 'Tắt tiếng khán giả'}>{muted ? <VolumeX size={16}/> : <Volume2 size={16}/>}</button>{pvp.pressure && <span className="pk-pressure">ÁP LỰC</span>}</div>
+        : <RunHud kick={streak + 1} streak={streak} best={best} pressure={pressure && phase !== 'idle'}>
+          <button type="button" className="pk-sound" onClick={toggleMute} aria-pressed={!muted} aria-label={muted ? 'Bật tiếng khán giả' : 'Tắt tiếng khán giả'} title={muted ? 'Bật tiếng khán giả' : 'Tắt tiếng khán giả'}>{muted ? <VolumeX size={16}/> : <Volume2 size={16}/>}</button>
+        </RunHud>}
     </header>
-    <div className={`pk-stage${shake ? ` is-shake-${shake % 2}` : ''}${keeping && phase === 'aiming' ? ' is-keeping' : ''}`} ref={stage} tabIndex={0} aria-label={keeping ? 'Sân penalty: bấm vào khung thành hoặc ← → ↑ ↓ chọn hướng bay người, Space để bắt' : 'Sân sút phạt: ↑ ↓ chỉnh độ cao, 1–4 chọn kiểu sút, Space để sút'}
-      onClick={e => { if (roleRef.current !== 'keeper' || phaseRef.current !== 'aiming' || !stage.current) return; const r = stage.current.getBoundingClientRect(); setDiveAt(stageToAim((e.clientX - r.left) / r.width * 100, (e.clientY - r.top) / r.height * 100)); }}>
+    <div className={`pk-stage${shake ? ` is-shake-${shake % 2}` : ''}${touch && controls ? ' is-touch' : ''}`} ref={stage} tabIndex={0}
+      aria-label={keeping ? 'Sân penalty, vai thủ môn: ← → bước ngang, D + mũi tên đổ người' : 'Sân penalty, vai sút: giữ D (Z + D cứa lòng, Q + D panenka) lên lực, thả để chạy đà, ← → chỉnh hướng'}>
       <SharedDefs/>
       <div className={`pk-camera is-${camera}`}>
       <Pitch/>
       <Atmosphere/>
       {burst?.net && <div key={`ripple-${burst.id}`} className="pk-ripple" style={{ left: `${burst.left}%`, top: `${burst.top}%` }} aria-hidden="true"><b className="pk-bulge"/><i/><i/><i/></div>}
       <svg className="pk-aim-line" viewBox="0 0 160 100" preserveAspectRatio="none" aria-hidden="true">
-        {aiming && !keeping && <line ref={line} x1={BALL_SPOT.left * 1.6} y1={BALL_SPOT.top - 3} x2="80" y2="40" stroke="#ffd76a" strokeWidth=".7" strokeDasharray="2 1.6" strokeLinecap="round"/>}
+        {!keeping && !spectator && <line ref={line} x1={BALL_SPOT.left * 1.6} y1={BALL_SPOT.top - 3} x2="80" y2="80" stroke="#ffd76a" strokeWidth=".7" strokeDasharray="2 1.6" strokeLinecap="round" style={{ opacity: 0 }}/>}
       </svg>
-      {diving
-        ? <div className="pk-keeper is-diving" style={{ left: `${keeperAt.left}%`, bottom: `${keeperAt.bottom - 2}%`, transform: `translateX(-50%) scaleX(${keeper.x < 0 ? -1 : 1}) rotate(${-keeper.y * 22}deg)` }}><KeeperDive/></div>
-        : <div className={`pk-keeper${keeper.y > .05 ? ' is-jump' : ''}`} style={{ left: `${keeperAt.left}%`, bottom: `${keeperAt.bottom}%` }}><KeeperReady/></div>}
-      <div className={`pk-marker${aiming && !keeping ? '' : ' is-hidden'}`} ref={marker} aria-hidden="true"><i/></div>
-      {keeping && aiming && <div className="pk-dive-target" style={{ left: `${diveAt.left}%`, top: `${diveAt.top}%` }} aria-hidden="true"><Hand/></div>}
+      <div ref={keeperEl} className={`pk-keeper${ds ? ' is-moving' : ''}${ds?.lying ? ' is-diving' : ''}${ds && !ds.lying ? ' is-jump' : ''}`}>{ds?.lying ? <KeeperDive/> : <KeeperReady/>}</div>
+      {!keeping && !spectator && <>
+        <div className="pk-err-ring is-hidden" ref={ring} aria-hidden="true"/>
+        <div className="pk-marker is-hidden" ref={marker} aria-hidden="true"><i/></div>
+      </>}
       <div className="pk-ball-shadow" ref={shadow} aria-hidden="true"/>
       {Array.from({ length: GHOSTS }, (_, i) => <div key={i} className={`pk-ghost is-${flying ?? 'normal'}`} ref={el => { ghosts.current[i] = el; }} aria-hidden="true"/>)}
       <div className={`pk-ball${flying ? ` is-flying is-${flying}` : ''}${rolling ? ' is-rolling' : ''}`} ref={ball}><span><Ball/></span></div>
-      <div className={`pk-striker is-${shooter}${kicking ? ' is-kicking' : ''}${pose ? ` is-${pose}` : ''}`} aria-hidden="true"><div className="pk-striker-body">{shooter === 'ronaldo' ? <><StrikerRonaldo/><div className="pk-front"><StrikerRonaldoFront/></div></> : <Striker/>}</div></div>
+      <div ref={strikerEl} className={`pk-striker is-${shooter}${kicking ? ' is-kicking' : ''}${pose ? ` is-${pose}` : ''}`} aria-hidden="true"><div className="pk-striker-body">{shooter === 'ronaldo' ? <><StrikerRonaldo/><div className="pk-front"><StrikerRonaldoFront/></div></> : <Striker/>}</div></div>
       </div>
       <div className="pk-vignette" aria-hidden="true"/>
-      {!keeping && <div className="pk-height" aria-hidden="true"><span style={{ bottom: `${height * 100}%` }}/></div>}
+      {!keeping && controls && <LiveGauge live={meter} active={phase === 'aiming'}/>}
       {burst && <div key={`confetti-${burst.id}`} className="pk-confetti" aria-hidden="true">{confetti.map((c, i) => <i key={i} style={{ left: `${c.left}%`, animationDelay: `${c.delay}s`, background: c.color, width: c.size, height: c.size * .45, ['--drift' as string]: `${c.drift}px`, ['--spin' as string]: `${c.spin}deg` }}/>)}</div>}
       {message && <div className={`pk-flash is-${message.good ? 'goal' : 'saved'}`} role="status">{message.text}{message.good && !pvp && <small>+1 chuỗi</small>}</div>}
       {message?.good && <><div className="pk-glare" aria-hidden="true"/><div className="pk-flare" aria-hidden="true"><i/><i/><i/></div></>}
       {pvp && <><div className="pk-tag is-keeper" aria-hidden="true"><Hand size={13}/>{keeping ? pvp.meName : pvp.oppName}</div><div className="pk-tag is-striker" aria-hidden="true"><Target size={13}/>{keeping ? pvp.oppName : pvp.meName}</div></>}
-      {pvp && phase === 'waiting' && <div className="pk-pvp-wait" role="status">Đã chốt · chờ đối thủ…</div>}
+      {pvp && waitOpp && <div className="pk-pvp-wait" role="status">Đã chốt · chờ đối thủ…</div>}
+      {touch && controls && playing && <LiveTouch live={meter} role={role} input={input} canAim={!keeping} canCharge={!keeping && phase === 'aiming'} canStep={keeping} canDive={keeping}/>}
       {pvp?.overlay && <div className="pk-overlay is-pvp">{pvp.overlay}</div>}
       {!pvp && (phase === 'idle' || phase === 'starting' || phase === 'over') && <div className="pk-overlay">
         {phase === 'over'
           ? <><h2>Hết lượt</h2><p>Chuỗi thành công: <b>{streak}</b>.{streak > 0 && streak >= best ? ' Kỷ lục mới!' : ` Kỷ lục: ${best}.`}</p></>
           : <><h2>Penalty</h2><p>{keeping
-            ? <>Làm <b>thủ môn</b>: chọn hướng bay người (bấm vào khung thành hoặc ← → ↑ ↓) rồi bấm <b>BẮT</b>. Đoán đúng hướng bóng thì dễ bắt.</>
-            : <>Canh vạch ngắm đang lắc, chỉnh độ cao bằng ↑ ↓, chọn kiểu sút rồi bấm <b>SÚT</b>. Sút càng sát góc càng khó bắt.</>}
-            {' '}Sút vào hay bắt được đều +1 chuỗi; thất bại là hết lượt.{onKeep ? ' Đổi vai Cầu thủ sút / Thủ môn sau mỗi lượt.' : ''}</p></>}
+            ? <>Làm <b>thủ môn</b>: bước ngang trên vạch vôi, canh lúc cầu thủ chạm bóng rồi đổ người (D + mũi tên hoặc vuốt). Đổ quá sớm dễ bị đánh lừa, quá trễ (hơn 0,22 giây sau khi bóng rời chân) thì với không tới.</>
+            : <>Giữ nút sút để lên lực (vạch xanh là lực đẹp, quá đỏ dễ vọt xà), thả để chạy đà, chỉnh hướng tới 3/4 đà. <b>Cứa lòng</b> chậm hơn nhưng chuẩn hơn, <b>Panenka</b> lốp nhẹ vào giữa.</>}
+            {' '}Sút vào hay bắt được đều +1 chuỗi; thất bại là hết lượt. Từ lượt 4 có áp lực (sai số tăng).{canKeep ? ' Đổi vai Cầu thủ sút / Thủ môn giữa hai lượt.' : ''}</p></>}
         <div className="pk-shooters" role="radiogroup" aria-label="Chọn cầu thủ sút">
           {SHOOTERS.map(s => <button key={s.id} type="button" role="radio" aria-checked={shooter === s.id} className={`pk-shooter is-${s.id}`} onClick={() => pickShooter(s.id)} disabled={phase === 'starting'}>
             <span className="pk-shooter-art" aria-hidden="true">{s.id === 'ronaldo' ? <StrikerRonaldo/> : <Striker/>}</span>
@@ -844,26 +1012,10 @@ export default function PenaltyPage({ online, reduced, onStart, onShoot, onKeep,
         <button type="button" className="primary-button" onClick={() => void start()} disabled={!online || phase === 'starting'}>{phase === 'over' ? <><RotateCcw size={16}/>Chơi lại</> : phase === 'starting' ? 'Đang vào sân…' : 'Bắt đầu'}</button>
       </div>}
     </div>
-    {error && <p className="pk-error" role="alert">{error}</p>}
-    {pvp?.spectator ? null : keeping ? <div className="pk-controls is-keeper">
-      <div className="pk-zones" role="radiogroup" aria-label="Hướng bay người">
-        {KEEPER_ZONES.map(z => <button key={z.id} type="button" role="radio" aria-checked={zoneOn(z)} className={`pk-zone is-${z.id}`} onClick={() => setDiveAt(z)} disabled={phase === 'shooting' || phase === 'result' || phase === 'waiting'}>{z.name}</button>)}
-      </div>
-      <small className="pk-kind-hint pk-keep-hint">{pvp ? 'Chọn ô hoặc bấm thẳng vào khung thành (← → ↑ ↓) rồi bấm BẮT. Bóng bay khi đối thủ cũng chốt cú sút.' : 'Chọn ô hoặc bấm thẳng vào khung thành (← → ↑ ↓). Máy sút sau khi bạn bấm BẮT.'}</small>
-      <button type="button" className="pk-shoot is-keep" onClick={() => void keep()} disabled={phase !== 'aiming'}>BẮT</button>
-    </div> : <div className="pk-controls">
-      <div className="pk-height-buttons">
-        <button type="button" onClick={() => nudge(HEIGHT_STEP)} aria-label="Nâng bóng cao hơn"><ChevronUp/></button>
-        <span>Độ cao <b>{Math.round(height * 100)}%</b></span>
-        <button type="button" onClick={() => nudge(-HEIGHT_STEP)} aria-label="Hạ bóng thấp hơn"><ChevronDown/></button>
-      </div>
-      <div className="pk-kinds" role="radiogroup" aria-label="Kiểu sút">
-        {SHOT_KINDS.map(k => <button key={k.id} type="button" role="radio" aria-checked={kind === k.id} className={`pk-kind is-${k.id}`} onClick={() => choose(k.id)} disabled={phase === 'shooting' || phase === 'result' || phase === 'waiting'} title={k.hint}>
-          <kbd>{k.key}</kbd>{k.name}
-        </button>)}
-        <small className="pk-kind-hint">{current.hint}</small>
-      </div>
-      <button type="button" className="pk-shoot" onClick={() => void shoot()} disabled={phase !== 'aiming'}>SÚT</button>
+    {error && <p className="pk-error" role="alert">{error}{keepFailed && <button type="button" className="pk-retry" onClick={() => { setError(''); void prepareKeep(); }}>Thử lại</button>}</p>}
+    {!spectator && <div className="pk-controls">
+      <p className="pk-legend" aria-label="Phím điều khiển"><Keyboard size={15} aria-hidden="true"/>{legend}</p>
+      <TouchToggle on={touch} onChange={pickTouch}/>
     </div>}
   </section>;
 }

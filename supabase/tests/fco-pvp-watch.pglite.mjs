@@ -24,7 +24,8 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
+// Cơ chế lựa chọn cũ ({x, y}); Penalty kiểu FC Online (202612070001_fco_penalty_fco.sql) có test riêng fco-penalty-fco.pglite.mjs.
+for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f < '202612070001').sort()) {
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');

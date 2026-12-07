@@ -2,33 +2,38 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Copy, Crown, LogOut, Search, Shuffle, Swords, Trophy, Users } from 'lucide-react';
 import PenaltyPage from './PenaltyPage';
 import PenaltyWatch, { LiveMatches } from './PenaltyWatch';
-import type { PenaltyKeep, PenaltyShot, ShotKind } from './penalty';
+import PenaltyCup from './PenaltyCup';
+import type { CupApi } from './PenaltyCup';
+import { CUP_RULES } from './pkcup';
+import { toKickResult } from './penalty';
+import type { KickDive, KickResult, KickShot } from './penalty';
+import { isPressureKick } from './penaltyEngine';
 import { PVP_POLL_MS, PVP_RULES, REASON_LABEL, kicksOf, roundLabel, kickDeadline, secondsLeft, shooterOf } from './pvp';
-import type { PvpAccess, PvpBoard, PvpLiveRow, PvpMatch, PvpOutcome, PvpPoint, PvpRound, PvpShot, PvpWatch } from './pvp';
-import { adminPvpOpen, pvpAccess, pvpBoard, pvpCurrent, pvpFind, pvpLeave, pvpLive, pvpPick, pvpRoomCreate, pvpRoomJoin, pvpState, pvpWatch } from './wallet';
+import type { PvpAccess, PvpBoard, PvpLiveRow, PvpMatch, PvpDive, PvpOutcome, PvpRound, PvpShot, PvpWatch } from './pvp';
+import { adminPvpOpen, cupCreate, cupCurrent, cupJoin, cupLeave, cupStart, cupState, pvpAccess, pvpBoard, pvpCurrent, pvpFind, pvpLeave, pvpLive, pvpPick, pvpRoomCreate, pvpRoomJoin, pvpState, pvpWatch } from './wallet';
 import { clubLogoUrl } from './club-logo';
 import './pvp.css';
 
 // Penalty đối kháng (người dùng 2026-11-24): ghép ngẫu nhiên hoặc phòng mã; LUÂN PHIÊN mỗi quả một người sút, người kia bắt (202611240009).
-// Trận diễn trên chính sân Penalty (PenaltyPage, chế độ pvp): người sút canh vạch ngắm + SÚT, thủ môn chọn hướng + BẮT; chốt xong chờ đối thủ,
-// đủ hai bên thì cả hai máy cùng diễn cú sút + cú bay người theo kết quả máy chủ.
+// Trận diễn trên chính sân Penalty (PenaltyPage, chế độ pvp, cơ chế FC Online 202612070001_fco_penalty_fco.sql): người sút lên lực + chạy đà + khoá hướng,
+// thủ môn bước ngang + đổ người; chốt xong chờ đối thủ, đủ hai bên máy chủ tính sai số + hitbox, cả hai máy diễn cùng một kết quả.
 export type PvpApi = { current: () => Promise<PvpMatch | null>; find: () => Promise<PvpMatch>; create: () => Promise<PvpMatch>; join: (code: string) => Promise<PvpMatch>;
-  state: (id: number) => Promise<PvpMatch>; pick: (id: number, round: number, shot: PvpShot | null, dive: PvpPoint | null) => Promise<PvpMatch>; leave: (id: number) => Promise<PvpMatch>; board: () => Promise<PvpBoard>;
+  state: (id: number) => Promise<PvpMatch>; pick: (id: number, round: number, shot: PvpShot | null, dive: PvpDive | null) => Promise<PvpMatch>; leave: (id: number) => Promise<PvpMatch>; board: () => Promise<PvpBoard>;
   access?: () => Promise<PvpAccess>; setOpen?: (open: boolean) => Promise<PvpAccess>;
   // Xem trực tiếp (202611290002_fco_pvp_spectate.sql).
   live?: () => Promise<PvpLiveRow[]>; watch?: (id: number) => Promise<PvpWatch> };
+// Giải đấu loại trực tiếp (202612070003_fco_pk_cup.sql, src/PenaltyCup.tsx).
+const LIVE_CUP: CupApi = { current: cupCurrent, create: cupCreate, join: cupJoin, leave: cupLeave, start: cupStart, state: cupState };
 const LIVE: PvpApi = { current: pvpCurrent, find: pvpFind, create: pvpRoomCreate, join: pvpRoomJoin, state: pvpState, pick: pvpPick, leave: pvpLeave, board: pvpBoard, access: pvpAccess, setOpen: adminPvpOpen, live: pvpLive, watch: pvpWatch };
 
 const dot = (o: PvpOutcome | undefined) => o === 'goal' ? 'is-goal' : o ? 'is-fail' : '';
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
-// Sút hỏng: căng / bổng thì vọt xà, còn lại dội cột (chỉ để diễn, máy chủ chỉ báo "miss").
-const missKind = (shot: PvpShot) => shot.kind === 'power' || shot.y > .6 ? 'bar' as const : 'post' as const;
-const toShot = (r: PvpRound): PenaltyShot => ({ goal: r.o === 'goal', over: false, streak: 0, best: 0, keeper: r.dive, saved: r.o === 'save', miss: r.o === 'miss' ? missKind(r.shot) : null, kind: r.shot.kind });
-const toKeep = (r: PvpRound): PenaltyKeep => ({ saved: r.o === 'save', goal: r.o === 'goal', over: false, miss: r.o === 'miss' ? missKind(r.shot) : null, shot: r.shot, streak: 0, best: 0 });
+// Quả đã tính → kết quả để sân diễn (điểm rơi, hướng đổ người, vào / cản / cột / ra ngoài).
+const toResult = (r: PvpRound): KickResult => toKickResult(r.shot, r.dive, r.o);
 const noStart = async () => ({ streak: 0, best: 0 });
-const noShoot = async (): Promise<PenaltyShot> => { throw new Error('Không dùng ở chế độ đối kháng.'); };
+const noKick = async (): Promise<never> => { throw new Error('Không dùng ở chế độ đối kháng.'); };
 
-export default function PenaltyPvp({ online, reduced = false, onBack, api = LIVE }: { online: boolean; reduced?: boolean; onBack: () => void; api?: PvpApi }) {
+export default function PenaltyPvp({ online, reduced = false, onBack, api = LIVE, cupApi = LIVE_CUP, onRefresh }: { online: boolean; reduced?: boolean; onBack: () => void; api?: PvpApi; cupApi?: CupApi; onRefresh?: () => void }) {
   const [match, setMatch] = useState<PvpMatch | null>(null);
   const latest = useRef<PvpMatch | null>(null);
   const [board, setBoard] = useState<PvpBoard | null>(null);
@@ -47,12 +52,15 @@ export default function PenaltyPvp({ online, reduced = false, onBack, api = LIVE
   const [access, setAccess] = useState<PvpAccess | null>(null);
   // Đang xem trực tiếp trận này (chỉ từ sảnh, khi mình không có trận dở).
   const [watching, setWatching] = useState<number | null>(null);
+  // Đang mở màn Giải đấu (tự mở khi còn trong một giải chưa bị loại).
+  const [cupView, setCupView] = useState(false);
   const adopt = (m: PvpMatch | null) => { latest.current = m; setMatch(m); if (m) setOffset(m.now - Date.now()); };
   const run = async (task: () => Promise<unknown>) => { if (busy) return; setBusy(true); setError(''); try { await task(); } catch (e) { setError((e as Error).message); } finally { setBusy(false); } };
   const loadBoard = () => { void api.board().then(setBoard).catch(() => {}); };
 
   // Vào trang: tiếp tục trận dở (nếu có) + tải BXH.
-  useEffect(() => { if (!online) return; void api.current().then(adopt).catch(e => setError((e as Error).message)); loadBoard(); void api.access?.().then(setAccess).catch(() => {}); }, [online]);
+  useEffect(() => { if (!online) return; void api.current().then(adopt).catch(e => setError((e as Error).message)); loadBoard(); void api.access?.().then(setAccess).catch(() => {});
+    void cupApi.current().then(c => { if (c?.active) setCupView(true); }).catch(() => {}); }, [online]);
   // Đang chờ / đang đá: hỏi trạng thái định kỳ (chỉ khi tab đang mở).
   const active = match && (match.status === 'waiting' || match.status === 'playing') ? match.id : null;
   useEffect(() => {
@@ -80,7 +88,7 @@ export default function PenaltyPvp({ online, reduced = false, onBack, api = LIVE
     }
     throw new Error('Mất kết nối với trận, hãy tải lại trang.');
   };
-  const submit = async <T,>(k: number, shot: PvpShot | null, dive: PvpPoint | null, map: (r: PvpRound) => T) => {
+  const submit = async <T,>(k: number, shot: PvpShot | null, dive: PvpDive | null, map: (r: PvpRound) => T) => {
     const m = latest.current;
     if (!m || m.status !== 'playing') throw new Error('Trận đã kết thúc.');
     setAnimating(true);
@@ -105,6 +113,13 @@ export default function PenaltyPvp({ online, reduced = false, onBack, api = LIVE
   // ===== Xem trực tiếp =====
   if (watching !== null && api.watch && (!match || match.status === 'cancelled')) return <PenaltyWatch id={watching} watch={api.watch} reduced={reduced} onBack={() => setWatching(null)}/>;
 
+  // ===== Giải đấu: nhánh đấu / phòng chờ; trận của mình bắt đầu thì vào sân như trận đối kháng =====
+  if (cupView && (!match || match.status === 'cancelled')) return <section className="workspace pvp-page">
+    <PenaltyCup api={cupApi} onBack={() => setCupView(false)} onPrize={onRefresh}
+      onPlay={id => void run(async () => { setShownKick(0); adopt(await api.state(id)); })}/>
+    {error && <p className="pvp-error" role="alert">{error}</p>}
+  </section>;
+
   // ===== Sảnh =====
   if (!match || match.status === 'cancelled') return <section className="workspace pvp-page">
     {header}
@@ -114,6 +129,8 @@ export default function PenaltyPvp({ online, reduced = false, onBack, api = LIVE
           <Shuffle size={30}/><b>Ghép ngẫu nhiên</b><small>Gặp người đang chờ ghép · tính điểm BXH</small></button>
         <button type="button" className="pvp-mode" disabled={busy} onClick={() => void run(async () => adopt(await api.create()))}>
           <Users size={26}/><b>Tạo phòng</b><small>Nhận mã 6 ký tự gửi cho bạn bè · giao hữu</small></button>
+        <button type="button" className="pvp-mode is-cup" disabled={busy} onClick={() => setCupView(true)}>
+          <Trophy size={26}/><b>Giải đấu</b><small>4–32 đội loại trực tiếp, mời bằng mã, chỗ trống máy đá · vô địch +{CUP_RULES.prize} FC</small></button>
         <form className="pvp-join" onSubmit={e => { e.preventDefault(); if (code.trim()) void run(async () => adopt(await api.join(code.trim()))); }}>
           <label><span>Nhập mã phòng</span><input value={code} maxLength={6} placeholder="VD: K7M2QX" autoCapitalize="characters" spellCheck={false} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}/></label>
           <button type="submit" className="primary-button" disabled={busy || code.trim().length < 6}><Search size={16}/>Vào phòng</button>
@@ -189,23 +206,28 @@ export default function PenaltyPvp({ online, reduced = false, onBack, api = LIVE
       <b>{theirs}</b>
       <span className="pvp-sb-name is-opp">{oppName}<small>{role === 'keeper' && !done ? 'đang sút' : !done ? 'đang bắt' : ''}</small></span>
     </div>
-    {!done && <button type="button" className="pvp-leave" disabled={busy} onClick={() => { if (confirm('Rời trận sẽ bị xử thua. Vẫn rời?')) void run(async () => adopt(await api.leave(match.id))); }}><LogOut size={14}/>Rời trận</button>}
+    {match.meBot && !done && <p className="pvp-botnote">Bạn vắng mặt quá {PVP_RULES.awaySeconds} giây nên máy đang đá thay tới hết trận.</p>}
+    {!done && <button type="button" className="pvp-leave" disabled={busy} onClick={() => { if (confirm(match.mode === 'cup' ? 'Rời trận giải sẽ bị xử thua và bị loại khỏi giải. Vẫn rời?' : 'Rời trận sẽ bị xử thua. Vẫn rời?')) void run(async () => adopt(await api.leave(match.id))); }}><LogOut size={14}/>Rời trận</button>}
   </div>;
   const overlay = done && !animating ? <div className={`pvp-result is-${match.winner}`}>
     <h2>{match.winner === 'me' ? 'CHIẾN THẮNG' : match.winner === 'opp' ? 'THẤT BẠI' : 'HOÀ'}</h2>
     <p>{match.score[0]} – {match.score[1]}{match.reason && REASON_LABEL[match.reason] ? ` · ${match.winner === 'opp' && match.reason !== 'draw' ? (match.reason === 'leave' ? 'Bạn đã rời trận' : 'Bạn mất kết nối') : REASON_LABEL[match.reason]}` : ''}</p>
     {match.delta !== null && <p className="pvp-delta">{match.delta >= 0 ? `+${match.delta}` : match.delta} điểm BXH</p>}
     <div className="pvp-actions">
-      <button type="button" className="primary-button" disabled={busy} onClick={() => void run(async () => { setShownKick(0); adopt(await api.find()); })}><Shuffle size={16}/>Trận mới</button>
-      <button type="button" className="secondary-button" onClick={() => { setShownKick(0); adopt(null); }}>Về sảnh</button>
+      {match.mode === 'cup'
+        ? <button type="button" className="primary-button" onClick={() => { setShownKick(0); adopt(null); setCupView(true); }}><Trophy size={16}/>Về giải đấu</button>
+        : <><button type="button" className="primary-button" disabled={busy} onClick={() => void run(async () => { setShownKick(0); adopt(await api.find()); })}><Shuffle size={16}/>Trận mới</button>
+          <button type="button" className="secondary-button" onClick={() => { setShownKick(0); adopt(null); }}>Về sảnh</button></>}
     </div>
     {error && <p className="pvp-error" role="alert">{error}</p>}
   </div> : undefined;
-  return <PenaltyPage online reduced={reduced} onStart={noStart} onShoot={noShoot} pvp={{
+  return <PenaltyPage online reduced={reduced} onStart={noStart} onKick={noKick} pvp={{
     role, kick, header: head, meName: 'Bạn', oppName, overlay,
+    // Áp lực: quả thứ 4, 5 và luân lưu của người sút (mỗi người sút một quả mỗi lượt).
+    pressure: isPressureKick(Math.ceil(kick / 2)),
     deadline: match.picked ? null : pickBy,
-    onShoot: (x: number, y: number, kind: ShotKind) => submit(kick, { x, y, kind }, null, toShot),
-    onKeep: (x: number, y: number) => submit(kick, null, { x, y }, toKeep),
+    onShoot: (shot: KickShot) => submit(kick, shot, null, toResult),
+    onKeep: (dive: KickDive) => submit(kick, null, dive, toResult),
     onShown: () => setAnimating(false),
   }}/>;
 }

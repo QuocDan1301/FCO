@@ -76,7 +76,7 @@ export type FcStats = { topup: number; spent: number };
 export type AdminAccount = { id: string; login: string; name?: string | null; registered: number; lastSeen: number | null; online: boolean; playSeconds: number; topupFc: number; topupVnd: number; fc: number; bp: number; cards: number; packs: number; hasSave: boolean; locked: boolean; admin: boolean; paused: boolean; unconfirmed?: boolean; sub?: boolean };
 // online: số tài khoản đang online (migration 202611090014); chưa chạy migration thì không có.
 export type AdminAccountList = { total: number; matched: number; online?: number; accounts: AdminAccount[]; now: number };
-export const LEDGER_REASONS: Record<string, string> = { rename: 'Đổi tên HLV', admin: 'Admin nạp', admin_old: 'Admin nạp (trước reset)', daily: 'Quà ngày', shop: 'Mua gói', event: 'Chơi sự kiện', event_jar: 'Hũ sự kiện', jackpot: 'Jackpot', gift: 'Gift code', admin_gift: 'Admin tặng quà', admin_deduct: 'Admin trừ FC', reset: 'Admin reset tài khoản', topup_bonus: 'Khuyến mãi nạp', topup_milestone: 'Quà mốc nạp', dcss: 'Đường chuyền siêu sao', dcss_win: 'Thắng Đường chuyền siêu sao' };
+export const LEDGER_REASONS: Record<string, string> = { rename: 'Đổi tên HLV', admin: 'Admin nạp', admin_old: 'Admin nạp (trước reset)', daily: 'Quà ngày', shop: 'Mua gói', event: 'Chơi sự kiện', event_jar: 'Hũ sự kiện', jackpot: 'Jackpot', gift: 'Gift code', admin_gift: 'Admin tặng quà', admin_deduct: 'Admin trừ FC', reset: 'Admin reset tài khoản', topup_bonus: 'Khuyến mãi nạp', topup_milestone: 'Quà mốc nạp', dcss: 'Đường chuyền siêu sao', dcss_win: 'Thắng Đường chuyền siêu sao', pk_cup: 'Vô địch giải Penalty' };
 export type AdminStats = { summary: StatsSummary; days: StatsDay[]; players: StatsPlayer[]; now: number };
 // Bi Lắc (supabase/migrations/202611070005_fco_bilac.sql): quà {fc} / {bp} / {pack,count}; quà Giải Đặc Biệt / Phụ trả về {fc, jackpot}.
 export type BilacReward = EventReward | { fc: number; jackpot: 'special' | 'mini' } | { jackpot: 'special' | 'mini' };
@@ -189,6 +189,11 @@ const MESSAGES: Record<string, string> = {
   FCO_PVP_OWN_ROOM: 'Đây là phòng của bạn, hãy gửi mã cho người khác nhập.',
   FCO_PVP_NOT_FOUND: 'Không tìm thấy trận Penalty đối kháng.',
   FCO_PVP_BAD_PICK: 'Lựa chọn sút / bắt không hợp lệ.',
+  FCO_CUP_BUSY: 'Bạn đang ở một giải đấu Penalty (chưa bị loại), xong giải mới vào trận / giải khác được.',
+  FCO_CUP_NOT_FOUND: 'Không tìm thấy giải với mã này, hoặc giải đã bắt đầu / đã huỷ.',
+  FCO_CUP_FULL: 'Giải đã đủ đội.',
+  FCO_CUP_STARTED: 'Giải đã bắt đầu nên không rời được; vắng mặt thì máy đá thay.',
+  FCO_CUP_BAD_SIZE: 'Số đội phải là 4, 8, 16 hoặc 32.',
   FCO_SUB_MARKET: 'Acc phụ ở TTCN chỉ mua thẻ hệ thống bán và bán thẻ cho hệ thống (hệ thống mua ngay). Không đặt mua chờ và không giao dịch với người chơi khác.',
   FCO_SUB_TOPUP: 'Acc phụ không nhận FC kiểu Nạp (sẽ tính vào doanh thu). Hãy chọn Tặng quà.',
   FCO_SUB_LOGIN: 'Tên đăng nhập acc phụ cần 3–24 ký tự, chỉ gồm chữ a–z, số và dấu gạch dưới.',
@@ -293,6 +298,9 @@ const MESSAGES: Record<string, string> = {
   FCO_PENALTY_TOO_FAST: 'Sút chậm lại một chút rồi thử lại.',
   FCO_PENALTY_BAD_AIM: 'Hướng sút không hợp lệ.',
   FCO_PENALTY_BAD_KIND: 'Kiểu sút không hợp lệ.',
+  FCO_PENALTY_BAD_DIVE: 'Lựa chọn thủ môn không hợp lệ.',
+  FCO_PENALTY_NO_SHOT: 'Quả sút chưa sẵn sàng, hãy thử lại.',
+  FCO_PENALTY_UPDATE: 'Penalty đã đổi sang cách chơi mới. Hãy tải lại trang.',
   FCO_PREMIUM_ONLY: 'Hiệu ứng này chỉ dành cho tài khoản Premium.',
   FCO_LUXURY_ONLY: 'Hiệu ứng này chỉ dành cho tài khoản Luxury.',
   FCO_ROYAL_ONLY: 'Hiệu ứng này độc quyền hạng Royal (nạp đủ 100.000 FC).',

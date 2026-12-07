@@ -169,13 +169,23 @@ import blank_zone
 blank_zone.save('ts25', blank_zone.zone_blank(FRAME, *blank_zone.ts25_spec()),
                 [round(FACE / H, 4), round((FACE_X + FACE / 2) / W, 4), round(FACE_BOTTOM / H, 4)])
 
+# Ảnh thẻ 25TS phủ kín khung ảnh (các mùa khác chừa viền, CH chỉ 86 % bề ngang) nên cùng ô hiển thị thì trông to hơn (người dùng 2026-12-07:
+# 'thẻ mùa 25TS hơi to'). Thu cả ảnh lẫn OVR / cấp / tên về CARD_SCALE quanh tâm thẻ; ô thẻ (aspect-ratio) giữ nguyên.
+CARD_SCALE = .9
+def sx(v, total):   # vị trí (px trên ảnh gốc) → % sau khi thu quanh tâm
+    return ((1 - CARD_SCALE) / 2 + CARD_SCALE * v / total) * 100
+def sw(v, total):   # bề rộng / cao → %
+    return CARD_SCALE * v / total * 100
+def cq(v):          # cỡ chữ theo bề ngang thẻ (cqw)
+    return f'{v * CARD_SCALE:.2f}cqw'
+
 css = ['/* 25TS (25 TEAM OF THE SEASON): tạo bởi scripts/import-ts25.py. Thẻ dựng từ khung trống + chân dung; OVR / tên / cấp vẽ bằng HTML. */',
        '.rarity-dot.ts25{background:#3aa6ff}',
        f'.player-card.face-art.season-ts25{{aspect-ratio:{W}/{H}}}',
-       '.player-card.face-art.season-ts25>.face-art-img{filter:drop-shadow(0 0 5px #4fc3ff40)}',
-       f'.season-ts25 .face-art-ovr{{left:{(COL_X - 26) / W * 100:.2f}%;top:{56 / H * 100:.2f}%;width:{52 / W * 100:.2f}%;height:{40 / H * 100:.2f}%;font-size:11.5cqw;color:#ffffff;background:none;transform:none;display:flex;align-items:center;justify-content:center;letter-spacing:-.02em;line-height:1;text-shadow:0 .03em .14em #021434}}',
-       f'.season-ts25 .face-art-level{{left:{(COL_X - 27) / W * 100:.2f}%;top:{226 / H * 100:.2f}%;width:{54 / W * 100:.2f}%;height:{33 / H * 100:.2f}%;transform:none;object-fit:fill}}',
-       f'.season-ts25{{--name-size:8cqw;--name-color:#ffffff;--nx:{NAME_X / W * 100:.2f}%;--nw:{(NAME_RIGHT - NAME_X) / W * 100:.2f}%;--ny:{NAME_BASELINE / H * 100:.2f}%}}',
+       f'.player-card.face-art.season-ts25>.face-art-img{{filter:drop-shadow(0 0 5px #4fc3ff40);scale:{CARD_SCALE}}}',
+       f'.season-ts25 .face-art-ovr{{left:{sx(COL_X - 26, W):.2f}%;top:{sx(56, H):.2f}%;width:{sw(52, W):.2f}%;height:{sw(40, H):.2f}%;font-size:{cq(11.5)};color:#ffffff;background:none;transform:none;display:flex;align-items:center;justify-content:center;letter-spacing:-.02em;line-height:1;text-shadow:0 .03em .14em #021434}}',
+       f'.season-ts25 .face-art-level{{left:{sx(COL_X - 27, W):.2f}%;top:{sx(226, H):.2f}%;width:{sw(54, W):.2f}%;height:{sw(33, H):.2f}%;transform:none;object-fit:fill}}',
+       f'.season-ts25{{--name-size:{cq(8)};--name-color:#ffffff;--nx:{sx(NAME_X, W):.2f}%;--nw:{sw(NAME_RIGHT - NAME_X, W):.2f}%;--ny:{sx(NAME_BASELINE, H):.2f}%}}',
        '.season-ts25 .face-art-name{text-align:center;text-shadow:0 .05em .14em #000c}',
        '.season-ts25 .face-art-name.is-long{text-align:left}',
        f'.season-ts25 .face-art-name>b::before{{content:"";display:inline-block;width:{tag.width / tag.height * .84:.3f}em;height:.84em;margin-right:.28em;vertical-align:-.08em;background:url(/assets/ts25-label.webp) center/100% 100% no-repeat}}',
