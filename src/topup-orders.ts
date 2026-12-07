@@ -38,7 +38,10 @@ export function parseVnd(text: string) {
 // Khuyến mãi theo tổng tiền nạp cộng dồn (migration 202611200004_fco_topup_cumulative.sql): qua mốc nào nhận KM mốc đó, mỗi mốc 1 lần.
 // Sự kiện nạp tích luỹ có thời gian (migration 202611200005_fco_topup_event.sql): event = null khi không có đợt nào (thanh ẩn).
 export type TopupEvent = { id: number; title: string; startsAt: number; endsAt: number; claimUntil: number };
-export type TopupTierState = { event: TopupEvent | null; totalVnd: number; tiers: (TopupTier & { claimed: boolean })[] };
+// Theo vòng như quà mốc (202612070006_fco_topup_fc_rounds.sql): totalVnd = tiến độ trong vòng, tiers[].claimed = đã cộng ở vòng hiện tại.
+export type TopupTierClaim = { round: number; vnd: number; bonus: number; at: number };
+export type TopupTierState = { event: TopupEvent | null; totalVnd: number; tiers: (TopupTier & { claimed: boolean })[];
+  cumulativeVnd?: number; round?: number; cycleVnd?: number | null; recent?: TopupTierClaim[] };
 export type AdminTopupEvent = { id: number; title: string; startsAt: number; endsAt: number; claims: number; players: number; bonusFc: number };
 export type AdminTopupEvents = { claimDays: number; now: number; events: AdminTopupEvent[] };
 
@@ -56,16 +59,18 @@ const groupDigits = (n: number) => n.toLocaleString('vi-VN');
 export const giftRewardText = (r: TopupGiftReward, packName: (id: string) => string = id => id) =>
   'pack' in r ? `${r.count > 1 ? `${r.count} × ` : ''}${packName(r.pack)}` : 'bp' in r ? `${groupDigits(r.bp)} BP` : `${groupDigits(r.stp)} STP`;
 /** Mốc quà mới mở khi nạp thêm vnd, theo vòng: mốc m của vòng r (từ 1) nằm ở (r − 1) × chu kỳ + m trên tổng nạp cả sự kiện. */
-export function giftsUnlockedBy(state: TopupGiftState, vnd: number): (TopupGiftTier & { round: number })[] {
-  if (!state.tiers.length || !(vnd > 0)) return [];
+export const giftsUnlockedBy = (state: TopupGiftState, vnd: number) => unlockedByRounds(state, vnd);
+/** Dùng chung cho quà mốc và KM FC: mốc m của vòng r (từ 1) nằm ở (r − 1) × chu kỳ + m trên tổng nạp cả sự kiện. */
+export function unlockedByRounds<T extends { vnd: number; claimed: boolean }>(state: { totalVnd: number; tiers: T[]; round?: number; cycleVnd?: number | null }, vnd: number): (T & { round: number })[] {
+  if (!state.tiers.length || !(Number.isFinite(vnd) && vnd > 0)) return [];
   const cycle = state.cycleVnd ?? Math.max(...state.tiers.map(t => t.vnd));
   const round = state.round ?? 1;
   const before = (round - 1) * cycle + state.totalVnd, after = before + vnd;
-  const out: (TopupGiftTier & { round: number })[] = [];
+  const out: (T & { round: number })[] = [];
   for (let r = round; r <= 200 && (r - 1) * cycle < after; r++) {
     for (const t of [...state.tiers].sort((a, b) => a.vnd - b.vnd)) {
       const at = (r - 1) * cycle + t.vnd;
-      if (at > before && at <= after && !(r === round && t.claimed)) out.push({ vnd: t.vnd, rewards: t.rewards, round: r });
+      if (at > before && at <= after && !(r === round && t.claimed)) out.push({ ...t, round: r });
     }
   }
   return out;
@@ -80,8 +85,7 @@ export function leftText(ms: number) {
 /** Nhãn gọn cho mốc trên thanh: 20k, 150k, 1tr, 1,5tr. */
 export const shortVnd = (v: number) => v >= 1_000_000 ? `${(v / 1_000_000).toLocaleString('vi-VN', { maximumFractionDigits: 2 })}tr` : v >= 1000 ? `${(v / 1000).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}k` : `${v}`;
 /** Các mốc KM mà một đơn `vnd` sẽ giúp vượt qua (chưa nhận, tổng hiện tại chưa tới, tổng sau đơn đã tới). */
-export const tiersUnlockedBy = (state: TopupTierState, vnd: number) =>
-  state.tiers.filter(t => !t.claimed && t.vnd > state.totalVnd && t.vnd <= state.totalVnd + (Number.isFinite(vnd) && vnd > 0 ? vnd : 0));
+export const tiersUnlockedBy = (state: TopupTierState, vnd: number) => unlockedByRounds(state, vnd);
 /** Thanh mốc như ảnh mẫu: các mốc (kể cả 0) cách đều nhau, phần tô chạy tuyến tính trong từng đoạn; need = số FC còn thiếu tới mốc kế tiếp. */
 export function milestoneTrack(total: number, fcs: number[]) {
   const nodes = [0, ...[...new Set(fcs)].filter(v => v > 0).sort((a, b) => a - b)];

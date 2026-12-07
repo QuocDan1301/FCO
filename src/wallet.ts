@@ -99,7 +99,7 @@ export const adminTopupDecide = (id: number, approve: boolean, note = '') => cal
 export const adminTopupTiersSave = (tiers: TopupTier[]) => call<TopupTier[]>('fco_admin_topup_tiers_save', { p_tiers: tiers });
 // KM theo tổng nạp cộng dồn (migration 202611200004_fco_topup_cumulative.sql).
 export const fetchTopupTiersMe = () => call<TopupTierState>('fco_topup_tiers_me');
-export const claimTopupTier = (vnd: number) => call<{ vnd: number; bonus: number; wallet: Wallet }>('fco_topup_tier_claim', { p_vnd: vnd });
+export const claimTopupTier = (vnd: number) => call<{ vnd: number; bonus: number; round?: number; wallet: Wallet }>('fco_topup_tier_claim', { p_vnd: vnd });
 // Sự kiện nạp tích luỹ có thời gian (migration 202611200005_fco_topup_event.sql).
 export const adminTopupEvents = () => call<AdminTopupEvents>('fco_admin_topup_events');
 export const adminTopupEventSave = (id: number | null, title: string, startsAt: Date, endsAt: Date) => call<AdminTopupEvents>('fco_admin_topup_event_save', { p_id: id, p_title: title, p_starts: startsAt.toISOString(), p_ends: endsAt.toISOString() });

@@ -148,3 +148,15 @@ test('Sự kiện nạp tích luỹ hết giờ là tắt hẳn (202611200008): 
   const sql = readFileSync('supabase/migrations/202611200008_fco_topup_event_no_grace.sql', 'utf8');
   assert.match(sql, /fco_topup_claim_days\(\) returns integer language sql immutable set search_path = '' as \$\$ select 0 \$\$;/);
 });
+
+test('KM FC nạp tích luỹ theo vòng như quà mốc (202612070006, người dùng 2026-12-07): đơn mở mốc vòng sau, thanh hiện vòng', async () => {
+  const { tiersUnlockedBy, giftTierLabel } = await import('../src/topup-orders.ts');
+  const tiers = [{ vnd: 100_000, bonus: 10_000, claimed: true }, { vnd: 500_000, bonus: 60_000, claimed: false }];
+  const state = { event: null, totalVnd: 300_000, tiers, round: 1, cycleVnd: 500_000, cumulativeVnd: 300_000 };
+  assert.deepEqual(tiersUnlockedBy(state, 400_000).map(t => `${t.vnd}@${t.round}`), ['500000@1', '100000@2'], 'qua hết mốc thì sang vòng 2');
+  assert.deepEqual(tiersUnlockedBy({ ...state, round: 2, totalVnd: 50_000, tiers: tiers.map(t => ({ ...t, claimed: false })) }, 1_000_000).map(giftTierLabel), ['100k (vòng 2)', '500k (vòng 2)', '100k (vòng 3)', '500k (vòng 3)']);
+  const ui = readFileSync('src/TopUp.tsx', 'utf8');
+  assert.match(ui, /function TierTrack[\s\S]*?Qua hết mốc thì sang vòng mới[\s\S]*?round=\{data\.round \? \{ n: data\.round, cumulative: data\.cumulativeVnd \?\? data\.totalVnd \} : undefined\}/);
+  const sql = readFileSync('supabase/migrations/202612070006_fco_topup_fc_rounds.sql', 'utf8');
+  assert.match(sql, /'totalVnd', total - r \* coalesce\(cyc, 0\), 'cumulativeVnd', total, 'round', r \+ 1, 'cycleVnd', cyc/);
+});

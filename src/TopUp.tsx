@@ -63,9 +63,10 @@ function MilestonePanel({ tone, title, intro, event, totalVnd, items, doneText, 
   </section>;
 }
 
-// Mốc FC khuyến mãi (sự kiện nạp tích luỹ): qua mốc nào máy chủ tự cộng FC mốc đó, mỗi mốc 1 lần.
+// Mốc FC khuyến mãi (sự kiện nạp tích luỹ): qua mốc nào máy chủ tự cộng FC mốc đó; theo vòng như quà mốc (202612070006_fco_topup_fc_rounds.sql).
 function TierTrack({ data, onClaim, busy }: { data: TopupTierState; onClaim: (vnd: number) => void; busy: boolean }) {
-  return <MilestonePanel tone="fc" title={data.event!.title} intro="Nạp đủ mốc trong sự kiện được cộng thêm FC khuyến mãi, tự cộng khi admin duyệt đơn." event={data.event} totalVnd={data.totalVnd} busy={busy} onClaim={onClaim} doneText="Đã cộng"
+  return <MilestonePanel tone="fc" title={data.event!.title} intro="Nạp đủ mốc trong sự kiện được cộng thêm FC khuyến mãi, tự cộng khi admin duyệt đơn. Qua hết mốc thì sang vòng mới, nạp tiếp được cộng lại từ mốc đầu." event={data.event} totalVnd={data.totalVnd} busy={busy} onClaim={onClaim} doneText="Đã cộng"
+    round={data.round ? { n: data.round, cumulative: data.cumulativeVnd ?? data.totalVnd } : undefined}
     items={data.tiers.map(t => ({ vnd: t.vnd, claimed: t.claimed, hint: `${vnd(t.vnd)}: +${money(t.bonus)} FC`, body: <small className="np-ms-fc">+{money(t.bonus)} FC khuyến mãi</small> }))}/>;
 }
 
@@ -115,8 +116,11 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
     if (approved.current && [...done].some(id => !approved.current!.has(id))) {
       onCredited?.(); void api.stats().then(setStats).catch(() => {});
       void api.tiers().then(next => {
-        const fresh = next.tiers.filter(t => t.claimed && !tiersRef.current?.tiers.find(o => o.vnd === t.vnd)?.claimed);
-        if (fresh.length) setClaimed(`Đơn đã được duyệt · tự cộng ${money(fresh.reduce((n, t) => n + t.bonus, 0))} FC khuyến mãi (mốc ${fresh.map(t => shortVnd(t.vnd)).join(', ')}).`);
+        // Theo vòng: so danh sách lần cộng gần nhất (vòng + mốc); máy chủ cũ không có recent thì so cờ đã nhận như trước.
+        const prev = tiersRef.current, key = (c: { round: number; vnd: number }) => `${c.round}:${c.vnd}`;
+        const fresh: { vnd: number; bonus: number; round?: number }[] = next.recent && prev?.recent ? next.recent.filter(c => !prev.recent!.some(o => key(o) === key(c))).reverse()
+          : next.tiers.filter(t => t.claimed && !prev?.tiers.find(o => o.vnd === t.vnd)?.claimed);
+        if (fresh.length) setClaimed(`Đơn đã được duyệt · tự cộng ${money(fresh.reduce((n, t) => n + t.bonus, 0))} FC khuyến mãi (mốc ${fresh.map(giftTierLabel).join(', ')}).`);
         setTiers(next);
       }).catch(() => {});
       void api.gifts?.().then(next => {
@@ -206,7 +210,7 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
       {quote && amount.trim() && (quote.valid
         ? <div className="np-quote"><p>Bạn nhận <b>{money(quote.base)} FC</b></p>
             {tiers?.event && Date.now() < tiers.event.endsAt && (() => { const opened = tiersUnlockedBy(tiers, value), bonus = opened.reduce((n, t) => n + t.bonus, 0);
-              return opened.length ? <small>Qua mốc {opened.map(t => shortVnd(t.vnd)).join(', ')}: thêm <b className="np-gold">{money(bonus)} FC khuyến mãi</b>, tự cộng khi admin duyệt.</small> : null; })()}
+              return opened.length ? <small>Qua mốc {opened.map(giftTierLabel).join(', ')}: thêm <b className="np-gold">{money(bonus)} FC khuyến mãi</b>, tự cộng khi admin duyệt.</small> : null; })()}
             {giftsOn && (() => { const opened = giftsUnlockedBy(gifts!, value);
               return opened.length ? <small>Quà mốc {opened.map(giftTierLabel).join(', ')}: <b className="np-gold">{opened.map(giftText).join(' · ')}</b>, tự trao khi admin duyệt.</small> : null; })()}</div>
         : <p className="np-error">Số tiền từ {vnd(cfg.minVnd)} tới {vnd(cfg.maxVnd)}, chẵn nghìn.</p>)}
@@ -220,9 +224,9 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
     {(eventOn || giftsOn) && <aside className="tp-side">
     {/* Hết sự kiện là ẩn thanh hẳn (máy chủ cũng không cho bấm Nhận sau giờ kết thúc, 202611200007). */}
     {eventOn && <TierTrack data={tiers!} busy={busy} onClaim={v => void run(async () => {
-      const t = tiers!.tiers.find(x => x.vnd === v); await api.claim(v); onCredited?.();
+      const t = tiers!.tiers.find(x => x.vnd === v); const res = await api.claim(v) as { round?: number } | undefined; onCredited?.();
       setTiers(await api.tiers());
-      setClaimed(`Đã nhận ${money(t?.bonus ?? 0)} FC khuyến mãi mốc ${vnd(v)}.`);
+      setClaimed(`Đã nhận ${money(t?.bonus ?? 0)} FC khuyến mãi mốc ${vnd(v)}${res?.round && res.round > 1 ? ` (vòng ${res.round})` : ''}.`);
     })}/>}
     {claimed && <p className="np-claimed" role="status">{claimed}</p>}
     {giftsOn && <GiftTrack data={gifts!} busy={busy} onClaim={v => void run(async () => {
