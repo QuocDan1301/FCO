@@ -255,6 +255,8 @@ css = ['/* MY (MYTHIC): tạo bởi scripts/import-my.py. Thẻ dựng từ khun
        ".season-my .face-art-name{text-align:center;text-shadow:none;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-weight:700}",
        # Huy hiệu mùa MY (ảnh động seasons/my.webp, 69×60) trước tên như mẫu.
        f'.season-my .face-art-name>b::before{{content:"";display:inline-block;width:{BADGE_H * 69 / 60 / NAME_PX:.3f}em;height:{BADGE_H / NAME_PX:.3f}em;margin-right:.28em;vertical-align:-.16em;background:url(/assets/seasons/my.webp) center/100% 100% no-repeat}}',
+       # Số thứ tự sở hữu (card.serial, 202612070005_fco_my_serial.sql): "#n" ngay dưới viên ngọc lớn của vương miện, không che mặt cầu thủ.
+       ".season-my .card-serial{position:absolute;left:50%;top:10.5%;z-index:4;transform:translateX(-50%);padding:.15em .55em;border-radius:999px;background:linear-gradient(180deg,#4a2c1f,#22120c);box-shadow:0 0 0 1px #f0c9b0,0 1px 3px #0009;color:#ffe6d6;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-weight:700;font-size:5.2cqw;line-height:1.1;letter-spacing:.02em;white-space:nowrap;pointer-events:auto}",
        '[data-tone=my]{--shop-tone:#2bb7c4;--shop-tone2:#2a1420}',
        '.season-tag-my{color:#7fe6ef}',
        '.reveal-my .reveal-panel{--led:#7fe6ef;--led2:#1a0d14;border-color:#e8b9a866}',

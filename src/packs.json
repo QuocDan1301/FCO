@@ -14904,6 +14904,27 @@
       "back": "/assets/custom/number-7-13-back.webp",
       "published": true,
       "eventOnly": true
+    },
+    {
+      "id": "mythic-my-2",
+      "name": "Gói MY",
+      "short": "MYTHIC",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": 138,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 4720000000,
+      "description": "Gói MY, cầu thủ OVR từ 138.",
+      "range": "138–138",
+      "back": "/assets/custom/mythic-my-2-back.webp",
+      "published": true,
+      "eventOnly": true
     }
   ]
 }

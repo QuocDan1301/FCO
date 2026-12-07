@@ -7,6 +7,7 @@
 .season-my{--name-size:6.26cqw;--name-color:#906651;--nx:14.24%;--nw:72.13%;--ny:68.55%}
 .season-my .face-art-name{text-align:center;text-shadow:none;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-weight:700}
 .season-my .face-art-name>b::before{content:"";display:inline-block;width:1.033em;height:0.898em;margin-right:.28em;vertical-align:-.16em;background:url(/assets/seasons/my.webp) center/100% 100% no-repeat}
+.season-my .card-serial{position:absolute;left:50%;top:10.5%;z-index:4;transform:translateX(-50%);padding:.15em .55em;border-radius:999px;background:linear-gradient(180deg,#4a2c1f,#22120c);box-shadow:0 0 0 1px #f0c9b0,0 1px 3px #0009;color:#ffe6d6;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-weight:700;font-size:5.2cqw;line-height:1.1;letter-spacing:.02em;white-space:nowrap;pointer-events:auto}
 [data-tone=my]{--shop-tone:#2bb7c4;--shop-tone2:#2a1420}
 .season-tag-my{color:#7fe6ef}
 .reveal-my .reveal-panel{--led:#7fe6ef;--led2:#1a0d14;border-color:#e8b9a866}

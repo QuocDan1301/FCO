@@ -123,3 +123,16 @@ test('Khung Thông tin cầu thủ mùa MY dùng nền người dùng gửi (pd-
   assert.match(readFileSync('src/player-detail.css', 'utf8'), /\.pd-modal\.pd-my \.modal-panel::before\{[^}]*url\(\/assets\/pd-my-frame-v3\.webp\)/);
   assert.match(readFileSync('src/PlayerDetail.tsx', 'utf8'), /host\.classList\.toggle\('pd-my', p\.tier === 'my'\)/);
 });
+
+test('Thẻ MY có số thứ tự sở hữu như EL (người dùng 2026-12-07): máy chủ cấp cho 100 cầu thủ MY, thẻ hiện "#n" dưới vương miện', () => {
+  const sql = readFileSync('supabase/migrations/202612070005_fco_my_serial.sql', 'utf8');
+  const ids = players.filter(p => p.tier === 'my').map(p => p.id);
+  assert.ok(sql.includes(`generate_series(${Math.min(...ids)}, ${Math.max(...ids)})`), 'dãy số phủ đúng mọi id MY');
+  assert.equal(Math.max(...ids) - Math.min(...ids) + 1, ids.length, 'id MY liền nhau');
+  assert.match(sql, /not public\.fco_is_sub\(s\.user_id\)/, 'acc phụ không đánh số bù');
+  assert.match(readFileSync('src/App.tsx', 'utf8'), /\(player\.tier === 'el' \|\| player\.tier === 'my'\) && Number\.isInteger\(card\.serial\) && <span className="card-serial"/);
+  const rule = /\.season-my \.card-serial\{[^}]+\}/;
+  const css = readFileSync('src/my-cards.css', 'utf8').match(rule)?.[0];
+  assert.ok(css && css.includes('position:absolute'));
+  assert.ok(readFileSync('scripts/import-my.py', 'utf8').includes(css), 'import-my.py ghi lại đúng luật này khi dựng lại thẻ');
+});
