@@ -39,12 +39,12 @@ test('33 thẻ LIVE khớp danh sách, mỗi thẻ có ảnh, cờ và logo CLB'
   }
 });
 
-test('Mọi thẻ LIVE: +1 đồng giá 1.000 BP, mỗi cấp nhân 2, không dao động theo kỳ', () => {
+test('Mọi thẻ LIVE: +1 đồng giá 1.000 BP, mỗi cấp nhân 2 (+8 thêm ×1,5 từ 2026-12-08), không dao động theo kỳ', () => {
   const HOUR = 3_600_000, start = Date.UTC(2026, 10, 10);
   assert.deepEqual([livePrice(1), livePrice(2), livePrice(3), livePrice(13)], [1000, 2000, 4000, 4_096_000]);
   for (const p of roster) {
     for (let level = 1; level <= 13; level++) {
-      const card = { playerId: p.id, level }, expected = 1000 * 2 ** (level - 1);
+      const card = { playerId: p.id, level }, expected = 1000 * 2 ** (level - 1) * (level === 8 ? 1.5 : 1);
       assert.equal(marketQuote(card).price, expected, `${p.name} +${level}`);
       for (let period = 0; period < 6; period++) assert.equal(priceAt(card, start + period * 5 * HOUR), expected);
     }

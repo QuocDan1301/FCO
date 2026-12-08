@@ -3,11 +3,8 @@
 .cup-lobby{display:grid;gap:12px;max-width:760px}
 .cup-card{display:grid;gap:12px;padding:16px 18px;border:1px solid #4a3f1c;border-radius:14px;background:linear-gradient(120deg,#231e0b,#0f1824)}
 .cup-card h2,.cup-room h2{display:flex;align-items:center;gap:8px;margin:0;font-size:17px;color:#ffd76a}
-.cup-sizes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.cup-sizes button{display:grid;justify-items:center;gap:2px;padding:10px 0;border:1px solid #35506d;border-radius:12px;background:#0a111a;color:#dfe6ee;cursor:pointer;font:inherit}
-.cup-sizes button b{font:800 26px/1 var(--display)}
-.cup-sizes button small{color:#9fb0c3;font-size:12px}
-.cup-sizes button.is-on{border-color:#ffc94d;background:#2a2108;color:#ffd76a;box-shadow:inset 0 0 0 1px #ffc94d66}
+.cup-size-note{margin:0;color:#9fb0c3;font-size:13px}
+.cup-size-note b{color:#ffd76a;font:800 22px/1 var(--display);margin-right:4px}
 .cup-room{display:grid;justify-items:center;gap:12px;margin:0 auto;padding:22px 26px;border-radius:16px;background:#0b1220e6;box-shadow:0 18px 40px #000a;width:min(640px,100%);box-sizing:border-box;text-align:center}
 .cup-room>p{margin:0}
 .cup-players{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px;width:100%;margin:0;padding:0;list-style:none;max-height:300px;overflow-y:auto}

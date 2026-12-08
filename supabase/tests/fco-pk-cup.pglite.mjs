@@ -24,7 +24,8 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
+// Kiểm tra luật gốc của 202612070003 (4 / 8 / 16 / 32 đội); file chỉ còn 8 đội (202612080001) chạy ở cuối.
+for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f <= '202612070003_fco_pk_cup.sql').sort()) {
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');
@@ -207,4 +208,16 @@ const ra = await rpc('A', 'select public.fco_pvp_find()'); const rb = await rpc(
 assert.equal(rb.id, ra.id); assert.equal(rb.mode, 'random');
 const rl = await rpc('A', 'select public.fco_pvp_leave($1)', [ra.id]);
 assert.equal(rl.winner, 'opp'); assert.ok(rl.delta < 0, 'ghép ngẫu nhiên vẫn tính điểm');
-console.log('PASSED: giải đấu Penalty');
+// 9. Chỉ còn 8 đội (202612080001_fco_pk_cup_8.sql, người dùng 2026-12-08): cỡ khác bị chặn, giải 8 đội tạo được.
+await db.exec(readFileSync(`${dir}/202612080001_fco_pk_cup_8.sql`, 'utf8'));
+users.F = '00000000-0000-0000-0000-0000000000c7';
+await db.query(`insert into auth.users(id, email) values ($1, 'cuptester7@gmail.com')`, [users.F]);
+await db.query(`insert into public.fco_wallets(user_id) values ($1) on conflict do nothing`, [users.F]);
+for (const n of [4, 16, 32, 6]) await assert.rejects(rpc('F', `select public.fco_pk_cup_create(${n})`), /FCO_CUP_BAD_SIZE/, `cỡ ${n} bị chặn`);
+const c8 = await rpc('F', 'select public.fco_pk_cup_create(8)');
+assert.equal(c8.size, 8); assert.equal(c8.rounds, 3); assert.equal(c8.status, 'open');
+assert.deepEqual(await one(`select public.fco_pk_cup_rules()->'sizes'`), [8]);
+assert.equal(await one(`select has_function_privilege('authenticated', 'public.fco_pk_cup_create(integer)', 'execute')`), true);
+assert.equal(await one(`select has_function_privilege('anon', 'public.fco_pk_cup_create(integer)', 'execute')`), false);
+await db.exec(readFileSync(`${dir}/202612080001_fco_pk_cup_8.sql`, 'utf8'));
+console.log('PASSED: giải đấu Penalty (gồm bản chỉ 8 đội)');

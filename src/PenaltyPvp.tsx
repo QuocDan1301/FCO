@@ -130,7 +130,7 @@ export default function PenaltyPvp({ online, reduced = false, onBack, api = LIVE
         <button type="button" className="pvp-mode" disabled={busy} onClick={() => void run(async () => adopt(await api.create()))}>
           <Users size={26}/><b>Tạo phòng</b><small>Nhận mã 6 ký tự gửi cho bạn bè · giao hữu</small></button>
         <button type="button" className="pvp-mode is-cup" disabled={busy} onClick={() => setCupView(true)}>
-          <Trophy size={26}/><b>Giải đấu</b><small>4–32 đội loại trực tiếp, mời bằng mã, chỗ trống máy đá · vô địch +{CUP_RULES.prize} FC</small></button>
+          <Trophy size={26}/><b>Giải đấu</b><small>{CUP_RULES.sizes[0]} đội loại trực tiếp, mời bằng mã, chỗ trống máy đá · vô địch +{CUP_RULES.prize} FC</small></button>
         <form className="pvp-join" onSubmit={e => { e.preventDefault(); if (code.trim()) void run(async () => adopt(await api.join(code.trim()))); }}>
           <label><span>Nhập mã phòng</span><input value={code} maxLength={6} placeholder="VD: K7M2QX" autoCapitalize="characters" spellCheck={false} onChange={e => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}/></label>
           <button type="submit" className="primary-button" disabled={busy || code.trim().length < 6}><Search size={16}/>Vào phòng</button>

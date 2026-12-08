@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+    <title>FC Match 3D</title>
+    <style>
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #050913; }
+      #unity-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none; background: #050913; }
+      #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 14px; color: #e8eefc; font: 600 16px system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #050913; }
+      #bar { width: min(360px, 70vw); height: 8px; border-radius: 4px; background: #1a2338; overflow: hidden; }
+      #fill { width: 0%; height: 100%; background: linear-gradient(90deg, #f2c230, #ffdf6e); transition: width .15s; }
+      #pct { font-size: 13px; color: #9fb0d4; }
+    </style>
+  </head>
+  <body>
+    <canvas id="unity-canvas" tabindex="-1"></canvas>
+    <div id="loading">
+      <div>Đang tải trận đấu…</div>
+      <div id="bar"><div id="fill"></div></div>
+      <div id="pct">0%</div>
+    </div>
+    <script src="Build/build.loader.js"></script>
+    <script>
+      // Mũi tên + Space là phím điều khiển: không để trình duyệt cuộn trang
+      window.addEventListener("keydown", function (e) {
+        if (e.code.indexOf("Arrow") === 0 || e.code === "Space") e.preventDefault();
+      }, { passive: false });
+      var canvas = document.querySelector("#unity-canvas");
+      var fill = document.querySelector("#fill"), pct = document.querySelector("#pct");
+      createUnityInstance(canvas, {
+        arguments: [],
+        dataUrl: "Build/build.data.unityweb",
+        frameworkUrl: "Build/build.framework.js.unityweb",
+        codeUrl: "Build/build.wasm.unityweb",
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "TFC VIP",
+        productName: "FC Match 3D",
+        productVersion: "1.0",
+      }, function (p) {
+        var v = Math.round(p * 100);
+        fill.style.width = v + "%"; pct.textContent = v + "%";
+      }).then(function (unity) {
+        window.fcUnity = unity;
+        document.querySelector("#loading").remove();
+        canvas.focus();
+        // Trang chứa game gửi đội hình: postMessage({ type: 'fcmatch-setup', setup: {...} }) — chỉ nhận cùng nguồn
+        window.addEventListener("message", function (e) {
+          if (e.origin !== window.location.origin) return;
+          var d = e.data;
+          if (d && d.type === "fcmatch-setup" && d.setup) unity.SendMessage("Match", "SetupJson", JSON.stringify(d.setup));
+        });
+        if (window.fcMatchSetup) unity.SendMessage("Match", "SetupJson", JSON.stringify(window.fcMatchSetup));
+      }).catch(function (msg) {
+        document.querySelector("#loading").textContent = "Không tải được trận đấu: " + msg;
+      });
+    </script>
+  </body>
+</html>

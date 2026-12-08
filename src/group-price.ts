@@ -30,9 +30,30 @@ export function groupPrice(group: PriceGroup, ovr: number) {
 // MYTHIC (my, 2026-12-06) ×1,5 như EL (mùa đặt trên EL +1 OVR; mình tự chọn, người dùng chưa nói giá).
 export const SEASON_PRICE_FACTOR: Readonly<Record<string, number>> = { prime: 1.5, prm: 1.5, eternal: 2, el: 1.5, ml: 10, my: 1.5 };
 
-// Giá chuẩn của một thẻ: LIVE theo công thức riêng, các mùa khác theo nhóm + OVR rồi nhân hệ số mùa.
+// Giá chuẩn của một thẻ (chưa tính hệ số cấp): LIVE theo công thức riêng, các mùa khác theo nhóm + OVR rồi nhân hệ số mùa.
 export function seasonPrice(tier: string, group: PriceGroup, ovr: number, level: number) {
   if (tier === 'live') return livePrice(level);
   const price = groupPrice(group, ovr), factor = SEASON_PRICE_FACTOR[tier];
   return factor && price !== FLAT_PRICE ? Math.round(price * factor) : price;
+}
+
+// Hệ số giá theo cấp, áp cho MỌI thẻ (kể cả LIVE, thẻ đồng giá): người dùng 2026-12-08 "Nâng giá tất cả các cầu thủ +8 lên 1.5 lần,
+// +9 trở lên ko đổi, kiểm tra nếu +8 cao tiền hơn +9 thì nâng +9 lên 1 tí để luôn mức thẻ thấp ko cao tiền hơn mức thẻ cao".
+export const LEVEL_PRICE_FACTOR: Readonly<Record<number, number>> = { 8: 1.5 };
+// Từ cấp được nhân trở lên, mỗi cấp phải đắt hơn cấp ngay dưới ít nhất 3% (đủ chừa dao động 1% hai phía + làm tròn 3 chữ số);
+// thiếu thì nâng cấp đó lên đúng mức này. Bảng hiện tại (+9 ≥ 1,33 × +8 mới) chưa thẻ nào phải nâng.
+export const LEVEL_PRICE_GAP = 0.03;
+
+// Giá chuẩn +1 … +maxLevel của một thẻ: giá theo mùa × hệ số cấp, rồi giữ cấp cao luôn đắt hơn cấp thấp.
+export function seasonPriceTable(tier: string, group: PriceGroup, ovrAt: (level: number) => number, maxLevel: number) {
+  const out = Array.from({ length: maxLevel }, (_, i) => {
+    const level = i + 1, price = seasonPrice(tier, group, ovrAt(level), level), factor = LEVEL_PRICE_FACTOR[level];
+    return factor ? Math.round(price * factor) : price;
+  });
+  const from = Math.min(...Object.keys(LEVEL_PRICE_FACTOR).map(Number));
+  for (let i = from; i < out.length; i++) {
+    const floor = Math.ceil(out[i - 1] * (1 + LEVEL_PRICE_GAP));
+    if (out[i] < floor) out[i] = floor;
+  }
+  return out;
 }

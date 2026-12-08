@@ -1,9 +1,9 @@
 // Giải đấu Penalty loại trực tiếp (người dùng 2026-12-07, migration 202612070003_fco_pk_cup.sql): kiểu dữ liệu, luật và phần tính thuần.
-// Ai cũng tạo giải 4 / 8 / 16 / 32 đội, mời bằng mã; bắt đầu thì ô trống là máy. Mỗi trận theo luật Penalty đối kháng; vắng mặt thì máy đá thay.
+// Ai cũng tạo giải 8 đội (từ 202612080001_fco_pk_cup_8.sql; trước đó 4 / 8 / 16 / 32), mời bằng mã; bắt đầu thì ô trống là máy. Mỗi trận theo luật Penalty đối kháng; vắng mặt thì máy đá thay.
 // Vô địch +500 FC (1 lần / ngày, acc phụ / máy đá thay ở chung kết / thiết bị đã nhận cho acc khác thì không nhận). Kết quả do máy chủ quyết.
 
 // Khớp fco_pk_cup_rules() trên máy chủ (tests/pkcup.test.ts kiểm tra).
-export const CUP_RULES = { sizes: [4, 8, 16, 32], prize: 500, prizePerDay: 1, openMinutes: 60 } as const;
+export const CUP_RULES = { sizes: [8], prize: 500, prizePerDay: 1, openMinutes: 60 } as const;
 // Game hỏi trạng thái giải mỗi 2 giây khi đang chờ / đang đá (máy chủ chỉ ghi khi có trận cần chốt).
 export const CUP_POLL_MS = 2000;
 
@@ -12,7 +12,7 @@ export type CupPlayer = { slot: number; name: string; club: string | null; bot: 
 export type CupGame = { round: number; idx: number; a: number; b: number; score: [number, number] | null; winner: number | null; match: number | null; live: boolean };
 export type CupPrizeNote = 'bot' | 'sub' | 'away' | 'daily' | 'device' | 'error';
 export type PkCup = {
-  id: number; code: string | null; size: CupSize; status: 'open' | 'playing' | 'done' | 'cancelled'; round: number; rounds: number;
+  id: number; code: string | null; size: number; status: 'open' | 'playing' | 'done' | 'cancelled'; round: number; rounds: number;
   isHost: boolean; host: string; now: number; createdAt: number;
   // Còn trong giải: đang chờ bắt đầu, hoặc đang đá mà chưa bị loại.
   active: boolean;

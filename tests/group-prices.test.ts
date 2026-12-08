@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MAX_LEVEL, makeCard, ovr, players } from '../src/game.ts';
-import { FLAT_PRICE, SEASON_PRICE_FACTOR, groupPrice } from '../src/group-price.ts';
+import { FLAT_PRICE, LEVEL_PRICE_FACTOR, LEVEL_PRICE_GAP, SEASON_PRICE_FACTOR, groupPrice, seasonPrice } from '../src/group-price.ts';
 import type { PriceGroup } from '../src/group-price.ts';
 import { MARKET_FEE_PERCENT, PRICE_SWING_MIN_PERCENT, PRICE_SWING_PERCENT, buyPlayer, fixedPricePlayers, nextPriceChange, marketQuote, priceAt, pricePeriod, saleFee, sellCards, sellRange, setMarketClock } from '../src/market.ts';
 import { initialSave } from './stocked-save.ts';
@@ -27,11 +27,25 @@ test('Mọi thẻ đều có nhóm và giá chuẩn đúng công thức', () => 
     if (p.tier === 'live') continue;
     const factor = SEASON_PRICE_FACTOR[p.tier] ?? 1;
     for (let level = 1; level <= MAX_LEVEL; level++) {
-      const base = groupPrice(groups[p.name], ovr({ playerId: p.id, level }));
-      assert.equal(table[p.id][level - 1], base === FLAT_PRICE ? base : Math.round(base * factor), `${p.name} +${level}`);
+      const base = groupPrice(groups[p.name], ovr({ playerId: p.id, level })), season = base === FLAT_PRICE ? base : Math.round(base * factor);
+      assert.equal(table[p.id][level - 1], level === 8 ? Math.round(season * 1.5) : season, `${p.name} +${level}`);
     }
   }
   assert.equal(marketQuote({ playerId: players.find(p => groups[p.name] === 3)!.id, level: 1 }).group, 3);
+});
+
+test('Mọi thẻ +8 giá ×1,5 (2026-12-08), +9 trở lên giữ nguyên; cấp cao luôn đắt hơn cấp thấp ít nhất 3% từ +8', () => {
+  assert.deepEqual(LEVEL_PRICE_FACTOR, { 8: 1.5 });
+  assert.equal(LEVEL_PRICE_GAP, 0.03);
+  for (const p of players) {
+    const row = table[p.id];
+    for (let level = 1; level <= MAX_LEVEL; level++) {
+      const season = seasonPrice(p.tier, groups[p.name], ovr({ playerId: p.id, level }), level);
+      assert.equal(row[level - 1], level === 8 ? Math.round(season * 1.5) : season, `${p.name} +${level}`);
+      if (level > 1) assert.ok(row[level - 1] >= row[level - 2], `${p.name} +${level} rẻ hơn +${level - 1}`);
+      if (level > 8) assert.ok(row[level - 1] >= row[level - 2] * (1 + LEVEL_PRICE_GAP), `${p.name} +${level} sát giá +${level - 1}`);
+    }
+  }
 });
 
 test('INFINITE PRIME, PRIME và ETERNAL LEGENDS giá ×1,5, ICON TM (ITM) giá ×2 so với giá theo nhóm', () => {

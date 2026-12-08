@@ -15,7 +15,7 @@ export default function PenaltyCup({ api, onPlay, onBack, onPrize, initial }: { 
   const [loaded, setLoaded] = useState(initial !== undefined);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [size, setSize] = useState<CupSize>(8);
+  const size: CupSize = CUP_RULES.sizes[0];
   const [code, setCode] = useState('');
   const [copied, setCopied] = useState(false);
   // Trận đã tự vào (mỗi trận chỉ tự vào một lần; bấm "Về giải đấu" thì không bị kéo lại).
@@ -55,10 +55,7 @@ export default function PenaltyCup({ api, onPlay, onBack, onPrize, initial }: { 
     <div className="cup-lobby">
       <section className="cup-card">
         <h2><Plus size={18}/>Tạo giải</h2>
-        <div className="cup-sizes" role="radiogroup" aria-label="Số đội">
-          {CUP_RULES.sizes.map(n => <button key={n} type="button" role="radio" aria-checked={size === n} className={size === n ? 'is-on' : undefined} onClick={() => setSize(n)}>
-            <b>{n}</b><small>đội</small></button>)}
-        </div>
+        <p className="cup-size-note"><b>{size} đội</b> · Tứ kết → Bán kết → Chung kết</p>
         <button type="button" className="primary-button" disabled={busy} onClick={() => void run(async () => setCup(await api.create(size)))}><Trophy size={16}/>Tạo giải {size} đội</button>
       </section>
       <form className="pvp-join" onSubmit={e => { e.preventDefault(); if (code.trim()) void run(async () => setCup(await api.join(code.trim()))); }}>
@@ -67,7 +64,7 @@ export default function PenaltyCup({ api, onPlay, onBack, onPrize, initial }: { 
       </form>
       {err}
       <ul className="pvp-rules">
-        <li>Mỗi giải <b>4 / 8 / 16 / 32 đội</b>, mỗi đội là một người chơi. Gửi <b>mã giải</b> cho bạn bè để mời; chủ giải bấm <b>Bắt đầu</b> lúc nào cũng được, <b>chỗ trống do máy đá</b>.</li>
+        <li>Mỗi giải <b>{size} đội</b>, mỗi đội là một người chơi. Gửi <b>mã giải</b> cho bạn bè để mời; chủ giải bấm <b>Bắt đầu</b> lúc nào cũng được, <b>chỗ trống do máy đá</b>.</li>
         <li>Đá <b>loại trực tiếp</b> tới chung kết, mỗi trận theo luật Penalty đối kháng (5 quả mỗi bên, hoà thì luân lưu).</li>
         <li>Vắng mặt quá 45 giây thì <b>máy đá thay</b> bạn tới hết trận. Bấm "Rời trận" là thua.</li>
         <li>Vô địch nhận <b>{CUP_RULES.prize} FC</b> (mỗi tài khoản {CUP_RULES.prizePerDay} lần/ngày; máy đá thay ở chung kết thì không nhận).</li>

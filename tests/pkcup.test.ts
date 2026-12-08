@@ -13,11 +13,12 @@ import { walletMessage } from '../src/wallet-state.ts';
 const sql = readFileSync('supabase/migrations/202612070003_fco_pk_cup.sql', 'utf8');
 const fn = (name: string) => { const i = sql.indexOf(`function public.${name}(`); assert.ok(i > 0, name); return sql.slice(i, sql.indexOf('$$;', sql.indexOf('$$', i) + 2)); };
 
-test('Giải đấu: luật game khớp fco_pk_cup_rules(), tên vòng 4–32 đội', () => {
-  const m = /fco_pk_cup_rules\(\)[\s\S]*?select '(\{[^']+\})'::jsonb/.exec(sql);
+test('Giải đấu: luật game khớp fco_pk_cup_rules() bản mới nhất (chỉ 8 đội, 202612080001), tên vòng 4–32 đội', () => {
+  const m = /fco_pk_cup_rules\(\)[\s\S]*?select '(\{[^']+\})'::jsonb/.exec(readFileSync('supabase/migrations/202612080001_fco_pk_cup_8.sql', 'utf8'));
   assert.ok(m);
   const rules = JSON.parse(m![1]);
   assert.deepEqual(rules.sizes, [...CUP_RULES.sizes]);
+  assert.deepEqual(rules.sizes, [8], 'giải chỉ còn 8 đội (người dùng 2026-12-08)');
   assert.equal(rules.prize, 500, 'vô địch 500 FC (người dùng 2026-12-07)');
   assert.equal(rules.prize, CUP_RULES.prize); assert.equal(rules.prizePerDay, CUP_RULES.prizePerDay); assert.equal(rules.openMinutes, CUP_RULES.openMinutes);
   assert.deepEqual([4, 8, 16, 32].map(roundsOf), [2, 3, 4, 5]);
@@ -76,9 +77,10 @@ test('Giải đấu (máy chủ): quà qua sổ cái + chặn clone, trận gi�
 const api: CupApi = { current: async () => null, create: async () => base, join: async () => base, leave: async () => base, start: async () => base, state: async () => base };
 const render = (initial: PkCup | null) => renderToStaticMarkup(createElement(PenaltyCup, { api, initial, onPlay: () => {}, onBack: () => {} }));
 
-test('Giải đấu (game): tạo giải chọn 4/8/16/32, phòng chờ có mã + chỗ trống máy, nhánh đấu, vô địch +500 FC', () => {
+test('Giải đấu (game): tạo giải 8 đội (không còn chọn cỡ), phòng chờ có mã + chỗ trống máy, nhánh đấu, vô địch +500 FC', () => {
   const lobby = render(null);
-  for (const n of [4, 8, 16, 32]) assert.match(lobby, new RegExp(`role="radio" aria-checked="(true|false)"[^>]*><b>${n}</b>`));
+  assert.doesNotMatch(lobby, /role="radio"/, 'không còn ô chọn số đội');
+  assert.match(lobby, /<b>8 đội<\/b> · Tứ kết → Bán kết → Chung kết/); assert.match(lobby, /Mỗi giải <b>8 đội<\/b>/);
   assert.match(lobby, /Tạo giải 8 đội/); assert.match(lobby, /Nhập mã giải/); assert.match(lobby, /500 FC/);
   const room = render({ ...base, status: 'open', round: 0, code: 'K7M2QX', players: [P(0, 'An', { me: true })], active: true });
   assert.match(room, /K7M2QX/); assert.match(room, /1\/4 đội/);

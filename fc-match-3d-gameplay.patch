@@ -1,0 +1,37 @@
+--- a/Assets/Scripts/Match/MatchActions.cs
++++ b/Assets/Scripts/Match/MatchActions.cs
+@@ -185,7 +185,10 @@
+             float az = Mathf.Abs(aimInput) > 0.2f ? side * Mathf.Lerp(1.6f, 3.1f, Mathf.Abs(aimInput)) : side * 2.3f;
+             float ay = Mathf.Lerp(0.25f, 1.9f, power * power);
+             float speed = (15f + power * 17f) * Mathf.Lerp(0.88f, 1.1f, sk);
+-            float err = (0.25f + dist / 28f) * Mathf.Lerp(1.5f, 0.7f, sk) * (power > 0.85f ? 1.5f : 1f) * (pressure < 2f ? 1.3f : 1f);
++            float excessPower = Mathf.InverseLerp(0.85f, 1f, power);
++            float nearbyPressure = 1f - Mathf.InverseLerp(0f, 2f, pressure);
++            float err = (0.25f + dist / 28f) * Mathf.Lerp(1.5f, 0.7f, sk)
++                * (1f + 0.5f * excessPower) * (1f + 0.3f * nearbyPressure);
+             float curve = Cfg.Gauss() * 1.5f;
+ 
+             switch (type)
+@@ -397,7 +400,9 @@
+             bool shotAtGoal = ball.vel.x * s > 8f && ball.lastTouch != null && ball.lastTouch.team != best.team;
+             if (gkBest && shotAtGoal)
+             {
+-                float chance = Mathf.Clamp(0.88f * best.keeping * DiffMul(best.team) - (bs - 20f) * 0.015f - (best.action == "dive" ? 0.06f : 0f), 0.3f, 0.95f);
++                float reach = Cfg.KeeperRadius * (best.action == "dive" ? 1.35f : 1f);
++                float stretch = Mathf.Clamp01(bd / reach);
++                float chance = Mathf.Clamp(0.88f * best.keeping * DiffMul(best.team) - (bs - 20f) * 0.015f - 0.14f * stretch * stretch, 0.3f, 0.95f);
+                 if (Random.value < chance)
+                 {
+                     if (bs > 21f || ball.pos.y > 1.9f)
+@@ -416,7 +421,10 @@
+             // bóng mạnh của đối phương: cắt được hay không
+             if (bs > 15f && ball.lastTouch != null && ball.lastTouch.team != best.team && !gkBest)
+             {
+-                float chance = 0.5f * best.defend * DiffMul(best.team);
++                float contact = Mathf.Clamp01(bd / Cfg.ControlRadius);
++                float pacePenalty = Mathf.Clamp01((bs - 15f) / 20f);
++                float chance = Mathf.Clamp(0.65f * best.defend * DiffMul(best.team)
++                    - 0.18f * contact - 0.2f * pacePenalty, 0.08f, 0.92f);
+                 if (Random.value > chance)
+                 {
+                     ball.vel = Quaternion.Euler(0, Random.Range(-25f, 25f), 0) * ball.vel * 0.7f;
