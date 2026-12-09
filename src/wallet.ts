@@ -170,6 +170,8 @@ export const adminSubSet = (id: string, sub: boolean) => call<{ login: string; s
 export const adminConfirmEmail = (id: string) => call<{ login: string; already: boolean }>('fco_admin_confirm_email', { p_user: id });
 // Người chơi quên mật khẩu cấp 2 (202612050005_fco_second_pin.sql): admin xoá, lần đăng nhập sau người chơi tạo lại.
 export const adminPinReset = (id: string) => call<{ reset: boolean }>('fco_admin_pin_reset', { p_user: id });
+// Admin đổi mật khẩu cấp 2 (202612090002_fco_admin_pin_set.sql): đặt 4 số mới, chưa có thì tạo; mở khoá nếu đang bị khoá vì nhập sai.
+export const adminPinSet = (id: string, pin: string) => call<{ changed: boolean }>('fco_admin_pin_set', { p_user: id, p_pin: pin });
 export const adminAccountLock = (id: string, locked: boolean) => call<{ locked: boolean }>('fco_admin_account_lock', { p_user: id, p_locked: locked });
 export const adminAccountReset = (id: string, resetFc: boolean) => call<{ reset: boolean; fc: number }>('fco_admin_account_reset', { p_user: id, p_reset_fc: resetFc });
 // Xoá hàng loạt (migration 202611100010): mỗi lần tối đa 200 tài khoản, remaining = số còn lại cần gọi tiếp.

@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, CircleMinus, Coins, Gift, Lock, Pause,
 import { money, packs } from './game';
 import { ago, hours, vnd } from './Stats';
 import { giftRewardText } from './gift-codes';
-import { adminSubCreate, adminSubSet, adminAccountDelete, adminAccountLock, adminConfirmEmail, adminPinReset, adminAccountTier, adminCreditStp, adminResetPassword, adminAccountReset, adminAccounts, adminAccountsDelete, adminAccountsPause, adminCredit, adminGiftList, adminLedger, adminSendGift, LEDGER_REASONS, adminGiftBulk, adminDeduct, adminTopupBp, adminBpTopups, BP_PER_VND, BP_TOPUP_MIN_VND, BP_TOPUP_MAX_VND, adminUpgradeBoost, adminUpgradeBoosts } from './wallet';
+import { adminSubCreate, adminSubSet, adminAccountDelete, adminAccountLock, adminConfirmEmail, adminPinReset, adminPinSet, adminAccountTier, adminCreditStp, adminResetPassword, adminAccountReset, adminAccounts, adminAccountsDelete, adminAccountsPause, adminCredit, adminGiftList, adminLedger, adminSendGift, LEDGER_REASONS, adminGiftBulk, adminDeduct, adminTopupBp, adminBpTopups, BP_PER_VND, BP_TOPUP_MIN_VND, BP_TOPUP_MAX_VND, adminUpgradeBoost, adminUpgradeBoosts } from './wallet';
 import type { AdminAccount, AdminAccountList, AdminGift, LedgerRow } from './wallet';
 import { CreditKindField, LedgerKindButton } from './LedgerKind';
 import type { CreditKind } from './LedgerKind';
@@ -137,6 +137,20 @@ function ResetPasswordField({ account, busy, run }: { account: AdminAccount; bus
     <button type="button" className="secondary-button" disabled={busy} onClick={() => { setPassword(randomPassword()); setDone(''); }}>Tạo ngẫu nhiên</button></div>
     <button type="submit" className="primary-button" disabled={busy || !valid}>Đặt lại mật khẩu</button>
     {done && <p className="pa-gift-note">Gửi cho người chơi: tài khoản <b>{account.login}</b> · mật khẩu <b className="pa-password">{done}</b></p>}
+  </form>;
+}
+// Đổi mật khẩu cấp 2 (202612090002_fco_admin_pin_set.sql, người dùng 2026-12-09): admin đặt 4 số mới rồi gửi cho người chơi; chưa có thì tạo,
+// đang bị khoá 15 phút vì nhập sai thì mở luôn. Máy chủ chỉ lưu mã băm nên không xem được 4 số cũ.
+const randomPin = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 10000).padStart(4, '0');
+function PinSetField({ account, busy, run }: { account: AdminAccount; busy: boolean; run: (task: () => Promise<string>) => void }) {
+  const [pin, setPin] = useState('');
+  const [done, setDone] = useState('');
+  const valid = /^[0-9]{4}$/.test(pin);
+  return <form onSubmit={e => { e.preventDefault(); if (valid && confirm(`Đổi mật khẩu cấp 2 của ${account.login} thành ${pin}?`)) run(async () => { const r = await adminPinSet(account.id, pin); setDone(pin); setPin(''); return r.changed ? `Đã đổi mật khẩu cấp 2 của ${account.login}.` : `${account.login} chưa có mật khẩu cấp 2, đã tạo mới.`; }); }}>
+    <div className="pa-row"><label className="pa-field"><span>Mật khẩu cấp 2 mới <small>4 chữ số</small></span><input value={pin} inputMode="numeric" autoComplete="off" spellCheck={false} maxLength={4} placeholder="vd. 0482" onChange={e => { setPin(e.target.value.replace(/\D/g, '').slice(0, 4)); setDone(''); }}/></label>
+    <button type="button" className="secondary-button" disabled={busy} onClick={() => { setPin(randomPin()); setDone(''); }}>Tạo ngẫu nhiên</button></div>
+    <button type="submit" className="primary-button" disabled={busy || !valid}><KeyRound size={16}/>Đổi mật khẩu cấp 2</button>
+    {done && <p className="pa-gift-note">Gửi cho người chơi: tài khoản <b>{account.login}</b> · mật khẩu cấp 2 <b className="pa-password">{done}</b></p>}
   </form>;
 }
 // Acc phụ (supabase/migrations/202611220017_fco_sub_accounts.sql): đăng nhập bằng tên đăng nhập + mật khẩu admin đặt.
@@ -359,7 +373,8 @@ function ManageAccount({ account, onChanged, onDeleted }: { account: AdminAccoun
       <SubAccountField account={account} busy={busy} run={task => void run(task)}/>
       <div className="pa-account-danger">
         <h3>Mật khẩu cấp 2</h3>
-        <p className="pa-gift-note">Người chơi quên 4 số mật khẩu cấp 2: xoá đi, lần đăng nhập sau người chơi tự tạo lại. Chỉ xoá khi chắc người nhờ là chủ tài khoản.</p>
+        <p className="pa-gift-note">Người chơi quên 4 số mật khẩu cấp 2: đặt 4 số mới rồi gửi cho họ (mở luôn nếu đang bị khoá vì nhập sai), hoặc xoá để lần đăng nhập sau người chơi tự tạo lại. Chỉ làm khi chắc người nhờ là chủ tài khoản. Máy đã nhập đúng trong vòng 5 giờ vẫn vào game được tới khi bị hỏi lại.</p>
+        <PinSetField account={account} busy={busy} run={task => void run(task)}/>
         <button type="button" className="secondary-button" disabled={busy} onClick={() => { if (confirm(`Xoá mật khẩu cấp 2 của ${login}? Lần đăng nhập sau người chơi phải tạo mật khẩu cấp 2 mới.`)) void run(async () => { const r = await adminPinReset(account.id); return r.reset ? `Đã xoá mật khẩu cấp 2 của ${login}.` : `${login} chưa tạo mật khẩu cấp 2.`; }); }}><KeyRound size={16}/>Xoá mật khẩu cấp 2</button>
       </div>
       {account.unconfirmed && <div className="pa-account-danger">
