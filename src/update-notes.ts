@@ -13,6 +13,7 @@ export const UPDATE_NOTES: readonly UpdateNote[] = [
     'Thêm đặc quyền Supreme',
     'Yêu cầu mã xác nhận tối đa 3 tài khoản mỗi người chơi',
     'Ra mắt sự kiện tạo thẻ của riêng bạn',
+    'Ảnh nền có thể thay đổi ngày/đêm theo thời gian thực',
     'Fix 1 số lỗi',
   ] },
   { date: '06/12/2026', items: [
