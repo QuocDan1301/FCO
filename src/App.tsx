@@ -102,6 +102,7 @@ import type { MusicType } from './BackgroundMusic';
 import RollingMoney, { UpgradePriceChange } from './RollingMoney';
 import { Flag } from './flags';
 import { useHomeNight } from './home-time';
+import { isCustomCard } from './custom-cards';
 import { buyPlayer, sellCards, isTradeLocked, TRADE_LOCKED, marketQuote, compareMarketPrices, setMarketClock, SYSTEM_BUY_LEVEL, hasSystemSale } from './market';
 import { MEMBERSHIP_DAYS, MEMBERSHIPS } from './membership';
 import type { MembershipId } from './membership';
@@ -1128,7 +1129,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     try {
       const result = upgradeWithProtection(latest.current, targetId, materialIds, undefined, UNLIMITED_COINS, { role: 'main', pct: activeProtection(latest.current, target) });
       if (!commit(result.state, inline)) { busy.current = false; return null; }
-      if (online && result.success) void reportUpgradeRank(ovr(result.result), result.result.playerId, result.result.level).catch(() => { /* BXH: lần đập sau gửi lại */ });
+      if (online && result.success && !isCustomCard(result.result.playerId)) void reportUpgradeRank(ovr(result.result), result.result.playerId, result.result.level).catch(() => { /* BXH: lần đập sau gửi lại */ });
       if (inline) { busy.current = false; return result; }
       // Hiệu ứng dồn năng lượng đã chạy ở màn xác nhận: vào thẳng màn kết quả (bỏ các pha đập cũ).
       setMaterialIds([]); setPhase(result.restoredLevel !== null ? 4 : 3); setAnimation({ id: uid(), kind: 'upgrade', card: result.result, success: result.success, before: target.level, droppedLevel: result.shielded ? null : result.droppedLevel, restoredLevel: result.restoredLevel, shielded: result.shielded });

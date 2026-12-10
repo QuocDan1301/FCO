@@ -16,9 +16,12 @@ type Data = { cards: Record<string, string>; persons?: Record<string, string[]>;
 const { cards, persons = {}, seasons: codes = {} } = data as Data;
 // Miniface tùy chọn người dùng gửi (minifaces-custom.json, ảnh ở portraits/custom/<mã>.webp): thêm vào đầu danh sách chọn của cầu thủ đó.
 // file: tên ảnh khác mã (sửa ảnh đã phát hành thì đổi tên -v2 cho người chơi khỏi thấy ảnh cũ trong bộ nhớ đệm; mã giữ nguyên vì đã lưu trong bản lưu).
-const custom = (customData as { items: Record<string, { person: string; label: string; file?: string }> }).items;
+// card: miniface riêng của một thẻ (thẻ riêng sự kiện Tạo thẻ, custom-cards.ts) — mặc định của đúng thẻ đó, chỉ chọn được ở thẻ đó,
+// không vào danh sách chung của cầu thủ (các thẻ Nani khác không thấy).
+const custom = (customData as { items: Record<string, { person: string; label: string; file?: string; card?: number }> }).items;
 const customOf: Record<string, string[]> = {};
-for (const [id, c] of Object.entries(custom)) (customOf[c.person] ??= []).push(id);
+const cardCustom: Record<number, string> = {};
+for (const [id, c] of Object.entries(custom)) if (c.card) cardCustom[c.card] = id; else (customOf[c.person] ??= []).push(id);
 export const isCustomMiniface = (v: string) => Object.hasOwn(custom, v);
 const url = (spid: string) => asset(isCustomMiniface(spid) ? `/assets/portraits/custom/${custom[spid].file ?? spid}.webp` : `/assets/portraits/${spid}.webp`);
 // Thẻ NARUTO… (người dùng 2026-11-25 "lấy miniface tôi gửi làm miniface luôn"): có miniface người dùng gửi (minifaces-custom.json) cùng cầu thủ
@@ -31,6 +34,7 @@ const CUSTOM_DEFAULT_TIERS: ReadonlySet<string> = new Set(['naruto', 'tkl', 'my'
 const LABEL_ONLY_TIERS: ReadonlySet<string> = new Set(['my', 'eternal']);
 let playerById: Map<number, Player> | null = null;
 export function customDefaultOf(playerId: number): string | undefined {
+  if (cardCustom[playerId]) return cardCustom[playerId];
   playerById ??= new Map(players.map(p => [p.id, p]));
   const p = playerById.get(playerId);
   if (!p || !CUSTOM_DEFAULT_TIERS.has(p.tier)) return undefined;
@@ -52,7 +56,7 @@ export const personKey = (p: Pick<Player, 'name' | 'nation'>) => `${p.name}|${p.
 export type MinifaceOption = { value: string; src: string; label: string };
 // Lựa chọn miniface của cầu thủ: các chân dung (cùng người, mọi mùa trong kho) + ảnh thẻ. 'default' = ảnh tự gán cho thẻ.
 export function minifaceOptions(p: Pick<Player, 'id' | 'name' | 'nation' | 'cardFace' | 'image'>): MinifaceOption[] {
-  const own = cards[String(p.id)], list = [...(customOf[personKey(p)] ?? []), ...(persons[personKey(p)] ?? (own ? [own] : []))];
+  const own = cards[String(p.id)], list = [...(cardCustom[p.id] ? [cardCustom[p.id]] : []), ...(customOf[personKey(p)] ?? []), ...(persons[personKey(p)] ?? (own ? [own] : []))];
   const label = (spid: string) => { if (isCustomMiniface(spid)) return custom[spid].label; const tier = codes[spid.slice(0, 3)] as Tier | undefined; return tier ? seasons[tier] ?? tier : `Mùa ${spid.slice(0, 3)}`; };
   return [...list.map(spid => ({ value: spid, src: url(spid), label: label(spid) })), { value: 'card', src: p.cardFace || p.image || asset('/assets/silhouette.svg'), label: 'Ảnh thẻ' }];
 }
@@ -73,7 +77,7 @@ export function faceOf(p: Pick<Player, 'id' | 'name' | 'nation' | 'cardFace' | '
   const pick = (faces ?? chosen)[personKey(p)];
   const card = { src: p.cardFace || p.image || asset('/assets/silhouette.svg'), portrait: false };
   if (pick === 'card') return card;
-  if (pick && (persons[personKey(p)]?.includes(pick) || customOf[personKey(p)]?.includes(pick) || cards[String(p.id)] === pick)) return { src: url(pick), portrait: true };
+  if (pick && (persons[personKey(p)]?.includes(pick) || customOf[personKey(p)]?.includes(pick) || cards[String(p.id)] === pick || cardCustom[p.id] === pick)) return { src: url(pick), portrait: true };
   const portrait = portraitOf(p.id);
   return portrait ? { src: portrait, portrait: true } : card;
 }
@@ -95,6 +99,8 @@ export function cardSwapOf(p: Pick<Player, 'id' | 'name' | 'nation' | 'tier' | '
   const key = personKey(p), pick = chosen[key], own = cards[String(p.id)];
   // Mùa không đổi người trên thẻ (người dùng muốn giữ nguyên ảnh thẻ, 2026-11-16): miniface vẫn đổi ở sân / danh sách.
   if (NO_CARD_SWAP.has(p.tier)) return null;
+  // Thẻ riêng (có miniface riêng): ảnh thẻ dựng sẵn theo ảnh người chơi gửi, không đổi người trên thẻ.
+  if (cardCustom[p.id]) return null;
   if (!pick || pick === 'card' || !p.cardFace) return null;
   if (!(persons[key]?.includes(pick) || customOf[key]?.includes(pick) || own === pick)) return null;
   const tf = frameTf[p.tier], sameSeason = !!own && !!tf && codes[own.slice(0, 3)] === p.tier;

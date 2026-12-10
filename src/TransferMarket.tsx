@@ -2,7 +2,10 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ovrStyle } from './ovr-color';
 import type { ReactNode, UIEvent } from 'react';
 import { ArrowRight, ChevronDown, Search, Star } from 'lucide-react';
-import { getPlayer, INVENTORY_CARD_CAP, MAX_LEVEL, money, ovr, players, seasons } from './game';
+import { getPlayer, INVENTORY_CARD_CAP, MAX_LEVEL, money, ovr, players as allPlayers, seasons } from './game';
+import { isCustomCard } from './custom-cards';
+// Thẻ riêng sự kiện Tạo thẻ (custom-cards.ts) không giao dịch → không hiện trong danh sách mua / gợi ý tìm của TTCN.
+const players = allPlayers.filter(p => !isCustomCard(p.id));
 import type { Card, Save, Tier } from './game';
 import { goldTraitOf } from './gold-traits';
 import { marketQuote, compareMarketPrices, formatMarketPrice, nextPriceChange, saleTaxPercent, isTradeLocked, TRADE_LOCKED, SELL_BAND_PERCENT } from './market';

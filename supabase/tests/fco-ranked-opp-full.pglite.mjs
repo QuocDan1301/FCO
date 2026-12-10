@@ -34,7 +34,7 @@ ok(!errs.some(e => e.startsWith('202611300007')), 'Migration 202611300007 chạy
 try { await db.exec(readFileSync(`${dir}/202611300007_fco_ranked_opp_full_team.sql`, 'utf8')); ok(true, 'Chạy lại lần 2 không lỗi'); } catch (e) { ok(false, 'Chạy lại: ' + e.message); try { await db.exec('rollback'); } catch {} }
 const def = (await db.query(`select pg_get_functiondef('public.fco_ranked_play(jsonb)'::regprocedure) d`)).rows[0].d;
 ok((def.match(/fco_ranked_team_ok\(c\.user_id, c\.team\)/g) ?? []).length === 2 && !/order by random\(\) limit 1;/.test(def), 'fco_ranked_play: cả hai lượt chọn đối thủ đều lọc đội đủ người');
-ok(def.includes('public.fco_ranked_score(d_ovr, edge, bot)') && def.includes('if wage_total > 350'), 'giữ các thay đổi trước (tỉ số 202611300006, lương 350)');
+ok(def.includes('public.fco_ranked_score(d_ovr, edge, bot)') && def.includes('if wage_total > 400'), 'giữ các thay đổi trước (tỉ số 202611300006, lương 400 (202612100033))');
 
 const A = 'aaaaaaaa-0000-0000-0000-000000000001', GHOST = 'aaaaaaaa-0000-0000-0000-000000000002', FULL = 'aaaaaaaa-0000-0000-0000-000000000003';
 const ovrs = Array.from({ length: 13 }, (_, i) => 120 + i), prices = Array.from({ length: 13 }, (_, i) => 1000000 * (i + 1));

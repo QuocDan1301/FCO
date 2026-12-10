@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Check, Crown, RotateCcw, Search, Undo2 } from 'lucide-react';
-import { money } from '../game';
-import { adminMycardEvent, adminMycardList, adminMycardUse } from '../wallet';
+import { Check, Crown, Gift, RotateCcw, Search, Undo2 } from 'lucide-react';
+import { getPlayer, money, ovr } from '../game';
+import { CUSTOM_CARD_IDS } from '../custom-cards';
+import { adminMycardEvent, adminMycardGrant, adminMycardList, adminMycardUse } from '../wallet';
 import type { MycardAdminPlayer, MycardAdminState } from '../wallet';
 import { ACCOUNT_TIERS, accountTierOf } from '../profile';
 
@@ -12,6 +13,8 @@ type Kind = 'normal' | 'universal';
 const day = (ms: number) => new Date(ms).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 // <input type="datetime-local"> theo giờ máy admin.
 const toLocalInput = (ms: number) => { const d = new Date(ms - new Date(ms).getTimezoneOffset() * 60_000); return d.toISOString().slice(0, 16); };
+// Thẻ riêng đã dựng (custom-cards.ts), mới nhất trước — admin chọn thẻ rồi bấm Tặng thẻ ở dòng người chơi.
+const CUSTOM_CARDS = [...CUSTOM_CARD_IDS].sort((a, b) => b - a).map(id => getPlayer({ playerId: id }));
 
 export default function MycardAdmin() {
   const [state, setState] = useState<MycardAdminState | null>(null);
@@ -21,6 +24,7 @@ export default function MycardAdmin() {
   const [draft, setDraft] = useState<Record<string, { ovr: string; note: string }>>({});
   const [starts, setStarts] = useState('');
   const [ends, setEnds] = useState('');
+  const [card, setCard] = useState(CUSTOM_CARDS[0]?.id ?? 0);
 
   const run = async (task: () => Promise<MycardAdminState>, done = '') => {
     setBusy(true);
@@ -42,6 +46,15 @@ export default function MycardAdmin() {
   const undo = (p: MycardAdminPlayer, kind: Kind) => {
     if (!confirm(`Trả lại ${kind === 'normal' ? 'vé tạo thẻ' : 'vé vạn năng'} cho ${p.name}? (thẻ đã dựng không tự xoá)`)) return;
     void run(() => adminMycardUse(p.id, kind, false), `Đã trả lại vé cho ${p.name}.`);
+  };
+  // Thẻ vào hàng chờ Quà từ Admin; game người chơi tự nhận vào kho trong ≤ 60 giây khi đang online.
+  const grant = async (p: MycardAdminPlayer) => {
+    const c = CUSTOM_CARDS.find(x => x.id === card);
+    if (!c || !confirm(`Tặng thẻ ${c.name} +1 (OVR ${ovr({ playerId: c.id, level: 1 })}) cho ${p.name}?`)) return;
+    setBusy(true);
+    try { await adminMycardGrant(p.id, c.id, 1, 'Thẻ riêng sự kiện Tạo thẻ'); setStatus({ kind: 'ok', text: `Đã gửi thẻ ${c.name} +1 cho ${p.name} (chờ game nhận vào kho).` }); }
+    catch (e) { setStatus({ kind: 'error', text: (e as Error).message }); }
+    finally { setBusy(false); }
   };
   const saveEvent = () => {
     if (!starts) return setStatus({ kind: 'error', text: 'Chọn giờ bắt đầu.' });
@@ -74,6 +87,8 @@ export default function MycardAdmin() {
         <label className="pa-field"><span>Đến <small>bỏ trống = chưa kết thúc</small></span><input type="datetime-local" value={ends} onChange={e => setEnds(e.target.value)}/></label>
       </div>
       <div className="pa-actions"><button type="button" className="secondary-button pa-gift-random" disabled={busy || !state} onClick={saveEvent}>Lưu khung giờ</button></div>
+      {CUSTOM_CARDS.length > 0 && <label className="pa-field"><span>Thẻ riêng để tặng <small>bấm Tặng thẻ ở dòng người chơi</small></span>
+        <select value={card} onChange={e => setCard(Number(e.target.value))}>{CUSTOM_CARDS.map(c => <option key={c.id} value={c.id}>{c.name} · {c.pos} · OVR {ovr({ playerId: c.id, level: 1 })} (#{c.id})</option>)}</select></label>}
     </div>
     <div className="pa-gift-list">
       <div className="pa-row"><h2 className="pa-gift-title">Người chơi có vé {state ? `(${state.players.length})` : ''}</h2>
@@ -81,7 +96,8 @@ export default function MycardAdmin() {
       {state && !players.length && <p className="pa-empty">{state.players.length ? 'Không có ai khớp.' : 'Chưa có người chơi nào đủ điều kiện.'}</p>}
       {players.map(p => <div key={p.id} className="pa-gift-item pa-mycard-item">
         <div><b>{p.name}</b><small>{ACCOUNT_TIERS[accountTierOf(p.tier)]} · đã nạp trong sự kiện {money(p.fc)} FC</small></div>
-        <div className="pa-mycard-tickets">{ticket(p, 'normal')}{ticket(p, 'universal')}</div>
+        <div className="pa-mycard-tickets">{ticket(p, 'normal')}{ticket(p, 'universal')}
+          {CUSTOM_CARDS.length > 0 && <button type="button" className="secondary-button pa-gift-random" disabled={busy} onClick={() => void grant(p)}><Gift size={14}/>Tặng thẻ</button>}</div>
       </div>)}
     </div>
   </section>;

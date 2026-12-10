@@ -1,4 +1,5 @@
 import { dropClosedGold } from './gold-traits';
+import { isCustomCard } from './custom-cards';
 import { asset } from './asset';
 import excelOverrides from './excel-overrides.json';
 import priceData from './player-prices.json';
@@ -55,6 +56,7 @@ import { ts25Players } from './ts25Players';
 import { ty26Players } from './ty26Players';
 import { mlPlayers } from './mlPlayers';
 import { myPlayers } from './myPlayers';
+import { customPlayers } from './customPlayers';
 import { dbPlayers } from './dbPlayers';
 import { chPlayers } from './chPlayers';
 import { emptyBridge, isBridgeState, resolveUpgrade, type BridgeState, type UpgradeRole } from './upgrade/engine';
@@ -494,6 +496,7 @@ export const players: Player[] = [
   ...ty26Players,
   ...mlPlayers,
   ...myPlayers,
+  ...customPlayers,   // thẻ riêng sự kiện Tạo thẻ ở mùa có file sinh tự động (src/customPlayers.ts)
   ...dbPlayers,
   ...chPlayers,
 ];
@@ -732,11 +735,12 @@ function cachedPool(key: string, build: () => PoolEntry[]) {
   if (!pool) { pool = build(); pools.set(key, pool); }
   return pool;
 }
-const tierPool = (tier: Tier, alpha: number = PACK_ODDS.priceAlpha, groupWeights: readonly number[] | null = null, decay: number = PACK_ODDS.ovrDecay) => cachedPool(`${tier}|a${alpha}|g${groupWeights ?? ''}|d${decay}`, () => weightedPool(players.filter(p => p.tier === tier), alpha, groupWeights, decay));
+const tierPool = (tier: Tier, alpha: number = PACK_ODDS.priceAlpha, groupWeights: readonly number[] | null = null, decay: number = PACK_ODDS.ovrDecay) => cachedPool(`${tier}|a${alpha}|g${groupWeights ?? ''}|d${decay}`, () => weightedPool(players.filter(p => p.tier === tier && !isCustomCard(p.id)), alpha, groupWeights, decay));
 // Gói hỗn hợp: gộp cầu thủ các mùa có OVR +1 ≥ minOvr rồi tính trọng số như một mùa (sàn OVR, giá rẻ nhất lấy trên cả nhóm gộp).
 // Gói top price: sau khi lọc mùa / OVR chỉ giữ topPrice cầu thủ giá +1 cao nhất (bằng giá thì OVR cao hơn trước; chưa có giá xếp cuối).
 const mixedPool = (pack: Pack) => cachedPool(`${pack.seasons}|${pack.minOvr ?? 0}|${pack.topPrice ?? ''}|u${pack.uniform ? 1 : 0}|a${priceAlphaOf(pack)}|g${groupWeightsOf(pack) ?? ''}|d${ovrDecayOf(pack)}|n${pack.names ?? ''}|l${isRankPrizePack(pack) ? `${JSON.stringify(pack.seasonLevels ?? {})}${(pack.levels ?? PACK_LEVELS)[1]}` : ''}`, () => {
-  const eligible = players.filter(p => pack.seasons!.includes(p.tier) && (!pack.names || pack.names.includes(p.name)) && ovr({ playerId: p.id, level: 1 }) >= (pack.minOvr ?? 0));
+  // Thẻ riêng (custom-cards.ts) không bao giờ ra từ gói.
+  const eligible = players.filter(p => !isCustomCard(p.id) && pack.seasons!.includes(p.tier) && (!pack.names || pack.names.includes(p.name)) && ovr({ playerId: p.id, level: 1 }) >= (pack.minOvr ?? 0));
   const price = (p: Player) => basePrices[String(p.id)]?.[0] ?? 0;
   return weightedPool(pack.topPrice ? [...eligible].sort((a, b) => price(b) - price(a) || ovr({ playerId: b.id, level: 1 }) - ovr({ playerId: a.id, level: 1 }) || a.id - b.id).slice(0, pack.topPrice) : eligible, pack.uniform ? 0 : priceAlphaOf(pack), pack.uniform ? null : groupWeightsOf(pack), pack.uniform ? 1 : ovrDecayOf(pack), isRankPrizePack(pack) ? player => fixedLevel(pack, player) ?? (pack.levels ?? PACK_LEVELS)[1] : undefined);
 });
@@ -860,7 +864,7 @@ export function draftCandidates(pack: Pack): Player[] {
   const hit = draftCache.get(key);
   if (hit) return hit;
   const price = (p: Player) => basePrices[String(p.id)]?.[0] ?? 0;
-  const list = players.filter(p => (pack.seasons ? pack.seasons.includes(p.tier) : pack.weights[TIERS.indexOf(p.tier)] > 0) && (!pack.names || pack.names.includes(p.name)) && ovr({ playerId: p.id, level: 1 }) >= (pack.minOvr ?? 0))
+  const list = players.filter(p => !isCustomCard(p.id) && (pack.seasons ? pack.seasons.includes(p.tier) : pack.weights[TIERS.indexOf(p.tier)] > 0) && (!pack.names || pack.names.includes(p.name)) && ovr({ playerId: p.id, level: 1 }) >= (pack.minOvr ?? 0))
     .sort((a, b) => price(b) - price(a) || ovr({ playerId: b.id, level: 1 }) - ovr({ playerId: a.id, level: 1 }) || a.id - b.id);
   draftCache.set(key, list);
   return list;

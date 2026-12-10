@@ -54,7 +54,9 @@ test('Miniface riêng người dùng gửi: có file ảnh, đứng đầu danh 
   for (const [id, c] of entries) {
     const file = (c as { file?: string }).file ?? id;
     assert.ok(existsSync(`public/assets/portraits/custom/${file}.webp`), `thiếu ảnh ${file}.webp`);
-    const cardsOf = players.filter(p => personKey(p) === c.person);
+    // card: miniface riêng của đúng một thẻ (thẻ riêng sự kiện Tạo thẻ) — chỉ có ở thẻ đó (custom-cards.test.ts).
+    const own = (c as { card?: number }).card;
+    const cardsOf = players.filter(p => personKey(p) === c.person && (own === undefined || p.id === own));
     assert.ok(cardsOf.length > 0, `không có thẻ nào của ${c.person}`);
     assert.equal(minifaceOptions(cardsOf[0]).find(o => o.value === id)?.label, c.label);
   }

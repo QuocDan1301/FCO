@@ -35,7 +35,7 @@ ok(!errs.some(e => e.startsWith('202611300006')), 'Migration 202611300006 chạy
 try { await db.exec(readFileSync(`${dir}/202611300006_fco_ranked_ovr_80.sql`, 'utf8')); ok(true, 'Chạy lại lần 2 không lỗi'); } catch (e) { ok(false, 'Chạy lại: ' + e.message); try { await db.exec('rollback'); } catch {} }
 const play = (await db.query(`select pg_get_functiondef('public.fco_ranked_play(jsonb)'::regprocedure) d`)).rows[0].d;
 ok(play.includes('public.fco_ranked_score(d_ovr, edge, bot)') && !/gm := public\.fco_ranked_poisson|go := public\.fco_ranked_poisson/.test(play), 'fco_ranked_play gọi fco_ranked_score, không còn tính bàn kiểu cũ');
-ok(play.includes('least(4, greatest(0, (me.points - 1000) / 100))') && play.includes("if wage_total > 350"), 'fco_ranked_play giữ các thay đổi trước (OVR đội máy 202611250009, lương 350)');
+ok(play.includes('least(4, greatest(0, (me.points - 1000) / 100))') && play.includes("if wage_total > 400"), 'fco_ranked_play giữ các thay đổi trước (OVR đội máy 202611250009, lương 400 (202612100033))');
 
 // 1) Tỷ lệ thắng theo chênh OVR, gặp người thật: đội cao hơn 80 % / hoà 10 % / đội thấp hơn 10 %, bất kể chênh 1 hay 20.
 const N = 20000;

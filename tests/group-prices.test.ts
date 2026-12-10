@@ -6,6 +6,7 @@ import { FLAT_PRICE, LEVEL_PRICE_FACTOR, LEVEL_PRICE_GAP, SEASON_PRICE_FACTOR, g
 import type { PriceGroup } from '../src/group-price.ts';
 import { MARKET_FEE_PERCENT, PRICE_SWING_MIN_PERCENT, PRICE_SWING_PERCENT, buyPlayer, fixedPricePlayers, nextPriceChange, marketQuote, priceAt, pricePeriod, saleFee, sellCards, sellRange, setMarketClock } from '../src/market.ts';
 import { initialSave } from './stocked-save.ts';
+import { isCustomCard } from '../src/custom-cards.ts';
 
 const { groups } = JSON.parse(readFileSync('src/player-groups.json', 'utf8')) as { groups: Record<string, PriceGroup> };
 const table: Record<string, number[]> = JSON.parse(readFileSync('src/player-prices.json', 'utf8')).players;
@@ -22,6 +23,8 @@ test('Giá chuẩn theo Giacauthu.xlsx: gốc OVR 99 của từng nhóm, mỗi O
 
 test('Mọi thẻ đều có nhóm và giá chuẩn đúng công thức', () => {
   for (const p of players) {
+    // Thẻ riêng sự kiện Tạo thẻ: BP = 0 (custom-cards.test.ts), không cần nhóm giá (vd. Bao Bao — tên không có trong phanloai.xlsx).
+    if (isCustomCard(p.id)) continue;
     assert.ok(groups[p.name], `${p.name} chưa có nhóm`);
     // Mùa LIVE có công thức riêng, kiểm tra ở live.test.ts.
     if (p.tier === 'live') continue;
@@ -37,7 +40,7 @@ test('Mọi thẻ đều có nhóm và giá chuẩn đúng công thức', () => 
 test('Mọi thẻ +8 giá ×1,5 (2026-12-08), +9 trở lên giữ nguyên; cấp cao luôn đắt hơn cấp thấp ít nhất 3% từ +8', () => {
   assert.deepEqual(LEVEL_PRICE_FACTOR, { 8: 1.5 });
   assert.equal(LEVEL_PRICE_GAP, 0.03);
-  for (const p of players) {
+  for (const p of players.filter(q => !isCustomCard(q.id))) {
     const row = table[p.id];
     for (let level = 1; level <= MAX_LEVEL; level++) {
       const season = seasonPrice(p.tier, groups[p.name], ovr({ playerId: p.id, level }), level);

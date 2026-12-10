@@ -51,6 +51,10 @@ export const dcssPx = (x: number, y: number, extra: CSSProperties = {}) => ({ le
 // Tên + ngày chạy sự kiện (người dùng chốt 2026-12-03). Logo trên trang là ảnh logo.webp người dùng gửi; hai hằng này dùng làm chữ thay thế (alt) của ảnh.
 export const DCSS_NAME = ['Đường chuyền', 'Siêu sao'] as const;
 export const DCSS_DATES = '03.12 – 10.12';
+// Hết hạn 23h59 ngày 10/12 giờ VN (người dùng 2026-12-10, 202612100026_fco_dcss_deadline.sql): máy chủ chặn chơi từ 0h 11/12, chỉ còn nhận quà chưa nhận.
+// Mốc thật lấy từ BXH tổng (top.all.endsAt = fco_dcss_rank_cfg.ends_at); số này chỉ dùng khi chưa tải được BXH.
+export const DCSS_ENDS_AT = Date.parse('2026-12-11T00:00:00+07:00');
+export const DCSS_ENDED_TEXT = 'Sự kiện đã kết thúc lúc 23h59 ngày 10/12. Không chơi thêm được nữa — quà chưa nhận (bộ quà Thẻ Cơ Hội đang chờ chọn, quà mốc, Vòng Quay Đặc Biệt, Tự chọn siêu sao, Bảng chiến thuật) vẫn nhận được bình thường; quà BXH tự gửi vào Quà từ Admin.';
 
 // SỐ MẪU để dựng giao diện cụm giải thưởng (2026-12-03; riêng số FC đang có đã lấy từ ví thật — prop fc, và điểm tích lũy lấy từ máy chủ — 202612040002_fco_dcss.sql, 2026-12-04) — chưa có máy chủ cho sự kiện này; khi có luật chơi thì quỹ giải + dòng chúc mừng lấy từ máy chủ như jackpot các sự kiện trước.
 export const DCSS_SAMPLE = { special: 9890, mini: 989, freeTurns: 0, specialTurns: 0, tacticCards: 0, rounds: 0, roundGoal: 1500, picks: 0, midSpins: { have: 0, used: 0 }, endSpins: { have: 0, used: 0 }, badges: 0, tcPlays: 0, tcPicked: 0, tcAllow: 7000, items: { star: 0, heart: 0 }, wins: { special: { name: 'HLV Mẫu 01', fc: 17629 }, mini: { name: 'HLV Mẫu 02', fc: 1333 } } };
@@ -211,7 +215,7 @@ const DCSS_LEG_MS = { keeper: 720, pass: 560, shot: 400, goal: 1150 } as const;
 const DCSS_SPARKS = Array.from({ length: 14 }, (_, k) => [Math.round(k * 360 / 14 + (k % 2) * 9), 58 + (k * 37) % 52] as const);
 // Màu 4 nút mua lượt theo thứ tự DCSS_RULES.prices (1 / 10 / 50 / 100 lần) — như ảnh mẫu người dùng gửi.
 const DCSS_BUY_TONES = ['green', 'blue', 'gold', 'red'] as const;
-type Panel = 'guide' | 'tcguide' | 'mid' | 'end' | 'tactics' | 'result' | 'history' | 'soon' | 'board' | 'coupons' | 'quick' | 'quickres' | 'wheel' | 'wheelres' | 'chance' | 'luck' | 'notice' | 'mspick';
+type Panel = 'guide' | 'tcguide' | 'mid' | 'end' | 'tactics' | 'result' | 'history' | 'soon' | 'board' | 'coupons' | 'quick' | 'quickres' | 'wheel' | 'wheelres' | 'chance' | 'luck' | 'notice' | 'mspick' | 'ended';
 const PANELS: Record<Panel, { title: string; text: string }> = {
   mspick: { title: 'Chọn 1 trong 3', text: '' },
   guide: { title: 'Hướng dẫn', text: 'Luật chơi sẽ được cập nhật khi sự kiện mở.' },
@@ -222,6 +226,7 @@ const PANELS: Record<Panel, { title: string; text: string }> = {
   result: { title: 'Kết quả', text: '' },
   history: { title: 'Lịch sử', text: 'Chưa có lượt chơi nào.' },
   soon: { title: 'Chưa mở', text: 'Sự kiện đang được dựng — lượt chơi sẽ mở khi có luật chơi.' },
+  ended: { title: 'Sự kiện đã kết thúc', text: DCSS_ENDED_TEXT },
   board: { title: 'Bảng chiến thuật', text: '' },
   coupons: { title: 'Voucher hiện có', text: '' },
   quick: { title: 'Cài đặt chọn nhanh', text: '' },
@@ -932,6 +937,16 @@ export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig,
     document.addEventListener('visibilitychange', update);
     return () => { alive = false; topLoad.current = () => {}; window.clearInterval(id); document.removeEventListener('visibilitychange', update); };
   }, [loadTop]);
+  // Hết hạn sự kiện: tới giờ thì tự khoá nút chơi (không cần tải lại trang).
+  const endsAt = top?.all.endsAt ?? DCSS_ENDS_AT;
+  const [ended, setEnded] = useState(() => Date.now() >= endsAt);
+  useEffect(() => {
+    const left = endsAt - Date.now();
+    setEnded(left <= 0);
+    if (left <= 0 || left > 2 ** 31 - 1) return;
+    const id = window.setTimeout(() => setEnded(true), left + 50);
+    return () => window.clearTimeout(id);
+  }, [endsAt]);
   // 10 dòng mỗi bảng: máy chủ trả tối đa Top 10, thiếu thì dòng trống "—"; bản dựng thử dùng BXH mẫu.
   const rankRows = (tab: 'day' | 'all'): DcssRankRow[] => {
     if (!loadTop) return DCSS_RANK_SAMPLE[tab].map(r => ({ name: r.name, pts: r.pts, mine: false }));
@@ -1063,6 +1078,7 @@ export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig,
   };
   const play = async (count: number, opts: { special?: boolean } = {}) => {
     if (!onPlay) { setPanel('soon'); return; }
+    if (ended) { setPanel('ended'); return; }
     if (busy) return;
     setBusy(true);
     if (pending) { setBusy(false); setPanel('chance'); return; } // còn 2 bộ quà Thẻ Cơ Hội chưa chọn
@@ -1527,16 +1543,17 @@ export default function DcssPage({ preview, name, fc = 0, onRefresh, loadConfig,
               <p>Lượt miễn phí<br/>đang có: <b>{DCSS_SAMPLE.freeTurns}</b></p>
               <p>Lượt chơi<br/>đặc biệt: <b>{special}</b> <button type="button" className="dcss-play-info" aria-label="Xem hướng dẫn" onClick={() => setPanel('guide')}>i</button></p>
               <button type="button" className="dcss-btn is-free" onClick={() => setPanel('soon')}>Chơi<br/>miễn phí</button>
-              <button type="button" className="dcss-btn is-one" onClick={() => void play(1, { special: true })} disabled={busy || (!!onPlay && special < 1)} title="Dùng 1 lượt chơi đặc biệt">Chơi<br/>1 lần</button>
+              <button type="button" className="dcss-btn is-one" onClick={() => void play(1, { special: true })} disabled={busy || ended || (!!onPlay && special < 1)} title="Dùng 1 lượt chơi đặc biệt">Chơi<br/>1 lần</button>
               <button type="button" className="dcss-btn is-mission" onClick={() => setPanel('soon')}>Nhận<br/>nhiệm vụ</button>
-              <button type="button" className="dcss-btn is-ten" onClick={() => void play(Math.min(10, special), { special: true })} disabled={busy || (!!onPlay && special < 1)} title="Dùng tối đa 10 lượt chơi đặc biệt">Chơi<br/>10 lần</button>
+              <button type="button" className="dcss-btn is-ten" onClick={() => void play(Math.min(10, special), { special: true })} disabled={busy || ended || (!!onPlay && special < 1)} title="Dùng tối đa 10 lượt chơi đặc biệt">Chơi<br/>10 lần</button>
             </div>
             <i className="dcss-play-sep" aria-hidden="true"/>
             {/* Chưa chơi lần nào: nút 10FC Lần đầu. Chơi lần đầu xong (người dùng gửi ảnh mẫu 2026-12-04): 4 nút mua lượt 20FC · 1 / 190FC · 10 / 900FC · 50 / 1800FC · 100 lần,
                 khung = first-btn.webp (xanh lá) + 3 bản đổi màu buy-blue / buy-gold / buy-red.webp tôi dựng từ chính ảnh đó theo màu ảnh mẫu. */}
-            {firstDone ? <div className="dcss-buy" role="group" aria-label="Mua lượt chơi">{DCSS_RULES.prices.map((p, i) => <button key={p.count} type="button" className={`dcss-buy-btn is-${DCSS_BUY_TONES[i]}`} onClick={() => void play(p.count)} disabled={busy}
+            {firstDone ? <div className="dcss-buy" role="group" aria-label="Mua lượt chơi">{DCSS_RULES.prices.map((p, i) => <button key={p.count} type="button" className={`dcss-buy-btn is-${DCSS_BUY_TONES[i]}`} onClick={() => void play(p.count)} disabled={busy || ended}
               aria-label={`Chơi ${p.count} lần · ${dcssDiscounted(p.price, coupon)} FC`}><b>{dcssDiscounted(p.price, coupon)}FC</b><small>{coupon ? `−${coupon}% · ` : ''}{p.count} lần</small></button>)}</div>
-              : <button type="button" className="dcss-first" onClick={() => void play(1)} disabled={busy} title="Chơi lượt đầu tiên với giá 10 FC"><b>{dcssDiscounted(DCSS_RULES.firstPrice, coupon)}FC</b><small>Lần đầu</small></button>}
+              : <button type="button" className="dcss-first" onClick={() => void play(1)} disabled={busy || ended} title="Chơi lượt đầu tiên với giá 10 FC"><b>{dcssDiscounted(DCSS_RULES.firstPrice, coupon)}FC</b><small>Lần đầu</small></button>}
+            {ended && <button type="button" className="dcss-ended" onClick={() => setPanel('ended')}><b>Sự kiện đã kết thúc</b><small>Hết hạn 23h59 ngày 10/12 · vẫn nhận được quà chưa nhận</small></button>}
           </div>
         </div>}
       </div>

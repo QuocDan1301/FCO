@@ -10,6 +10,7 @@ import { rngFor, seeded } from './pack-rng.ts';
 import { catalogPack } from '../src/inventory-catalog.ts';
 import data from '../src/packs.json';
 import priceData from '../src/player-prices.json';
+import { isCustomCard } from '../src/custom-cards.ts';
 
 // Dữ liệu trang quản trị (src/packs.json, mọi gói bán trong Shop) thay đổi theo người dùng: các test dưới đây kiểm tra theo dữ liệu thật, không ghim gói cụ thể.
 const all = data.packs as CustomPackData[];
@@ -43,7 +44,8 @@ test('Gói rút đúng: chỉ mùa đã chọn, đủ OVR +1 tối thiểu, đú
     // Gói chưa có cầu thủ (vd. mùa mới chưa thêm thẻ): Shop hiện "Sắp ra mắt", không mở / mua được.
     if (!pool.length) { assert.equal(isPackAvailable(pack), false, data.id); assert.throws(() => draw(pack)); continue; }
     // names: gói một cầu thủ các mùa (vd. dcssq-hazard-10) chỉ giữ đúng tên đó.
-    const passing = players.filter(p => data.seasons.includes(p.tier) && (!data.names || data.names.includes(p.name)) && ovr({ playerId: p.id, level: 1 }) >= (data.minOvr ?? 0));
+    // Thẻ riêng sự kiện Tạo thẻ (custom-cards.ts) không bao giờ ra từ gói.
+    const passing = players.filter(p => !isCustomCard(p.id) && data.seasons.includes(p.tier) && (!data.names || data.names.includes(p.name)) && ovr({ playerId: p.id, level: 1 }) >= (data.minOvr ?? 0));
     // Gói top price chỉ giữ topPrice cầu thủ giá +1 cao nhất.
     const basePrice = (id: number) => (priceData.players as Record<string, (number | null)[]>)[String(id)]?.[0] ?? 0;
     const eligible = data.topPrice ? [...passing].sort((a, b) => basePrice(b.id) - basePrice(a.id) || ovr({ playerId: b.id, level: 1 }) - ovr({ playerId: a.id, level: 1 }) || a.id - b.id).slice(0, data.topPrice) : passing;
@@ -186,7 +188,7 @@ test('Gói chỉ định để trống số cầu thủ: ngẫu nhiên 1 trong t
   const pack = customPack(data);
   assert.equal(pack.choose, undefined, 'không bắt người chơi chọn cầu thủ');
   assert.equal(pack.uniform, true);
-  const { pool } = packOdds(pack), all = players.filter(p => data.seasons.includes(p.tier));
+  const { pool } = packOdds(pack), all = players.filter(p => data.seasons.includes(p.tier) && !isCustomCard(p.id));   // thẻ riêng (Ronaldo IP 4841) không ra từ gói
   assert.equal(pool.length, all.length, 'đủ mọi cầu thủ của các mùa');
   for (const row of pool) assert.ok(Math.abs(row.chance - 1 / all.length) < 1e-9, `${row.player.name}: ${row.chance}`);
   const normal = packOdds(customPack({ ...data, id: 'thuong-tat-ca', choose: false })).pool;

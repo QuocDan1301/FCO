@@ -5,7 +5,7 @@ import { marketQuote } from './market';
 import { analyzeTeamColors, DEFAULT_TEAM_COLOR_CONFIG, upgradeColorName } from './teamColor';
 import type { BuffResult, TeamColorReport } from './teamColor';
 
-// Đội hình riêng: tối đa 50 thẻ, mỗi cầu thủ (playerId) chỉ một thẻ. 350 là mốc lương tham khảo (2026-11-18: 310 → 330 → 350): được phép vượt, chỉ đổi màu cảnh báo.
+// Đội hình riêng: tối đa 50 thẻ, mỗi cầu thủ (playerId) chỉ một thẻ. 400 là mốc lương tham khảo (2026-11-18: 310 → 330 → 350; 2026-12-10: 400): được phép vượt, chỉ đổi màu cảnh báo.
 // Quy tắc đội hình (2026-11-23, người dùng): ĐH chính tối đa 11 (không quá 1 thủ môn), Thay thế tối đa 7 (không giới hạn thủ môn), Dự bị (danh sách ngoài) tối đa 10
 // và không tính vào đội 18 người (11 + 7) → tổng đăng ký tối đa 50 (người dùng 2026-12-06: "tăng số lượng cầu thủ bên đội hình lên 50 người"; trước 28 = 10 dự bị).
 // Chỉ xét bộ đội hình đang chọn. Máy chủ (giới hạn kho 500 không tính đội hình) trừ tối đa SQUAD_LIMIT: 202612060007_fco_squad_limit_50.sql.
@@ -13,7 +13,7 @@ export const SQUAD_LIMIT = 50;
 export const SQUAD_SUBS_MAX = 7;
 export const SQUAD_RESERVE_MAX = 32;
 export const SQUAD_RULES_VERSION = 3;
-export const SQUAD_WAGE_CAP = 350;
+export const SQUAD_WAGE_CAP = 400;   // máy chủ: 202612100033_fco_ranked_wage_400.sql
 
 export const positionGroup = (pos: string) => pos === 'GK' ? 'gk' : ['CB', 'LB', 'RB', 'LWB', 'RWB', 'SW'].includes(pos) ? 'df' : ['ST', 'CF', 'LW', 'RW', 'LF', 'RF'].includes(pos) ? 'fw' : 'mf';
 const wage = (card: Card) => getPlayer(card).wage ?? 0;

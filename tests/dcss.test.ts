@@ -9,6 +9,7 @@ import { DCSS_DISC_MAN, DCSS_DRAFT, DCSS_JP, DCSS_MAX_PASSES, DCSS_MS, DCSS_RULE
 import { CTP_DRAFT } from '../src/ctp';
 import { readFileSync, readdirSync } from 'node:fs';
 import { findPack } from '../src/event';
+import { isCustomCard } from '../src/custom-cards';
 import { allPacks, getPlayer, players, isBilacPrizePack, isMilestonePack, isVqtgMilestonePack, packOdds } from '../src/game';
 import { DCSS_WHEEL, DCSS_WHEEL_RULES, dcssWheelTickets } from '../src/dcss-wheel';
 
@@ -204,7 +205,7 @@ test('Đường chuyền siêu sao · Tự chọn siêu sao (202612040010_fco_dc
   const ns = readFileSync('supabase/migrations/202612040011_fco_dcss_draft_naruto_tsubasa.sql', 'utf8');
   const ranges = [...ns.matchAll(/generate_series\((\d+), (\d+)\)/g)].map(m => [+m[1], +m[2]]);
   const ids = new Set(ranges.slice(-2).flatMap(([a, b]) => Array.from({ length: b - a + 1 }, (_, i) => a + i)));
-  assert.deepEqual([...ids].sort((a, b) => a - b), players.filter(p => p.tier === 'naruto' || p.tier === 'tsubasa').map(p => p.id).sort((a, b) => a - b));
+  assert.deepEqual([...ids].sort((a, b) => a - b), players.filter(p => (p.tier === 'naruto' || p.tier === 'tsubasa') && !isCustomCard(p.id)).map(p => p.id).sort((a, b) => a - b));
   assert.match(ns, /select id, 1 from/);
   assert.match(sql, /insert into public\.fco_dcss_draft_pool \(player_id, level\) select player_id, level from public\.fco_ctp_draft_pool;/);
   assert.deepEqual([0, 1, 2, 3, 4, 9].map(dcssDraftSize), [10, 8, 7, 5, 5, 5]);
@@ -452,4 +453,20 @@ test('Quà mốc: Chọn nhanh nhiều lượt như Cờ tỷ phú (202612050006
   assert.match(page, /const quickMode = left >= DCSS_MS_QUICK_MIN, cap = Math\.min\(left, DCSS_MS_QUICK_MAX\);/, 'còn từ 2 lượt thì Chọn nhanh');
   assert.ok(page.includes('>Tất cả</button>') && page.includes('Nhận nhanh {total || \'\'} lượt'));
   assert.match(page, /runMs\(\{ picks: \[msPickAt, choices\] \}\)/);
+});
+
+test('Hết hạn 23h59 10/12 (202612100026_fco_dcss_deadline.sql): máy chủ chặn chơi ở hàm bọc, quà chưa nhận vẫn nhận; trang khoá nút chơi', () => {
+  const sql = readFileSync('supabase/migrations/202612100026_fco_dcss_deadline.sql', 'utf8');
+  assert.ok(sql.includes("update public.fco_dcss_rank_cfg set ends_at = '2026-12-11 00:00:00+07' where id = 1 and all_settled_at is null;"));
+  const body = sql.slice(sql.lastIndexOf('create or replace function public.fco_dcss_play_cards(')).split('\n$$;')[0];
+  assert.ok(body.includes("if public.fco_dcss_ended() then raise exception 'FCO_EVENT_ENDED'") && body.includes('fco_dcss_play_cards_core(') && body.includes('fco_dcss_log_play(o)'), 'chặn trước khi chơi, vẫn ghi lịch sử');
+  for (const fn of ['fco_dcss_choose', 'fco_dcss_ms_pick', 'fco_dcss_wheel_spin', 'fco_dcss_draft', 'fco_dcss_tactic_pick'])
+    assert.ok(!sql.includes(`function public.${fn}(`), `${fn} (nhận quà) không bị chặn`);
+  const page = readFileSync('src/DcssPage.tsx', 'utf8');
+  assert.ok(page.includes("export const DCSS_ENDS_AT = Date.parse('2026-12-11T00:00:00+07:00');"));
+  assert.ok(page.includes('const endsAt = top?.all.endsAt ?? DCSS_ENDS_AT;'), 'mốc thật theo BXH tổng của máy chủ');
+  assert.ok(page.includes("if (ended) { setPanel('ended'); return; }"));
+  assert.equal((page.match(/disabled=\{busy \|\| ended/g) ?? []).length, 4, 'khoá cả 4 loại nút chơi');
+  assert.ok(page.includes('className="dcss-ended"'));
+  assert.ok(readFileSync('src/wallet-state.ts', 'utf8').includes('FCO_EVENT_ENDED:'));
 });

@@ -87,6 +87,24 @@ assert.equal(await one('select public.fco_account_tier($1)', [V]), 'royal');
 await db.exec(readFileSync(`${dir}/202612100024_fco_supreme_200k.sql`, 'utf8'));
 assert.equal(await one('select public.fco_account_tier($1)', [V]), 'supreme', 'nạp 250.000 FC từ trước: chạy migration hạ mốc thì lên Supreme ngay');
 
+// Admin luôn đủ đặc quyền (202612100025_fco_admin_full_tier.sql): chưa nạp đồng nào vẫn là Supreme; thôi làm admin thì về hạng thật.
+const A = '00000000-0000-0000-0000-0000000000b9';
+await db.query(`insert into auth.users(id, email) values ($1, 'supremeadminlong@gmail.com')`, [A]);
+await db.query('select public.fco_wallet_lock($1)', [A]);
+assert.equal(await one('select public.fco_account_tier($1)', [A]), 'classic');
+await db.query('insert into public.fco_admins(user_id) values ($1)', [A]);
+assert.equal(await one('select public.fco_account_tier($1)', [A]), 'supreme', 'admin luôn Supreme');
+assert.ok(Math.abs(Number(await one('select public.fco_inv_tax($1, $2::jsonb)', [A, JSON.stringify(rules)])) - 4) < 1e-9, 'admin: thuế 40% → 4%');
+assert.equal(await one('select public.fco_mycard_universal($1)', [A]), true, 'admin có vé vạn năng');
+await as(A);
+await db.query(`select public.fco_set_name_effect('seraph')`);
+assert.equal(await one('select public.fco_name_effect($1)', [A]), 'seraph', 'admin đặt được hiệu ứng Supreme');
+assert.equal((await db.query('select public.fco_wallet_json($1) j', [A])).rows[0].j.tier, 'supreme', 'ví admin trả tier supreme');
+await db.query('delete from public.fco_admins where user_id = $1', [A]);
+assert.equal(await one('select public.fco_account_tier($1)', [A]), 'classic', 'thôi làm admin → về Classic');
+assert.equal(await one('select public.fco_name_effect($1)', [A]), null);
+await as(U);
+
 // Quyền: người chơi không gọi được hàm nội bộ.
 for (const f of ['fco_supreme_topup_fc()', 'fco_supreme_ledger_sync()', 'fco_supreme_effect(text)'])
   assert.equal(await one(`select has_function_privilege('authenticated', 'public.${f}', 'execute')`), false, f);

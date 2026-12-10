@@ -175,6 +175,8 @@ export const adminMycardList = () => call<MycardAdminState>('fco_admin_mycard_li
 export const adminMycardUse = (user: string, kind: 'normal' | 'universal', used: boolean, ovr: number | null = null, note = '') =>
   call<MycardAdminState>('fco_admin_mycard_use', { p_user: user, p_kind: kind, p_used: used, p_ovr: ovr, p_note: note });
 export const adminMycardEvent = (starts: string, ends: string | null) => call<MycardAdminState>('fco_admin_mycard_event', { p_starts: starts, p_ends: ends });
+// Tặng thẻ riêng (src/custom-cards.ts) vào hàng chờ Quà từ Admin của tài khoản (202612100023_fco_custom_card_nani.sql).
+export const adminMycardGrant = (user: string, player: number, level = 1, note = '') => call<{ id: number }>('fco_admin_mycard_grant', { p_user: user, p_player: player, p_level: level, p_note: note });
 export const adminMaintenanceSet = (enabled: boolean, message: string) => call<MaintenanceState>('fco_admin_maintenance_set', { p_enabled: enabled, p_message: message });
 export const adminAccounts = (search: string, sort: string, limit: number, offset: number, status: string | null = null) => call<AdminAccountList>('fco_admin_accounts', { p_search: search || null, p_sort: sort, p_limit: limit, p_offset: offset, p_status: status });
 // target: danh sách id, hoặc all = mọi tài khoản khớp tìm kiếm + bộ lọc đang xem (kể cả ở trang khác).

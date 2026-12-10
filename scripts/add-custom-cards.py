@@ -1,0 +1,424 @@
+"""Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn" (vé tạo thẻ) — ghép từ ảnh người chơi gửi lên khung mùa có sẵn.
+
+2026-12-10: Nani (id 4836, mùa EL, RW) — ảnh nền đen có huy hiệu MU + chữ ký vàng; người dùng chọn "chỉ bỏ nền đen" (giữ huy hiệu,
+người, chữ ký; bỏ ngôi sao Gemini góc phải dưới).
+
+Tách nền: vùng sáng liền lớn nhất (huy hiệu + người + chữ ký) đặc, u2net_human_seg (cv2.dnn) cho mép người, quầng sáng / hạt vàng
+giữ theo độ sáng (alpha = (max rgb − 6)/150), rồi khử nền đen khỏi màu (rgb / a).
+Ghép thẻ EL: nền = thẻ `base` (giữ cờ / FC / huy hiệu mùa), người cũ xoá bằng khung trống portraits/blank/el.webp; chữ vị trí lấy từ thẻ
+`pos`, ô lục giác lương từ thẻ `wage`; ảnh đặt rộng `width` px, tâm x `cx`, đáy `bottom`, cắt theo vùng người của khung trống (mép trái mờ).
+Ra: public/assets/el-<id>-card.webp, el-<id>-fx.webp, el-over/<id>.webp, portraits/custom/<slug>.webp (miniface 160, giữ huy hiệu).
+2026-12-10: Bao Bao (id 4837, mùa MY, CF, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm) — ảnh người dùng gửi đã tách nền sẵn (PNG trong suốt).
+Thẻ MY dựng y như scripts/import-my.py: khung tĩnh scripts/data/my-frame.png + lớp riêng my-over/<id>.webp (vị trí, lục giác lương, cờ,
+logo TFC VIP, logo mùa MY, chân dung 266 px mờ mép phải / dưới); OVR / tên / cấp vẽ bằng HTML. Bố cục + hàm vẽ lấy thẳng từ phần đầu
+import-my.py (chạy phần trước "if not CSS_ONLY:" với --cards-only), nên đổi bố cục MY ở đó là thẻ riêng đi theo. Chân dung: ô vuông `face`
+(x, y, cạnh) trên ảnh gốc (x âm = chừa trống bên trái, kèm lfade), khuôn như chân dung MY (đỉnh tóc sát mép trên, đầu ~½ ô); mép ảnh co 2 px bỏ viền màu sót của bước tách nền.
+Ra: public/assets/my-<id>-card.webp, my-over/<id>.webp, portraits/custom/<slug>.webp (miniface 160).
+
+2026-12-10: Faker (id 4840, mùa NARUTO, ST, OVR 132, Hàn Quốc, CSA vàng Ảo thuật gia) — ảnh chụp có nền: cut_person (u2net), dựng thẻ bằng
+build_card của import-naruto.py (khung lá Konoha, cột vị trí / lương, cờ) rồi thay logo FC VIP bằng TFC VIP như replace-naruto-logo.py.
+Ra: public/assets/naruto-<id>-card.webp, portraits/custom/<slug>.webp. Cần D:/FCOvv-tmp/naruto/src (frame.png, card-4346.png).
+
+2026-12-10: Cristiano Ronaldo IP (id 4841, tier prime, OVR 136, thông tin khác theo thẻ EL 4085) — build_ip: thẻ IP `base` + khung trống từ
+khung động ip-frame-anim.webp (khung 0) + cờ thẻ `flagcard`; ảnh poster bỏ nền đen bằng cutout. Ra: prime-<id>-card.webp, ip-over/<id>.webp, miniface.
+
+Chạy:  python -I scripts/add-custom-cards.py [--preview <thư mục>]
+Cần mô hình u2net_human_seg.onnx (đường dẫn U2NET bên dưới, ngoài repo) cho thẻ EL; thẻ MY cần cờ PNG ở FLAGS (VN.png vẽ từ flag-assets.json)
+và thư mục nguồn MY (logo.png) như import-my.py.
+"""
+import glob, os, sys
+import numpy as np, cv2
+from PIL import Image
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+A = lambda *p: os.path.join(ROOT, 'public', 'assets', *p)
+U2NET = r'D:/FCOvv-tmp/models/u2net_human_seg.onnx'
+W, H = 273, 293
+CARDS = [
+    dict(id=4836, slug='mycard-nani', src='nani.png', season='el', base=4089, pos=4166, wage=4139, width=146, cx=158, bottom=207),
+    dict(id=4837, slug='mycard-bao-bao', src='baobao.png', season='my', pos='CF', wage='36', flag='VN', face=(40, 345, 840)),
+    # Ảnh selfie 2 người trên ghế nhựa trắng (người dùng chọn giữ cả hai): u2net + bù thân người lớn bằng mặt nạ màu (body = vùng y ≥, x ≥).
+    dict(id=4838, slug='mycard-dieu-duong', src='dieuduong.png', season='my', pos='ST', wage='36', flag='VN', face=(50, -15, 710), cut='white', body=(300, 425)),
+    # 2026-12-10: Sữa (mèo trắng, ảnh đã tách nền sẵn, chạm mép trái / dưới ảnh) — CB, lương 30.
+    dict(id=4839, slug='mycard-sua', src='sua.png', season='my', pos='CB', wage='30', flag='VN', face=(-420, 230, 2340), lfade=260),
+    # 2026-12-10: Faker (mùa NARUTO, ST, OVR 132, Hàn Quốc) — ảnh chụp trên sân khấu (nền khán đài + cúp): u2net chỉ lấy người, bỏ cúp.
+    dict(id=4840, slug='mycard-faker', src='faker.png', season='naruto', pos='ST', wage='31', flag='KR', club='Tự do', art_bottom=470, rfade=36, face=(235, -80, 360), mini_logo='T1'),
+    # 2026-12-10: Cristiano Ronaldo IP (id 4841, OVR 136; vị trí / lương / quốc tịch / CLB / CSA theo thẻ EL 4085) — poster nền đen (huy hiệu Real,
+    # Quả bóng vàng, chữ ký): bỏ nền đen như Nani. Bản đầu cắt mất thân (mặt sát dải đỏ đáy thẻ) → người dùng: "bị che hết phần thân" → lấy cả
+    # chiều cao ảnh (chữ ký đè ngực giữ nguyên như poster), thu nhỏ + đẩy lên để thấy từ bóng tới ngực.
+    dict(id=4841, slug='mycard-ronaldo-ip', src='ronaldo-ip.png', season='prime', base=378, flagcard=361, crop=(265, 0, 1780, 2048), width=170, cx=163, bottom=226),
+]
+MY_SRC, MY_FLAGS = r'D:/FCOvv-tmp/my/src', r'D:/FCOvv-tmp/ch/flags'
+NARUTO_SRC = r'D:/FCOvv-tmp/naruto/src'   # frame.png + card-4346.png (thẻ mẫu Yamal) như import-naruto.py
+
+
+def cutout(path, keep_glow=True):
+    img = np.ascontiguousarray(np.asarray(Image.open(path).convert('RGB'))[..., ::-1]); h, w = img.shape[:2]   # cv2.imread không đọc đường dẫn Unicode
+    mx = img.max(2).astype(np.float32)
+    net = cv2.dnn.readNetFromONNX(U2NET)
+    x = cv2.resize(img, (320, 320))[:, :, ::-1].astype(np.float32) / 255
+    x = (x - np.array([0.485, 0.456, 0.406])) / np.array([0.229, 0.224, 0.225])
+    net.setInput(x.transpose(2, 0, 1)[None].astype(np.float32)); o = net.forward()[0, 0]
+    o = (o - o.min()) / (o.max() - o.min() + 1e-6)
+    seg = np.clip((cv2.resize(o, (w, h), interpolation=cv2.INTER_CUBIC) - .3) / .4, 0, 1)
+    # Khối đặc: mảng sáng liền lớn nhất (huy hiệu + người + chữ ký), đóng + lấp lỗ, co 5 px cho mép mềm.
+    b = (mx > 90).astype(np.uint8)   # ngưỡng cao: quầng sáng nâu quanh huy hiệu để alpha mềm lo, không thành viền đặc
+    b = cv2.morphologyEx(b, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+    n, parts, stats, _ = cv2.connectedComponentsWithStats(b, connectivity=8)
+    solid = (parts == 1 + np.argmax(stats[1:, 4])).astype(np.uint8)
+    # Lấp lỗ: đệm viền 1 px để nền chạm mép nào cũng thông nhau (vật chạm mép ảnh, vd. Quả bóng vàng ở mép trên, không chia nền thành "lỗ").
+    ff = np.pad(solid, 1); mask = np.zeros((h + 4, w + 4), np.uint8); cv2.floodFill(ff, mask, (0, 0), 1)
+    solid = solid | (1 - ff[1:-1, 1:-1])
+    solid = cv2.erode(solid, np.ones((5, 5), np.uint8)).astype(np.float32)
+    solid = cv2.GaussianBlur(solid, (0, 0), 2.0)
+    # Ngôi sao Gemini góc phải dưới: bỏ quầng sáng ở 15% góc đó trừ khi thuộc khối đặc / người.
+    corner = np.zeros((h, w), bool); corner[int(h * .85):, int(w * .85):] = True
+    # keep_glow=False (poster có quầng sáng nâu cả nền, vd. Ronaldo IP): chỉ giữ khối đặc + người, bỏ quầng / hạt sáng
+    glow = np.clip((mx - 10) / 150, 0, 1) if keep_glow else np.zeros_like(mx)
+    glow[corner] = 0
+    a = np.maximum(np.maximum(solid, seg * (solid > .01)), glow)
+    a[corner] = np.maximum(solid, seg)[corner] * (solid[corner] > .5)
+    rgb = img[..., ::-1].astype(np.float32)
+    rgb = np.where(a[..., None] < 1, np.clip(rgb / np.maximum(a[..., None], 1e-3), 0, 255), rgb)
+    im = Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), 'RGBA')
+    ys, xs = np.where(a > .05)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    side = max(x1 - x0, y1 - y0); cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+    sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+    sq.paste(im.crop((cx - side // 2, cy - side // 2, cx - side // 2 + side, cy - side // 2 + side)), (0, 0))
+    return sq
+
+
+def card(i):
+    return np.asarray(Image.open(A(f'el-{i}-card.webp')).convert('RGBA')).astype(np.float32)
+
+
+def soft_rect(x0, y0, x1, y1, f=1.2):
+    m = np.zeros((H, W), np.float32); m[y0:y1, x0:x1] = 1
+    return cv2.GaussianBlur(m, (0, 0), f)
+
+
+def disc(cx, cy, r, f=1.0):
+    m = np.zeros((H, W), np.float32); cv2.circle(m, (cx, cy), r, 1.0, -1, cv2.LINE_AA)
+    return cv2.GaussianBlur(m, (0, 0), f)
+
+
+_median = []
+
+
+def median_card():
+    if not _median:
+        skip = {c['id'] for c in CARDS}
+        fs = [f for f in glob.glob(A('el-*-card.webp')) if os.path.basename(f)[3:-10].isdigit() and int(os.path.basename(f)[3:-10]) not in skip]
+        _median.append(np.median(np.array([np.asarray(Image.open(f).convert('RGBA')) for f in fs]).astype(np.float32), 0))
+    return _median[0]
+
+
+def build(c, art):
+    blank = np.asarray(Image.open(A('portraits', 'blank', 'el.webp')).convert('RGBA')).astype(np.float32)
+    out = card(c['base']).copy()
+    # Khung trống chỉ phủ cột người (x ≥ 116); vai người cũ lấn sang dải trái → vá dải đó bằng trung vị mọi thẻ EL (né ô lương).
+    strip = (soft_rect(84, 98, 122, 176, 2.0) * (1 - disc(80, 124, 19, 1.0)))[..., None]
+    out[..., :3] = out[..., :3] * (1 - strip) + median_card()[..., :3] * strip
+    z = blank[..., 3:4] / 255
+    out[..., :3] = out[..., :3] * (1 - z) + blank[..., :3] * z
+    for key, m in (('pos', soft_rect(60, 82, 98, 105)), ('wage', disc(80, 124, 17))):
+        if c[key] == c['base']: continue
+        src = card(c[key]); m = m[..., None]
+        out[..., :3] = out[..., :3] * (1 - m) + src[..., :3] * m
+    t = c['width']
+    p = art.resize((t, t), Image.Resampling.LANCZOS)
+    layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    layer.alpha_composite(p, (c['cx'] - t // 2, c['bottom'] - t))
+    por = np.asarray(layer).astype(np.float32)
+    # Vùng ảnh = vùng người của khung trống ∪ dải giữa x 98–205 (ảnh huy hiệu rộng hơn người), trừ ô cấp; bên phải vẫn sau gai vàng khung.
+    zz = np.maximum(cv2.GaussianBlur(cv2.erode(blank[..., 3], np.ones((3, 3), np.uint8)), (0, 0), 1.5) / 255, soft_rect(98, 45, 205, 209, 1.5))
+    zz *= 1 - soft_rect(50, 170, 106, 208, 1.0)
+    a = por[..., 3] / 255 * zz * (out[..., 3] / 255)
+    out[..., :3] = out[..., :3] * (1 - a[..., None]) + por[..., :3] * a[..., None]
+    return out, a
+
+
+def over(cardimg, pa):
+    """Lớp riêng cho khung động EL (như make-el-card-anim.py): ô OVR/vị trí, lương, cấp, hàng tên, hàng cờ + ảnh."""
+    base = soft_rect(48, 46, 112, 104, 2.0)
+    base = np.maximum(base, disc(80, 124, 16, 1.5))
+    base = np.maximum(base, soft_rect(53, 172, 106, 206, 2.0))
+    base = np.maximum(base, soft_rect(56, 210, 222, 240, 3.0))
+    base = np.maximum(base, soft_rect(88, 237, 184, 266, 3.0))
+    pa = cv2.GaussianBlur(cv2.dilate(pa, np.ones((3, 3), np.uint8)), (0, 0), 1.0)
+    m = np.maximum(base, pa) * (cardimg[..., 3] / 255)
+    return Image.fromarray(np.dstack([cardimg[..., :3], m * 255]).astype(np.uint8), 'RGBA')
+
+
+def fx(c, pa):
+    """Mặt nạ hạt vàng: lấy của thẻ nền, bỏ phần ảnh mới che."""
+    f = np.asarray(Image.open(A(f"el-{c['base']}-fx.webp")).convert('RGBA')).astype(np.float32)
+    f[..., 3] *= 1 - np.clip(cv2.dilate(pa, np.ones((5, 5), np.uint8)) * 1.5, 0, 1)
+    return Image.fromarray(f.astype(np.uint8), 'RGBA')
+
+
+_my = {}
+
+
+def my_layout():
+    """Bố cục + hàm vẽ thẻ MY: chạy phần đầu scripts/import-my.py (tới "if not CSS_ONLY:") ở chế độ --cards-only."""
+    if not _my:
+        path = os.path.join(ROOT, 'scripts', 'import-my.py')
+        src = open(path, encoding='utf-8').read().split('\nif not CSS_ONLY:\n')[0]
+        argv = sys.argv
+        sys.argv = [path, MY_SRC, MY_FLAGS, r'D:/FCOvv-tmp/portraits-all', '--cards-only']
+        _my['__file__'] = path
+        try: exec(compile(src, path, 'exec'), _my)
+        finally: sys.argv = argv
+    return _my
+
+
+def cut_white(path, body):
+    """Ảnh nền trắng + ghế trắng: u2net_human_seg cho người; vùng thân phía dưới-phải (body = (y0, x0)) bù bằng mặt nạ màu
+    (ghế / nền trắng nhạt màu: giữ điểm bão hoà > 0,18 hoặc rất tối, mảng liền > 3.000 px, lấp lỗ)."""
+    img = np.ascontiguousarray(np.asarray(Image.open(path).convert('RGB'))[..., ::-1]); h, w = img.shape[:2]
+    net = cv2.dnn.readNetFromONNX(U2NET)
+    x = cv2.resize(img, (320, 320))[:, :, ::-1].astype(np.float32) / 255
+    x = (x - np.array([0.485, 0.456, 0.406])) / np.array([0.229, 0.224, 0.225])
+    net.setInput(x.transpose(2, 0, 1)[None].astype(np.float32)); o = net.forward()[0, 0]
+    o = (o - o.min()) / (o.max() - o.min() + 1e-6)
+    seg = np.clip((cv2.resize(o, (w, h), interpolation=cv2.INTER_CUBIC) - .3) / .4, 0, 1)
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV).astype(np.float32)
+    color = ((hsv[..., 1] / 255 > .18) | (hsv[..., 2] / 255 < .3)).astype(np.uint8)
+    color = cv2.morphologyEx(color, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    color = cv2.morphologyEx(color, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    n, parts, stats, _ = cv2.connectedComponentsWithStats(color, connectivity=8)
+    keep = np.zeros_like(color)
+    for i in range(1, n):
+        if stats[i, 4] > 3000: keep[parts == i] = 1
+    ff = keep.copy(); m = np.zeros((h + 2, w + 2), np.uint8); cv2.floodFill(ff, m, (0, 0), 1); keep = keep | (1 - ff)
+    region = np.zeros((h, w), np.float32); region[body[0]:, body[1]:] = 1
+    a = np.maximum(seg, cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 1.2) * cv2.GaussianBlur(region, (0, 0), 4))
+    return Image.fromarray(np.dstack([img[..., ::-1], (a * 255).astype(np.uint8)]), 'RGBA')
+
+
+def my_face(c):
+    """Ô vuông chân dung từ ảnh đã tách nền (cut='white': tách nền trắng ở đây); co mép alpha 2 px (viền màu nền sót).
+    Ô vượt ra ngoài ảnh (vd. y âm) thì phần thừa trong suốt."""
+    path = os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])
+    im = cut_white(path, c['body']) if c.get('cut') == 'white' else Image.open(path).convert('RGBA')
+    a = np.asarray(im).copy()
+    al = cv2.erode(a[..., 3], np.ones((5, 5), np.uint8))
+    a[..., 3] = cv2.GaussianBlur(al, (0, 0), 1.0)
+    if c.get('lfade'):   # ảnh bị cắt ở mép trái (thân chạm khung ảnh): mờ dần lfade px đầu để dời sang phải không lộ đường cắt thẳng
+        n = c['lfade']; a[:, :n, 3] = (a[:, :n, 3] * np.linspace(0, 1, n)[None, :]).astype(np.uint8)
+    x0, y0, side = c['face']
+    sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+    sq.alpha_composite(Image.fromarray(a, 'RGBA').crop((x0, y0, x0 + side, y0 + side)))
+    return sq
+
+
+def build_my(c, face):
+    L = my_layout()
+    W2, H2 = L['W'], L['H']
+    over = Image.new('RGBA', (W2, H2), (0, 0, 0, 0))
+    hx, hpos = L['hexagon'](L['COL_X'], L['HEX_CY'], L['HEX_R']); over.alpha_composite(hx, hpos)
+    L['paste_center'](over, L['glyphs'](c['pos'], 'Bold', L['POS_H'], L['INK']), L['COL_X'], L['POS_CY'])
+    L['paste_center'](over, L['glyphs'](c['wage'], 'Bold', L['WAGE_H'], L['INK']), L['COL_X'], L['HEX_CY'])
+    flag = Image.open(os.path.join(MY_FLAGS, f"{c['flag']}.png")).convert('RGBA').resize((L['FLAG_W'], L['FLAG_H']), Image.Resampling.LANCZOS)
+    L['paste_center'](over, flag, L['FLAG_CX'], L['ROW_CY'])
+    tfc = Image.open(A('tfc-vip-logo.webp')).convert('RGBA')
+    tfc = tfc.crop(tfc.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()); tfc.thumbnail((L['TFC_S'], L['TFC_S']), Image.Resampling.LANCZOS)
+    L['paste_center'](over, tfc, L['TFC_CX'], L['ROW_CY'])
+    logo = Image.open(os.path.join(MY_SRC, 'logo.png')).convert('RGBA')
+    logo = logo.crop(logo.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()); logo.thumbnail((L['MYL_S'], L['MYL_S']), Image.Resampling.LANCZOS)
+    L['paste_center'](over, logo, L['MYL_CX'], L['ROW_CY'])
+    F = L['FACE']; fx0, fy0 = round(L['FACE_CX'] - F / 2), L['FACE_BOTTOM'] - F
+    al = np.array(face.resize((F, F), Image.Resampling.LANCZOS))
+    fade_y = np.ones(F); fade_y[-L['FACE_FADE']:] = np.linspace(1, 0, L['FACE_FADE'])
+    fade_x = np.clip((L['FACE_RIGHT'] - (fx0 + np.arange(F))) / 12, 0, 1)
+    fade_x *= np.clip(np.arange(F) / 16, 0, 1)   # thẻ riêng: mờ cả mép trái (ảnh người chơi hay chạm mép, cắt thẳng trông cứng)
+    al[..., 3] = (al[..., 3] * fade_x[None, :] * fade_y[:, None]).astype(np.uint8)
+    over.alpha_composite(Image.fromarray(al), (fx0, fy0))
+    card = L['FRAME'].copy(); card.alpha_composite(over)
+    return card, over
+
+
+def cut_person(path):
+    """Ảnh chụp có nền rối (sân khấu): u2net_human_seg, lấy mảng người liền lớn nhất, đóng + lấp lỗ (áo tối bị u2net để mờ), mép mềm."""
+    img = np.ascontiguousarray(np.asarray(Image.open(path).convert('RGB'))[..., ::-1]); h, w = img.shape[:2]
+    net = cv2.dnn.readNetFromONNX(U2NET)
+    x = cv2.resize(img, (320, 320))[:, :, ::-1].astype(np.float32) / 255
+    x = (x - np.array([0.485, 0.456, 0.406])) / np.array([0.229, 0.224, 0.225])
+    net.setInput(x.transpose(2, 0, 1)[None].astype(np.float32)); o = net.forward()[0, 0]
+    o = (o - o.min()) / (o.max() - o.min() + 1e-6)
+    seg = cv2.resize(o, (w, h), interpolation=cv2.INTER_CUBIC)
+    b = (seg > .45).astype(np.uint8)
+    b = cv2.morphologyEx(b, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
+    n, parts, stats, _ = cv2.connectedComponentsWithStats(b, connectivity=8)
+    b = (parts == 1 + np.argmax(stats[1:, 4])).astype(np.uint8)
+    ff = b.copy(); m = np.zeros((h + 2, w + 2), np.uint8); cv2.floodFill(ff, m, (0, 0), 1); b = b | (1 - ff)
+    b = cv2.morphologyEx(b, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    a = cv2.GaussianBlur(cv2.erode(b, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), 1.2)
+    return Image.fromarray(np.dstack([img[..., ::-1], (a * 255).astype(np.uint8)]), 'RGBA')
+
+
+_nar = {}
+
+
+def naruto_ns():
+    """Hàm dựng thẻ NARUTO: chạy phần "Thẻ cầu thủ" của scripts/import-naruto.py (tới "players = []") — KHÔNG chạy phần đầu (ghi ảnh gói / hầm / logo).
+    SRC trỏ vào thư mục tạm chỉ có frame.png, card-4346.png và art-<id>.png của thẻ riêng."""
+    if not _nar:
+        path = os.path.join(ROOT, 'scripts', 'import-naruto.py')
+        src = open(path, encoding='utf-8').read()
+        head = src.split('\n# Ảnh gói:')[0]
+        body = src.split('\n# ===== Thẻ cầu thủ')[1].split('\nplayers = []')[0]
+        argv = sys.argv
+        sys.argv = [path, r'D:/FCOvv-tmp/naruto-custom']
+        _nar['__file__'] = path
+        try: exec(compile(head + '\n# ===== Thẻ cầu thủ' + body, path, 'exec'), _nar)
+        finally: sys.argv = argv
+        os.makedirs(r'D:/FCOvv-tmp/naruto-custom', exist_ok=True)
+        import shutil
+        for f in ('frame.png', 'card-4346.png'): shutil.copyfile(os.path.join(NARUTO_SRC, f), os.path.join(r'D:/FCOvv-tmp/naruto-custom', f))
+    return _nar
+
+
+def naruto_tfc_logo(card):
+    """Thay logo FC VIP (lấy từ thẻ mẫu Yamal) bằng logo TFC VIP, y như scripts/replace-naruto-logo.py."""
+    ns = {}
+    src = open(os.path.join(ROOT, 'scripts', 'replace-naruto-logo.py'), encoding='utf-8').read().split('\ndef main')[0]
+    ns['__file__'] = os.path.join(ROOT, 'scripts', 'replace-naruto-logo.py'); exec(src, ns)
+    logo = Image.open(A('tfc-vip-logo.webp')).convert('RGBA'); side = round(ns['WIDTH'] / 0.98)
+    logo = logo.resize((side, side), Image.Resampling.LANCZOS)
+    arr = np.asarray(card); x0, y0, x1, y1 = ns['BOX']
+    mask = np.zeros(arr.shape[:2], np.uint8); mask[y0:y1, x0:x1] = (arr[y0:y1, x0:x1, :3].min(2) > 140).astype(np.uint8) * 255
+    mask = cv2.dilate(mask, np.ones((5, 5), np.uint8))
+    rgb = cv2.inpaint(np.ascontiguousarray(arr[..., :3][..., ::-1]), mask, 5, cv2.INPAINT_TELEA)[..., ::-1]
+    out = Image.fromarray(np.dstack([rgb, arr[..., 3]]), 'RGBA')
+    out.alpha_composite(logo, (ns['CENTER'][0] - side // 2, ns['CENTER'][1] - side // 2))
+    return out
+
+
+def build_naruto(c):
+    ns = naruto_ns()
+    person = cut_person(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src']))
+    art = person.crop((0, 0, person.width, c.get('art_bottom', person.height)))
+    if c.get('rfade'):   # người chạm mép phải ảnh gốc: mờ dần `rfade` px cuối cho khỏi đường cắt thẳng
+        al = np.asarray(art).copy(); n = c['rfade']; al[:, -n:, 3] = (al[:, -n:, 3] * np.linspace(1, 0, n)[None, :]).astype(np.uint8); art = Image.fromarray(al, 'RGBA')
+    art.save(os.path.join(r'D:/FCOvv-tmp/naruto-custom', f"art-{c['id']}.png"))
+    card = ns['build_card'](dict(id=str(c['id']), pos=c['pos'], wage=c['wage'], flag=c['flag'], club=c['club']))
+    x0, y0, side = c['face']
+    sq = Image.new('RGBA', (side, side), (0, 0, 0, 0)); sq.alpha_composite(person.crop((x0, y0, x0 + side, y0 + side)))
+    if c.get('mini_logo'):
+        # Người dùng 2026-12-10: "logo T1 ngay trên đầu mini face" — chữ T1 đỏ tự vẽ (không có file logo gốc), viền tối mảnh cho nổi trên mọi nền;
+        # canh giữa theo đỉnh đầu (cột alpha cao nhất của người), đáy chữ cách đỉnh đầu 6 px.
+        from PIL import ImageDraw, ImageFont
+        al = np.asarray(sq)[..., 3]; rows = np.where(al.max(1) > 128)[0]; top = rows[0]
+        cols = np.where(al[top:top + 25].max(0) > 128)[0]; cx = (cols[0] + cols[-1]) // 2
+        f = ImageFont.truetype('ariblk.ttf', 120)
+        tmp = Image.new('RGBA', (400, 200), (0, 0, 0, 0)); d = ImageDraw.Draw(tmp)
+        d.text((20, 10), c['mini_logo'], font=f, fill=(226, 1, 45, 255), stroke_width=5, stroke_fill=(20, 8, 10, 230))
+        tmp = tmp.crop(tmp.getbbox()); hgt = round(side * .19)
+        tmp = tmp.resize((round(tmp.width * hgt / tmp.height), hgt), Image.Resampling.LANCZOS)
+        sq.alpha_composite(tmp, (int(cx - tmp.width // 2), int(max(2, top - 6 - hgt))))
+    return naruto_tfc_logo(card), sq
+
+
+def build_ip(c):
+    """Thẻ IP (tier prime, 288×314): nền = thẻ IP `base` (vị trí, lục giác lương, ô cấp, hàng cờ), người cũ xoá bằng khung 0 của
+    ip-frame-anim.webp (khung động, không có chân dung); vùng người cũ = alpha ip-over/<base>.webp trừ các ô cố định. Cờ lấy từ thẻ `flagcard`.
+    Ảnh mới: cutout (bỏ nền đen) của ảnh gốc cắt theo `crop`, cạnh `width`, tâm x `cx`, đáy `bottom` (đáy mờ 18 px), né cột OVR / lương / ô cấp."""
+    W3, H3 = 288, 314
+    def rect(x0, y0, x1, y1, f=2.0):
+        m = np.zeros((H3, W3), np.float32); m[y0:y1, x0:x1] = 1
+        return cv2.GaussianBlur(m, (0, 0), f)
+    hexm = np.zeros((H3, W3), np.float32); cv2.circle(hexm, (85, 141), 16, 1.0, -1, cv2.LINE_AA)
+    # Như make-ip-card-anim.py: ô OVR + vị trí, lục giác lương, ô cấp, hàng nhãn + tên, hàng cờ · FC · huy hiệu.
+    base = np.maximum.reduce([rect(52, 62, 114, 126), cv2.GaussianBlur(hexm, (0, 0), 1.5), rect(58, 192, 110, 224), rect(58, 226, 230, 255, 3.0), rect(96, 253, 190, 278, 3.0)])
+    load = lambda f: np.asarray(Image.open(A(f)).convert('RGBA')).astype(np.float32)
+    faces = {int(m.group(1)): m.group(2) for m in __import__('re').finditer(r"\{ id: (\d+),[^\n]*?cardFace: asset\('/assets/([^']+)'\)", open(os.path.join(ROOT, 'src', 'primePlayers.ts'), encoding='utf-8').read())}
+    out = load(faces[c['base']]).copy()
+    fr = Image.open(A('ip-frame-anim.webp')); fr.seek(0); blank = np.asarray(fr.convert('RGBA')).astype(np.float32)
+    old = load(f"ip-over/{c['base']}.webp")[..., 3] / 255 * (1 - np.clip(base * 1.5, 0, 1))
+    old = cv2.GaussianBlur(cv2.dilate(old, np.ones((7, 7), np.uint8)), (0, 0), 1.5)[..., None]
+    out[..., :3] = out[..., :3] * (1 - old) + blank[..., :3] * old
+    fm = rect(96, 256, 128, 279, 1.0)[..., None]
+    out[..., :3] = out[..., :3] * (1 - fm) + load(faces[c['flagcard']])[..., :3] * fm
+    src = Image.open(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])).convert('RGBA').crop(c['crop'])
+    tmp = r'D:/FCOvv-tmp/ip-crop.png'; src.save(tmp); art = cutout(tmp, keep_glow=False); os.remove(tmp)
+    t = c['width']; pimg = art.resize((t, t), Image.Resampling.LANCZOS)
+    layer = Image.new('RGBA', (W3, H3), (0, 0, 0, 0)); layer.alpha_composite(pimg, (c['cx'] - t // 2, c['bottom'] - t))
+    por = np.asarray(layer).astype(np.float32)
+    fade = np.clip((c['bottom'] - np.arange(H3)) / 18, 0, 1)[:, None]
+    keep = (1 - np.clip(np.maximum.reduce([rect(52, 62, 114, 126), cv2.GaussianBlur(hexm, (0, 0), 1.5), rect(56, 190, 112, 226)]) * 1.3, 0, 1))
+    a = por[..., 3] / 255 * fade * keep * (out[..., 3] / 255)
+    out[..., :3] = out[..., :3] * (1 - a[..., None]) + por[..., :3] * a[..., None]
+    pa = cv2.GaussianBlur(cv2.dilate(a, np.ones((3, 3), np.uint8)), (0, 0), 1.0)
+    over = np.dstack([out[..., :3], np.maximum(base, pa) * (out[..., 3] / 255) * 255])
+    return Image.fromarray(out.astype(np.uint8), 'RGBA'), Image.fromarray(over.astype(np.uint8), 'RGBA'), art
+
+
+ONLY = {int(v) for v in os.environ.get('ONLY_IDS', '').split(',') if v}   # ONLY_IDS=4837: chỉ dựng các thẻ này
+for c in CARDS:
+    if ONLY and c['id'] not in ONLY: continue
+    if c['season'] == 'prime':
+        cardimg, ov, art = build_ip(c)
+        mini = art.resize((160, 160), Image.Resampling.LANCZOS)
+        if len(sys.argv) > 2 and sys.argv[1] == '--preview':
+            d = sys.argv[2]; os.makedirs(d, exist_ok=True)
+            ref = Image.open(A('prime-van-basten-v2-card.webp')).convert('RGBA')
+            sheet = Image.new('RGBA', (288 * 3 + 200, 314), (60, 60, 60, 255))
+            sheet.alpha_composite(cardimg, (0, 0)); sheet.alpha_composite(ov, (298, 0)); sheet.alpha_composite(ref, (596, 0)); sheet.alpha_composite(mini, (894, 60))
+            sheet.resize((sheet.width * 2, sheet.height * 2), Image.Resampling.LANCZOS).save(os.path.join(d, f"{c['slug']}.png"))
+            continue
+        cardimg.save(A(f"prime-{c['id']}-card.webp"), quality=92, method=6)
+        ov.save(A('ip-over', f"{c['id']}.webp"), quality=90, method=6)
+        mini.save(A('portraits', 'custom', f"{c['slug']}.webp"), quality=90, method=6)
+        print(c['id'], c['slug'], 'ok')
+        continue
+    if c['season'] == 'naruto':
+        cardimg, face = build_naruto(c)
+        mini = face.resize((160, 160), Image.Resampling.LANCZOS)
+        if len(sys.argv) > 2 and sys.argv[1] == '--preview':
+            d = sys.argv[2]; os.makedirs(d, exist_ok=True)
+            ref = Image.open(A('naruto-4348-card-v2.webp')).convert('RGBA')
+            sheet = Image.new('RGBA', (cardimg.width * 2 + 180, cardimg.height), (60, 60, 60, 255))
+            sheet.alpha_composite(cardimg, (0, 0)); sheet.alpha_composite(ref, (cardimg.width + 10, 0)); sheet.alpha_composite(mini, (cardimg.width * 2 + 15, 60))
+            sheet.save(os.path.join(d, f"{c['slug']}.png"))
+            continue
+        cardimg.save(A(f"naruto-{c['id']}-card.webp"), quality=92, method=6)
+        mini.save(A('portraits', 'custom', f"{c['slug']}.webp"), quality=90, method=6)
+        print(c['id'], c['slug'], 'ok')
+        continue
+    if c['season'] == 'my':
+        face = my_face(c)
+        cardimg, ov = build_my(c, face)
+        mini = face.resize((160, 160), Image.Resampling.LANCZOS)
+        if len(sys.argv) > 2 and sys.argv[1] == '--preview':
+            d = sys.argv[2]; os.makedirs(d, exist_ok=True)
+            ref = Image.open(A('my-4706-card.webp')).convert('RGBA')
+            sheet = Image.new('RGBA', (cardimg.width * 2 + 180, cardimg.height), (60, 60, 60, 255))
+            sheet.alpha_composite(cardimg, (0, 0)); sheet.alpha_composite(ref, (cardimg.width + 10, 0)); sheet.alpha_composite(mini, (cardimg.width * 2 + 15, 60))
+            sheet.save(os.path.join(d, f"{c['slug']}.png"))
+            continue
+        os.makedirs(A('my-over'), exist_ok=True)
+        cardimg.save(A(f"my-{c['id']}-card.webp"), quality=92, method=6)
+        ov.save(A('my-over', f"{c['id']}.webp"), quality=90, method=6)
+        mini.save(A('portraits', 'custom', f"{c['slug']}.webp"), quality=90, method=6)
+        print(c['id'], c['slug'], 'ok')
+        continue
+    art = cutout(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src']))
+    im, pa = build(c, art)
+    cardimg = Image.fromarray(im.astype(np.uint8), 'RGBA')
+    mini = art.resize((160, 160), Image.Resampling.LANCZOS)
+    if len(sys.argv) > 2 and sys.argv[1] == '--preview':
+        d = sys.argv[2]; os.makedirs(d, exist_ok=True)
+        ref = Image.open(A(f"el-{c['base']}-card.webp")).convert('RGBA')
+        sheet = Image.new('RGBA', (W * 2 + 180, H), (60, 60, 60, 255))
+        sheet.alpha_composite(cardimg, (0, 0)); sheet.alpha_composite(ref, (W + 10, 0)); sheet.alpha_composite(mini, (W * 2 + 15, 60))
+        sheet.resize((sheet.width * 3, sheet.height * 3), Image.Resampling.LANCZOS).save(os.path.join(d, f"{c['slug']}.png"))
+        continue
+    os.makedirs(A('el-over'), exist_ok=True)
+    cardimg.save(A(f"el-{c['id']}-card.webp"), lossless=True)
+    fx(c, pa).save(A(f"el-{c['id']}-fx.webp"), lossless=True)
+    over(im, pa).save(A('el-over', f"{c['id']}.webp"), quality=90, method=6)
+    mini.save(A('portraits', 'custom', f"{c['slug']}.webp"), quality=90, method=6)
+    print(c['id'], c['slug'], 'ok')

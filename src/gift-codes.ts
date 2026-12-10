@@ -1,15 +1,18 @@
-import { money, uid } from './game';
+import { money, players, uid } from './game';
 import type { EventReward, Save } from './game';
 import { findPack, grantRewards } from './event';
 import { GIFT_CODE_PATTERN, hashGiftCode, normalizeGiftCode } from './gift-code-rules';
 import type { AdminGift } from './wallet-state';
+const playerById = (id: number) => players.find(p => p.id === id);
 
 // Gift code: người chơi (đã đăng nhập) nhập ở cửa sổ Quà mỗi ngày. Danh sách code nằm trên máy chủ (bảng fco_gift_codes,
 // chỉ lưu mã băm), admin tạo / xoá trong game; mỗi tài khoản dùng mỗi code một lần (fco_redeem_gift). FC do máy chủ cộng.
 export type { GiftCode } from './gift-code-rules';
 export { GIFT_CODE_PATTERN, giftCodeError, giftCodeHint, hashGiftCode, normalizeGiftCode } from './gift-code-rules';
 
-export const giftRewardText = (r: EventReward) => 'bp' in r ? `${money(r.bp)} BP` : 'fc' in r ? `${money(r.fc)} FC` : `Gói ${findPack(r.pack)?.name ?? r.pack} x ${r.count}`;
+// card: thẻ riêng sự kiện Tạo thẻ admin tặng (fco_admin_mycard_grant, chỉ kho máy chủ) — hiện ở danh sách quà của tài khoản trong Quản trị.
+export type CardReward = { card: number; level: number };
+export const giftRewardText = (r: EventReward | CardReward) => 'card' in r ? `Thẻ ${playerById(r.card)?.name ?? `#${r.card}`} +${r.level}` : 'bp' in r ? `${money(r.bp)} BP` : 'fc' in r ? `${money(r.fc)} FC` : `Gói ${findPack(r.pack)?.name ?? r.pack} x ${r.count}`;
 
 // Chuẩn hoá và băm code người chơi nhập; máy chủ chỉ nhận mã băm.
 export async function prepareGiftCode(input: string) {

@@ -1,3 +1,4 @@
+import { isCustomCard } from '../src/custom-cards.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import ExcelJS from 'exceljs';
@@ -40,7 +41,7 @@ function fixture() {
 
 test('append missing cards, retain old prices/formulas/OVR, and remain idempotent', async () => {
   const { workbook, sheet, old } = fixture();
-  const prime = players.filter(p => p.tier === 'prime');
+  const prime = players.filter(p => p.tier === 'prime' && !isCustomCard(p.id));   // 60 thẻ IP thường (bỏ thẻ riêng 4841)
   const before = structuredClone(sheet.getRow(3).values);
   const style = structuredClone(sheet.getCell('K3').style);
   assert.deepEqual(syncRosterRows(workbook, [old, ...prime]), prime.map(p => p.id));

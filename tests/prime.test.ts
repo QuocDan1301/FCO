@@ -5,10 +5,12 @@ import { defaultPacks, draw, getPlayer, initialSave, isPackAvailable, makeCard, 
 import { buyPlayer, formatMarketPrice, marketQuote, sellPlayer } from '../src/market';
 import { getTeamLogo } from '../src/teamLogos';
 import { rngFor } from './pack-rng.ts';
+import { isCustomCard } from '../src/custom-cards';
 
 // Định nghĩa gốc: trang quản trị có thể đổi tên / giá / cấp hoặc ẩn gói đang bán.
 const pack = defaultPacks.find(p => p.id === 'prime')!;
-const roster = players.filter(p => p.tier === 'prime');
+// Thẻ riêng sự kiện Tạo thẻ mùa IP (4841 Cristiano Ronaldo, src/customPlayers.ts) không ra từ gói, khoá giao dịch: kiểm ở custom-cards.test.ts.
+const roster = players.filter(p => p.tier === 'prime' && !isCustomCard(p.id));
 
 test('60 thẻ INFINITE PRIME có ID riêng, đúng khoảng OVR, đủ ảnh và dữ liệu trên thẻ', () => {
   assert.equal(roster.length, 60);

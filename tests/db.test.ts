@@ -101,3 +101,10 @@ test('Huy hiệu DB trước tên thẻ nằm trọn trong ô tên (không bị 
   const [h, drop] = [Number(badge[1]), -Number(badge[2])];
   assert.ok(.18 + Math.max(1, h - drop) + drop <= box, `ô tên ${box}em thấp hơn đáy huy hiệu`);
 });
+
+test('DB hệ thống không bán: 202612100027_fco_db_no_system_sale.sql đặt lại dòng chặn DB 4785–4833, khớp mọi thẻ db trong game', () => {
+  const sql = readFileSync('supabase/migrations/202612100027_fco_db_no_system_sale.sql', 'utf8');
+  assert.ok(sql.includes("insert into public.fco_mkt_no_system (label, first_id, last_id) values ('DB', 4785, 4833)"));
+  const ids = players.filter(p => p.tier === 'db').map(p => p.id);
+  assert.ok(ids.length > 0 && Math.min(...ids) === 4785 && Math.max(...ids) === 4833, 'khoảng id phủ đủ thẻ DB');
+});

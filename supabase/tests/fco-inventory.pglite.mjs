@@ -786,7 +786,7 @@ if (files.some(f => f.includes('202611120004'))) {
   console.log('club logo OK');
 }
 
-// 24. Mức lương GLXH (202611120006): đồng bộ lưu lương, đội vượt 310 bị chặn, đúng 310 vẫn đá được.
+// 24. Mức lương GLXH (202611120006; mức hiện tại 400 từ 202612100033): đồng bộ lưu lương, đội vượt mức bị chặn, đúng mức vẫn đá được.
 if (files.some(f => f.includes('202611120006'))) {
   const sample = catalog.players.find(x => x[6] > 0);
   assert.equal(await one(`select wage from public.fco_cat_players where id = $1`, [sample[0]]), sample[6], 'Đồng bộ lưu lương cầu thủ');
@@ -795,10 +795,10 @@ if (files.some(f => f.includes('202611120006'))) {
   const team = { formation: '4-3-3', slots: strong.map((p, i) => ({ uid: `rc${i}`, role: roles[i], x: 50, y: 50, ovr: p[2][0] })) };
   await db.query(`delete from public.fco_ranked_pending where user_id = $1`, [C]);
   await db.query(`update public.fco_ranked set last_match_at = null where user_id = $1`, [C]);
-  await db.query(`update public.fco_cat_players set wage = case when id = $2 then 31 else 29 end where id = any($1)`, [ids, ids[0]]); // 31 + 10 × 29 = 321
+  await db.query(`update public.fco_cat_players set wage = case when id = $2 then 41 else 36 end where id = any($1)`, [ids, ids[0]]); // 41 + 10 × 36 = 401
   await assert.rejects(as(C, `select public.fco_ranked_play($1::jsonb)`, [JSON.stringify(team)]), /FCO_RANKED_WAGE/);
   assert.equal(await one(`select count(*)::integer from public.fco_ranked_pending where user_id = $1`, [C]), 0, 'bị chặn thì không tạo trận');
-  await db.query(`update public.fco_cat_players set wage = case when id = $2 then 30 else 28 end where id = any($1)`, [ids, ids[0]]); // 30 + 10 × 28 = 310
+  await db.query(`update public.fco_cat_players set wage = case when id = $2 then 40 else 36 end where id = any($1)`, [ids, ids[0]]); // 40 + 10 × 36 = 400
   const ok = await as(C, `select public.fco_ranked_play($1::jsonb)`, [JSON.stringify(team)]);
   assert.equal(ok.minSeconds, 140);
   console.log('ranked wage cap OK');

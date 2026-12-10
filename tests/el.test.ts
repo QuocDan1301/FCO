@@ -9,8 +9,10 @@ import { getTeamLogo } from '../src/teamLogos.ts';
 import { marketQuote } from '../src/market.ts';
 import { flagImageUrl } from '../src/flags.tsx';
 import { rngFor } from './pack-rng.ts';
+import { isCustomCard } from '../src/custom-cards.ts';
 
-const roster = players.filter(p => p.tier === 'el');
+// Thẻ riêng sự kiện Tạo thẻ (Nani 4836, 2026-12-10) cũng mùa EL nhưng không thuộc danh sách / gói EL: test ở custom-cards.test.ts.
+const roster = players.filter(p => p.tier === 'el' && !isCustomCard(p.id));
 const source = readFileSync('scripts/data/el.csv', 'utf8').trim().split(/\r?\n/).slice(1).map(line => line.split('|'));
 const base = defaultPacks.find(p => p.id === 'el')!;
 
@@ -53,4 +55,15 @@ test('Gói EL ra đủ 93 cầu thủ, mở và lưu được', () => {
   assert.equal(opened.cards.length, 15);
   assert.ok(opened.cards.every(c => getPlayer(c).tier === 'el'));
   assert.ok(validateSave(JSON.parse(JSON.stringify(opened.state))));
+});
+
+test('J. Mascherano EL (4461, thẻ bổ sung) có thông tin như thẻ Mascherano mùa khác', async () => {
+  // Người dùng 2026-12-10: "Cầu thủ J. Mascherano mùa EL" chưa có thông tin — lấy từ mùa mới nhất của cùng cầu thủ (FILL_FROM_LATEST_IDS).
+  const { extraOf } = await import('../src/player-extra.ts');
+  const { physicalOf } = await import('../src/physical.ts');
+  const { goldTraitOf } = await import('../src/gold-traits.ts');
+  const extra = extraOf(4461), body = physicalOf(4461);
+  assert.equal(extra?.birth, '1984.6.8'); assert.ok(extra!.skill > 0 && extra!.reputation && extra!.traits.length > 0);
+  assert.equal(body?.height, 174); assert.ok(body!.weight > 0 && body!.body);
+  assert.ok(goldTraitOf(4461), 'CSA vàng của chính thẻ EL');
 });

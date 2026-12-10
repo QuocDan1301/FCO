@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { isCustomCard } from '../src/custom-cards.ts';
 import { TIERS, defaultPacks, draw, isPackAvailable, ovr, packOdds, players, seasons } from '../src/game.ts';
 import { hasSystemSale, marketQuote } from '../src/market.ts';
 import { cardSwapOf } from '../src/portraits.ts';
@@ -30,7 +31,8 @@ test('Mùa NARUTO: đứng sau CH trong TIERS, có tên mùa, gói ALL, ảnh g�
 });
 
 test('Thẻ NARUTO: Lamine Yamal (id 4346) khớp scripts/data/naruto.csv, có ảnh (đã xoá OVR + tên in sẵn), nhãn, giá tăng theo cấp; không đổi miniface', () => {
-  const roster = players.filter(p => p.tier === 'naruto');
+  // Thẻ riêng sự kiện Tạo thẻ mùa NARUTO (4840 Quỷ Vương Faker, src/customPlayers.ts) không thuộc naruto.csv / gói: kiểm ở custom-cards.test.ts.
+const roster = players.filter(p => p.tier === 'naruto' && !isCustomCard(p.id));
   const rows = readFileSync('scripts/data/naruto.csv', 'utf8').trim().split(/\r?\n/).slice(1).map(l => l.split('|'));
   assert.equal(roster.length, rows.length);
   assert.equal(new Set(players.map(p => p.id)).size, players.length);
@@ -65,14 +67,14 @@ test('Thẻ NARUTO: Lamine Yamal (id 4346) khớp scripts/data/naruto.csv, có �
 test('Gói NARUTO (ALL) mở được, ra đúng cầu thủ NARUTO', () => {
   assert.ok(isPackAvailable(base));
   const pool = packOdds(base).pool;
-  assert.equal(pool.length, players.filter(p => p.tier === 'naruto').length);
+  assert.equal(pool.length, players.filter(p => p.tier === 'naruto' && !isCustomCard(p.id)).length);
   assert.equal(players.find(p => p.id === draw(base, () => .5).playerId)!.tier, 'naruto');
 });
 
 test('Mọi thẻ NARUTO có chỉ số ẩn vàng (gán tay ở scripts/data/gold-manual.json): GK chỉ CSA thủ môn, cầu thủ khác không có CSA thủ môn', () => {
   const manual = JSON.parse(readFileSync('scripts/data/gold-manual.json', 'utf8')) as { cards: Record<string, string>; why: Record<string, string> };
   const gk = GOLD_GK_TRAITS as readonly string[];
-  for (const p of players.filter(p => p.tier === 'naruto')) {
+  for (const p of players.filter(p => p.tier === 'naruto' && !isCustomCard(p.id))) {
     const g = goldTraitOf(p.id);
     assert.ok(g && g.name && g.desc, p.name);
     assert.equal(manual.cards[String(p.id)], g.id, p.name);
@@ -87,7 +89,7 @@ test('Thẻ NARUTO thiếu thể hình / ngày sinh / sao / chỉ số ẩn / ch
   const key = (p: { name: string; nation: string }) => `${p.name}|${p.nation}`;
   let filled = 0, manualSeen = 0;
   const manual = JSON.parse(readFileSync('src/player-info-manual.json', 'utf8')) as { cards: Record<string, { birth: string; height: number }> };
-  for (const p of players.filter(p => p.tier === 'naruto')) {
+  for (const p of players.filter(p => p.tier === 'naruto' && !isCustomCard(p.id))) {
     // Mùa cũng tự lấy từ mùa mới nhất (DCB, TKL, DR…) không làm nguồn.
     const others = players.filter(q => q.tier !== 'naruto' && !FILL_FROM_LATEST.has(q.tier) && key(q) === key(p) && String(q.id) in phys);
     const src = latestSourceId(p.id, id => String(id) in phys);
@@ -115,7 +117,7 @@ test('Thẻ NARUTO thiếu thể hình / ngày sinh / sao / chỉ số ẩn / ch
   }
   assert.equal(filled, 38);
   assert.equal(manualSeen, 3);
-  assert.ok(portraitOf(players.find(p => p.tier === 'naruto' && p.name === 'L. Messi')!.id));
+  assert.ok(portraitOf(players.find(p => p.tier === 'naruto' && !isCustomCard(p.id) && p.name === 'L. Messi')!.id));
   // Mùa khác không đổi: thẻ không có dữ liệu (kể cả bảng điền tay player-info-manual.json, nơi có H. Son từ 2026-12-09) vẫn trả null.
   const manualCards = (JSON.parse(readFileSync('src/player-info-manual.json', 'utf8')) as { cards: Record<string, unknown> }).cards;
   const other = players.find(p => p.tier !== 'naruto' && !(String(p.id) in phys) && !(String(p.id) in manualCards))!;
@@ -125,14 +127,14 @@ test('Thẻ NARUTO thiếu thể hình / ngày sinh / sao / chỉ số ẩn / ch
 
 test('Thẻ NARUTO dùng miniface người dùng gửi (ảnh ghép nhân vật + cầu thủ, nhãn NARUTO) làm miniface mặc định', () => {
   const custom = JSON.parse(readFileSync('src/minifaces-custom.json', 'utf8')).items as Record<string, { person: string; label: string }>;
-  for (const p of players.filter(p => p.tier === 'naruto')) {
+  for (const p of players.filter(p => p.tier === 'naruto' && !isCustomCard(p.id))) {
     const id = customDefaultOf(p.id)!;
     assert.ok(id?.startsWith('naruto-'), p.name);
     assert.deepEqual(custom[id], { person: `${p.name}|${p.nation}`, label: 'NARUTO' }, p.name);
     assert.ok(portraitOf(p.id)!.endsWith(`/assets/portraits/custom/${id}.webp`), p.name);
     assert.ok(existsSync(`public/assets/portraits/custom/${id}.webp`), p.name);
   }
-  assert.equal(new Set(players.filter(p => p.tier === 'naruto').map(p => customDefaultOf(p.id))).size, 41);
+  assert.equal(new Set(players.filter(p => p.tier === 'naruto' && !isCustomCard(p.id)).map(p => customDefaultOf(p.id))).size, 41);
   // Mùa khác giữ nguyên chân dung tự gán (miniface NARUTO chỉ thêm vào danh sách chọn).
   const messi = players.find(p => p.tier === 'ch' && p.name === 'L. Messi')!;
   assert.equal(customDefaultOf(messi.id), undefined);

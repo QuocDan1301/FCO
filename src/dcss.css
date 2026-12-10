@@ -159,6 +159,10 @@
 /* Khung chính = ảnh play-frame.webp (512 × 197) cắt 9 mảnh bằng border-image (viền 28 px ảnh = 28 px nền): khung cao thấp theo nội dung mà góc vát + viền không bị méo. */
 .dcss-play-main{position:relative;isolation:isolate;box-sizing:border-box;min-height:calc(var(--u) * 180);padding:calc(var(--u) * 13) calc(var(--u) * 18) calc(var(--u) * 17);display:grid;grid-template-columns:calc(var(--u) * 224) auto minmax(0,1fr);gap:calc(var(--u) * 10);align-items:center}
 .dcss-play-main::before{content:"";position:absolute;inset:0;z-index:-1;box-sizing:border-box;border:calc(var(--u) * 28) solid #0000;border-image:var(--play-bg) 28 fill stretch}
+/* Hết hạn (202612100026_fco_dcss_deadline.sql): phủ khung chơi, bấm xem chi tiết. */
+.dcss-ended{position:absolute;inset:calc(var(--u) * 10);z-index:2;display:grid;place-content:center;gap:calc(var(--u) * 6);margin:0;padding:calc(var(--u) * 10);border:calc(var(--u) * 2) solid #ffd76a;border-radius:calc(var(--u) * 14);background:#12043dd9;color:#fff;font:inherit;text-align:center;cursor:pointer}
+.dcss-ended b{font-size:calc(var(--u) * 30);color:#ffd76a;text-transform:uppercase;letter-spacing:.02em}
+.dcss-ended small{font-size:calc(var(--u) * 17);opacity:.92}
 .dcss-play-sep{align-self:stretch;width:max(1px,calc(var(--u) * 2));margin:calc(var(--u) * 4) 0;background:linear-gradient(180deg,#0000,#c9a8ffa6 15%,#c9a8ffa6 85%,#0000)}
 .dcss-play-grid{display:grid;grid-template-columns:.82fr 1fr;gap:calc(var(--u) * 7) calc(var(--u) * 12);align-items:end}
 .dcss-play-grid p{margin:0;font-size:max(7px,calc(var(--u) * 10.5));letter-spacing:.03em;text-transform:uppercase;color:#f1eaff}

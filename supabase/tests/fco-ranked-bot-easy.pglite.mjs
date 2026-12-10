@@ -35,7 +35,7 @@ ok(!errs.some(e => e.startsWith('202612060005')), 'Migration 202612060005 chạy
 try { await db.exec(readFileSync(`${dir}/${F}`, 'utf8')); ok(true, 'Chạy lại lần 2 không lỗi'); } catch (e) { ok(false, 'Chạy lại: ' + e.message); try { await db.exec('rollback'); } catch {} }
 const play = (await db.query(`select pg_get_functiondef('public.fco_ranked_play(jsonb)'::regprocedure) d`)).rows[0].d;
 ok(play.includes('opp_ovr := least(180, greatest(60, my_ovr - 1 - floor(random() * 3)::integer));') && !play.includes('least(4, greatest(0, (me.points - 1000) / 100))'), 'OVR đội máy = OVR mình − 1…3, không còn tăng theo điểm');
-ok(play.includes('public.fco_ranked_score(d_ovr, edge, bot)') && play.includes('if wage_total > 350'), 'fco_ranked_play giữ các thay đổi trước (gọi fco_ranked_score, lương 350)');
+ok(play.includes('public.fco_ranked_score(d_ovr, edge, bot)') && play.includes('if wage_total > 400'), 'fco_ranked_play giữ các thay đổi trước (gọi fco_ranked_score, lương 400 (202612100033))');
 const N = 20000;
 const rate = async (d, edge, bot) => (await db.query(`select avg((s.gm > s.go)::int)::float w, avg((s.gm = s.go)::int)::float d, avg((s.gm < s.go)::int)::float l, avg(s.gm + s.go)::float goals, max(greatest(s.gm, s.go)) mx
   from generate_series(1, ${N}) g, lateral public.fco_ranked_score($1::double precision + g * 0, $2, $3) s`, [d, edge, bot])).rows[0];

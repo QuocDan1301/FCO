@@ -40,6 +40,7 @@ const call = async (uid, sql, params = []) => { await as(uid); try { return { r:
 const id = n => `00000000-0000-0000-0000-0000000002${String(n).padStart(2, '0')}`;
 const mk = async (n) => {
   await db.query(`insert into auth.users(id, email) values ($1, $2)`, [id(n), `dcsshist${n}@gmail.com`]);
+  await db.query(`insert into public.fco_verified_accounts(user_id) values ($1) on conflict do nothing`, [id(n)]); // từ 202612100020_fco_account_verify.sql
   await as(id(n)); await db.query(`select public.fco_wallet_lock(auth.uid())`);
   await db.query(`update public.fco_wallets set fc = 100000000 where user_id = $1`, [id(n)]);
   await db.query(`insert into public.fco_dcss_players (user_id, first_done) values ($1, true) on conflict do nothing`, [id(n)]);

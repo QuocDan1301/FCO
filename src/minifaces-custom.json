@@ -1,5 +1,5 @@
 {
- "note": "Miniface tùy chọn do người dùng gửi (2026-11-16, đã tách nền): public/assets/portraits/custom/<id>.webp 160×160; person = tên|quốc tịch, hiện đầu danh sách chọn Miniface. Mùa NARUTO (2026-11-25): naruto-<tên> = ảnh ghép nhân vật + cầu thủ người dùng gửi (240×240, giữ nguyên cả hai, canh đáy), miniface mặc định của thẻ NARUTO. Mùa TKL (2026-11-26): tkl-<tên> = miniface người dùng gửi (128×128), miniface mặc định của thẻ TKL. Al Nassr (2026-12-01): nassr-<tên> = ảnh vest người dùng gửi, tách nền đen (u2net + nền đen thuần), 160×160. 2026-12-05: nassr-n-boushal (Al Nassr) + stoichkov-ballon-dor (ảnh vest cầm Quả Bóng Vàng) người dùng gửi, tách nền u2net, 160×160. 2026-12-06: 3 ảnh CR7 người dùng gửi (nassr-cristiano-ronaldo-2 / -3 áo Al Nassr, portugal-cristiano-ronaldo áo Bồ Đào Nha), tách nền u2net (nền xám đậm), 160×160. 2026-12-06 mùa MY: my-<tên> = ảnh chụp người dùng gửi cho 8 thẻ MY chưa có chân dung (Romário, A. Robben, Dida, A. Costacurta, J. Terry, G. Popescu, G. Weah, D. Villa), tách nền u2net (Weah: GrabCut giữ tay + Quả Bóng Vàng), khung theo đầu như playersAction, 160×160; nhãn MY = miniface mặc định của thẻ MY (D:/FCOvv-tmp/my/faces/cut.py). 2026-12-10 Chelsea: chelsea-<tên> = 11 ảnh người dùng gửi (nền đen + logo Chelsea, chữ ký vàng ở ngực), tách nền u2net 2 lượt (cả ảnh để khung theo đầu, rồi ô vuông khung), bỏ mảnh logo theo màu ở dải sát viền, vá chữ ký vàng bằng màu áo, 160×160; chỉ là lựa chọn thêm (không tự đặt mặc định).",
+ "note": "Miniface tùy chọn do người dùng gửi (2026-11-16, đã tách nền): public/assets/portraits/custom/<id>.webp 160×160; person = tên|quốc tịch, hiện đầu danh sách chọn Miniface. Mùa NARUTO (2026-11-25): naruto-<tên> = ảnh ghép nhân vật + cầu thủ người dùng gửi (240×240, giữ nguyên cả hai, canh đáy), miniface mặc định của thẻ NARUTO. Mùa TKL (2026-11-26): tkl-<tên> = miniface người dùng gửi (128×128), miniface mặc định của thẻ TKL. Al Nassr (2026-12-01): nassr-<tên> = ảnh vest người dùng gửi, tách nền đen (u2net + nền đen thuần), 160×160. 2026-12-05: nassr-n-boushal (Al Nassr) + stoichkov-ballon-dor (ảnh vest cầm Quả Bóng Vàng) người dùng gửi, tách nền u2net, 160×160. 2026-12-06: 3 ảnh CR7 người dùng gửi (nassr-cristiano-ronaldo-2 / -3 áo Al Nassr, portugal-cristiano-ronaldo áo Bồ Đào Nha), tách nền u2net (nền xám đậm), 160×160. 2026-12-06 mùa MY: my-<tên> = ảnh chụp người dùng gửi cho 8 thẻ MY chưa có chân dung (Romário, A. Robben, Dida, A. Costacurta, J. Terry, G. Popescu, G. Weah, D. Villa), tách nền u2net (Weah: GrabCut giữ tay + Quả Bóng Vàng), khung theo đầu như playersAction, 160×160; nhãn MY = miniface mặc định của thẻ MY (D:/FCOvv-tmp/my/faces/cut.py). 2026-12-10 Chelsea: chelsea-<tên> = 11 ảnh người dùng gửi (nền đen + logo Chelsea, chữ ký vàng ở ngực), tách nền u2net 2 lượt (cả ảnh để khung theo đầu, rồi ô vuông khung), bỏ mảnh logo theo màu ở dải sát viền, vá chữ ký vàng bằng màu áo, 160×160; chỉ là lựa chọn thêm (không tự đặt mặc định). 2026-12-10 thẻ riêng sự kiện Tạo thẻ: mycard-<tên> có card = mã thẻ → miniface mặc định và chỉ chọn được ở đúng thẻ đó (ảnh người chơi gửi bỏ nền đen, giữ huy hiệu + chữ ký; scripts/add-custom-cards.py).",
  "items": {
   "barca-christensen": {
    "person": "A. Christensen|Đan Mạch",
@@ -787,6 +787,36 @@
   "chelsea-r-gullit-2": {
    "person": "R. Gullit|Hà Lan",
    "label": "Chelsea 2"
+  },
+  "mycard-nani": {
+   "person": "Nani|Bồ Đào Nha",
+   "label": "Thẻ riêng",
+   "card": 4836
+  },
+  "mycard-bao-bao": {
+   "person": "Bao Bao|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4837
+  },
+  "mycard-dieu-duong": {
+   "person": "Dieu Duong|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4838
+  },
+  "mycard-sua": {
+   "person": "Sữa|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4839
+  },
+  "mycard-faker": {
+   "person": "Quỷ Vương Faker|Hàn Quốc",
+   "label": "Thẻ riêng",
+   "card": 4840
+  },
+  "mycard-ronaldo-ip": {
+   "person": "Cristiano Ronaldo|Bồ Đào Nha",
+   "label": "Thẻ riêng",
+   "card": 4841
   }
  }
 }

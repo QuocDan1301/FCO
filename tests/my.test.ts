@@ -10,9 +10,11 @@ import { cardSwapOf, portraitOf } from '../src/portraits.ts';
 import { EXCLUSIVE_SEASONS, seasonFullName } from '../src/season-names.ts';
 import { GOLD_GK_TRAITS, goldTraitOf } from '../src/gold-traits.ts';
 import { emblemLogo, getTeamLogo } from '../src/teamLogos.ts';
+import { isCustomCard } from '../src/custom-cards.ts';
 
 // Mùa MY (MYTHIC, người dùng 2026-12-06): scripts/import-my.py, 100 cầu thủ theo danh sách người dùng (50 + đợt 2 thêm 50 cùng ngày); người có thẻ EL = OVR EL + 1, thông tin khác như EL.
-const roster = players.filter(p => p.tier === 'my');
+// Thẻ riêng sự kiện Tạo thẻ mùa MY (4837 Bao Bao, 4838 Dieu Duong, src/customPlayers.ts) không thuộc 100 thẻ của my.csv: kiểm ở custom-cards.test.ts.
+const roster = players.filter(p => p.tier === 'my' && !isCustomCard(p.id));
 const head = readFileSync('scripts/data/my.csv', 'utf8').trim().split('\n')[0].split('|');
 const rows = readFileSync('scripts/data/my.csv', 'utf8').trim().split('\n').slice(1).map(l => Object.fromEntries(l.split('|').map((v, i) => [head[i], v])));
 const base = defaultPacks.find(p => p.id === 'my')!;
@@ -37,7 +39,7 @@ test('Mùa MY: đứng sau ML trong TIERS, có tên mùa, gói ALL, ảnh gói /
 test('100 thẻ MY khớp scripts/data/my.csv, id 4685–4784; người có thẻ EL: OVR EL + 1, thông tin khác y như EL', () => {
   assert.equal(roster.length, 100);
   assert.deepEqual(roster.map(p => p.id), Array.from({ length: 100 }, (_, i) => 4685 + i));
-  assert.equal(Math.max(...players.filter(p => p.tier === 'my').map(p => p.id)), 4784, 'MY kết thúc ở 4784 (DB bắt đầu 4785)');
+  assert.equal(Math.max(...roster.map(p => p.id)), 4784, 'MY kết thúc ở 4784 (DB bắt đầu 4785)');
   let fromEl = 0;
   roster.forEach((p, i) => {
     const r = rows[i];
@@ -126,7 +128,7 @@ test('Khung Thông tin cầu thủ mùa MY dùng nền người dùng gửi (pd-
 
 test('Thẻ MY có số thứ tự sở hữu như EL (người dùng 2026-12-07): máy chủ cấp cho 100 cầu thủ MY, thẻ hiện "#n" dưới vương miện', () => {
   const sql = readFileSync('supabase/migrations/202612070005_fco_my_serial.sql', 'utf8');
-  const ids = players.filter(p => p.tier === 'my').map(p => p.id);
+  const ids = roster.map(p => p.id);
   assert.ok(sql.includes(`generate_series(${Math.min(...ids)}, ${Math.max(...ids)})`), 'dãy số phủ đúng mọi id MY');
   assert.equal(Math.max(...ids) - Math.min(...ids) + 1, ids.length, 'id MY liền nhau');
   assert.match(sql, /not public\.fco_is_sub\(s\.user_id\)/, 'acc phụ không đánh số bù');

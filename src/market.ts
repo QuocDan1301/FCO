@@ -1,6 +1,7 @@
 import { taxWithVoucher, spendVoucher, voucherCount, voucherName } from './stp';
 import type { TaxVoucher } from './stp';
 import { getPlayer, makeCard, money, ovr, players, MAX_LEVEL, PROTECT_MIN_LEVEL, uid } from './game';
+import { isCustomCard } from './custom-cards';
 import type { Card, Entry, Save } from './game';
 import priceData from './player-prices.json';
 import { calculatePrice, insuranceRate, playerPricingOptions, playerClassification } from './pricing';
@@ -141,8 +142,9 @@ export function marketQuote(card: Pick<Card, 'playerId' | 'level'>, taxPercent =
 // Mùa khóa giao dịch: không mua / bán trên TTCN; vẫn nhận từ gói / sự kiện, đá, đập thẻ bình thường. Máy chủ chặn cùng mùa (fco_trade_locks).
 // 2026-11-17: EL và TSUBASA đã mở giao dịch (migration 202611170010) — hiện không mùa nào bị khóa.
 export const TRADE_LOCKED_TIERS: ReadonlySet<string> = new Set<string>();
-export const TRADE_LOCKED = 'Thẻ mùa này bị khóa giao dịch: không mua / bán được trên TTCN.';
-export const isTradeLocked = (card: Pick<Card, 'playerId'>) => TRADE_LOCKED_TIERS.has(getPlayer(card).tier);
+export const TRADE_LOCKED = 'Thẻ này bị khóa giao dịch: không mua / bán được trên TTCN.';
+// Thẻ riêng sự kiện Tạo thẻ (custom-cards.ts) luôn khóa giao dịch (máy chủ: fco_trade_locked xét fco_custom_cards, migration 202612100023_fco_custom_card_nani.sql).
+export const isTradeLocked = (card: Pick<Card, 'playerId'>) => isCustomCard(card.playerId) || TRADE_LOCKED_TIERS.has(getPlayer(card).tier);
 // Mùa hệ thống không bán ở cấp nào (không +1, không hàng phôi): chỉ mua được từ người chơi khác. Máy chủ: fco_mkt_no_system (202611170010).
 // 2026-11-25: NARUTO cũng không có hệ thống bán (migration 202611250003_fco_naruto_no_system_sale.sql).
 // 2026-11-26: TKL cũng không có hệ thống bán (migration 202611260002_fco_tkl_no_system_sale.sql).

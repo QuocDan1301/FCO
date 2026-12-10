@@ -5,6 +5,10 @@ import type { Player } from './game';
 // không nền) thì lấy từ MÙA MỚI NHẤT của chính cầu thủ đó: thẻ cùng tên + quốc tịch có dữ liệu đó, không tính các thẻ trong chính những mùa này.
 // Mùa mới cần như vậy thì thêm vào FILL_FROM_LATEST.
 export const FILL_FROM_LATEST: ReadonlySet<string> = new Set(['naruto', 'dcb', 'tkl', 'dr', 'ts25', 'ty26', 'ml', 'my', 'db']);
+// Thẻ lẻ cũng lấy như vậy (thẻ bổ sung 2026-11-30 không có dữ liệu fifaaddict riêng; người dùng 2026-12-10: J. Mascherano mùa EL chưa có
+// thông tin): 4461 J. Mascherano EL, 4463 N. Vlašić 24EP (cùng người với thẻ mùa khác). KHÔNG thêm 4460 João Mário CH: thẻ João Mário
+// FA (3195) mang dữ liệu người sinh 2000 — có thể là cầu thủ trùng tên khác. Các thẻ này vẫn nằm trong danh sách nguồn của mùa mình.
+export const FILL_FROM_LATEST_IDS: ReadonlySet<number> = new Set([4461, 4463]);
 // "Mới nhất" theo mã mùa FC Online (fifaaddict year, như TIER_YEARS ở scripts/build-gold-traits.mjs): mã lớn hơn = mùa ra sau
 // (2xx/300 = 2020–2022, 8xx = 2023 trở đi). ICON TM / EL dùng mã 1xx nên xếp sau cùng. Mùa chưa có mã → 0. Cùng mùa thì mã thẻ lớn hơn trước.
 export const SEASON_CODE: Readonly<Record<string, number>> = {
@@ -35,6 +39,6 @@ function index() {
 export function latestSourceId(playerId: number, has: (id: number) => boolean): number | null {
   const { byId, byPerson } = index();
   const p = byId.get(playerId);
-  if (!p || !FILL_FROM_LATEST.has(p.tier)) return null;
+  if (!p || !(FILL_FROM_LATEST.has(p.tier) || FILL_FROM_LATEST_IDS.has(p.id))) return null;
   return (byPerson.get(personOf(p)) ?? []).find(q => has(q.id))?.id ?? null;
 }

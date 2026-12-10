@@ -84,10 +84,19 @@ test('Supreme: trang nạp có thẻ tiến độ 200.000 FC; admin thấy hạn
   const topup = readFileSync('src/TopUp.tsx', 'utf8'), admin = readFileSync('src/Accounts.tsx', 'utf8'), ranked = readFileSync('src/RankedPage.tsx', 'utf8');
   assert.match(topup, /className=\{`np-royal np-supreme\$\{done \? ' is-done' : ''\}`\}/);
   assert.match(topup, /stats\.topup >= SUPREME_TOPUP_FC/);
-  assert.match(admin, /tier === 'supreme' \? 'Supreme · vĩnh viễn \(đã nạp đủ 200\.000 FC\)'/);
+  assert.match(admin, /tier === 'supreme' \? account\.admin \? 'Supreme · tài khoản admin luôn đủ đặc quyền' : 'Supreme · vĩnh viễn \(đã nạp đủ 200\.000 FC\)'/);
   assert.ok(admin.includes('Supreme khi đạt 200.000') && !admin.includes('Supreme khi đạt 500.000'), 'chú thích mốc Supreme đã hạ 200.000');
   for (const id of SUPREME) assert.match(ranked, new RegExp(`  ${id}: \\{ colors:`));
   assert.match(ranked, /if \(isSupremeEffect\(fx\)\) \{/);
+});
+
+test('Admin luôn đủ đặc quyền: fco_account_tier trả supreme cho tài khoản trong fco_admins trước mọi hạng khác, không ghi supreme_at', () => {
+  const m = readFileSync('supabase/migrations/202612100025_fco_admin_full_tier.sql', 'utf8');
+  assert.ok(m.includes("select case when exists (select 1 from public.fco_admins a where a.user_id = p_uid) then 'supreme'"));
+  assert.ok(m.includes("when w.supreme_at is not null then 'supreme'") && m.includes("when w.royal_at is not null then 'royal'"), 'giữ nguyên các hạng thật từ 202612100018');
+  assert.ok(!/update\s+public\.fco_wallets/.test(m), 'không ghi vào ví: thôi làm admin là về hạng thật');
+  assert.ok(m.includes('revoke all on function public.fco_account_tier(uuid) from public, anon, authenticated;'));
+  assert.ok(readFileSync('src/Accounts.tsx', 'utf8').includes("account.admin ? 'Supreme · tài khoản admin luôn đủ đặc quyền'"));
 });
 
 test('Premium / Luxury tự lên khi nạp 10.000 / 50.000 FC (202612100028_fco_premium_luxury_topup.sql): máy chủ + trang nạp + Thông tin HLV', async () => {
