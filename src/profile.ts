@@ -20,7 +20,8 @@ export function playedDays(joined: number, now = Date.now()) {
   const start = Date.parse(dayKey(new Date(joined))), today = Date.parse(dayKey(new Date(now)));
   return Math.max(1, Math.round((today - start) / 86_400_000) + 1);
 }
-// Loại tài khoản do admin đặt cho từng người chơi (fco_wallets.account_tier, migration 202611110003), không phải gói thành viên trong Shop.
+// Loại tài khoản (máy chủ quyết, fco_account_tier): Premium / Luxury admin đặt (fco_wallets.account_tier, 202611110003) HOẶC tự lên khi tổng nạp ≥ 10.000 / 50.000 FC
+// (202612100028_fco_premium_luxury_topup.sql); không phải gói thành viên trong Shop.
 export type AccountTier = 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme';
 export const ACCOUNT_TIERS: Record<AccountTier, string> = { classic: 'Classic', premium: 'Premium', luxury: 'Luxury', royal: 'Royal', supreme: 'Supreme' };
 export const accountTierOf = (tier: unknown): AccountTier => tier === 'premium' || tier === 'luxury' || tier === 'royal' || tier === 'supreme' ? tier : 'classic';

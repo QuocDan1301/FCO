@@ -74,10 +74,14 @@ export type MarketTrade = { kind: 'buy' | 'sell'; card: Card };
 export const MARKET_FEE_PERCENT = 40;
 // Bán cho hệ thống (nhận ngay, migration 202611170013): thuế gốc 50% trước khi giảm (hạng tài khoản / gói thành viên / phiếu giảm thuế).
 export const SYSTEM_SALE_FEE_PERCENT = 50;
-// Tài khoản Premium (admin đặt, có hạn 7 ngày; migration 202611110013): giảm 65% thuế bán, KHÔNG cộng dồn với giảm giá khác.
+// Tài khoản Premium (admin đặt, migration 202611110013; từ 202612100028_fco_premium_luxury_topup.sql cũng TỰ LÊN khi tổng nạp ≥ PREMIUM_TOPUP_FC, vĩnh viễn):
+// giảm 65% thuế bán, KHÔNG cộng dồn với giảm giá khác.
 export const PREMIUM_TAX_DISCOUNT = 65;
-// Tài khoản Luxury (admin đặt, có hạn 30 ngày; migration 202611120011): giảm 75% thuế bán, cũng KHÔNG cộng dồn.
+export const PREMIUM_TOPUP_FC = 10_000;
+// Tài khoản Luxury (admin đặt, migration 202611120011; từ 202612100028_fco_premium_luxury_topup.sql cũng TỰ LÊN khi tổng nạp ≥ LUXURY_TOPUP_FC, vĩnh viễn):
+// giảm 75% thuế bán, cũng KHÔNG cộng dồn.
 export const LUXURY_TAX_DISCOUNT = 75;
+export const LUXURY_TOPUP_FC = 50_000;
 // Hạng Royal (tự lên khi tổng FC đã nạp đạt ROYAL_TOPUP_FC, vĩnh viễn; migration 202611240003_fco_royal.sql): giảm 85% thuế bán, KHÔNG cộng dồn.
 export const ROYAL_TAX_DISCOUNT = 85;
 export const ROYAL_TOPUP_FC = 100_000;

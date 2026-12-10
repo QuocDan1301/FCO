@@ -7,7 +7,7 @@ import RenameCoach from './RenameCoach';
 import type { RenameInfo } from './wallet';
 import { isLegacyEmail, maskEmail } from './account-identity';
 import { NAME_EFFECTS, avatarEffectClass, isLuxuryEffect, isRoyalEffect, isSupremeEffect, nameEffectClass } from './name-effects';
-import { ROYAL_TAX_DISCOUNT, ROYAL_TOPUP_FC, SUPREME_TAX_DISCOUNT, SUPREME_TOPUP_FC } from './market';
+import { LUXURY_TOPUP_FC, PREMIUM_TOPUP_FC, ROYAL_TAX_DISCOUNT, ROYAL_TOPUP_FC, SUPREME_TAX_DISCOUNT, SUPREME_TOPUP_FC } from './market';
 import type { NameEffect } from './name-effects';
 import type { Profile, Save } from './game';
 import { ACCOUNT_TIERS, GENDERS, MONTH_DAYS, TIER_FOREVER, accountTierOf, pad, paidTier, playedDays } from './profile';
@@ -43,7 +43,7 @@ export function EffectPicker({ premium, luxury = false, royal = false, supreme =
     </button>;
   };
   return <>
-    <p>{premium ? 'Chọn hiệu ứng hiện ở avatar, bảng thông tin và tên của bạn trên BXH.' : 'Dành cho tài khoản Premium. Liên hệ admin để được nâng cấp.'}{premium && !luxury && !royal ? ' Nhóm Luxury dành cho tài khoản Luxury.' : ''}{royal || supreme ? '' : ` Nhóm Royal độc quyền cho HLV đã nạp đủ ${ROYAL_TOPUP_FC.toLocaleString('vi-VN')} FC.`}{supreme ? '' : ` Nhóm Supreme độc quyền cho HLV đã nạp đủ ${SUPREME_TOPUP_FC.toLocaleString('vi-VN')} FC.`}</p>
+    <p>{premium ? 'Chọn hiệu ứng hiện ở avatar, bảng thông tin và tên của bạn trên BXH.' : `Dành cho tài khoản Premium: nạp đủ ${PREMIUM_TOPUP_FC.toLocaleString('vi-VN')} FC là tự lên.`}{premium && !luxury && !royal ? ` Nhóm Luxury dành cho tài khoản Luxury (nạp đủ ${LUXURY_TOPUP_FC.toLocaleString('vi-VN')} FC).` : ''}{royal || supreme ? '' : ` Nhóm Royal độc quyền cho HLV đã nạp đủ ${ROYAL_TOPUP_FC.toLocaleString('vi-VN')} FC.`}{supreme ? '' : ` Nhóm Supreme độc quyền cho HLV đã nạp đủ ${SUPREME_TOPUP_FC.toLocaleString('vi-VN')} FC.`}</p>
     <div className="profile-effect-grid">
       <button type="button" className="profile-effect" aria-pressed={premium && !shown} disabled={!premium || busy} onClick={() => onPick(null)}>
         <span className="fx-preview">{initials}</span><b>Không hiệu ứng</b><small>Avatar và tên thường</small>

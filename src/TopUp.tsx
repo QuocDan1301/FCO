@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowLeft, Check, Copy, Crown, Gift, RotateCcw } from 'lucide-react';
-import { ROYAL_TAX_DISCOUNT, ROYAL_TOPUP_FC, SUPREME_TAX_DISCOUNT, SUPREME_TOPUP_FC } from './market';
+import { LUXURY_TAX_DISCOUNT, LUXURY_TOPUP_FC, PREMIUM_TAX_DISCOUNT, PREMIUM_TOPUP_FC, ROYAL_TAX_DISCOUNT, ROYAL_TOPUP_FC, SUPREME_TAX_DISCOUNT, SUPREME_TOPUP_FC } from './market';
 import { asset } from './asset';
 import { money, packs } from './game';
 import { TOPUP_QR, TOPUP_VIETQR, TOPUP_ZALO } from './config';
@@ -238,6 +238,16 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
     {stats && <section className="np-account" aria-label="Tài khoản của bạn">
       <h3>Tài khoản của bạn</h3>
       <dl className="np-stats"><div><dt>Đã nạp</dt><dd>{money(stats.topup)} <span>FC</span></dd></div><div><dt>Đã dùng</dt><dd>{money(stats.spent)} <span>FC</span></dd></div></dl>
+      {/* Hạng Premium / Luxury tự lên theo tổng FC đã nạp (202612100028_fco_premium_luxury_topup.sql), vĩnh viễn; thẻ giống Royal. */}
+      {([['Premium', 'np-premium', PREMIUM_TOPUP_FC, PREMIUM_TAX_DISCOUNT, '5 hiệu ứng avatar + tên'], ['Luxury', 'np-luxury', LUXURY_TOPUP_FC, LUXURY_TAX_DISCOUNT, 'thêm 5 hiệu ứng Luxury']] as const).map(([name, cls, need, tax, perk]) => {
+        const done = stats.topup >= need, pct = Math.min(100, stats.topup / need * 100);
+        return <div key={name} className={`np-royal ${cls}${done ? ' is-done' : ''}`}>
+          <div className="np-royal-head"><Crown size={18}/><b>{name}</b><span>Vĩnh viễn</span></div>
+          <p>{done ? <>Bạn đã đạt <b>{name}</b>: giảm {tax}% thuế bán cầu thủ, {perk}.</>
+            : <>Nạp đủ <b>{money(need)} FC</b> để lên <b>{name}</b>: giảm {tax}% thuế bán cầu thủ, {perk}.</>}</p>
+          {!done && <><div className="np-royal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={need} aria-valuenow={stats.topup}><span style={{ width: `${pct}%` }}/></div>
+            <small>{money(stats.topup)} / {money(need)} FC · còn {money(need - stats.topup)} FC</small></>}
+        </div>; })}
       {/* Hạng Royal (migration 202611240003_fco_royal.sql): tổng FC đã nạp đạt ROYAL_TOPUP_FC thì tự lên Royal vĩnh viễn. */}
       {(() => { const done = stats.topup >= ROYAL_TOPUP_FC, pct = Math.min(100, stats.topup / ROYAL_TOPUP_FC * 100);
         return <div className={`np-royal${done ? ' is-done' : ''}`}>

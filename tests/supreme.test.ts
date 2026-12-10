@@ -85,6 +85,22 @@ test('Supreme: trang nạp có thẻ tiến độ 200.000 FC; admin thấy hạn
   assert.match(topup, /className=\{`np-royal np-supreme\$\{done \? ' is-done' : ''\}`\}/);
   assert.match(topup, /stats\.topup >= SUPREME_TOPUP_FC/);
   assert.match(admin, /tier === 'supreme' \? 'Supreme · vĩnh viễn \(đã nạp đủ 200\.000 FC\)'/);
+  assert.ok(admin.includes('Supreme khi đạt 200.000') && !admin.includes('Supreme khi đạt 500.000'), 'chú thích mốc Supreme đã hạ 200.000');
   for (const id of SUPREME) assert.match(ranked, new RegExp(`  ${id}: \\{ colors:`));
   assert.match(ranked, /if \(isSupremeEffect\(fx\)\) \{/);
+});
+
+test('Premium / Luxury tự lên khi nạp 10.000 / 50.000 FC (202612100028_fco_premium_luxury_topup.sql): máy chủ + trang nạp + Thông tin HLV', async () => {
+  const { PREMIUM_TOPUP_FC, LUXURY_TOPUP_FC } = await import('../src/market.ts');
+  assert.equal(PREMIUM_TOPUP_FC, 10_000); assert.equal(LUXURY_TOPUP_FC, 50_000);
+  const m = readFileSync('supabase/migrations/202612100028_fco_premium_luxury_topup.sql', 'utf8');
+  assert.ok(m.includes('select 10000::bigint') && m.includes('select 50000::bigint'));
+  assert.ok(m.includes("for each row when (new.reason = 'admin') execute function public.fco_topup_tier_sync();"), 'chỉ tính sổ cái nạp thật');
+  assert.ok(m.includes("select case when exists (select 1 from public.fco_admins a where a.user_id = p_uid) then 'supreme'"), 'giữ nhánh admin luôn Supreme');
+  assert.ok(m.indexOf("then 'royal'") < m.indexOf("then 'luxury'") && m.indexOf("then 'luxury'") < m.indexOf("then 'premium'"), 'thứ tự Royal > Luxury > Premium');
+  const topup = readFileSync('src/TopUp.tsx', 'utf8');
+  assert.ok(topup.includes("['Premium', 'np-premium', PREMIUM_TOPUP_FC, PREMIUM_TAX_DISCOUNT") && topup.includes("['Luxury', 'np-luxury', LUXURY_TOPUP_FC, LUXURY_TAX_DISCOUNT"));
+  const css = readFileSync('src/standalone/nap.css', 'utf8');
+  assert.ok(css.includes('.np-premium {') && css.includes('.np-luxury {'));
+  assert.ok(!readFileSync('src/ProfileCard.tsx', 'utf8').includes('Liên hệ admin để được nâng cấp'), 'không còn bảo liên hệ admin để lên Premium');
 });

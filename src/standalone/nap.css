@@ -226,3 +226,16 @@ body:has(.sa-nap) { background: repeating-linear-gradient(45deg, transparent 0 4
 .np-supreme .np-royal-head span { background: linear-gradient(135deg, #a98bff, #3f6bff); }
 .np-supreme p b { color: #e2cfff; }
 .np-supreme .np-royal-bar span { background: linear-gradient(90deg, #7a5cff, #a98bff, #f4cd62); }
+/* Premium / Luxury tự lên theo tổng nạp (202612100028_fco_premium_luxury_topup.sql): thẻ như Royal, đổi màu. */
+.np-premium { border-color: #5fc2ff88; background: radial-gradient(120% 120% at 0% 0%, #0f3550 0%, #12243a 50%, #131a26 100%); }
+.np-premium .np-royal-head { color: #8fd6ff; }
+.np-premium .np-royal-head b { background: linear-gradient(90deg, #e6f6ff, #8fd6ff, #3f9bff); -webkit-background-clip: text; background-clip: text; }
+.np-premium .np-royal-head span { background: linear-gradient(135deg, #3f9bff, #1d5fd1); }
+.np-premium p b { color: #bfe7ff; }
+.np-premium .np-royal-bar span { background: linear-gradient(90deg, #1d5fd1, #3f9bff, #8fd6ff); }
+.np-luxury { border-color: #ff7ad088; background: radial-gradient(120% 120% at 0% 0%, #4a1240 0%, #2a1230 50%, #131a26 100%); }
+.np-luxury .np-royal-head { color: #ff9be0; }
+.np-luxury .np-royal-head b { background: linear-gradient(90deg, #ffe6f6, #ff9be0, #c45cff); -webkit-background-clip: text; background-clip: text; }
+.np-luxury .np-royal-head span { background: linear-gradient(135deg, #ff7ad0, #8a3cff); }
+.np-luxury p b { color: #ffd0f0; }
+.np-luxury .np-royal-bar span { background: linear-gradient(90deg, #8a3cff, #ff7ad0, #ffd0f0); }
