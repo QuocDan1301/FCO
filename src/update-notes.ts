@@ -3,6 +3,16 @@
 export type UpdateNote = { date: string; items: string[] };
 
 export const UPDATE_NOTES: readonly UpdateNote[] = [
+  { date: '10/12/2026', items: [
+    'Ra mắt mùa thẻ mới - Dragon Ball',
+    'Thay đổi intro, nền mang chủ đề Dragon Ball',
+    'Thêm 2 huyền thoại L.Messi và C.Ronaldo mùa ITM',
+    'Ra mắt sự kiện G.O.A.T tri ân 2 huyền thoại',
+    'Tăng giá mức thẻ +8 tất cả các mùa thẻ',
+    'Thay đổi cơ chế áp dụng thuế bán cầu thủ',
+    'Thêm đặc quyền Supreme',
+    'Fix 1 số lỗi',
+  ] },
   { date: '06/12/2026', items: [
     'Thêm mùa Mythic (MY) độc quyền TFC VIP',
     'Thêm intro và mật khẩu cấp 2',

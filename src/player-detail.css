@@ -450,3 +450,18 @@ span.pd-season-check{background:none}
 .pd-modal.pd-my .pd-stats{align-content:start;max-height:480px;overflow-y:auto;padding-right:4px}
 .pd-modal.pd-my .pd-stats li{height:29px;padding:0 4px;font-size:14px;line-height:1}.pd-modal.pd-my .pd-stats b{font-size:19px;line-height:1}
 @media(max-width:900px){.pd-modal.pd-my .modal-panel{aspect-ratio:auto;background:#fbf0ec;border:2px solid #d9b39a}.pd-modal.pd-my .modal-panel::before{display:none}}
+/* Miniface DB (ảnh nhân vật + cầu thủ, portraits/custom/db-*.webp) rộng hơn chân dung thường nên trông to: thu còn 80%, vẫn canh đáy giữa (người dùng 2026-12-09 "hơi to"). */
+.pd-modal .pd-mini img[src*="/portraits/custom/db-"]{max-width:80%;max-height:80%}
+/* DB (DRAGON BALL): nền giấy kem rồng thần bên trái + 7 viên ngọc rồng góc phải (người dùng 2026-12-09), cùng cách khung NARUTO.
+   Đã bỏ viền ngoài tím + chỉ vàng (người dùng "xóa viền ngoài đi"; scripts/make-pd-db-frame.py scripts/data/pd-db-frame-src.png public/assets/pd-db-frame.webp <ảnh xem thử>).
+   Ảnh sau cắt 1490×962 rộng hơn bảng ~4% nên giãn 100% (cover sẽ cắt mất viên ngọc mép phải và thân rồng mép trái). */
+.pd-modal.pd-db .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;box-shadow:none}
+.pd-modal.pd-db .modal-panel::before{content:'';position:absolute;z-index:0;inset:0;border-radius:6px;background:url(/assets/pd-db-frame.webp) center/100% 100% no-repeat;box-shadow:0 18px 50px #000a;pointer-events:none}
+.pd-modal.pd-db .pd{position:relative;z-index:1;height:100%}
+.pd-modal.pd-db .pd-tabs{background:#0000000f}
+.pd-modal.pd-db .pd-stats{align-content:start;max-height:480px;overflow-y:auto;padding-right:4px}
+.pd-modal.pd-db .pd-stats li{height:29px;padding:0 4px;font-size:14px;line-height:1}.pd-modal.pd-db .pd-stats b{font-size:19px;line-height:1}
+/* Chữ cột trái đè lên đầu/thân rồng bị mờ (người dùng 2026-12-09): lót nền kem trong hơn: đặc 72% + blur 3px ("làm cho nền kem mờ hơn"; lần đầu 85%) sau ô thông tin theo tab (C.Số ẩn / Giá / Sự nghiệp CLB).
+   box-shadow cùng màu nới nền ra 8px mà không đổi bố cục; rồng vẫn hiện nhạt phía sau. */
+.pd-modal.pd-db [role=tabpanel]{background:#fbf3dcb8;box-shadow:0 0 0 8px #fbf3dcb8;border-radius:2px;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+@media(max-width:900px){.pd-modal.pd-db .modal-panel{aspect-ratio:auto;background:#fbf3dc;border:0}.pd-modal.pd-db .modal-panel::before{display:none}}

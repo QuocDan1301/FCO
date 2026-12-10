@@ -24,14 +24,17 @@ const url = (spid: string) => asset(isCustomMiniface(spid) ? `/assets/portraits/
 // và cùng CLB trên thẻ (nhãn Barça ↔ Barcelona, Real Madrid) thì dùng làm miniface mặc định; không có thì chân dung mùa mới nhất của cùng cầu thủ.
 const CUSTOM_LABEL_CLUB: Record<string, string> = { 'Barça': 'Barcelona', 'Real Madrid': 'Real Madrid' };
 // MY: ảnh người dùng gửi 2026-12-06 cho 8 thẻ chưa có chân dung (my-<tên>, nhãn MY) — chỉ theo nhãn mùa, không theo nhãn CLB.
-const CUSTOM_DEFAULT_TIERS: ReadonlySet<string> = new Set(['naruto', 'tkl', 'my']);   // TKL: miniface người dùng gửi 2026-11-26
+const CUSTOM_DEFAULT_TIERS: ReadonlySet<string> = new Set(['naruto', 'tkl', 'my', 'db', 'eternal']);   // TKL: miniface người dùng gửi 2026-11-26
+// ICON TM (2026-12-09, thẻ Messi / Cristiano Ronaldo ghép từ ảnh người dùng gửi, nhãn 'ICON TM'): như MY chỉ khớp nhãn mùa — thẻ ITM cũ có
+// chân dung riêng nên KHÔNG lấy miniface theo nhãn CLB (Real Madrid…).
+const LABEL_ONLY_TIERS: ReadonlySet<string> = new Set(['my', 'eternal']);
 let playerById: Map<number, Player> | null = null;
 export function customDefaultOf(playerId: number): string | undefined {
   playerById ??= new Map(players.map(p => [p.id, p]));
   const p = playerById.get(playerId);
   if (!p || !CUSTOM_DEFAULT_TIERS.has(p.tier)) return undefined;
   const own = customOf[personKey(p)] ?? [];
-  return own.find(id => custom[id].label === seasons[p.tier]) ?? (p.tier === 'my' ? undefined : own.find(id => CUSTOM_LABEL_CLUB[custom[id].label] === p.club));
+  return own.find(id => custom[id].label === seasons[p.tier]) ?? (LABEL_ONLY_TIERS.has(p.tier) ? undefined : own.find(id => CUSTOM_LABEL_CLUB[custom[id].label] === p.club));
 }
 export const portraitOf = (playerId: number): string | undefined => {
   const mine = customDefaultOf(playerId);
@@ -85,7 +88,7 @@ const maskTf = (maskData as { cards: Record<string, number[]> }).cards;
 const blankOf = (blankData as { tiers: Record<string, { box: number[]; file?: string }> }).tiers;
 // zone: vùng an toàn của mùa (portrait-zones.json) — không xoá / đặt miniface lên thông tin in trên thẻ, không tràn viền.
 const zoneOf = (zoneData as { tiers: Record<string, { level: number[]; info: number[]; cut: number; inset: number }> }).tiers;
-const NO_CARD_SWAP = new Set<string>(['tsubasa', 'naruto', 'tkl', 'ml']); // NARUTO: thẻ vẽ chung nhân vật Naruto, không đổi miniface
+const NO_CARD_SWAP = new Set<string>(['tsubasa', 'naruto', 'tkl', 'ml', 'db']); // NARUTO / DB: thẻ vẽ chung nhân vật anime, không đổi miniface
 export type CardSwap = { key: string; old?: string; mask?: string; blank?: string; box?: [number, number, number]; zone?: { level: number[]; info: number[]; cut: number; inset: number }; next: string; tf: [number, number, number]; soft: boolean };
 export function cardSwapOf(p: Pick<Player, 'id' | 'name' | 'nation' | 'tier' | 'cardFace'>): CardSwap | null {
   const key = personKey(p), pick = chosen[key], own = cards[String(p.id)];

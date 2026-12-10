@@ -48,3 +48,7 @@ export const EVENT_CTP_ENABLED = false;
 // EVENT_DCSS_PREVIEW: nút xem trước ở bản chạy thử (npm run dev) — không còn tác dụng khi EVENT_DCSS_ENABLED = true.
 export const EVENT_DCSS_ENABLED = true;
 export const EVENT_DCSS_PREVIEW = !!import.meta.env?.DEV;
+// Sự kiện G.O.A.T (src/GoatPage.tsx, 2026-12-09 ĐANG DỰNG): chạy SONG SONG với Đường chuyền siêu sao (nút "G.O.A.T" riêng ở thanh dưới, không thay nút "Sự kiện").
+// false = người chơi chưa thấy; bản chạy thử (npm run dev) vẫn có nút xem trước (EVENT_GOAT_PREVIEW).
+export const EVENT_GOAT_ENABLED = false;
+export const EVENT_GOAT_PREVIEW = !!import.meta.env?.DEV;

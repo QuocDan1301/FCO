@@ -24,7 +24,7 @@ test('Mùa NARUTO: đứng sau CH trong TIERS, có tên mùa, gói ALL, ảnh g�
   for (const p of defaultPacks) assert.equal(p.weights.length, TIERS.length, p.id);
   for (const path of [base.back, base.tunnel, '/assets/naruto-team.webp', '/assets/seasons/naruto.webp']) assert.ok(path && existsSync(`public${path.replace(/^\/FCO/, '')}`), path);
   assert.ok(existsSync('scripts/data/naruto-frame.png') && existsSync('scripts/data/naruto-badge.png'));
-  assert.match(readFileSync('src/season-badges.css', 'utf8'), /\.season-tag-naruto\{--season-img:url\(\/assets\/seasons\/naruto\.webp\)\}/);
+  assert.match(readFileSync('src/season-badges.css', 'utf8'), /\.season-tag-naruto\{--season-img:url\(\/assets\/seasons\/naruto-v2\.webp\)\}/);  // 2026-12-10 ép về tỉ lệ 38×30 → bản -v2
   assert.match(readFileSync('src/main.tsx', 'utf8'), /import '\.\/naruto-cards\.css';/);
   assert.match(readFileSync('scripts/compose-pack.py', 'utf8'), /'naruto': dict\(art='naruto-back\.png'/);
 });
@@ -116,8 +116,9 @@ test('Thẻ NARUTO thiếu thể hình / ngày sinh / sao / chỉ số ẩn / ch
   assert.equal(filled, 38);
   assert.equal(manualSeen, 3);
   assert.ok(portraitOf(players.find(p => p.tier === 'naruto' && p.name === 'L. Messi')!.id));
-  // Mùa khác không đổi: thẻ không có dữ liệu vẫn trả null.
-  const other = players.find(p => p.tier !== 'naruto' && !(String(p.id) in phys))!;
+  // Mùa khác không đổi: thẻ không có dữ liệu (kể cả bảng điền tay player-info-manual.json, nơi có H. Son từ 2026-12-09) vẫn trả null.
+  const manualCards = (JSON.parse(readFileSync('src/player-info-manual.json', 'utf8')) as { cards: Record<string, unknown> }).cards;
+  const other = players.find(p => p.tier !== 'naruto' && !(String(p.id) in phys) && !(String(p.id) in manualCards))!;
   assert.equal(physicalOf(other.id), null);
   assert.equal(latestSourceId(other.id, () => true), null);
 });

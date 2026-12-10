@@ -21,11 +21,15 @@ export function playedDays(joined: number, now = Date.now()) {
   return Math.max(1, Math.round((today - start) / 86_400_000) + 1);
 }
 // Loại tài khoản do admin đặt cho từng người chơi (fco_wallets.account_tier, migration 202611110003), không phải gói thành viên trong Shop.
-export type AccountTier = 'classic' | 'premium' | 'luxury' | 'royal';
-export const ACCOUNT_TIERS: Record<AccountTier, string> = { classic: 'Classic', premium: 'Premium', luxury: 'Luxury', royal: 'Royal' };
-export const accountTierOf = (tier: unknown): AccountTier => tier === 'premium' || tier === 'luxury' || tier === 'royal' ? tier : 'classic';
+export type AccountTier = 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme';
+export const ACCOUNT_TIERS: Record<AccountTier, string> = { classic: 'Classic', premium: 'Premium', luxury: 'Luxury', royal: 'Royal', supreme: 'Supreme' };
+export const accountTierOf = (tier: unknown): AccountTier => tier === 'premium' || tier === 'luxury' || tier === 'royal' || tier === 'supreme' ? tier : 'classic';
 // Hạng trả phí (Premium / Luxury, migration 202611120011): dùng được hiệu ứng tên; Luxury thêm hiệu ứng riêng.
 // Royal (tự lên khi nạp đủ 100.000 FC, vĩnh viễn; migration 202611240003): đứng trên Luxury, thêm 6 hiệu ứng độc quyền.
+// Supreme (tự lên khi nạp đủ 500.000 FC, vĩnh viễn; migration 202612100017_fco_supreme.sql): đứng trên Royal, thêm 4 hiệu ứng khung cánh độc quyền.
 // Premium / Luxury tự gia hạn khi tổng FC nạp trong kỳ vừa qua đủ mốc (migration 202611240005_fco_tier_auto_renew.sql, fco_tier_renew_rules): khớp máy chủ.
+// Từ 202612100018_fco_tier_permanent.sql Premium / Luxury vĩnh viễn nên không còn tự gia hạn; giữ mốc cũ để đối chiếu migration 202611240005.
+// TIER_FOREVER: hạn "vĩnh viễn" trong bản lưu (máy chủ gửi tierUntil null) = mốc ngày lớn nhất của Date, vẫn là số nguyên an toàn.
+export const TIER_FOREVER = 8_640_000_000_000_000;
 export const TIER_RENEW = { premium: { fc: 10_000, days: 7 }, luxury: { fc: 50_000, days: 30 } } as const;
-export const paidTier = (tier: unknown) => tier === 'premium' || tier === 'luxury' || tier === 'royal';
+export const paidTier = (tier: unknown) => tier === 'premium' || tier === 'luxury' || tier === 'royal' || tier === 'supreme';

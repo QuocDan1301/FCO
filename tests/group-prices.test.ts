@@ -49,7 +49,7 @@ test('Mọi thẻ +8 giá ×1,5 (2026-12-08), +9 trở lên giữ nguyên; cấp
 });
 
 test('INFINITE PRIME, PRIME và ETERNAL LEGENDS giá ×1,5, ICON TM (ITM) giá ×2 so với giá theo nhóm', () => {
-  assert.deepEqual(SEASON_PRICE_FACTOR, { prime: 1.5, prm: 1.5, eternal: 2, el: 1.5, ml: 10, my: 1.5 });
+  assert.deepEqual(SEASON_PRICE_FACTOR, { prime: 1.5, prm: 1.5, eternal: 2, el: 1.5, ml: 10, my: 1.5, db: 1.5 });
   for (const [tier, factor] of [['prime', 1.5], ['prm', 1.5], ['eternal', 2], ['el', 1.5], ['ml', 10]] as const) {
     const p = players.find(x => x.tier === tier)!;
     const base = groupPrice(groups[p.name], ovr({ playerId: p.id, level: 5 }));

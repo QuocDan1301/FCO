@@ -13,8 +13,9 @@ test('Chân dung không nền: mọi thẻ trong bảng có file ảnh, mã th�
     assert.match(spid, /^\d{9}$/);
     assert.ok(existsSync(`public/assets/portraits/${spid}.webp`), `thiếu ảnh ${spid}.webp`);
   }
-  const { faceOf } = await import('../src/portraits.ts');
-  const withPortrait = players.find(p => data.cards[String(p.id)])!, without = players.find(p => !data.cards[String(p.id)])!;
+  const { faceOf, customDefaultOf } = await import('../src/portraits.ts');
+  // Thẻ không chân dung và không có miniface riêng mặc định (ICON TM Messi / C. Ronaldo 2026-12-09 có ảnh riêng nhãn 'ICON TM').
+  const withPortrait = players.find(p => data.cards[String(p.id)])!, without = players.find(p => !data.cards[String(p.id)] && !customDefaultOf(p.id))!;
   assert.equal(faceOf(withPortrait).portrait, true);
   assert.match(faceOf(withPortrait).src, /\/assets\/portraits\/\d{9}\.webp$/);
   assert.deepEqual(faceOf(without), { src: without.cardFace!, portrait: false });
@@ -47,7 +48,7 @@ test('Miniface: người chơi chọn ảnh cho cầu thủ (mọi mùa), Ảnh 
 });
 test('Miniface riêng người dùng gửi: có file ảnh, đứng đầu danh sách chọn, chọn được cho mọi mùa, bản lưu giữ mã', async () => {
   const data = JSON.parse(readFileSync('src/minifaces-custom.json', 'utf8')) as { items: Record<string, { person: string; label: string }> };
-  const { faceOf, minifaceOptions, personKey, setMinifaces } = await import('../src/portraits.ts');
+  const { faceOf, minifaceOptions, personKey, setMinifaces, customDefaultOf } = await import('../src/portraits.ts');
   const entries = Object.entries(data.items);
   assert.ok(entries.length >= 13);
   for (const [id, c] of entries) {
@@ -65,7 +66,8 @@ test('Miniface riêng người dùng gửi: có file ảnh, đứng đầu danh 
     // Ảnh riêng của cầu thủ khác không áp cho Messi.
     const other = entries.find(([, v]) => v.person !== c.person)![0];
     setMinifaces({ [c.person]: other });
-    assert.ok(!faceOf(messi[0]).src.includes('/custom/'));
+    // Thẻ Messi không có miniface riêng mặc định (ICON TM 4834 mặc định dùng ảnh riêng 'ICON TM').
+    assert.ok(!faceOf(messi.find(p => !customDefaultOf(p.id))!).src.includes('/custom/'));
   } finally { setMinifaces(undefined); }
   const { validateSave, initialSave } = await import('../src/game.ts');
   const save = { ...initialSave(), minifaces: { [c.person]: id, x: 'Bad Value!' } as Record<string, string> };
@@ -87,7 +89,7 @@ test('Đổi miniface lên ảnh thẻ: chân dung cùng mùa / mặt nạ ngư�
     const s = cardSwapOf(p)!;
     assert.ok(s.old.endsWith(`/${own}.webp`) && s.next.endsWith(`/${other}.webp`) && !s.soft);
     assert.deepEqual(s.tf, frames.tiers[p.tier]);
-    const noFrame = players.find(c => c.cardFace && c.tier !== 'tsubasa' && c.tier !== 'naruto' && c.tier !== 'tkl' && c.tier !== 'ml' && !frames.tiers[c.tier] && !blankTiers[c.tier] && personKey(c) !== key && data.persons[personKey(c)]);
+    const noFrame = players.find(c => c.cardFace && c.tier !== 'tsubasa' && c.tier !== 'naruto' && c.tier !== 'tkl' && c.tier !== 'ml' && c.tier !== 'db' && !frames.tiers[c.tier] && !blankTiers[c.tier] && personKey(c) !== key && data.persons[personKey(c)]);
     if (noFrame && data.persons[personKey(noFrame)]) { setMinifaces({ [personKey(noFrame)]: data.persons[personKey(noFrame)][0] }); const m = cardSwapOf(noFrame); assert.ok(m?.mask && !m.old, 'mùa không có vị trí chân dung: đổi bằng mặt nạ người'); }
   } finally { setMinifaces(undefined); }
 

@@ -30,14 +30,14 @@ test('Mùa MY: đứng sau ML trong TIERS, có tên mùa, gói ALL, ảnh gói /
   for (const path of [base.back, base.tunnel, '/assets/my-team.webp', '/assets/seasons/my.webp', '/assets/my-frame-anim.webp', '/assets/portraits/blank/my-v2.webp']) {
     assert.ok(path && existsSync(`public${path.replace(/^\/FCO/, '')}`), path);
   }
-  assert.match(readFileSync('src/season-badges.css', 'utf8'), /\.season-tag-my\{--season-img:url\(\/assets\/seasons\/my\.webp\)\}/);
+  assert.match(readFileSync('src/season-badges.css', 'utf8'), /\.season-tag-my\{--season-img:url\(\/assets\/seasons\/my-v2\.webp\)\}/);  // 2026-12-10 ép về tỉ lệ 38×30 → bản -v2
   assert.equal(base.range, `${Math.min(...roster.map(p => p.ovr))}–${Math.max(...roster.map(p => p.ovr))}`);
 });
 
 test('100 thẻ MY khớp scripts/data/my.csv, id 4685–4784; người có thẻ EL: OVR EL + 1, thông tin khác y như EL', () => {
   assert.equal(roster.length, 100);
   assert.deepEqual(roster.map(p => p.id), Array.from({ length: 100 }, (_, i) => 4685 + i));
-  assert.equal(Math.max(...players.map(p => p.id)), 4784, 'id kế tiếp 4785');
+  assert.equal(Math.max(...players.filter(p => p.tier === 'my').map(p => p.id)), 4784, 'MY kết thúc ở 4784 (DB bắt đầu 4785)');
   let fromEl = 0;
   roster.forEach((p, i) => {
     const r = rows[i];

@@ -1,0 +1,115 @@
+/* Bảng "Bán cầu thủ" sau khi bấm nhận BP (người dùng 2026-12-09, ảnh mẫu FC Online): nền sáng, cột trái xám nhạt có thẻ, cột phải bảng giá sọc. */
+.sr{display:grid;grid-template-columns:36.6% 1fr;width:min(860px,100%);min-height:min(640px,100%);max-height:100%;overflow:auto;background:#fff;color:#2f3237;font-family:var(--display);box-shadow:0 24px 70px #000c;border-top:6px solid #1d1b33}
+.sr-left{display:flex;flex-direction:column;align-items:center;gap:22px;padding:32px 24px 28px;background:#eff1ee}
+.sr-left h2{align-self:flex-start;margin:0 0 0 64px;font-size:17px;font-weight:600;color:#2f3237}
+.sr-card{width:min(210px,82%);container-type:inline-size}
+.sr-card .player-card{width:100%}
+
+.sr-main{display:flex;flex-direction:column;min-width:0;padding:96px 96px 44px 62px}
+.sr-main h3{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 14px;font-size:27px;font-weight:600;line-height:1.1;color:#2b2e33}
+.sr-main h3 .season-badge,.sr-main h3 img{flex:none}
+.sr-main h3 small{font-size:15px;font-weight:400;color:#6a6f78}
+.sr-rows{margin:0;display:grid}
+.sr-rows>div{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:37px;padding:0 26px}
+.sr-rows>div.is-band{background:#eff1ee}
+.sr-rows dt{font-size:17px;color:#7b8089}
+.sr-rows dt small{font-size:13px;color:#9aa0a8}
+.sr-rows dd{margin:0;font-size:19px;font-weight:600;color:#3c4047;white-space:nowrap}
+.sr-rows dd.is-minus{color:#e0143c}
+.sr-rows dd.is-plus{color:#0fc35c}
+.sr-rows>div.is-sub{min-height:31px;padding-left:36px}
+.sr-rows>div.is-sub dt{position:relative;padding-left:16px}
+.sr-rows>div.is-sub dt::before{content:'';position:absolute;left:0;top:2px;width:8px;height:9px;border-left:2px solid #b9bdc3;border-bottom:2px solid #b9bdc3}
+.sr-chip{display:inline-block;padding:3px 7px;border-radius:4px;background:#16f06c;color:#14331f;font-size:16px;font-weight:600;line-height:1.25}
+.sr-total{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-top:auto;padding:14px 26px 0;border-top:1px solid #cfd2d6}
+.sr-rows+.sr-total{margin-top:54px}
+.sr-total>span{font-size:17px;color:#7b8089;padding-top:6px}
+.sr-total>div{display:grid;justify-items:end}
+.sr-total strong{font-size:28px;font-weight:700;line-height:1.15;color:#3c4047}
+.sr-total small{font-size:16px;color:#6a6f78}
+.sr-note{margin:44px 0 12px;font-size:17px;font-weight:600;color:#3c4047}
+.sr-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sr-actions button{height:38px;border:0;border-radius:19px;font-family:var(--display);font-size:17px;font-weight:600;cursor:pointer;transition:filter .15s}
+.sr-ok{background:#12f56b;color:#10301c}
+.sr-cancel{background:#4a4d50;color:#fff}
+.sr-actions button:hover:not(:disabled){filter:brightness(1.08)}
+.sr-actions button:disabled{opacity:.6;cursor:default}
+.sr-actions button:focus-visible{outline:2px solid #1d1b33;outline-offset:2px}
+@media(max-width:760px),(max-height:560px){
+  .sr{min-height:0}
+  .sr-left{gap:12px;padding:18px 14px}
+  .sr-left h2{margin-left:8px}
+  .sr-main{padding:22px 24px 20px}
+  .sr-rows>div{padding:0 12px}
+  .sr-rows+.sr-total{margin-top:16px}
+  .sr-total{padding:10px 12px 0}
+  .sr-note{margin:16px 0 10px}
+}
+@media(max-width:560px){.sr{grid-template-columns:1fr}.sr-card{width:150px}}
+.sr.is-loading,.srl.is-loading{cursor:progress}
+.sr.is-loading .sr-rows dd,.sr.is-loading .sr-total,.srl.is-loading .srl-body,.srl.is-loading .srl-total{opacity:.55;transition:opacity .15s}
+.sr-pick{max-width:230px;height:28px;padding:0 6px;border:1px solid #16c860;border-radius:4px;background:#e9fff2;color:#14331f;font-family:var(--display);font-size:14px;font-weight:600;cursor:pointer}
+.sr-pick:disabled{opacity:.6;cursor:default}
+.sr-pick:focus-visible{outline:2px solid #1d1b33;outline-offset:1px}
+.sr-warn{margin:8px 0 0;font-size:13px;line-height:1.35;color:#e0143c}
+.sr-wait{display:grid;gap:18px;width:min(420px,100%);padding:28px 28px 22px;background:#fff;color:#2f3237;font-family:var(--display);box-shadow:0 24px 70px #000c;border-top:6px solid #1d1b33}
+.sr-wait p{margin:0;font-size:16px;line-height:1.4}
+.sr-wait p.is-error{color:#e0143c}
+/* Bảng "Cầu thủ bán" (nhiều lần bán): mỗi lần bán một dòng, nền sọc ngang cả phần trống như ảnh mẫu. */
+.srl{--srl-row:56px;display:flex;flex-direction:column;width:min(1332px,100%);height:min(790px,100%);background:#fbfbf8;color:#2b2e33;font-family:var(--display);box-shadow:0 24px 70px #000c;border-left:1px solid #1d1b33}
+.srl>h2{margin:0;padding:30px 38px 22px;font-size:16px;font-weight:700;color:#2b2e33}
+.srl-table{flex:1;min-height:0;display:flex;flex-direction:column;margin:0 30px 0 38px;overflow-x:auto}
+.srl-row{display:grid;grid-template-columns:56px 60px minmax(150px,1.5fr) 50px 46px 56px repeat(6,minmax(96px,1fr));align-items:center;min-width:1040px;min-height:var(--srl-row);padding-right:26px}
+.srl-head{min-height:28px;background:#dedfda;font-size:14px;color:#5b6068}
+.srl-head>span{text-align:center}
+.srl-head>span.is-name{text-align:left;padding-left:48px}
+.srl-row .is-end{text-align:right;justify-self:end}
+.srl-row input[type=checkbox]{justify-self:center;width:22px;height:22px;margin:0;accent-color:#1c8ff5;cursor:pointer}
+.srl-row input[type=checkbox]:disabled{cursor:default}
+.srl-body{flex:1;min-height:calc(var(--srl-row) * 2);overflow-y:auto;min-width:1040px;background:repeating-linear-gradient(#fbfbf8 0 var(--srl-row),#f1f1ed var(--srl-row) calc(var(--srl-row) * 2))}
+.srl-body .srl-row{min-width:0;height:var(--srl-row);min-height:0}
+.srl-body .srl-row.is-off>:not(input){opacity:.4}
+.srl-face{align-self:end;width:54px;height:52px;overflow:hidden;justify-self:center}
+.srl-face img{display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
+.srl-name{display:flex;align-items:center;gap:7px;min-width:0;font-size:16px}
+.srl-name b{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srl-name .season-badge,.srl-name img{flex:none}
+.srl-wage{justify-self:center;display:grid;place-items:center;width:28px;height:30px;background:#9aa0a8;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.srl-wage i{display:grid;place-items:center;width:24px;height:26px;background:#fbfbf8;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font-style:normal;font-size:13px;font-weight:700;color:#4a4d50}
+.srl-ovr{justify-self:center;font-size:19px;font-weight:700}
+.srl-level{justify-self:center;display:grid}
+.srl-level img{display:block;height:20px;width:auto}
+.srl-body strong{font-size:20px;font-weight:700;color:#2b2e33;white-space:nowrap}
+.srl-body strong.is-minus{color:#e0143c}
+.srl-body strong.is-plus{color:#0fc35c}
+.srl-body strong.is-net{color:#1c8ff5}
+.srl-sum{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:14px 56px 18px 38px}
+.srl-notes{display:grid;gap:4px;max-width:62%}
+.srl-notes p{margin:0;font-size:13px;line-height:1.35;color:#6a6f78}
+.srl-notes p.sr-warn{color:#e0143c}
+.srl-total{display:grid;justify-items:end;margin-left:auto}
+.srl-total span{font-size:14px;color:#7b8089}
+.srl-total strong{font-size:38px;font-weight:700;line-height:1.05;color:#1c8ff5}
+.srl-total small{font-size:15px;color:#6a6f78}
+.srl-foot{display:flex;align-items:center;gap:12px;padding:24px 32px;background:#efefeb}
+.srl-gap{flex:1}
+.srl-coupon{display:flex;align-items:center;gap:10px;font-size:15px;color:#5b6068}
+.srl-foot>button{width:187px;height:38px;border:0;border-radius:19px;font-family:var(--display);font-size:16px;font-weight:700;cursor:pointer;transition:filter .15s}
+.srl-foot>button:hover:not(:disabled){filter:brightness(1.08)}
+.srl-foot>button:disabled{opacity:.6;cursor:default}
+.srl-foot>button:focus-visible{outline:2px solid #1d1b33;outline-offset:2px}
+@media(max-width:900px),(max-height:560px){
+  .srl{--srl-row:42px}
+  .srl>h2{padding:12px 16px 8px}
+  .srl-table{margin:0 10px}
+  .srl-row{grid-template-columns:38px 46px minmax(120px,1.4fr) 40px 40px 44px repeat(6,minmax(78px,1fr));min-width:820px;padding-right:10px}
+  .srl-body{min-width:820px}
+  .srl-face{width:42px;height:40px}
+  .srl-name{font-size:14px}
+  .srl-body strong{font-size:15px}
+  .srl-sum{padding:8px 16px 8px}
+  .srl-total strong{font-size:24px}
+  .srl-foot{padding:10px 14px}
+  .srl-foot>button{width:132px;height:34px}
+  .srl-coupon span{display:none}
+}

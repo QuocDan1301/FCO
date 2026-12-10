@@ -14,3 +14,10 @@
 .reveal-my .reveal-stats dt{color:#ffffff}
 .reveal-my .reveal-podium{background:linear-gradient(180deg,#0f4f58,#1a0d14);border-top-color:#e8b9a8}
 .reveal-my .reveal-podium span{color:#ffffff}
+/* Dải thẻ phụ khi mở nhiều gói (2026-12-10, cùng lỗi với DB): ô thẻ rộng theo tỉ lệ thẻ thường 666:725, dải cao cố định + overflow-y:hidden
+   nên thẻ MY (427:572) cao hơn dải và mất viên đá đỉnh. Thu bề ngang còn 81,3% (= 1.0886 / 1.3396) để cao bằng thẻ thường. */
+.secondary-player>.player-card.season-my{width:81.3%}
+/* Lần 2 (người dùng "thẻ DB bị lệch"): chỉ thu thẻ thì ô vẫn rộng như thẻ thường, hai bên thẻ trống ~50 px so với khe 12 px giữa các thẻ khác.
+   Thu luôn ô (flex-basis); trình duyệt chưa có :has thì vẫn còn dòng trên (thẻ đúng cỡ, chỉ khe rộng hơn). */
+.secondary-player:has(>.player-card.season-my){flex-basis:calc(var(--secondary-card-width) * .813)}
+.secondary-player:has(>.player-card.season-my)>.player-card{width:100%}

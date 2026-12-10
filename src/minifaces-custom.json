@@ -508,6 +508,210 @@
   "my-d-villa": {
    "person": "D. Villa|Tây Ban Nha",
    "label": "MY"
+  },
+  "db-adriano": {
+   "person": "Adriano|Brazil",
+   "label": "DB"
+  },
+  "db-g-bale": {
+   "person": "G. Bale|Wales",
+   "label": "DB"
+  },
+  "db-a-bastoni": {
+   "person": "A. Bastoni|Ý",
+   "label": "DB"
+  },
+  "db-gabriel-batistuta": {
+   "person": "Gabriel Batistuta|Argentina",
+   "label": "DB"
+  },
+  "db-f-beckenbauer": {
+   "person": "F. Beckenbauer|Đức",
+   "label": "DB"
+  },
+  "db-z-zidane": {
+   "person": "Z. Zidane|Pháp",
+   "label": "DB"
+  },
+  "db-j-bellingham": {
+   "person": "J. Bellingham|Anh",
+   "label": "DB"
+  },
+  "db-g-donnarumma": {
+   "person": "G. Donnarumma|Ý",
+   "label": "DB"
+  },
+  "db-rafael-leao": {
+   "person": "Rafael Leão|Bồ Đào Nha",
+   "label": "DB"
+  },
+  "db-p-vieira": {
+   "person": "P. Vieira|Pháp",
+   "label": "DB"
+  },
+  "db-g-buffon": {
+   "person": "G. Buffon|Ý",
+   "label": "DB"
+  },
+  "db-cafu": {
+   "person": "Cafu|Brazil",
+   "label": "DB"
+  },
+  "db-e-camavinga": {
+   "person": "E. Camavinga|Pháp",
+   "label": "DB"
+  },
+  "db-f-cannavaro": {
+   "person": "F. Cannavaro|Ý",
+   "label": "DB"
+  },
+  "db-vini-jr": {
+   "person": "Vini Jr.|Brazil",
+   "label": "DB"
+  },
+  "db-k-kvaratskhelia": {
+   "person": "K. Kvaratskhelia|Georgia",
+   "label": "DB"
+  },
+  "db-casillas": {
+   "person": "Casillas|Tây Ban Nha",
+   "label": "DB"
+  },
+  "db-l-martinez": {
+   "person": "L. Martínez|Argentina",
+   "label": "DB"
+  },
+  "db-a-davies": {
+   "person": "A. Davies|Canada",
+   "label": "DB"
+  },
+  "db-o-dembele": {
+   "person": "O. Dembélé|Pháp",
+   "label": "DB"
+  },
+  "db-ronaldo": {
+   "person": "Ronaldo|Brazil",
+   "label": "DB"
+  },
+  "db-roberto-carlos": {
+   "person": "Roberto Carlos|Brazil",
+   "label": "DB"
+  },
+  "db-r-gullit": {
+   "person": "R. Gullit|Hà Lan",
+   "label": "DB"
+  },
+  "db-j-gvardiol": {
+   "person": "J. Gvardiol|Croatia",
+   "label": "DB"
+  },
+  "db-a-hakimi": {
+   "person": "A. Hakimi|Ma-rốc",
+   "label": "DB"
+  },
+  "db-t-henry": {
+   "person": "T. Henry|Pháp",
+   "label": "DB"
+  },
+  "db-iniesta": {
+   "person": "Iniesta|Tây Ban Nha",
+   "label": "DB"
+  },
+  "db-kaka": {
+   "person": "Kaká|Brazil",
+   "label": "DB"
+  },
+  "db-p-maldini": {
+   "person": "P. Maldini|Ý",
+   "label": "DB"
+  },
+  "db-d-maradona": {
+   "person": "D. Maradona|Argentina",
+   "label": "DB"
+  },
+  "db-l-matthaus": {
+   "person": "L. Matthäus|Đức",
+   "label": "DB"
+  },
+  "db-k-mbappe": {
+   "person": "K. Mbappé|Pháp",
+   "label": "DB"
+  },
+  "db-l-messi": {
+   "person": "L. Messi|Argentina",
+   "label": "DB"
+  },
+  "db-d-rice": {
+   "person": "D. Rice|Anh",
+   "label": "DB"
+  },
+  "db-j-musiala": {
+   "person": "J. Musiala|Đức",
+   "label": "DB"
+  },
+  "db-pedri": {
+   "person": "Pedri|Tây Ban Nha",
+   "label": "DB"
+  },
+  "db-pele": {
+   "person": "Pelé|Brazil",
+   "label": "DB"
+  },
+  "db-a-robben": {
+   "person": "A. Robben|Hà Lan",
+   "label": "DB"
+  },
+  "db-ronaldinho": {
+   "person": "Ronaldinho|Brazil",
+   "label": "DB"
+  },
+  "db-b-saka": {
+   "person": "B. Saka|Anh",
+   "label": "DB"
+  },
+  "db-w-saliba": {
+   "person": "W. Saliba|Pháp",
+   "label": "DB"
+  },
+  "db-diogo-costa": {
+   "person": "Diogo Costa|Bồ Đào Nha",
+   "label": "DB"
+  },
+  "db-a-tchouameni": {
+   "person": "A. Tchouaméni|Pháp",
+   "label": "DB"
+  },
+  "db-j-cruyff": {
+   "person": "J. Cruyff|Hà Lan",
+   "label": "DB"
+  },
+  "db-f-valverde": {
+   "person": "F. Valverde|Uruguay",
+   "label": "DB"
+  },
+  "db-cristiano-ronaldo": {
+   "person": "Cristiano Ronaldo|Bồ Đào Nha",
+   "label": "DB"
+  },
+  "db-f-wirtz": {
+   "person": "F. Wirtz|Đức",
+   "label": "DB"
+  },
+  "db-lamine-yamal": {
+   "person": "Lamine Yamal|Tây Ban Nha",
+   "label": "DB"
+  },
+  "db-j-alvarez": {
+   "person": "J. Alvarez|Argentina",
+   "label": "DB"
+  },
+  "itm-l-messi": {
+   "person": "L. Messi|Argentina",
+   "label": "ICON TM"
+  },
+  "itm-cristiano-ronaldo": {
+   "person": "Cristiano Ronaldo|Bồ Đào Nha",
+   "label": "ICON TM"
   }
  }
 }

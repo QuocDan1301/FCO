@@ -12,6 +12,8 @@ Ra hai lớp, game xếp chồng lên nhau (PlayerCard, src/itm-anim.css):
      giác lương, ô cấp, hàng nhãn mùa + tên, hàng cờ · FC · huy hiệu (ô chữ nhật mép mềm) và người trên thẻ (alpha của ảnh chân dung
      playersAction đặt đúng ô portrait-frames.json eternal [0.5, 0.293, 0.184]).
 Danh sách thẻ: scripts/data/itm-cards.json (id, spid chân dung, cardFace). Chạy: python -I scripts/make-itm-card-anim.py <kho chân dung playersAction>
+Thẻ ITM ghép từ ảnh người dùng gửi (4834 L. Messi, 4835 Cristiano Ronaldo, 2026-12-09) KHÔNG có trong itm-cards.json: lớp riêng của chúng
+do scripts/add-itm-cards.py dựng (cùng mặt nạ ô), chạy lại script này không đụng tới.
 """
 import json, os, re, sys
 import numpy as np, cv2

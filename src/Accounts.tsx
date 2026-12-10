@@ -82,19 +82,19 @@ function SendGift({ account, busy, run, onSent }: { account: AdminAccount; busy:
 
 // Loại tài khoản Classic / Premium (migration 202611110003): admin đặt để người chơi nhận ưu đãi riêng; không phải gói thành viên trong Shop.
 function AccountTierField({ account, busy, run }: { account: AdminAccount; busy: boolean; run: (task: () => Promise<string>) => void }) {
-  const [tier, setTier] = useState<'classic' | 'premium' | 'luxury' | 'royal' | null>(null);
+  const [tier, setTier] = useState<'classic' | 'premium' | 'luxury' | 'royal' | 'supreme' | null>(null);
   const [until, setUntil] = useState<number | null>(null);
   useEffect(() => { void adminAccountTier(account.id).then(r => { setTier(r.tier); setUntil(r.until ?? null); }).catch(() => setTier(null)); }, [account.id]);
   const date = (ms: number | null) => ms ? new Date(ms).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '';
-  // Premium có hạn 7 ngày, Luxury 30 ngày; bấm lại khi đang cùng hạng thì cộng dồn. Huỷ = về Classic ngay.
-  const name = (t: string | null) => t === 'royal' ? 'Royal' : t === 'luxury' ? 'Luxury' : 'Premium';
+  // Premium / Luxury vĩnh viễn (202612100018_fco_tier_permanent.sql): đặt là giữ mãi tới khi admin huỷ. Huỷ = về Classic ngay.
+  const name = (t: string | null) => t === 'supreme' ? 'Supreme' : t === 'royal' ? 'Royal' : t === 'luxury' ? 'Luxury' : 'Premium';
   const set = (next: 'classic' | 'premium' | 'luxury') => run(async () => { const before = tier; const r = await adminAccountTier(account.id, next); setTier(r.tier); setUntil(r.until ?? null);
-    return r.tier !== 'classic' ? `${account.login} là ${name(r.tier)} tới ${date(r.until ?? null)}.` : `Đã huỷ ${name(before)} của ${account.login}.`; });
+    return r.tier !== 'classic' ? `${account.login} là ${name(r.tier)}${r.until ? ` tới ${date(r.until)}` : ' vĩnh viễn'}.` : `Đã huỷ ${name(before)} của ${account.login}.`; });
   return <form onSubmit={e => e.preventDefault()}>
     <h3>Loại tài khoản</h3>
-    <p className="pa-gift-note">Hiện tại: <b>{tier === 'royal' ? 'Royal · vĩnh viễn (đã nạp đủ 100.000 FC)' : tier === 'premium' || tier === 'luxury' ? `${name(tier)} · hết hạn ${date(until)}` : tier ? 'Classic' : '…'}</b>. Royal tự lên khi tổng FC nạp đạt 100.000 (giảm 85% thuế bán, 6 hiệu ứng độc quyền), không đặt tay; Royal đứng trên Premium / Luxury. Premium 7 ngày: giảm 65% thuế bán và 5 hiệu ứng tên. Luxury 30 ngày: giảm 75% thuế bán, thêm 5 hiệu ứng Luxury. Tự gia hạn: hết hạn mà người chơi đã nạp ≥ 10.000 FC trong 7 ngày vừa qua (Premium) / ≥ 50.000 FC trong 30 ngày (Luxury) thì máy chủ tự cộng thêm một kỳ. Không cộng dồn giảm giá khác; không liên quan gói thành viên trong Shop. Đổi hạng thì hạn mới tính từ bây giờ.</p>
-    <div className="pa-row pa-tier-actions"><button type="button" className="primary-button" disabled={busy || !tier} onClick={() => set('premium')}>{tier === 'premium' ? 'Gia hạn Premium 7 ngày' : 'Đặt Premium 7 ngày'}</button>
-    <button type="button" className="primary-button" disabled={busy || !tier} onClick={() => set('luxury')}>{tier === 'luxury' ? 'Gia hạn Luxury 30 ngày' : 'Đặt Luxury 30 ngày'}</button>
+    <p className="pa-gift-note">Hiện tại: <b>{tier === 'supreme' ? 'Supreme · vĩnh viễn (đã nạp đủ 500.000 FC)' : tier === 'royal' ? 'Royal · vĩnh viễn (đã nạp đủ 100.000 FC)' : tier === 'premium' || tier === 'luxury' ? `${name(tier)} · ${until ? `hết hạn ${date(until)}` : 'vĩnh viễn'}` : tier ? 'Classic' : '…'}</b>. Royal tự lên khi tổng FC nạp đạt 100.000 (giảm 85% thuế bán, 6 hiệu ứng độc quyền), Supreme khi đạt 500.000 (giảm 90% thuế bán, 4 hiệu ứng khung cánh), không đặt tay; Royal đứng trên Premium / Luxury. Premium (vĩnh viễn): giảm 65% thuế bán và 5 hiệu ứng tên. Luxury (vĩnh viễn): giảm 75% thuế bán, thêm 5 hiệu ứng Luxury. Giữ tới khi admin bấm Huỷ. Không cộng dồn giảm giá khác; không liên quan gói thành viên trong Shop.</p>
+    <div className="pa-row pa-tier-actions"><button type="button" className="primary-button" disabled={busy || !tier || tier === 'premium'} onClick={() => set('premium')}>{tier === 'premium' ? 'Đang là Premium' : 'Đặt Premium'}</button>
+    <button type="button" className="primary-button" disabled={busy || !tier || tier === 'luxury'} onClick={() => set('luxury')}>{tier === 'luxury' ? 'Đang là Luxury' : 'Đặt Luxury'}</button>
     {(tier === 'premium' || tier === 'luxury') && <button type="button" className="secondary-button" disabled={busy} onClick={() => set('classic')}>Huỷ {name(tier)}</button>}</div>
   </form>;
 }

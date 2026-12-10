@@ -419,7 +419,10 @@ export default function AccountApp() {
   // Chờ kiểm tra bảo trì xong mới mở game (tối đa vài giây; lỗi thì vẫn mở), kẻo người chơi thấy game lóe lên rồi bị đưa ra.
   if (user && !checked) return <AccountFrame><h2>Đang kiểm tra đăng nhập…</h2><p>Vui lòng chờ trong giây lát.</p></AccountFrame>;
   // Mỗi lần tải trang / vừa bấm Đăng nhập: intro → mật khẩu cấp 2 (đã nhập đúng, chưa off quá 5 giờ thì sau intro vào thẳng game).
-  if (user && (!isPinOk(user.id) || !introSeenThisLoad())) return <EntryGate key={user.id} user={user}/>;
+  // Đang bảo trì / tài khoản bị tạm dừng (người dùng 2026-12-10): người chơi vào thẳng màn bảo trì, không chiếu intro, không hỏi mật khẩu cấp 2.
+  // Cờ intro chưa bị đánh dấu nên hết bảo trì (màn tự mở lại, không cần tải trang) vẫn đi qua intro → mật khẩu cấp 2 như thường. Admin (bypass) không bị chặn nên vẫn thấy intro.
+  const closedForUser = maintenanceBlocks(maintenance) || !!maintenance?.paused;
+  if (user && !closedForUser && (!isPinOk(user.id) || !introSeenThisLoad())) return <EntryGate key={user.id} user={user}/>;
   if (user) return <SavedGame user={user} maintenance={maintenance} onDeleted={() => { setUser(null); setError('Đã xóa tài khoản và tiến trình trên máy chủ.'); }} onSignOut={async () => { const result = await accountClient!.auth.signOut({ scope: 'local' }); if (result.error) throw result.error; }}/ >;
   // Không còn chế độ khách (2026-11-07): phải đăng nhập mới vào game.
   return <>{error && <div className="account-floating-error" role="alert">{error}</div>}<AccountForm maintenance={maintenance} onHold={holdSession}/></>;

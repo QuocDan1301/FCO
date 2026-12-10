@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import PenaltyPage from '../src/PenaltyPage.tsx';
@@ -110,7 +110,11 @@ test('Âm thanh sân: không có Web Audio thì không lỗi; nhạc nền tạm
   // không có nút loa, vẫn tạm dừng ở Penalty. 2026-12-06: "Tự động bật nhạc" — mặc định bật, tắt trong Cài đặt thì nhớ 'off'.
   assert.match(app, /<BackgroundMusic enabled=\{musicOn\} showButton=\{false\} suspended=\{[^}]*view === 'penalty'/);
   assert.match(app, /localStorage\.getItem\('fco-background-music'\) !== 'off'/, 'mặc định bật nhạc nền');
-  // 2026-12-06: Nhạc chủ đề Naruto mặc định phát, ô "Nhạc chủ đề" trong Cài đặt tắt thì về nhạc gốc theo Loại nhạc nền.
+  // 2026-12-09: nhạc chủ đề đổi sang nhạc Dragon Ball, bài Naruto cũ đã xoá.
+  assert.match(readFileSync('src/BackgroundMusic.tsx', 'utf8'), /theme: \['\/assets\/NhacNenDB\.mp3'\]/);
+  assert.ok(existsSync('public/assets/NhacNenDB.mp3') && !existsSync('public/assets/NhacNenNaruto.mp3'));
+  assert.ok(app.includes('Nhạc nền Dragon Ball.') && !app.includes('Nhạc nền Naruto'), 'chữ trong Cài đặt cũng đổi sang Dragon Ball');
+  // 2026-12-06: Nhạc chủ đề mặc định phát, ô "Nhạc chủ đề" trong Cài đặt tắt thì về nhạc gốc theo Loại nhạc nền.
   assert.match(app, /localStorage\.getItem\('fco-theme-music'\) !== 'off'/, 'nhạc chủ đề mặc định bật');
   assert.match(app, /musicType=\{themeMusic \? 'theme' : musicType\}/, 'tắt nhạc chủ đề thì về nhạc gốc');
   assert.match(app, /aria-label="Nhạc chủ đề" checked=\{themeMusic\} onChange=\{e => setThemeMusic\(e\.target\.checked\)\}/);

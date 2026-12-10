@@ -140,3 +140,49 @@ html.fx-cursor :is(input:not([type=checkbox]):not([type=radio]):not([type=range]
 .profile-effect-group.is-royal{background:linear-gradient(90deg,#ffe08a,#ff9a3c,#c4161c);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
 .profile-effect.is-royal .fx-preview{width:42px;height:42px}.profile-effect.is-royal{padding-top:30px}
 .profile-effect .fx-royal-tag{z-index:2}
+
+/* ---- Hiệu ứng độc quyền SUPREME (fx-sp, kèm fx-lux; hạng Supreme = nạp đủ 500.000 FC, migration 202612100017_fco_supreme.sql) ----
+   Người dùng 2026-12-10: "đẹp hơn Royal, phong cách giống ảnh" (khung tròn vàng có đôi cánh lông tím / lam). Avatar: vòng ánh kim quay + khung đôi cánh
+   SVG ở ::after (public/assets/supreme/frame-<id>.svg, tự có hoạt ảnh: vệt sáng, cánh vỗ, lông phát sáng, sao lấp lánh), cả khung bồng bềnh nhẹ.
+   Hình học khung khớp scripts/make-supreme-frames.py: viewBox 200×170, avatar bán kính 40 tại (100, 78) → 250% × 212,5%, lệch −75% / −47,5%.
+   Tên: ánh kim nhiều lớp + biểu tượng cánh nhỏ phía trước (mini-<id>.svg). Giảm chuyển động thì dừng chuyển động CSS. */
+.fx-sp.fx-avatar{animation:fx-sp-aura 2.6s ease-in-out infinite}
+.fx-sp.fx-avatar::before{inset:-3px;padding:3px;background:conic-gradient(from 0deg,var(--fx-b),var(--fx-a),#fff,var(--fx-c),var(--fx-d),var(--fx-a),#fff,var(--fx-b));
+  filter:drop-shadow(0 0 3px var(--fx-glow));animation:fx-spin 2.4s linear infinite}
+.fx-sp.fx-avatar::after{content:'';position:absolute;inset:auto;left:-75%;top:-47.5%;width:250%;height:212.5%;border-radius:0;box-shadow:none;pointer-events:none;z-index:1;
+  background:center/100% 100% no-repeat;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--fx-glow) 70%,transparent));animation:fx-sp-float 3.2s ease-in-out infinite}
+.fx-seraph.fx-avatar::after{background-image:url(/assets/supreme/frame-seraph.svg)}
+.fx-astral.fx-avatar::after{background-image:url(/assets/supreme/frame-astral.svg)}
+.fx-inferno.fx-avatar::after{background-image:url(/assets/supreme/frame-inferno.svg)}
+.fx-abyss.fx-avatar::after{background-image:url(/assets/supreme/frame-abyss.svg)}
+.fx-sp.fx-name{background:linear-gradient(100deg,var(--fx-c) 0%,var(--fx-a) 12%,#fff 20%,var(--fx-b) 30%,var(--fx-d) 46%,#fff 54%,var(--fx-a) 64%,var(--fx-c) 80%,var(--fx-a) 100%);
+  background-size:320% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;
+  filter:drop-shadow(0 0 3px var(--fx-glow)) drop-shadow(0 0 12px color-mix(in srgb,var(--fx-glow) 80%,transparent)) drop-shadow(0 1px 0 #000a);animation:fx-shine 1.8s linear infinite}
+.fx-sp.fx-name::before{content:'';display:inline-block;width:1.6em;height:.88em;margin-right:.26em;vertical-align:-.06em;background:center/contain no-repeat;
+  animation:fx-sp-wing 2.4s ease-in-out infinite}
+.fx-seraph.fx-name::before{background-image:url(/assets/supreme/mini-seraph.svg)}
+.fx-astral.fx-name::before{background-image:url(/assets/supreme/mini-astral.svg)}
+.fx-inferno.fx-name::before{background-image:url(/assets/supreme/mini-inferno.svg)}
+.fx-abyss.fx-name::before{background-image:url(/assets/supreme/mini-abyss.svg)}
+@keyframes fx-sp-aura{0%,100%{box-shadow:0 0 0 2px color-mix(in srgb,var(--fx-d) 50%,transparent),0 0 16px var(--fx-glow),0 0 38px color-mix(in srgb,var(--fx-glow) 60%,transparent)}
+  50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--fx-b) 70%,transparent),0 0 24px var(--fx-glow),0 0 56px color-mix(in srgb,var(--fx-glow) 75%,transparent)}}
+@keyframes fx-sp-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3%)}}
+@keyframes fx-sp-wing{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-1px) scale(1.06)}}
+.fx-seraph{--fx-a:#f4cd62;--fx-b:#fff6cf;--fx-c:#7a5cff;--fx-d:#5fc2ff;--fx-glow:rgba(169,139,255,.8)}
+.fx-astral{--fx-a:#dfeaf7;--fx-b:#ffffff;--fx-c:#2f8bff;--fx-d:#5ff0d2;--fx-glow:rgba(127,232,255,.8)}
+.fx-inferno{--fx-a:#ffbf45;--fx-b:#fff2b8;--fx-c:#e8261c;--fx-d:#ff7a1a;--fx-glow:rgba(255,122,26,.8)}
+.fx-abyss{--fx-a:#f0c75a;--fx-b:#ffe9a0;--fx-c:#6a2bd6;--fx-d:#ff5fd8;--fx-glow:rgba(192,107,255,.8)}
+.reduced-motion .fx-sp.fx-avatar,.reduced-motion .fx-sp.fx-avatar::before,.reduced-motion .fx-sp.fx-avatar::after,.reduced-motion .fx-sp.fx-name,.reduced-motion .fx-sp.fx-name::before{animation:none}
+@media(prefers-reduced-motion:reduce){.fx-sp.fx-avatar,.fx-sp.fx-avatar::before,.fx-sp.fx-avatar::after,.fx-sp.fx-name,.fx-sp.fx-name::before{animation:none}}
+
+/* Lưới chọn: nhóm Supreme (thẻ nền tím – lam viền vàng, nhãn SUPREME), chừa chỗ cho đôi cánh quanh ô xem thử. */
+.profile-effect.is-supreme{position:relative;padding-top:44px;border-color:#c9a7ff88;background:radial-gradient(120% 80% at 50% 0%,#2a1d52 0%,#16122a 55%,#10141f 100%);box-shadow:inset 0 0 0 1px #f4cd6222}
+.profile-effect.is-supreme:hover:not(:disabled){border-color:#f4cd62}
+.profile-effect.is-supreme .fx-preview{width:36px;height:36px;margin-bottom:22px}
+.profile-effect .fx-supreme-tag{z-index:3;background:linear-gradient(135deg,#fff6cf,#f4cd62 35%,#7a5cff 75%,#3fb4ff);color:#1a0b2e;box-shadow:0 0 10px #a98bffaa}
+.profile-effect-group.is-supreme{background:linear-gradient(90deg,#fff6cf,#f4cd62,#a98bff,#5fc2ff);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+/* Avatar thanh trên cùng nằm sát mép màn hình: dùng khung bar-<id>.svg (cánh ép thấp, không chóp giữa) để đầu cánh không bị cắt. */
+.topbar .fx-seraph.fx-avatar::after{background-image:url(/assets/supreme/bar-seraph.svg)}
+.topbar .fx-astral.fx-avatar::after{background-image:url(/assets/supreme/bar-astral.svg)}
+.topbar .fx-inferno.fx-avatar::after{background-image:url(/assets/supreme/bar-inferno.svg)}
+.topbar .fx-abyss.fx-avatar::after{background-image:url(/assets/supreme/bar-abyss.svg)}

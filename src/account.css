@@ -74,3 +74,10 @@
 .pin-entry{padding-top:10px}.pin-fields{gap:6px}.pin-field{gap:3px}.pin-label{font-size:11px}.pin-squares span{width:16px;height:16px}.pin-tools button{width:40px;height:28px}
 .pin-grid{margin-top:6px}.pin-grid button{height:46px;font-size:24px}.pin-msg{min-height:22px;padding-top:4px}.pin-msg p{font-size:12px}.pin-confirm{height:34px;width:170px}}
 @media (max-width:700px) and (min-height:561px){.pin-panel{grid-template-columns:1fr}.pin-side{flex-direction:row;align-items:center;padding:16px 20px}.pin-shield{width:44px;order:-1}.pin-side-foot{margin:0 0 0 auto}.pin-main{padding:24px 20px}}
+/* Điện thoại / máy cảm ứng (người dùng 2026-12-09: "nút bỏ qua intro, nhấn phím bất kì để tiếp tục và khung nhập mật khẩu cấp 2 bị nhỏ trên điện thoại"):
+   trang chạy khung PC 1536×826 rồi thu nhỏ (script screen-fit trong index.html, --fit-inv = 1 / tỉ lệ thu nhỏ, máy tính = 1) nên các phần cỡ px ở đây co còn ~½.
+   Nút Bỏ qua phóng đúng --fit-inv (bằng cỡ thật trên máy tính); dòng nhắc tối đa ×1,6; bảng mật khẩu tối đa ×1,28 (= vừa khít chiều cao 826 của khung PC). */
+.intro-skip{scale:var(--fit-inv,1);transform-origin:100% 100%}
+.intro-press>span{scale:min(var(--fit-inv,1),1.6);transform-origin:50% 100%}
+.logo-load-mark{scale:min(var(--fit-inv,1),1.4);transform-origin:50% 100%}
+.pin-panel{scale:min(var(--fit-inv,1),1.28)}

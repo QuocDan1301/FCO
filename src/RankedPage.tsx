@@ -13,7 +13,7 @@ import { RANKED_AUTO_DELAY, RANKED_INTRO_FOUND, RANKED_INTRO_SEARCH, RANKED_STAR
 import type { RankedFinish, RankedMatch, RankedSlot, RankedState } from './ranked';
 import { slotTraits, MatchSim, ballAt, minuteAt, statsAt } from './ranked-sim';
 import type { SimEvent, SimSlot, TraitEvent } from './ranked-sim';
-import { isNameEffect, nameEffectClass, isLuxuryEffect, isRoyalEffect } from './name-effects';
+import { isNameEffect, nameEffectClass, isLuxuryEffect, isRoyalEffect, isSupremeEffect } from './name-effects';
 import type { NameEffect } from './name-effects';
 import { clubLogoUrl } from './club-logo';
 import { cardGoldTraits, goldTraitIcon, goldTraitId, goldTraitName } from './gold-traits';
@@ -72,6 +72,14 @@ const ROYAL_RING = {
   obsidian: { colors: ['#ffe9a0', '#1b1b1f', '#e0b13a', '#1b1b1f', '#ffe9a0'], glow: '#e0b13a', spark: '#ffe9a0', speed: 1.8 },
   celestial: { colors: ['#ffffff', '#fff3c4', '#e8c35a', '#fff3c4', '#ffffff'], glow: '#fff6d8', spark: '#ffffff', speed: 1.6 },
 } satisfies Record<string, { colors: string[]; glow: string; spark: string; speed: number }>;
+// Vòng hiệu ứng độc quyền Supreme (202612100017_fco_supreme.sql): như Royal + đôi cánh vàng vỗ hai bên chấm cầu thủ (wing = màu cánh vàng / lông).
+const SUPREME_RING = {
+  seraph: { colors: ['#fff6cf', '#f4cd62', '#7a5cff', '#5fc2ff', '#fff6cf'], glow: '#a98bff', spark: '#ffffff', speed: 2.4, wing: ['#f4cd62', '#7a5cff'] },
+  astral: { colors: ['#ffffff', '#dfeaf7', '#2f8bff', '#5ff0d2', '#ffffff'], glow: '#7fe8ff', spark: '#ffffff', speed: 2.2, wing: ['#ffffff', '#4fd6ff'] },
+  inferno: { colors: ['#fff2b8', '#ffbf45', '#e8261c', '#ff7a1a', '#fff2b8'], glow: '#ff7a1a', spark: '#fff2b0', speed: 2.8, wing: ['#ffbf45', '#e8261c'] },
+  abyss: { colors: ['#ffe9a0', '#f0c75a', '#6a2bd6', '#ff5fd8', '#ffe9a0'], glow: '#c06bff', spark: '#ffe9a0', speed: 2, wing: ['#f0c75a', '#6a2bd6'] },
+} satisfies Record<string, { colors: string[]; glow: string; spark: string; speed: number; wing: [string, string] }>;
+const RX_RING: Record<string, { colors: string[]; glow: string; spark: string; speed: number }> = { ...ROYAL_RING, ...SUPREME_RING };
 // Viền Premium / Luxury / Royal quanh chấm cầu thủ, cùng kiểu hiệu ứng avatar chủ đội đã chọn.
 function premiumRing(ctx: Ctx, x: number, y: number, r: number, fx: NameEffect, t: number, seed: number) {
   const R = r * 1.3, lw = Math.max(2, r * .26);
@@ -86,15 +94,26 @@ function premiumRing(ctx: Ctx, x: number, y: number, r: number, fx: NameEffect, 
   else if (fx === 'aurora') { const h = 140 + 60 * Math.sin(t * .7 + seed); ctx.shadowColor = `hsl(${h},100%,62%)`; ctx.shadowBlur = r * 1.1; ctx.strokeStyle = conic(ctx, x, y, t * 1.2, ['#45ffb4', '#61d9ff', '#b07bff', '#ff7ad9', '#45ffb4']); }
   else if (fx === 'phoenix') { const f = .7 + .3 * Math.sin(t * 15 + seed); ctx.shadowColor = '#ff4a1a'; ctx.shadowBlur = r * (1 + .8 * f); ctx.strokeStyle = conic(ctx, x, y, -t * 3.6, ['#ffd34a', '#ff7a1a', '#ff2d2e', '#ff2d6e', '#ffd34a']); }
   // Royal (độc quyền, nạp đủ 100.000 FC): vòng chính + 2 vòng mảnh quay ngược nhau + 6 hạt sáng (vẽ ở dưới).
-  else if (fx in ROYAL_RING) { const c = ROYAL_RING[fx as keyof typeof ROYAL_RING], f = fx === 'thunder' ? (Math.sin(t * 31 + seed) > .55 ? 1.9 : 1) : 1; ctx.shadowColor = c.glow; ctx.shadowBlur = r * 1.25 * f; ctx.strokeStyle = conic(ctx, x, y, t * c.speed, c.colors); }
+  else if (fx in RX_RING) { const c = RX_RING[fx], f = fx === 'thunder' ? (Math.sin(t * 31 + seed) > .55 ? 1.9 : 1) : 1; ctx.shadowColor = c.glow; ctx.shadowBlur = r * 1.25 * f; ctx.strokeStyle = conic(ctx, x, y, t * c.speed, c.colors); }
   else if (fx === 'royal') { ctx.shadowColor = '#b48cff'; ctx.shadowBlur = r; ctx.strokeStyle = conic(ctx, x, y, t * 2, ['#ffd76a', '#fff4c7', '#8b4dff', '#c9a0ff', '#ffd76a']); }
   else { const h = (t * 160 + seed * 30) % 360; ctx.shadowColor = `hsl(${h},100%,70%)`; ctx.shadowBlur = r; ctx.strokeStyle = conic(ctx, x, y, t * 3.4, [0, 60, 120, 180, 240, 300, 360].map(d => `hsl(${(h + d) % 360},100%,62%)`)); }
   ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.stroke();
-  if (isRoyalEffect(fx)) {
-    const c = ROYAL_RING[fx as keyof typeof ROYAL_RING];
+  if (isRoyalEffect(fx) || isSupremeEffect(fx)) {
+    const c = RX_RING[fx];
     for (const [k, dir] of [[1.15, -1], [1.75, 1]] as const) { ctx.lineWidth = Math.max(1, lw * .38); ctx.globalAlpha = .85; ctx.strokeStyle = conic(ctx, x, y, dir * t * c.speed * 1.4, c.colors); ctx.beginPath(); ctx.arc(x, y, R + lw * k, 0, Math.PI * 2); ctx.stroke(); }
     ctx.globalAlpha = 1; ctx.shadowBlur = r * .7; ctx.fillStyle = c.spark;
     for (let k = 0; k < 6; k++) { const ang = (k % 2 ? 1 : -1) * t * 2.2 + k * Math.PI / 3 + seed, rr = R + lw * (k % 2 ? 1.75 : 1.15); ctx.globalAlpha = .5 + .5 * Math.sin(t * 7 + k * 1.3 + seed); ctx.beginPath(); ctx.arc(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, lw * .5, 0, Math.PI * 2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+  // Supreme: đôi cánh hai bên (3 nhánh lông mỗi bên, vỗ nhẹ theo thời gian).
+  if (isSupremeEffect(fx)) {
+    const w = SUPREME_RING[fx as keyof typeof SUPREME_RING].wing, flap = Math.sin(t * 3.4 + seed) * .12;
+    ctx.shadowBlur = r * .9; ctx.globalAlpha = .95; ctx.lineCap = 'round';
+    for (const side of [-1, 1]) for (let k = 0; k < 3; k++) {
+      const base = side < 0 ? Math.PI : 0, a0 = base - side * (.55 + flap - k * .32), a1 = base - side * (-.15 + flap - k * .32), rr = R + lw * (2.4 + k * .55);
+      ctx.strokeStyle = k === 0 ? w[0] : w[1]; ctx.shadowColor = k === 0 ? w[0] : w[1]; ctx.lineWidth = Math.max(1, lw * (.9 - k * .2));
+      ctx.beginPath(); ctx.arc(x, y, rr, Math.min(a0, a1), Math.max(a0, a1)); ctx.stroke();
+    }
     ctx.globalAlpha = 1;
   }
   if (isLuxuryEffect(fx)) {

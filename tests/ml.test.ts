@@ -26,7 +26,7 @@ test('Mùa ML: đứng sau 26TY trong TIERS, có tên mùa, gói ALL, ảnh gói
   for (const p of defaultPacks) assert.equal(p.weights.length, TIERS.length, p.id);
   for (const path of [base.back, base.tunnel, '/assets/ml-team.webp', '/assets/seasons/ml.webp']) assert.ok(path && existsSync(`public${path.replace(/^\/FCO/, '')}`), path);
   assert.ok(existsSync('scripts/data/ml-badge.png') && existsSync('public/assets/ml-back.png'));
-  assert.match(readFileSync('src/season-badges.css', 'utf8'), /\.season-tag-ml\{--season-img:url\(\/assets\/seasons\/ml\.webp\)\}/);
+  assert.match(readFileSync('src/season-badges.css', 'utf8'), /\.season-tag-ml\{--season-img:url\(\/assets\/seasons\/ml-v2\.webp\)\}/);  // 2026-12-10 ép về tỉ lệ 38×30 → bản -v2
   assert.equal(base.range, `${Math.min(...roster.map(p => p.ovr))}–${Math.max(...roster.map(p => p.ovr))}`);
 });
 

@@ -1,0 +1,68 @@
+/* Hiệu ứng thẻ DB (DRAGON BALL, người dùng 2026-12-09: "Thêm hiệu ứng đẹp cho mùa thẻ DB"). Gắn ở PlayerCard (App.tsx), cùng cách naruto-fx.css.
+   Thẻ 560×795: Rồng Thần quấn khung, đầu rồng góc trên phải (mắt ở 72,9 % / 79,6 % × 15,7 %), bầu trời đêm x 15–84 %, y 19–78 %,
+   7 viên ngọc rồng ở đáy (18,9 · 26,9 · 36,1 · 49,8 lớn · 62,9 · 72,8 · 80,5 % × 81–85 %).
+   · .db-aura — hào quang khí (ki) vàng kiểu Siêu Xayda bập bùng SAU thẻ, lộ ra quanh thân rồng.
+   · .db-fx   — mặt nạ = chính ảnh thẻ (--db-mask): 7 viên ngọc lần lượt bừng sáng rồi cùng loé (gọi Rồng Thần), mắt rồng rực đỏ,
+                sét đánh + trời loé sáng, vệt sáng vàng quét chéo, hạt khí vàng bay lên từ hàng ngọc.
+   Chỉ dùng transform / opacity (nhẹ); tắt ở thẻ nhỏ trong danh sách (.compact) và khi giảm chuyển động. */
+.player-card.face-art.season-db{isolation:isolate}
+.db-aura{position:absolute;inset:2% 3% 1%;z-index:-1;pointer-events:none;filter:blur(2.4cqw);transform-origin:50% 100%;
+  background:
+    radial-gradient(ellipse 48% 50% at 50% 52%,transparent 58%,#ffc93ca6 78%,#ffc93c00 100%),
+    radial-gradient(ellipse 34% 20% at 50% 96%,#ff9d1fb3,transparent 74%),
+    radial-gradient(ellipse 26% 22% at 82% 12%,#ffe27a8c,transparent 72%),
+    radial-gradient(ellipse 22% 26% at 10% 46%,#ffb52e80,transparent 72%),
+    radial-gradient(ellipse 22% 26% at 92% 58%,#ffb52e80,transparent 72%);
+  animation:db-ki 1.9s ease-in-out infinite;animation-delay:var(--db-delay,0s)}
+@keyframes db-ki{0%,100%{opacity:.45;transform:scale(.985,.98)}30%{opacity:.9;transform:scale(1.02,1.035)}55%{opacity:.6;transform:scale(1,1.005)}75%{opacity:1;transform:scale(1.03,1.05)}}
+
+.db-fx{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;
+  -webkit-mask:var(--db-mask) center/contain no-repeat;mask:var(--db-mask) center/contain no-repeat}
+/* Vệt sáng vàng quét chéo qua thẻ, nghỉ giữa các lần quét. */
+.db-fx::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:34%;opacity:.5;
+  background:linear-gradient(105deg,transparent 0 16%,#ffb52e40 34%,#ffe27a8c 46%,#fff6c9b3 50%,#ffe27a8c 54%,#ffb52e38 66%,transparent 84%);
+  mix-blend-mode:screen;transform:translateX(-120%) skewX(-12deg);animation:db-sweep 5.2s cubic-bezier(.45,.05,.35,1) infinite;animation-delay:var(--db-delay,0s)}
+@keyframes db-sweep{0%{transform:translateX(-120%) skewX(-12deg)}46%,100%{transform:translateX(260%) skewX(-12deg)}}
+/* Trời đêm loé sáng khi sét đánh (cùng nhịp .db-bolt). */
+.db-fx::after{content:"";position:absolute;left:15%;right:16%;top:19%;bottom:22%;opacity:0;
+  background:radial-gradient(ellipse 60% 42% at 38% 10%,#dff3ffcc,#7fc8ff59 45%,transparent 78%),radial-gradient(ellipse 46% 36% at 78% 12%,#dff3ff99,#7fc8ff40 45%,transparent 78%);
+  mix-blend-mode:screen;animation:db-flash 6s linear infinite;animation-delay:var(--db-delay,0s)}
+@keyframes db-flash{0%,49%,100%{opacity:0}51%{opacity:.55}53%{opacity:.08}56%{opacity:.45}62%{opacity:0}}
+/* Tia sét trắng vàng viền xanh trên bầu trời. */
+.db-bolt{position:absolute;left:37%;top:19.5%;width:7.5%;aspect-ratio:40/100;opacity:0;filter:drop-shadow(0 0 1cqw #8fd8ff) drop-shadow(0 0 .4cqw #fff);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 100'%3E%3Cpath d='M24 0 9 40l11 2L5 100l29-58-12-2z' fill='%23fffbe0'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+  animation:db-bolt 6s linear infinite;animation-delay:var(--db-delay,0s)}
+.db-bolt.k2{left:61%;top:20%;width:6%;transform:scaleX(-1) rotate(8deg);animation-name:db-bolt2}
+@keyframes db-bolt{0%,49.5%,100%{opacity:0}50.5%{opacity:1}52.5%{opacity:.15}54%{opacity:.9}57%{opacity:0}}
+@keyframes db-bolt2{0%,54.5%,100%{opacity:0}55.5%{opacity:1}57%{opacity:.2}58.5%{opacity:.85}61.5%{opacity:0}}
+/* 7 viên ngọc rồng: lần lượt bừng sáng từ trái sang phải… (quầng sáng dạng vành, giữa trong để vẫn thấy sao trên ngọc) */
+.db-ball{position:absolute;left:var(--x);top:var(--y);width:var(--w,9.5%);aspect-ratio:1;margin:calc(var(--w,9.5%) / -2) 0 0 calc(var(--w,9.5%) / -2);border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fff9d638 0 34%,#ffe27a80 50%,#ffc93ccc 60%,#ff9d1f66 68%,transparent 76%);mix-blend-mode:screen;
+  animation:db-ball 6s ease-out infinite;animation-delay:calc(var(--db-delay,0s) + var(--i) * .2s)}
+.db-ball.b1{--x:18.9%;--y:80.9%;--i:0}.db-ball.b2{--x:26.9%;--y:83.9%;--i:1}.db-ball.b3{--x:36.1%;--y:85.2%;--i:2}
+.db-ball.b4{--x:49.8%;--y:84.2%;--i:3;--w:21%}
+.db-ball.b5{--x:62.9%;--y:85.2%;--i:4}.db-ball.b6{--x:72.8%;--y:83.8%;--i:5}.db-ball.b7{--x:80.5%;--y:80.8%;--i:6}
+@keyframes db-ball{0%{opacity:0;transform:scale(.7)}5%{opacity:1;transform:scale(1.25)}14%{opacity:.35;transform:scale(1)}26%,100%{opacity:0;transform:scale(.9)}}
+/* …rồi cả hàng cùng loé (điều ước), ngay trước khi sét đánh. */
+.db-wish{position:absolute;left:10%;right:10%;top:72%;height:22%;opacity:0;mix-blend-mode:screen;
+  background:
+    radial-gradient(ellipse 50% 46% at 50% 56%,#fff6c966,#ffc93c59 45%,#ff9d1f26 70%,transparent 86%);
+  animation:db-wish 6s ease-in-out infinite;animation-delay:var(--db-delay,0s)}
+@keyframes db-wish{0%,32%,100%{opacity:0;transform:scale(.9)}42%{opacity:1;transform:scale(1.06)}50%{opacity:.55;transform:scale(1)}58%{opacity:.9;transform:scale(1.03)}74%{opacity:0;transform:scale(.95)}}
+/* Mắt Rồng Thần rực đỏ. */
+.db-eye{position:absolute;left:67%;top:12.2%;width:19%;height:7%;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 22% 42% at 31% 52%,#ffe9a8,#ff3b1fcc 45%,transparent 80%),radial-gradient(ellipse 24% 44% at 66% 46%,#ffe9a8,#ff3b1fcc 45%,transparent 80%);
+  animation:db-eye 2.6s ease-in-out infinite;animation-delay:var(--db-delay,0s)}
+@keyframes db-eye{0%,100%{opacity:.15}45%{opacity:1}60%{opacity:.7}72%{opacity:1}}
+/* Hạt khí vàng bay lên từ hàng ngọc. */
+.db-spark{position:absolute;bottom:16%;width:2cqw;aspect-ratio:1;border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fffbe0 0 26%,#ffd24a 46%,#ff9d1f00 74%);animation:db-rise 3.6s linear infinite}
+.db-spark.s1{left:22%;--dx:4cqw;animation-delay:-.4s}
+.db-spark.s2{left:37%;--dx:-5cqw;animation-delay:-1.7s;animation-duration:4.1s;width:1.5cqw}
+.db-spark.s3{left:50%;--dx:6cqw;animation-delay:-2.6s;animation-duration:3.2s;width:2.4cqw}
+.db-spark.s4{left:63%;--dx:-4cqw;animation-delay:-1s;animation-duration:4.4s}
+.db-spark.s5{left:77%;--dx:5cqw;animation-delay:-3.1s;width:1.5cqw}
+@keyframes db-rise{0%{transform:translate(0,0) scale(.6);opacity:0}10%{opacity:1}60%{opacity:.8}100%{transform:translate(var(--dx,4cqw),-86cqw) scale(1.1);opacity:0}}
+.season-db .face-art-ovr,.season-db .face-art-level,.season-db .face-art-name{z-index:2}
+.player-card.compact :is(.db-aura,.db-fx),.reduced-motion :is(.db-aura,.db-fx),.opening-reduced :is(.db-aura,.db-fx),.still :is(.db-aura,.db-fx){display:none}
+@media (prefers-reduced-motion:reduce){.db-aura,.db-fx{display:none}}

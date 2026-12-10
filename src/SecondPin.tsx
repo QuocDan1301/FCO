@@ -3,7 +3,8 @@ import { ArrowLeft, LogOut, Repeat, SkipForward } from 'lucide-react';
 import { asset } from './asset';
 import { PIN_LENGTH } from './second-pin';
 
-// Intro (người dùng 2026-12-05: Videos\introNaruto.mp4 → public/assets/intro-naruto.mp4, 720p, không tiếng). Thứ tự:
+// Intro (người dùng 2026-12-09: Videos/1209.mp4 → public/assets/intro-db.mp4, 15,7 giây, 720p 30fps, không tiếng vì bản gốc câm;
+// thay intro NARUTO 2026-12-05, file intro-naruto.mp4 đã xoá). Thứ tự:
 // video chạy hết trước → đứng ở khung cuối, hiện "Nhấn phím bất kì để tiếp tục" → người chơi nhấn mới hiện bảng mật khẩu cấp 2
 // (trên khung cuối của video) hoặc vào game. Video lỗi / quá 30 giây cũng coi như đã hết. Video nằm cố định một chỗ trong cây React
 // (EntryGate) để không bị dựng lại — đổi bước không làm video phát lại từ đầu.
@@ -21,7 +22,7 @@ export function IntroVideo({ onEnded }: { onEnded: () => void }) {
     return () => { clearTimeout(startTimer.current); clearTimeout(cap); };
   }, []);
   return <div className="intro-screen" aria-hidden="true">
-    <video ref={ref} className="intro-video" src={asset('/assets/intro-naruto.mp4')} autoPlay muted playsInline preload="auto" onEnded={end} onError={end}
+    <video ref={ref} className="intro-video" src={asset('/assets/intro-db.mp4')} autoPlay muted playsInline preload="auto" onEnded={end} onError={end}
       onPlaying={() => clearTimeout(startTimer.current)}/>
   </div>;
 }

@@ -123,8 +123,6 @@ body:has(.sa-nap) { background: repeating-linear-gradient(45deg, transparent 0 4
 .np-royal-bar { height: 10px; border-radius: 5px; background: #0b111a; overflow: hidden; }
 .np-royal-bar span { display: block; height: 100%; border-radius: 5px; background: linear-gradient(90deg, #ff8a2a, #ffc93c, #fff2b0); }
 .np-royal small { color: #e8d9b4; font-family: var(--font-num); font-size: 13px; }
-.np-renew { color: #b9c9db; font-size: 13px; line-height: 1.55; }
-.np-renew b { color: #8fd0ff; font-weight: 600; }
 
 /* ---- Lịch sử đơn ---- */
 .np-history { display: flex; flex-direction: column; gap: 10px; }
@@ -221,3 +219,10 @@ body:has(.sa-nap) { background: repeating-linear-gradient(45deg, transparent 0 4
   .np-resume em { padding: 8px 12px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .np-ms h3 { animation: none; } .np-amount, .np-cta { transition: none; } }
+/* Thẻ tiến độ Supreme (500.000 FC, 202612100017_fco_supreme.sql): cùng khung thẻ Royal, tông vàng – tím – lam. */
+.np-supreme { border-color: #a98bff99; background: radial-gradient(120% 120% at 0% 0%, #3a2470 0%, #1c1440 50%, #131a26 100%); }
+.np-supreme .np-royal-head { color: #f4cd62; }
+.np-supreme .np-royal-head b { background: linear-gradient(90deg, #fff6cf, #f4cd62, #a98bff, #5fc2ff); -webkit-background-clip: text; background-clip: text; }
+.np-supreme .np-royal-head span { background: linear-gradient(135deg, #a98bff, #3f6bff); }
+.np-supreme p b { color: #e2cfff; }
+.np-supreme .np-royal-bar span { background: linear-gradient(90deg, #7a5cff, #a98bff, #f4cd62); }

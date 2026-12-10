@@ -5,7 +5,7 @@ import type { Tier } from './game';
 import data from './season-guide.json';
 
 // Bảng "Ý nghĩa các mùa thẻ" (banner sát dưới băng chuyền sự kiện ở trang chủ). Nội dung người dùng soạn ở Documents\ynghiamuathe.docx (2026-12-06):
-// 54 mùa chia 3 mục (FC Online Việt Nam / máy chủ Trung Quốc / độc quyền TFC VIP), xếp theo thời gian ra mắt.
+// 55 mùa chia 3 mục (FC Online Việt Nam / máy chủ Trung Quốc / độc quyền TFC VIP), xếp theo thời gian ra mắt.
 // Đổi nội dung: sửa file Word rồi chạy `python -I scripts/build-season-guide.py <file .docx>` → src/season-guide.json (đừng sửa tay file json).
 export type SeasonGuideItem = { no: number; tier: Tier; name: string; date: string; text: string };
 export type SeasonGuideGroup = { key: string; label: string; title: string; note: string; items: SeasonGuideItem[] };

@@ -1,0 +1,25 @@
+/* Bảng chọn sự kiện (src/EventMenu.tsx). Banner giữ khổ gốc 268 × 150 (chữ / ảnh bên trong tính theo px) rồi phóng to bằng scale. */
+.em-backdrop{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:16px;background:#04060bcc;backdrop-filter:blur(3px)}
+.em{--em-s:1.35;position:relative;display:flex;flex-direction:column;max-width:min(980px,100%);max-height:100%;overflow:hidden;border:1px solid #ffffff26;
+  background:linear-gradient(180deg,#171a2b,#0d0f1a);box-shadow:0 24px 70px #000c;color:#fff;font-family:var(--display)}
+.em::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#b45cff,#5cffb4 45%,#f4d27a);pointer-events:none}
+.em-head{position:relative;padding:20px 64px 8px 26px}
+.em-head h2{margin:0;font-size:24px;font-weight:800;letter-spacing:.02em}
+.em-head p{margin:4px 0 0;color:#aeb4c8;font-size:14px}
+.em-close{position:absolute;top:14px;right:14px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:0;border-radius:50%;background:#ffffff14;color:#fff;cursor:pointer;transition:background .15s}
+.em-close:hover,.em-close:focus-visible{background:#ffffff2e;outline:0}
+.em-close svg{width:20px;height:20px}
+.em-list{display:flex;flex-wrap:wrap;justify-content:center;gap:22px;margin:0;padding:16px 26px 26px;overflow:auto;list-style:none}
+.em-item{display:flex;flex-direction:column;gap:10px}
+.em-slot{position:relative;width:calc(268px * var(--em-s));height:calc(150px * var(--em-s));box-shadow:0 12px 30px #000b,0 0 0 1px #00000066;transition:translate .18s}
+.em-slot:hover{translate:0 -3px}
+.em-banner{position:absolute;left:0;top:0;width:268px;height:150px;scale:var(--em-s);transform-origin:0 0}
+.em-name{display:flex;flex-direction:column;gap:2px;margin:0;font-size:16px;font-weight:700;text-align:center}
+.em-name small{color:#f4d27a;font-size:12px;font-weight:600}
+@media(max-width:760px),(max-height:520px){
+  .em{--em-s:1}
+  .em-head{padding:12px 54px 4px 16px}.em-head h2{font-size:19px}.em-head p{font-size:12px}
+  .em-close{top:8px;right:8px}
+  .em-list{gap:14px;padding:10px 16px 16px}
+  .em-name{font-size:14px}
+}

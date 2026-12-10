@@ -23,7 +23,7 @@ TIER = {
     'Warriors of Glory (WG)': 'wg', 'Path to Glory (PTG)': 'ptg', 'Infinite Prime': 'prime', '26TOTS (26 Team of the Season)': 'stellar',
     'Spartan (SPT)': 'spt', 'Untouchable Champions (UC)': 'uc', '26 Undroppable Player (26UP)': 'up26', 'Derby Rivals (DR)': 'dr',
     'Eternal Legends (EL)': 'el', 'Three Kingdoms Legend': 'tkl', 'Mythical Legend': 'ml', 'Captain Tsubasa': 'tsubasa',
-    'Naruto Shippuden': 'naruto', 'MY': 'my',
+    'Naruto Shippuden': 'naruto', 'MY': 'my', 'Dragon Ball': 'db', 'DB': 'db', 'Dragon Ball (DB)': 'db',
 }
 # Tên hiện trong game khi file Word chỉ ghi mã.
 SHOWN = {'MY': 'Mythic (MY)'}

@@ -4,7 +4,7 @@ import type { Player } from './game';
 // Người dùng 2026-11-25: thẻ mùa NARUTO thiếu thông tin nào (thể hình / chân, ngày sinh, sao kỹ thuật, danh tiếng, chỉ số ẩn thường, chân dung
 // không nền) thì lấy từ MÙA MỚI NHẤT của chính cầu thủ đó: thẻ cùng tên + quốc tịch có dữ liệu đó, không tính các thẻ trong chính những mùa này.
 // Mùa mới cần như vậy thì thêm vào FILL_FROM_LATEST.
-export const FILL_FROM_LATEST: ReadonlySet<string> = new Set(['naruto', 'dcb', 'tkl', 'dr', 'ts25', 'ty26', 'ml', 'my']);
+export const FILL_FROM_LATEST: ReadonlySet<string> = new Set(['naruto', 'dcb', 'tkl', 'dr', 'ts25', 'ty26', 'ml', 'my', 'db']);
 // "Mới nhất" theo mã mùa FC Online (fifaaddict year, như TIER_YEARS ở scripts/build-gold-traits.mjs): mã lớn hơn = mùa ra sau
 // (2xx/300 = 2020–2022, 8xx = 2023 trở đi). ICON TM / EL dùng mã 1xx nên xếp sau cùng. Mùa chưa có mã → 0. Cùng mùa thì mã thẻ lớn hơn trước.
 export const SEASON_CODE: Readonly<Record<string, number>> = {

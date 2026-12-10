@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowLeft, Check, Copy, Crown, Gift, RotateCcw } from 'lucide-react';
-import { ROYAL_TAX_DISCOUNT, ROYAL_TOPUP_FC } from './market';
-import { TIER_RENEW } from './profile';
+import { ROYAL_TAX_DISCOUNT, ROYAL_TOPUP_FC, SUPREME_TAX_DISCOUNT, SUPREME_TOPUP_FC } from './market';
 import { asset } from './asset';
 import { money, packs } from './game';
 import { TOPUP_QR, TOPUP_VIETQR, TOPUP_ZALO } from './config';
@@ -248,7 +247,15 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
           {!done && <><div className="np-royal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={ROYAL_TOPUP_FC} aria-valuenow={stats.topup}><span style={{ width: `${pct}%` }}/></div>
             <small>{money(stats.topup)} / {money(ROYAL_TOPUP_FC)} FC · còn {money(ROYAL_TOPUP_FC - stats.topup)} FC</small></>}
         </div>; })()}
-      <p className="np-renew"><b>Tự gia hạn đặc quyền:</b> tài khoản <b>Premium</b> nạp ≥ {TIER_RENEW.premium.fc.toLocaleString('vi-VN')} FC trong {TIER_RENEW.premium.days} ngày, <b>Luxury</b> nạp ≥ {TIER_RENEW.luxury.fc.toLocaleString('vi-VN')} FC trong {TIER_RENEW.luxury.days} ngày thì hết hạn sẽ tự gia hạn thêm một kỳ.</p>
+      {/* Hạng Supreme (migration 202612100017_fco_supreme.sql): tổng FC đã nạp đạt SUPREME_TOPUP_FC thì tự lên Supreme vĩnh viễn, đứng trên Royal. */}
+      {(() => { const done = stats.topup >= SUPREME_TOPUP_FC, pct = Math.min(100, stats.topup / SUPREME_TOPUP_FC * 100);
+        return <div className={`np-royal np-supreme${done ? ' is-done' : ''}`}>
+          <div className="np-royal-head"><Crown size={18}/><b>Supreme</b><span>Vĩnh viễn</span></div>
+          <p>{done ? <>Bạn đã là <b>Supreme</b>: giảm {SUPREME_TAX_DISCOUNT}% thuế bán cầu thủ và 4 hiệu ứng khung cánh độc quyền.</>
+            : <>Nạp đủ <b>{money(SUPREME_TOPUP_FC)} FC</b> để lên <b>Supreme</b>: giảm {SUPREME_TAX_DISCOUNT}% thuế bán cầu thủ, 4 hiệu ứng khung cánh độc quyền.</>}</p>
+          {!done && <><div className="np-royal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={SUPREME_TOPUP_FC} aria-valuenow={stats.topup}><span style={{ width: `${pct}%` }}/></div>
+            <small>{money(stats.topup)} / {money(SUPREME_TOPUP_FC)} FC · còn {money(SUPREME_TOPUP_FC - stats.topup)} FC</small></>}
+        </div>; })()}
     </section>}
     </div>
     {orders && orders.length > 0 && <section className="np-history" aria-label="Đơn nạp của bạn">

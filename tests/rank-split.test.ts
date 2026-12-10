@@ -16,3 +16,12 @@ test('BXH 2 đợt mỗi tuần: mốc 23:59 Thứ 4 / Chủ nhật xen kẽ, ti
   assert.match(sql, /fco_rank_prize_pack\(r\.round, 'plus8'/);
   assert.match(readFileSync('src/RanksPage.tsx', 'utf8'), /Thứ 2 – Thứ 4 \(3 ngày\) và Thứ 5 – Chủ nhật \(4 ngày\)/);
 });
+
+// Người dùng 2026-12-10: ảnh cầu thủ ở BXH Đập thẻ OVR cao nhất đổi sang miniface (faceOf: miniface chọn → chân dung tự gán → ảnh thẻ).
+test('BXH Đập thẻ OVR: ảnh cầu thủ là miniface, có luật hiện ảnh không nền', () => {
+  const src = readFileSync('src/RanksPage.tsx', 'utf8'), css = readFileSync('src/ranks.css', 'utf8');
+  assert.match(src, /import \{ faceOf \} from '\.\/portraits';/);
+  assert.match(src, /rk-face\$\{f\.portrait \? ' is-portrait' : ''\}`\}><img src=\{f\.src\}/);
+  assert.doesNotMatch(src, /rk-face"><img src=\{p\.cardFace\}/);
+  assert.match(css, /\.squad-face\.rk-face\.is-portrait img\{[^}]*object-fit:contain/);
+});

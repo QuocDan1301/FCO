@@ -1,6 +1,6 @@
 import type { Card } from './game';
 import type { SellItem } from './market';
-import type { Wallet } from './wallet-state';
+import { MISSING_FUNCTION, type Wallet } from './wallet-state';
 import { rpcCall } from './wallet';
 import { buildCatalog, catalogVersion } from './inventory-catalog';
 import type { InventoryState, ServerRecord } from './inventory-sync';
@@ -13,9 +13,12 @@ type WithSave = { save: ServerRecord };
 // sysPrice / sysLeft: hệ thống đang bán (giá tham chiếu; sysLeft = còn trong phút này, null = không giới hạn) — migration 202611170004.
 export type BookLevel = { level: number; bid: number | null; bids: number; ask: number | null; asks: number; sysPrice?: number | null; sysLeft?: number | null };
 export type MarketDepth = { bids: { price: number; count: number }[]; asks: { price: number; count: number }[]; volume: number; sys?: { price: number; left: number | null } | null };
-export type MyOrder = { id: number; side: 'buy' | 'sell'; playerId: number; level: number; price: number; tax: number | null; status: 'open' | 'filled' | 'system' | 'cancelled' | 'expired'; fillPrice: number | null; createdAt: number; closedAt: number | null; pending?: boolean; claimBp?: number | null };
+export type MyOrder = { id: number; side: 'buy' | 'sell'; playerId: number; level: number; price: number; tax: number | null; status: 'open' | 'filled' | 'system' | 'cancelled' | 'expired'; fillPrice: number | null; createdAt: number; closedAt: number | null; pending?: boolean; claimBp?: number | null;
+  // taxDue (202612090005): claimBp là GIÁ GỐC, thuế trừ khi nhận BP.
+  taxDue?: boolean };
 // Phần chờ nhận ở chợ (migration 202611170011): cards = số thẻ mua được, bp = tổng BP bán được, sells = số lần bán.
-export type MarketPending = { cards: number; bp: number; sells: number };
+// due (202612090005): số lần bán chưa trừ thuế; bp của các lần đó là giá gốc.
+export type MarketPending = { cards: number; bp: number; sells: number; due?: number };
 const withVersion = async <T>(fn: string, args: Record<string, unknown>) => rpcCall<T>(fn, { p_catalog: await catalogVersion(), ...args });
 
 export const fetchInventoryState = () => rpcCall<InventoryState>('fco_inventory_state');
@@ -41,7 +44,15 @@ export const serverMarketBulkBuy = (playerId: number, level: number, count: numb
 export const serverMarketCancel = (orderId: number) => rpcCall<WithSave>('fco_mkt_cancel', { p_order: orderId });
 export const serverMarketClaim = () => rpcCall<{ texts: string[]; save: ServerRecord | null; pending?: MarketPending }>('fco_mkt_claim');
 // gotBp / gotCards / count: từ migration 202611180020_fco_market_take_batch.sql (máy chủ cũ không có).
-export const serverMarketTake = (kind: 'buy' | 'sell') => rpcCall<{ texts: string[]; save: ServerRecord | null; pending?: MarketPending; gotBp?: number; gotCards?: number; count?: number }>('fco_mkt_take', { p_kind: kind });
+// Thuế bán thẻ tính lúc nhận BP (202612090005_fco_market_tax_at_claim.sql): voucher = phiếu giảm thuế dùng cho lượt nhận, ids = chỉ nhận các lần bán đã tick
+// (mã dòng của fetchMarketTakeQuote). Không dùng thì không gửi tham số, để máy chủ chưa chạy migration vẫn nhận được như cũ.
+export const serverMarketTake = (kind: 'buy' | 'sell', voucher: number | null = null, ids: number[] | null = null) => rpcCall<{ texts: string[]; save: ServerRecord | null; pending?: MarketPending; gotBp?: number; gotCards?: number; count?: number }>('fco_mkt_take', { p_kind: kind, ...(voucher ? { p_voucher: voucher } : {}), ...(ids ? { p_ids: ids } : {}) });
+// Xem trước lượt nhận BP bán thẻ: giá, thuế gốc (full), phí thực trừ (fee), từng dòng (tối đa 200 lần bán giá cao nhất). null = máy chủ chưa có hàm này.
+export type TakeQuoteRow = { id: number; playerId: number | null; level: number | null; gross: number; fee: number; full: number; due: boolean; vouchered: boolean };
+export type MarketTakeQuote = { sells: number; due: number; gross: number; fee: number; net: number; full: number; vouchered: number; players: number;
+  top: { playerId: number; level: number } | null; rows: TakeQuoteRow[]; base: number | null; voucherTax: number | null; marketFee: number | null; cap: number };
+export const fetchMarketTakeQuote = (voucher: number | null = null) => rpcCall<MarketTakeQuote>('fco_mkt_take_quote', { p_voucher: voucher })
+  .catch((e: Error) => { if (e.message === MISSING_FUNCTION) return null; throw e; });
 export const fetchMarketBook = (playerId: number) => rpcCall<BookLevel[]>('fco_mkt_book', { p_player: playerId });
 export const fetchMarketDepth = (playerId: number, level: number) => rpcCall<MarketDepth>('fco_mkt_depth', { p_player: playerId, p_level: level });
 // Giá chợ của nhiều thẻ một lượt (Bán hàng loạt): bid = đặt mua cao nhất, ask = bán thấp nhất (gồm hệ thống), migration 202611170009.

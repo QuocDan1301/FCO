@@ -37,10 +37,14 @@
 .mk-sub{margin-top:2px;font-size:16px;color:#d6caf8}
 .mk-sub u{text-decoration:none;color:#ff4d5e}
 .mk-pos{display:block;font-size:18px;font-weight:700;color:#fff}
-.mk-card{display:block;margin-top:14px;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 12px 18px #0007);transition:transform .15s}
+/* 3 thẻ nổi bật (người dùng 2026-12-10 "không đều"): trước cố định bề NGANG 200 / 210px nên khung cao (MY 427:572, DB 1052:1494, 25TS…) cao hơn hẳn
+   khung thường / EL (~1,09). Giờ cố định CHIỀU CAO (= thẻ thường rộng 200 / 210px), bề ngang tự theo aspect-ratio từng mùa; thẻ đẩy xuống đáy ô
+   (margin-top:auto) để dòng phụ cao thấp khác nhau (vị trí ST 18px so với 16px) không làm lệch hàng thẻ. */
+.mk-card{display:flex;justify-content:center;height:218px;margin-top:auto;padding:0;border:0;background:none;cursor:pointer;filter:drop-shadow(0 12px 18px #0007);transition:transform .15s}
 .mk-card:hover{transform:translateY(-4px)}
-.mk-card .player-card,.mk-card .face-art{width:200px}
-.mk-card.is-main .player-card,.mk-card.is-main .face-art{width:210px}
+.mk-card .player-card,.mk-card .face-art{flex:none;width:auto;height:100%}
+.mk-card.is-main{height:229px}
+.mk-feature>.mk-sub{margin-bottom:14px}
 
 .mk-lists{flex:1;display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:0;background:#1a1c20}
 .mk-col{min-width:0;border-right:1px solid #ffffff10}
@@ -130,6 +134,8 @@ html body .main-content>.workspace.market-workspace .market-preview.md .md-actio
 .mk-row-btn.is-find{grid-auto-flow:column;gap:6px;width:72px}
 .mk-row-btn:hover{background:#1a6b4a}
 .market-row:hover .mk-row-btn,.mk-row-btn:focus-visible{visibility:visible}
+/* Chấm xanh = có giao dịch chờ nhận (cùng màu chấm ở thanh menu dưới .app-dock-dot). */
+.mk-tab-dot{display:inline-block;width:8px;height:8px;margin-right:7px;border-radius:50%;background:#2fe06d;box-shadow:0 0 6px #2fe06dcc;vertical-align:middle;translate:0 -2px}
 .mk-tab-n{margin-left:6px;padding:0 6px;background:#fff;color:#4318b8;font-size:12px;font-weight:700}
 
 /* Các cột giữ nguyên vị trí như trước khi thêm nút (người dùng 2026-11-24): ngôi sao / kính lúp / nút Tìm không chiếm cột, mà nằm chồng lên dòng khi rê chuột.

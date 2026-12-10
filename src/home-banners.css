@@ -50,6 +50,19 @@
 .hb-dcss-foot>small{color:#e6dcff;font-size:9.5px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 2px #000}
 .hb-dcss-shine{z-index:5;top:0;bottom:0;left:0;width:34%;background:linear-gradient(100deg,#fff0 0%,#ffffff26 50%,#fff0 100%);transform:translateX(-120%) skewX(-18deg);
   animation:tr-shine 5.5s ease-in-out 1.2s infinite;will-change:transform}
+/* Banner G.O.A.T (2026-12-09): nền sự kiện cắt giữa (hai cầu thủ hai mép), giữa tối dần cho chữ vàng kim nổi; viền + vạch đáy vàng. */
+.hb-goat{position:absolute;inset:0;width:100%;height:100%;padding:0;overflow:hidden;border:1px solid #d9b25c;border-radius:0;background:#120c04;cursor:pointer;transition:border-color .18s,box-shadow .18s}
+.hb-goat:hover{border-color:#fff1c2;box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 0 26px #f4d27a55,0 0 16px #f4d27a55}
+.hb-goat:focus-visible{outline:2px solid #fff1c2;outline-offset:-3px}
+.hb-goat>*{position:absolute;pointer-events:none}
+.hb-goat-bg{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 22%}
+.hb-goat::before{content:"";position:absolute;inset:0;z-index:1;background:radial-gradient(ellipse 34% 62% at 50% 48%,#0b0703d9,#0b070300),linear-gradient(0deg,#0b0703cc 0%,#0b070300 38%);pointer-events:none}
+.hb-goat::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;z-index:4;background:linear-gradient(90deg,#0000,#f4d27a 25%,#fff1c2 50%,#f4d27a 75%,#0000);box-shadow:0 0 10px #f4d27aaa;pointer-events:none}
+.hb-goat-title{z-index:3;left:50%;top:36px;translate:-50% 0;font-size:34px;font-weight:900;letter-spacing:.1em;line-height:1;white-space:nowrap;
+  background:linear-gradient(180deg,#fffbe9,#f4d27a 52%,#a9761f);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 4px #000e)}
+.hb-goat-sub{z-index:3;left:50%;top:74px;translate:-50% 0;color:#f3e2b5;font-size:9px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap;text-shadow:0 1px 3px #000}
+.hb-goat-foot{z-index:3;left:50%;bottom:16px;translate:-50% 0}
+.hb-goat-cta{display:block;padding:4px 14px;border-radius:999px;background:linear-gradient(180deg,#fff1c2,#d4a239);color:#2a1a04;font-size:10.5px;font-weight:900;letter-spacing:.07em;box-shadow:0 2px 8px #000a}
 /* Banner Ý nghĩa các mùa thẻ: dẹt, nền xanh đêm viền vàng, 2 huy hiệu mùa chồng nhau bên trái, chữ vàng, mũi tên ở dòng phụ. Góc vuông như banner trên. */
 .hb-season{position:relative;display:flex;align-items:center;gap:8px;width:268px;height:58px;padding:0 6px 0 8px;overflow:hidden;border:1px solid #f5c95a8c;border-radius:0;cursor:pointer;
   background:linear-gradient(100deg,#1d1450 0%,#14123a 55%,#0d1b3a 100%);box-shadow:0 10px 24px #000a,inset 0 0 18px #b48cff26;color:#fff;text-align:left;transition:border-color .18s,box-shadow .18s}

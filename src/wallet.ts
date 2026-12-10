@@ -19,7 +19,7 @@ import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 import type { KickDive, KickShot, PenaltyRun, PenaltyStart } from './penalty';
-import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacResult, BilacReward, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
+import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacResult, BilacReward, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, GoatConfig, GoatSpinManyResult, GoatHistRow, GoatSpinResult, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
 import { checkForUpdate, requestReload } from './update-check';
 export * from './wallet-state';
 
@@ -178,7 +178,7 @@ export const adminAccountReset = (id: string, resetFc: boolean) => call<{ reset:
 export const adminAccountsDelete = (target: { users: string[] } | { all: true; search: string; status: string | null }) => call<{ deleted: number; skippedAdmins: number; remaining: number }>('fco_admin_accounts_delete', 'all' in target ? { p_all: true, p_search: target.search || null, p_status: target.status } : { p_users: target.users });
 // Loại tài khoản Classic / Premium (migration 202611110003): tier = null chỉ đọc.
 // tier 'premium' = thêm 7 ngày (cộng dồn khi còn hạn, migration 202611110013); until = hạn Premium (ms).
-export const adminAccountTier = (user: string, tier: 'classic' | 'premium' | 'luxury' | null = null) => call<{ tier: 'classic' | 'premium' | 'luxury' | 'royal'; until?: number | null }>('fco_admin_account_tier', { p_user: user, p_tier: tier });
+export const adminAccountTier = (user: string, tier: 'classic' | 'premium' | 'luxury' | null = null) => call<{ tier: 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme'; until?: number | null }>('fco_admin_account_tier', { p_user: user, p_tier: tier });
 // Hiệu ứng avatar + tên (migration 202611110004): chỉ tài khoản Premium đặt được, null = tắt.
 // Đổi tên HLV (migration 202611160004): lần đầu miễn phí, sau đó 100 FC; 7 ngày / lần; không trùng tên.
 export type RenameInfo = { name: string; changes: number; nextAt: number | null; cost: number; now: number };
@@ -265,6 +265,11 @@ export const pickDcssTactic = (index: number) => call<DcssTacticPick>('fco_dcss_
 // Chọn nhanh tối đa count Bảng theo thứ tự ưu tiên loại thẻ (202612040005_fco_dcss_quick_pick.sql).
 export const quickDcssTactic = (count: number, order: string[]) => call<DcssQuickResult>('fco_dcss_tactic_quick', { p_count: count, p_order: order });
 export const fetchDcssConfig = () => call<DcssConfig>('fco_dcss_config');
+// Sự kiện G.O.A.T (202612090006_fco_goat_spin.sql): trạng thái bảng + quay 1 lượt (máy chủ trừ FC, chọn ô chưa trúng).
+export const fetchGoatConfig = () => call<GoatConfig>('fco_goat_config');
+export const spinGoat = () => call<GoatSpinResult>('fco_goat_spin');
+export const spinGoatMany = (count: number) => call<GoatSpinManyResult>('fco_goat_spin_many', { p_count: count });
+export const fetchGoatHistory = () => call<GoatHistRow[]>('fco_goat_history');
 // BXH ngày + BXH tổng (202612040019_fco_dcss_rank.sql); gọi cũng chốt ngày đã qua / tổng đã hết giờ và trao quà Top 10.
 export const fetchDcssTop = () => call<DcssTop>('fco_dcss_top');
 // Lịch sử nhận quà trong sự kiện (202612040020_fco_dcss_history.sql): 'shot' → 200 cú gần nhất, loại khác → 100 lần nhận gần nhất.

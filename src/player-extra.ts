@@ -20,10 +20,11 @@ function rowOf(playerId: number): [string | null, number, number, number[]] | un
   if (own) return own;
   const src = latestSourceId(playerId, id => String(id) in table.cards);
   if (src === null) {
-    // Không có mùa nào khác: thông tin điền tay (src/player-info-manual.json) — chỉ ngày sinh; sao 0 = chưa rõ, danh tiếng trống.
-    const m = (manualData as unknown as { cards: Record<string, { birth?: string; skill?: number }> }).cards[String(playerId)];
+    // Không có mùa nào khác: thông tin điền tay (src/player-info-manual.json); thiếu sao = 0 (chưa rõ), thiếu danh tiếng = trống,
+    // rep là tên tiếng Anh trong reps, traits là mã chỉ số ẩn thường (< 50) — 2026-12-09 thêm rep/traits để điền đủ cho thẻ DB / MY.
+    const m = (manualData as unknown as { cards: Record<string, { birth?: string; skill?: number; rep?: string; traits?: number[] }> }).cards[String(playerId)];
     const gold = goldTraitId(playerId);
-    return m?.birth ? [m.birth, m.skill ?? 0, -1, gold ? [Number(gold)] : []] : undefined;
+    return m?.birth ? [m.birth, m.skill ?? 0, m.rep ? table.reps.indexOf(m.rep) : -1, [...(m.traits ?? []), ...(gold ? [Number(gold)] : [])]] : undefined;
   }
   const [birth, skill, rep, traits] = table.cards[String(src)];
   const gold = goldTraitId(playerId);

@@ -23,7 +23,8 @@ await db.exec(`
 const dir = `${root}/supabase/migrations`;
 const errs = [];
 const SKIP = (process.env.SKIP || '').split(',').filter(Boolean);
-for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && !SKIP.some(k => f.startsWith(k))).sort()) {
+// Bài này kiểm tra thuế + phiếu trừ LÚC BÁN (cách cũ); từ 202612090005 thuế tính lúc nhận BP (fco-market-tax-at-claim.pglite.mjs) nên dừng trước migration đó.
+for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f < '202612090005' && !SKIP.some(k => f.startsWith(k))).sort()) {
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');

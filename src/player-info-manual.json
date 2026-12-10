@@ -1,5 +1,5 @@
 {
- "note": "Thông tin cầu thủ điền tay khi fifaaddict không có / không vào được và cầu thủ không có thẻ mùa khác trong game (người dùng 2026-11-25: \"điền tạm\"). Chỉ ghi phần chắc chắn (ngày sinh YYYY.M.D, chiều cao cm; chân trái / phải, sao kỹ thuật khi có từ fifaaddict); phần không có (cân nặng, chân, thể hình, sao, danh tiếng, chỉ số ẩn) để trống = hiển thị \"chưa rõ\". Có dữ liệu fifaaddict thì thay bằng dữ liệu thật và xoá mục ở đây.",
+ "note": "Thông tin cầu thủ điền tay khi fifaaddict không có / không vào được và cầu thủ không có thẻ mùa khác trong game (người dùng 2026-11-25: \"điền tạm\"). Chỉ ghi phần chắc chắn (ngày sinh YYYY.M.D, chiều cao cm; chân trái / phải, sao kỹ thuật khi có từ fifaaddict); phần không có (cân nặng, chân, thể hình, sao, danh tiếng, chỉ số ẩn) để trống = hiển thị \"chưa rõ\". Có dữ liệu fifaaddict thì thay bằng dữ liệu thật và xoá mục ở đây. 2026-12-09 (người dùng: cầu thủ chưa có thông tin như Adriano): thêm cân nặng, thể hình (TB/Nhỏ/Sức khỏe), danh tiếng (rep, tên tiếng Anh), chỉ số ẩn thường (traits) cho DB/MY và mọi thẻ H. Son. Ngày sinh/chiều cao/cân nặng/chân thuận theo đời thật; sao kỹ thuật, danh tiếng, chỉ số ẩn, chân không thuận là ƯỚC LƯỢNG theo lối chơi (chưa đối chiếu fifaaddict) — có dữ liệu thật thì thay.",
  "cards": {
   "4354": {
    "name": "Fermín López",
@@ -44,9 +44,18 @@
    "name": "H. Son",
    "birth": "1992.7.8",
    "height": 183,
+   "weight": 78,
+   "body": "TB",
    "left": 5,
    "right": 5,
-   "skill": 4
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
   },
   "4498": {
    "name": "T. Walcott",
@@ -391,6 +400,407 @@
    "left": 5,
    "right": 5,
    "skill": 4
+  },
+  "4785": {
+   "name": "Adriano",
+   "birth": "1982.2.17",
+   "height": 189,
+   "weight": 86,
+   "body": "Sức khỏe",
+   "left": 5,
+   "right": 3,
+   "skill": 4,
+   "rep": "Legendary",
+   "traits": [
+    16,
+    2,
+    47
+   ]
+  },
+  "4724": {
+   "name": "A. Robben",
+   "birth": "1984.1.23",
+   "height": 180,
+   "weight": 80,
+   "body": "TB",
+   "left": 5,
+   "right": 2,
+   "skill": 4,
+   "rep": "Legendary",
+   "traits": [
+    6,
+    13,
+    16,
+    17,
+    9
+   ]
+  },
+  "4822": {
+   "name": "A. Robben",
+   "birth": "1984.1.23",
+   "height": 180,
+   "weight": 80,
+   "body": "TB",
+   "left": 5,
+   "right": 2,
+   "skill": 4,
+   "rep": "Legendary",
+   "traits": [
+    6,
+    13,
+    16,
+    17,
+    9
+   ]
+  },
+  "4826": {
+   "name": "Diogo Costa",
+   "birth": "1999.9.19",
+   "height": 187,
+   "weight": 81,
+   "body": "TB",
+   "left": 2,
+   "right": 5,
+   "skill": 1,
+   "rep": "Top Class",
+   "traits": [
+    43,
+    21,
+    15
+   ]
+  },
+  "4717": {
+   "name": "Romário",
+   "birth": "1966.1.29",
+   "height": 167,
+   "weight": 70,
+   "body": "Nhỏ",
+   "left": 3,
+   "right": 5,
+   "skill": 4,
+   "rep": "Legendary",
+   "traits": [
+    14,
+    13,
+    9,
+    41
+   ]
+  },
+  "188": {
+   "name": "H. Son",
+   "birth": "1992.7.8",
+   "height": 183,
+   "weight": 78,
+   "body": "TB",
+   "left": 5,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
+  },
+  "231": {
+   "name": "H. Son",
+   "birth": "1992.7.8",
+   "height": 183,
+   "weight": 78,
+   "body": "TB",
+   "left": 5,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
+  },
+  "438": {
+   "name": "H. Son",
+   "birth": "1992.7.8",
+   "height": 183,
+   "weight": 78,
+   "body": "TB",
+   "left": 5,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
+  },
+  "485": {
+   "name": "H. Son",
+   "birth": "1992.7.8",
+   "height": 183,
+   "weight": 78,
+   "body": "TB",
+   "left": 5,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
+  },
+  "1559": {
+   "name": "H. Son",
+   "birth": "1992.7.8",
+   "height": 183,
+   "weight": 78,
+   "body": "TB",
+   "left": 5,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
+  },
+  "1648": {
+   "name": "H. Son",
+   "birth": "1992.7.8",
+   "height": 183,
+   "weight": 78,
+   "body": "TB",
+   "left": 5,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
+  },
+  "1759": {
+   "name": "H. Son",
+   "birth": "1992.7.8",
+   "height": 183,
+   "weight": 78,
+   "body": "TB",
+   "left": 5,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
+  },
+  "2136": {
+   "name": "H. Son",
+   "birth": "1992.7.8",
+   "height": 183,
+   "weight": 78,
+   "body": "TB",
+   "left": 5,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
+  },
+  "2581": {
+   "name": "H. Son",
+   "birth": "1992.7.8",
+   "height": 183,
+   "weight": 78,
+   "body": "TB",
+   "left": 5,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
+  },
+  "2800": {
+   "name": "H. Son",
+   "birth": "1992.7.8",
+   "height": 183,
+   "weight": 78,
+   "body": "TB",
+   "left": 5,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
+  },
+  "3398": {
+   "name": "H. Son",
+   "birth": "1992.7.8",
+   "height": 183,
+   "weight": 78,
+   "body": "TB",
+   "left": 5,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
+  },
+  "4145": {
+   "name": "H. Son",
+   "birth": "1992.7.8",
+   "height": 183,
+   "weight": 78,
+   "body": "TB",
+   "left": 5,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
+  },
+  "4734": {
+   "name": "H. Son",
+   "birth": "1992.7.8",
+   "height": 183,
+   "weight": 78,
+   "body": "TB",
+   "left": 5,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    16,
+    17,
+    8
+   ]
+  },
+  "4738": {
+   "name": "Dida",
+   "birth": "1973.10.7",
+   "height": 195,
+   "weight": 85,
+   "body": "TB",
+   "left": 3,
+   "right": 5,
+   "skill": 1,
+   "rep": "World Class",
+   "traits": [
+    20,
+    48
+   ]
+  },
+  "4741": {
+   "name": "A. Costacurta",
+   "birth": "1966.4.24",
+   "height": 183,
+   "weight": 75,
+   "body": "TB",
+   "left": 3,
+   "right": 5,
+   "skill": 2,
+   "rep": "Legendary",
+   "traits": [
+    10,
+    40
+   ]
+  },
+  "4745": {
+   "name": "J. Terry",
+   "birth": "1980.12.7",
+   "height": 187,
+   "weight": 90,
+   "body": "Sức khỏe",
+   "left": 3,
+   "right": 5,
+   "skill": 2,
+   "rep": "Legendary",
+   "traits": [
+    10,
+    22,
+    7,
+    28
+   ]
+  },
+  "4756": {
+   "name": "G. Popescu",
+   "birth": "1967.10.9",
+   "height": 188,
+   "weight": 81,
+   "body": "TB",
+   "left": 3,
+   "right": 5,
+   "skill": 2,
+   "rep": "World Class",
+   "traits": [
+    10,
+    15,
+    22
+   ]
+  },
+  "4778": {
+   "name": "G. Weah",
+   "birth": "1966.10.1",
+   "height": 184,
+   "weight": 82,
+   "body": "Sức khỏe",
+   "left": 4,
+   "right": 5,
+   "skill": 4,
+   "rep": "Legendary",
+   "traits": [
+    9,
+    17,
+    16
+   ]
+  },
+  "4780": {
+   "name": "D. Villa",
+   "birth": "1981.12.3",
+   "height": 175,
+   "weight": 69,
+   "body": "TB",
+   "left": 4,
+   "right": 5,
+   "skill": 4,
+   "rep": "World Class",
+   "traits": [
+    13,
+    8,
+    46
+   ]
   }
  }
 }

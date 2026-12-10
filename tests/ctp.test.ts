@@ -113,6 +113,10 @@ test('Cờ tỷ phú · Tuyển chọn (202611220004_fco_ctp_draft.sql): danh s�
   const extra = readFileSync('supabase/migrations/202611300001_fco_add_missing_cards.sql', 'utf8');
   const pool = extra.slice(extra.indexOf('fco_ctp_draft_pool (player_id, level) values'), extra.indexOf('on conflict (player_id) do update set level'));
   rows.push(...[...pool.matchAll(/\((\d+),(\d+)\)/g)].map(m => [Number(m[1]), Number(m[2])]));
+  // ICON TM Messi / Cristiano Ronaldo 2026-12-09 (202612090003): thêm thẳng vào fco_ctp_draft_pool cấp 1.
+  const itm = readFileSync('supabase/migrations/202612090003_fco_itm_messi_ronaldo.sql', 'utf8');
+  const itmPool = itm.slice(itm.indexOf('fco_ctp_draft_pool (player_id, level) values'), itm.indexOf('on conflict (player_id) do update set level'));
+  rows.push(...[...itmPool.matchAll(/\((\d+),(\d+)\)/g)].map(m => [Number(m[1]), Number(m[2])]));
   const expected = players.filter(p => CTP_DRAFT.levels[p.tier] !== undefined).map(p => [p.id, CTP_DRAFT.levels[p.tier]]);
   assert.deepEqual(new Set(rows.map(r => r.join(':'))), new Set(expected.map(r => r.join(':'))));
   assert.match(sql, /when w\.ctp_draft_count = 0 then 10 when w\.ctp_draft_count = 1 then 9 when w\.ctp_draft_count = 2 then 7 else 5/);

@@ -27,3 +27,11 @@ test('Máy chủ nhận lượt xem kèm heartbeat với cùng giới hạn; Tâ
   assert.doesNotMatch(market, /Ngôi sao Việt Nam/);
   assert.match(market, /EMPTY_TTL = 30_000/, 'chưa có dữ liệu chỉ nhớ 30 giây');
 });
+
+// Người dùng 2026-12-10 "không đều": 3 thẻ nổi bật TTCN cố định chiều cao (không phải bề ngang) để khung cao (MY / DB / 25TS) cao bằng khung thường / EL.
+test('Thẻ nổi bật trang Cầu thủ phổ biến: cùng chiều cao, bề ngang tự theo tỉ lệ khung', () => {
+  const css = readFileSync('src/market-home.css', 'utf8');
+  assert.match(css, /\.mk-card\{display:flex;[^}]*height:218px;margin-top:auto/);
+  assert.match(css, /\.mk-card \.player-card,\.mk-card \.face-art\{flex:none;width:auto;height:100%\}/);
+  assert.doesNotMatch(css, /\.mk-card[^{]*\.(player-card|face-art)\{width:\d+px/);
+});

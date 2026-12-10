@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { asset } from './asset';
 
-// theme = Nhạc chủ đề Naruto (người dùng 2026-12-06): mặc định phát thay nhạc gốc, tắt ô "Nhạc chủ đề" trong Cài đặt thì về nhạc gốc (instrumental / vocals).
+// theme = Nhạc chủ đề: từ 2026-12-09 là nhạc Dragon Ball (người dùng: "Thay nhạc chủ đề Naruto sang nhạc DB", public/assets/NhacNenDB.mp3,
+// 1 phút 46 giây, đã tăng 5 dB cho ngang bài Naruto cũ; NhacNenNaruto.mp3 của 2026-12-06 đã xoá). Mặc định phát thay nhạc gốc, tắt ô "Nhạc chủ đề" trong Cài đặt thì về nhạc gốc (instrumental / vocals).
 // Một bài nên hết bài thì playNextTrack phát lại từ đầu.
 export type MusicType = 'instrumental' | 'vocals' | 'theme';
 const tracksByType: Record<MusicType, string[]> = {
   instrumental: ['/assets/NenChill.mp3'],
   vocals: ['/assets/SGD.mp3', '/assets/RTI.mp3', '/assets/background-music.mp3'],
-  theme: ['/assets/NhacNenNaruto.mp3'],
+  theme: ['/assets/NhacNenDB.mp3'],
 };
 
 // enabled: bật / tắt từ Cài đặt (người dùng 2026-11-24: "Thêm bật nhạc trong cài đặt"); showButton: hiện nút loa riêng (hiện không dùng,

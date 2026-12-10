@@ -17,7 +17,7 @@ import { faceOf } from './portraits';
 type Tab = 'single' | 'bulk';
 export type SellTarget = 'market' | 'system';
 // Bán là xong ngay (202611180010): có lệnh đặt mua của người chơi thì khớp, không thì hệ thống mua ngay — tối đa bằng giá tham chiếu (202611270001).
-const SELL_HINT = 'Bán ngay với giá tự đặt: có người đặt mua giá ≥ giá bán thì khớp với người đó, không thì hệ thống mua ngay theo giá bán nhưng tối đa bằng giá tham chiếu (trừ thuế). BP chờ nhận ở TTCN › Lịch sử chuyển nhượng.';
+const SELL_HINT = 'Bán ngay với giá tự đặt: có người đặt mua giá ≥ giá bán thì khớp với người đó, không thì hệ thống mua ngay theo giá bán nhưng tối đa bằng giá tham chiếu. BP chờ nhận ở TTCN › Lịch sử chuyển nhượng, thuế trừ khi nhận.';
 type Mode = 'fit' | 'min' | 'max';
 type Props = {
   save: Save;
@@ -78,10 +78,12 @@ export default function SellDialog({ save, initial, free, renderCard, levelBadge
   const period = usePricePeriod();
   const toSystem = false;
   const feeBase = MARKET_FEE_PERCENT;
+  // Chợ trên máy chủ (listing): thuế tính khi NHẬN BP ở Lịch sử chuyển nhượng (202612090005, người dùng 2026-12-09) nên cửa sổ Bán không hiện thuế / phí
+  // và không chọn phiếu ở đây (phiếu chọn trong bảng nhận BP). Chỉ khi kho chạy trên máy (không có chợ) mới trừ thuế ngay lúc bán như cũ.
   // Phiếu giảm thuế (gói Star Point): giảm theo % của thuế lượt bán này (thuế × (100 − phiếu)%); hết phiếu đang chọn thì bỏ chọn.
   const [chosenVoucher, setVoucher] = useState<TaxVoucher | null>(null);
   // Phiếu không cộng dồn với hạng tài khoản / gói thành viên (202611270002): chỉ hiện phiếu cho thuế thấp hơn thuế đang có.
-  const usable = voucherLevels(save).filter(pct => voucherHelps(save, pct, undefined, feeBase));
+  const usable = listing ? [] : voucherLevels(save).filter(pct => voucherHelps(save, pct, undefined, feeBase));
   const voucher = chosenVoucher && usable.includes(chosenVoucher) ? chosenVoucher : null;
   const baseTax = saleTaxPercent(save, undefined, feeBase);
   const pctText = (n: number) => (Math.round(n * 100) / 100).toLocaleString('vi-VN');
@@ -210,7 +212,7 @@ export default function SellDialog({ save, initial, free, renderCard, levelBadge
         <label className="sd-field"><span>Giá{toSystem && <small> (giá tham chiếu)</small>}</span>
           <input inputMode="numeric" value={toSystem && range ? full(range.price) : priceText} readOnly={toSystem} disabled={!range} aria-invalid={!!range && !priceOk} onChange={e => setPriceText(e.target.value.replace(/\D/g, '') ? full(Number(e.target.value.replace(/\D/g, ''))) : '')} onBlur={clampPrice} onKeyDown={e => { if (e.key === 'ArrowUp') { e.preventDefault(); step(1); } if (e.key === 'ArrowDown') { e.preventDefault(); step(-1); } }}/>
         </label>
-        <p className={`sd-price-note ${range && !priceOk ? 'is-error' : ''}`}>{!range ? marketPriceMissing(card) : !priceOk ? `Giá phải từ ${money(range.min)} đến ${money(range.max)} (±${SELL_BAND_PERCENT}% giá thị trường)` : toSystem ? `Hệ thống mua ngay ${money(price)} · nhận ngay ${money(price * selling.length - sellingFees)} BP sau phí ${pctText(taxPercent)}%` : sysPrice < price ? `${money(price)} · có người đặt mua giá này thì nhận ${money(price * selling.length - sellingFees)} BP; không thì hệ thống mua theo giá tham chiếu ${money(sysPrice)} · nhận ${money(sysNet)} BP sau phí ${pctText(taxPercent)}%` : `${money(price)} · nhận ${money(price * selling.length - sellingFees)} BP sau phí ${pctText(taxPercent)}%`}</p>
+        <p className={`sd-price-note ${range && !priceOk ? 'is-error' : ''}`}>{!range ? marketPriceMissing(card) : !priceOk ? `Giá phải từ ${money(range.min)} đến ${money(range.max)} (±${SELL_BAND_PERCENT}% giá thị trường)` : listing ? (sysPrice < price ? `${money(price)} · có người đặt mua giá này thì bán được ${money(price * selling.length)} BP; không thì hệ thống mua theo giá tham chiếu ${money(sysPrice)} · ${money(sysPrice * selling.length)} BP` : `${money(price)} · bán được ${money(price * selling.length)} BP`) : toSystem ? `Hệ thống mua ngay ${money(price)} · nhận ngay ${money(price * selling.length - sellingFees)} BP sau phí ${pctText(taxPercent)}%` : sysPrice < price ? `${money(price)} · có người đặt mua giá này thì nhận ${money(price * selling.length - sellingFees)} BP; không thì hệ thống mua theo giá tham chiếu ${money(sysPrice)} · nhận ${money(sysNet)} BP sau phí ${pctText(taxPercent)}%` : `${money(price)} · nhận ${money(price * selling.length - sellingFees)} BP sau phí ${pctText(taxPercent)}%`}</p>
         <div className="sd-row"><span>Số lượng bán</span><div className="sd-stepper"><b>{count}</b><span><button aria-label="Tăng số lượng" disabled={count >= sellable} onClick={() => setCount(c => Math.min(sellable, c + 1))}><ChevronUp size={14}/></button><button aria-label="Giảm số lượng" disabled={count <= 1} onClick={() => setCount(c => Math.max(1, c - 1))}><ChevronDown size={14}/></button></span></div></div>
         <div className="sd-row"><span>Số lượng có thể bán</span><b className="sd-big">{sellable}</b></div>
         {isTradeLocked(card) ? <p className="sd-price-note is-error">{TRADE_LOCKED}</p> : locked.has(card.uid) && <p className="sd-price-note is-error">Thẻ đang bị khóa. Mở khóa trước khi bán.</p>}
@@ -237,7 +239,7 @@ export default function SellDialog({ save, initial, free, renderCard, levelBadge
       </div>
       <footer className="sd-bulk-foot">
         <div className="sd-bulk-sum">
-          <span className="sd-fee">Chi phí bán<i title={`Phí ${pctText(taxPercent)}% giá bán của mỗi thẻ`}>?</i><b>{money(totalFee)}</b></span>
+          {!listing && <span className="sd-fee">Chi phí bán<i title={`Phí ${pctText(taxPercent)}% giá bán của mỗi thẻ`}>?</i><b>{money(totalFee)}</b></span>}
           {voucherPicker}
             {!toSystem && <select value={mode} onChange={e => setMode(e.target.value as Mode)} aria-label="Mức giá bán hàng loạt">{MODES.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}</select>}
           <span className="sd-total">Tổng giá trị<b>{money(total)}</b></span>

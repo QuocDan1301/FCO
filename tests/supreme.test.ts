@@ -1,0 +1,86 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MARKET_FEE_PERCENT, SUPREME_TAX_DISCOUNT, SUPREME_TOPUP_FC, SYSTEM_SALE_FEE_PERCENT, saleTaxPercent, voucherHelps } from '../src/market.ts';
+import { applyWallet } from '../src/wallet-state.ts';
+import { ACCOUNT_TIERS, accountTierOf, paidTier } from '../src/profile.ts';
+import { NAME_EFFECTS, avatarEffectClass, isSupremeEffect, nameEffectClass } from '../src/name-effects.ts';
+import { CURSOR_COLORS } from '../src/fx-cursor.ts';
+import ProfileCard, { EffectPicker } from '../src/ProfileCard.tsx';
+import { initialSave } from './stocked-save.ts';
+
+// Hạng Supreme (người dùng 2026-12-10, 202612100017_fco_supreme.sql): tự lên khi tổng FC nạp ≥ 500.000, vĩnh viễn, đứng trên Royal,
+// "hưởng 90% thuế" = giảm 90% thuế bán, 4 hiệu ứng khung cánh độc quyền.
+const sql = readFileSync('supabase/migrations/202612100017_fco_supreme.sql', 'utf8');
+const NOW = Date.now();
+const SUPREME = NAME_EFFECTS.filter(e => e.supreme).map(e => e.id);
+
+test('Supreme: mốc 500.000 FC và giảm 90% thuế khớp máy chủ; 40% → 4%, bán hệ thống 50% → 5%; đứng trên Royal; phiếu không cộng dồn', () => {
+  assert.equal(SUPREME_TOPUP_FC, 500_000);
+  assert.match(sql, /select 500000::bigint/);
+  assert.equal(SUPREME_TAX_DISCOUNT, 90);
+  assert.match(sql, /when 'supreme' then \(p_rules->>'marketFee'\)::double precision \* \(100 - 90\) \/ 100/);
+  assert.match(sql, /case when w\.supreme_at is not null then 'supreme'\s+when w\.royal_at is not null then 'royal'/, 'Supreme xét trước Royal');
+  const s = { supreme: true, royal: true };
+  assert.equal(saleTaxPercent(s, NOW), 4);
+  assert.equal(saleTaxPercent(s, NOW, SYSTEM_SALE_FEE_PERCENT), 5);
+  assert.equal(saleTaxPercent({ ...s, luxuryUntil: NOW + 1e6 }, NOW), MARKET_FEE_PERCENT * .1);
+  for (const v of [10, 20, 30] as const) assert.equal(voucherHelps(s, v, NOW), false, `phiếu ${v}% không giảm thêm cho Supreme`);
+});
+
+test('Supreme: ví trả tier supreme → bản lưu bật supreme (và royal), hạng trả phí; về Royal thì tắt supreme', () => {
+  const base = { fc: 0, dailyClaimed: false, event: { points: 0, free: 0, paid: 0, missions: [] }, admin: false };
+  const s = applyWallet(initialSave(), { ...base, tier: 'supreme', tierUntil: null });
+  assert.deepEqual([s.supreme, s.royal, s.premiumUntil, s.luxuryUntil], [true, true, null, null]);
+  const r = applyWallet(s, { ...base, tier: 'royal', tierUntil: null });
+  assert.deepEqual([r.supreme, r.royal], [false, true]);
+  assert.equal(accountTierOf('supreme'), 'supreme');
+  assert.equal(ACCOUNT_TIERS.supreme, 'Supreme');
+  assert.ok(paidTier('supreme'));
+});
+
+test('Supreme: 4 hiệu ứng khung cánh khớp máy chủ, có ảnh khung + biểu tượng, màu con trỏ, lớp fx-sp', () => {
+  assert.deepEqual(SUPREME, ['seraph', 'astral', 'inferno', 'abyss']);
+  assert.ok(sql.includes(`select p_effect in (${SUPREME.map(i => `'${i}'`).join(', ')})`), 'danh sách hiệu ứng Supreme');
+  for (const e of NAME_EFFECTS) assert.ok(sql.includes(`'${e.id}'`), `ràng buộc name_effect thiếu ${e.id}`);
+  const css = readFileSync('src/name-effects.css', 'utf8');
+  for (const id of SUPREME) {
+    assert.ok(isSupremeEffect(id));
+    assert.match(avatarEffectClass(id), /fx-lux fx-sp/);
+    assert.match(nameEffectClass(id), /fx-lux fx-sp/);
+    assert.ok(CURSOR_COLORS[id]);
+    assert.match(css, new RegExp(`\\.fx-${id}\\{--fx-a`), `thiếu màu CSS ${id}`);
+    for (const kind of ['frame', 'mini']) {
+      assert.ok(existsSync(`public/assets/supreme/${kind}-${id}.svg`), `thiếu ${kind}-${id}.svg`);
+      assert.ok(css.includes(`url(/assets/supreme/${kind}-${id}.svg)`), `CSS chưa dùng ${kind}-${id}.svg`);
+    }
+  }
+  assert.ok(!NAME_EFFECTS.some(e => e.supreme && (e.royal || e.luxury)), 'nhóm Supreme tách riêng');
+});
+
+test('Supreme: lưới hiệu ứng mở mọi nhóm cho Supreme, khoá nhóm Supreme với Royal; Thông tin HLV ghi vĩnh viễn + giảm 90%', () => {
+  const picker = (royal: boolean, supreme: boolean) => renderToStaticMarkup(createElement(EffectPicker, { premium: true, royal, supreme, shown: null, initials: 'AB', busy: false, onPick() {} }));
+  const lockedSupreme = (html: string) => (html.match(/class="profile-effect is-supreme"[^>]*disabled/g) ?? []).length;
+  assert.equal(lockedSupreme(picker(true, false)), 4, 'Royal: nhóm Supreme bị khoá');
+  assert.equal((picker(false, true).match(/disabled=""/g) ?? []).length, 0, 'Supreme dùng được mọi hiệu ứng');
+  assert.match(picker(false, true), /Độc quyền Supreme/);
+  const card = (tier: string, effect: string) => renderToStaticMarkup(createElement(ProfileCard, { save: initialSave(), accountId: 'abc', joined: null, tier: tier as never, effect: effect as never, onEffect: () => true, onSave() {}, onSettings() {}, onClose() {} }));
+  const sp = card('supreme', 'seraph');
+  assert.match(sp, /profile-tier is-supreme/);
+  assert.match(sp, /profile-avatar is-supreme fx-avatar fx-seraph fx-lux fx-sp/);
+  assert.match(sp, /vĩnh viễn · giảm 90% thuế bán/);
+  assert.doesNotMatch(sp, /giảm 85% thuế bán/, 'không ghi thêm dòng Royal');
+  assert.match(card('supreme', 'emperor'), /fx-emperor/, 'Supreme hiện cả hiệu ứng Royal');
+  assert.doesNotMatch(card('royal', 'seraph'), /fx-seraph/, 'Royal để hiệu ứng Supreme thì không hiện');
+});
+
+test('Supreme: trang nạp có thẻ tiến độ 500.000 FC; admin thấy hạng Supreme; GLXH có vòng cánh', () => {
+  const topup = readFileSync('src/TopUp.tsx', 'utf8'), admin = readFileSync('src/Accounts.tsx', 'utf8'), ranked = readFileSync('src/RankedPage.tsx', 'utf8');
+  assert.match(topup, /className=\{`np-royal np-supreme\$\{done \? ' is-done' : ''\}`\}/);
+  assert.match(topup, /stats\.topup >= SUPREME_TOPUP_FC/);
+  assert.match(admin, /tier === 'supreme' \? 'Supreme · vĩnh viễn \(đã nạp đủ 500\.000 FC\)'/);
+  for (const id of SUPREME) assert.match(ranked, new RegExp(`  ${id}: \\{ colors:`));
+  assert.match(ranked, /if \(isSupremeEffect\(fx\)\) \{/);
+});

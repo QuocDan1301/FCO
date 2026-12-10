@@ -70,6 +70,13 @@ SEASONS = {
     # MY: ảnh gói người dùng gửi 457×656 (2026-12-06, nền trong suốt, phóng ×2 → my-back.png 914×1312). Tiêu đề hai dòng MYTHIC / MY chữ kim loại hồng viền nâu,
     # nhãn mùa ô chữ nhật góc dưới trái. Mực chữ = điểm tối hơn hoặc hồng đậm hơn nền cẩm thạch.
     'my': dict(art='my-back.png', shadow=8, badge=(160, 864, 290, 980), title=[(210, 215, 712, 324), (356, 326, 562, 428)], ink=lambda r, g, b: (np.minimum(np.minimum(r, g), b) < 200) | ((r - b) > 45)),
+    # DB: ảnh gói người dùng gửi 1045×1505 (2026-12-09, nền trong suốt, cắt sát rồi phóng lên 1696 rộng → db-back.png 1696×2574). Tiêu đề một dòng DRAGON BALL chữ vàng
+    #     trên nền trời xanh; huy hiệu mây vàng góc dưới trái.
+    #     card = thân thẻ (rồng thò ra ngoài khung) để tấm góc ▲OVR chỉ phủ trong thẻ.
+    'db': dict(art='db-back.png', card=(110, 430, 1465, 2395), badge=(196, 1746, 454, 1916), title=[(254, 640, 1363, 880)], shadow=14,
+               # Hàm rồng chồng lên đỉnh chữ LL: vá cả vùng miệng rồi dán lại điểm không phải trời xanh.
+               restore=[((1245, 612, 1386, 697), lambda r, g, b: (b < r + 15) & ~((g > b + 25) & (r > 60) & (b < 90)))],  # bỏ điểm vàng / nâu của chữ cũ
+               ink=lambda r, g, b: (b < 70) & (g > 40) & (r > 100) & (r - b > 60)),  # chữ vàng + khối nổi nâu; b < 70 bỏ lưỡi rồng hồng sát chữ LL
     'ml': dict(art='ml-back.png', shadow=10, badge=(68, 956, 206, 1090), title=[(120, 122, 632, 222), (170, 224, 582, 326)], ink=lambda r, g, b: (r > 190) & (g > 160) & (b > 100)),
     'ty26': dict(art='ty26-back.png', badge=(58, 1042, 172, 1134), title=[(255, 203, 556, 294)], ink=lambda r, g, b: (r > 200) & (g > 180) & (b > 130)),
     'ts25': dict(art='ts25-back.png', badge=(52, 1005, 163, 1093), title=[(148, 122, 632, 172), (232, 190, 557, 270)], ink=lambda r, g, b: (r > 200) & (g > 180) & (b > 130)),
@@ -106,7 +113,7 @@ SEASONS = {
 KEEP_TITLES = {'stellar': '26 TOTS', 'origin': 'NUMBER 7', 'amb': 'FC AMBASSADOR', 'eternal': 'THE MOMENT', 'prime': 'INFINITE PRIME',
                'vietnam': 'VIET NAM', 'prm': 'PRIME', 'mdl': 'MEDALIST', 'uc': 'UC', 'wg': 'WG', 'ut': 'UT', 'cu': 'CU', 'gru': 'GRU', 'rtn': 'RTN', 'dc': 'DC', 'cc': 'CC', 'bld': 'BEST LEGENDS', 'wb': 'WONDERBOYS', 'spt': 'SPARTAN', 'bdo': 'BALLON D’OR', 'hw23': '23 HARD WORKER', 'ep24': '24 ENERGETIC PLAYER', 'ptg': 'PATH TO GLORY',
                'le': 'LEGEND OF EUROPA', 'hg': 'HOME GROWN', 'spl': 'SPOTLIGHT', 'ln': 'LEGENDARY NUMBERS', 'fa': 'FREE AGENT', 'lol': 'LEGEND OF THE LOAN',
-               'hr24': '24 HEROES', 'chelsea': 'AMBASSADOR CHELSEA FC', 'hr26': '26 HEROES', 'ld': 'LAST DANCE', 'ws': 'WINNING STREAK', 'el': 'ETERNAL LEGENDS', 'tsubasa': 'CAPTAIN TSUBASA', 'ch': 'CONTINENTAL HEROES', 'naruto': 'NARUTO SHIPPUDEN', 'dcb': 'DRAMATIC COMEBACKS', 'dr': 'DERBY RIVALS', 'ts25': '25 TEAM OF THE SEASON', 'ty26': '26 TEAM OF THE YEAR', 'ml': 'MYTHICAL LEGEND', 'my': 'MYTHIC MY', 'tkl': 'THREE KINGDOMS LEGEND', 'cap': 'CAPTAIN CLASS', 'boe21': 'BEST OF EUROPE 21', 'btb': 'BACK TO BACK', 'ebs': 'EUROPEAN BEST STARS', 'juventus': 'AMBASSADOR JUVENTUS', 'jnm': 'JOURNEYMAN', 'hr25': '25 HEROES', 'up26': '26 UP', 'live': 'LIVE'}
+               'hr24': '24 HEROES', 'chelsea': 'AMBASSADOR CHELSEA FC', 'hr26': '26 HEROES', 'ld': 'LAST DANCE', 'ws': 'WINNING STREAK', 'el': 'ETERNAL LEGENDS', 'tsubasa': 'CAPTAIN TSUBASA', 'ch': 'CONTINENTAL HEROES', 'naruto': 'NARUTO SHIPPUDEN', 'dcb': 'DRAMATIC COMEBACKS', 'dr': 'DERBY RIVALS', 'ts25': '25 TEAM OF THE SEASON', 'ty26': '26 TEAM OF THE YEAR', 'ml': 'MYTHICAL LEGEND', 'my': 'MYTHIC MY', 'db': 'DRAGON BALL', 'tkl': 'THREE KINGDOMS LEGEND', 'cap': 'CAPTAIN CLASS', 'boe21': 'BEST OF EUROPE 21', 'btb': 'BACK TO BACK', 'ebs': 'EUROPEAN BEST STARS', 'juventus': 'AMBASSADOR JUVENTUS', 'jnm': 'JOURNEYMAN', 'hr25': '25 HEROES', 'up26': '26 UP', 'live': 'LIVE'}
 
 # Góc OVR theo khung thẻ (tỉ lệ trong hộp bao của thẻ, đo từ mẫu): mép chéo đi từ mép phải ở 57% chiều cao xuống 34% bề ngang ở đáy.
 PANEL_LINE = ((1.0, .569), (.338, .973))
@@ -204,7 +211,7 @@ def fill_vertical(rgb, mask):
     return out.astype(np.uint8), trust
 
 
-def erase_title(img, title, ink, shadow=0):
+def erase_title(img, title, ink, shadow=0, extra=()):
     """Xoá chữ tiêu đề gốc: nhận điểm chữ trong vùng, nới rộng (ăn cả bóng / viền chữ) rồi vá bằng inpaint, làm mịn chỗ vá.
     Trả về ảnh đã xoá, màu chữ gốc (trung vị nửa trên, nửa dưới), hộp bao chữ gốc, chiều cao dòng chữ gốc cao nhất và số dòng chữ gốc."""
     rgba = np.asarray(img).copy()
@@ -231,6 +238,9 @@ def erase_title(img, title, ink, shadow=0):
     ink_box = (int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1)
     k = max(5, round(9 * img.width / 462)) | 1
     mask = cv2.dilate(mask, np.ones((k, k), np.uint8))
+    # extra: hộp xoá thêm, không nới (hình nền chồng lên chữ, vd. hàm rồng DB) — vá cả hộp để màu hình đó không loang xuống chỗ chữ, compose dán lại sau.
+    for x0, y0, x1, y1 in extra:
+        mask[y0:y1, x0:x1] = 255
     rgb = np.ascontiguousarray(rgba[..., 2::-1])
     # Vá theo chiều dọc rồi trộn với inpaint (giữ chút vân nền), làm mịn ngang nhẹ để không thành sọc dọc.
     vertical, trust = fill_vertical(rgb, mask)
@@ -304,11 +314,15 @@ def stack_badges(img, first, rest):
         img.alpha_composite(crop, (bx0, top))
 
 
-def corner_panel(img):
-    """Tấm tối cắt chéo ở góc dưới phải (cắt theo viền thẻ); trả về khung thẻ (bx0, by0, bw, bh) để đặt chữ."""
-    alpha = np.asarray(img.getchannel('A'))
-    ys, xs = np.nonzero(alpha > 8)
-    bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
+def corner_panel(img, card=None):
+    """Tấm tối cắt chéo ở góc dưới phải (cắt theo viền thẻ); trả về khung thẻ (bx0, by0, bw, bh) để đặt chữ.
+    card = hộp thân thẻ (x0, y0, x1, y1) khi ảnh gói có hình thò ra ngoài thẻ (DB: rồng quấn khung) — tấm tối chỉ phủ trong hộp này."""
+    if card:
+        bx0, by0, bx1, by1 = card
+    else:
+        alpha = np.asarray(img.getchannel('A'))
+        ys, xs = np.nonzero(alpha > 8)
+        bx0, by0, bx1, by1 = xs.min(), ys.min(), xs.max() + 1, ys.max() + 1
     bw, bh = bx1 - bx0, by1 - by0
     (u1, v1), (u2, v2) = PANEL_LINE
     p1 = np.array([bx0 + u1 * bw, by0 + v1 * bh]); p2 = np.array([bx0 + u2 * bw, by0 + v2 * bh])
@@ -317,6 +331,8 @@ def corner_panel(img):
         normal = -normal
     yy, xx = np.mgrid[0:img.height, 0:img.width]
     cover = np.clip((xx + .5 - p1[0]) * normal[0] + (yy + .5 - p1[1]) * normal[1] + .5, 0, 1)
+    if card:
+        cover = cover * ((xx >= bx0) & (xx < bx1) & (yy >= by0) & (yy < by1))
     rgba = np.asarray(img).astype(np.float32)
     for c in range(3):
         rgba[..., c] = rgba[..., c] * (1 - cover) + PANEL_COLOR[c] * cover
@@ -324,9 +340,9 @@ def corner_panel(img):
     return bx0, by0, bw, bh
 
 
-def ovr_corner(img, min_ovr, edge=.961):
+def ovr_corner(img, min_ovr, edge=.961, card=None):
     """Góc dưới phải: ▲OVR tối thiểu xanh lá và chữ OVR xám. edge = mép phải chữ (tỉ lệ bề ngang thẻ); khung viền dày như BLD lùi vào."""
-    bx0, by0, bw, bh = corner_panel(img)
+    bx0, by0, bw, bh = corner_panel(img, card)
     # ▲117: chữ số cao ~7,4% thẻ, mép phải ở 96% bề ngang, chân chữ ở 85% chiều cao; tam giác ngay bên trái, thấp hơn giữa số.
     cap = .074 * bh
     digits, _o, cap_top, left = render_text(str(min_ovr), cap / .7, 700, 75)
@@ -345,9 +361,9 @@ def ovr_corner(img, min_ovr, edge=.961):
     paint(img, label, OVR_GRAY, (bx0 + (edge - .003) * bw - label.width + 2, by0 + .868 * bh - cap_top))
 
 
-def top_price_corner(img, top_price, label_text='TOP PRICE', edge=.961):
+def top_price_corner(img, top_price, label_text='TOP PRICE', edge=.961, card=None):
     """Góc dưới phải của gói top price / chỉ định: số cầu thủ (chữ trắng, cùng cỡ số OVR) và chữ TOP PRICE / DRAFT bên dưới."""
-    bx0, by0, bw, bh = corner_panel(img)
+    bx0, by0, bw, bh = corner_panel(img, card)
     cap = .074 * bh
     digits, _o, cap_top, _l = render_text(str(top_price), cap / .7, 700, 75)
     paint(img, digits, (255, 255, 255), (bx0 + edge * bw - digits.width + 2, by0 + .850 * bh - cap - cap_top))
@@ -360,16 +376,26 @@ def compose(title, seasons, min_ovr=None, top_price=None, draft=None):
     cfg = SEASONS[first]
     img = Image.open(os.path.join(ASSETS, cfg['art'])).convert('RGBA')
     if ' '.join(title.upper().split()) != KEEP_TITLES.get(first):
-        img, top, bottom, ink_box = erase_title(img, cfg['title'], cfg['ink'], cfg.get('shadow', 0))
+        original = np.asarray(img).copy()
+        restore = cfg.get('restore', ())
+        img, top, bottom, ink_box = erase_title(img, cfg['title'], cfg['ink'], cfg.get('shadow', 0), [box for box, _fg in restore])
         draw_title(img, title, top, bottom, ink_box)
+        # Hình nền đè lên chữ gốc (restore = [(hộp, điểm nào là hình)]): dán lại đúng các điểm đó từ ảnh gốc, nằm trên tiêu đề mới như ảnh gốc.
+        if restore:
+            out = np.asarray(img).copy()
+            for (x0, y0, x1, y1), fg in restore:
+                sub = original[y0:y1, x0:x1]
+                keep = fg(*(sub[..., c].astype(int) for c in range(3)))
+                out[y0:y1, x0:x1][keep] = sub[keep]
+            img = Image.fromarray(out)
     stack_badges(img, first, seasons[1:])
     # Gói top price ghi số cầu thủ ở góc thay cho ▲OVR (OVR tối thiểu vẫn lọc cầu thủ nhưng không in).
     if draft is not None:
-        top_price_corner(img, draft, 'DRAFT', cfg.get('corner_edge', .961))
+        top_price_corner(img, draft, 'DRAFT', cfg.get('corner_edge', .961), cfg.get('card'))
     elif top_price is not None:
-        top_price_corner(img, top_price, edge=cfg.get('corner_edge', .961))
+        top_price_corner(img, top_price, edge=cfg.get('corner_edge', .961), card=cfg.get('card'))
     elif min_ovr is not None:
-        ovr_corner(img, min_ovr, cfg.get('corner_edge', .961))
+        ovr_corner(img, min_ovr, cfg.get('corner_edge', .961), cfg.get('card'))
     return img
 
 

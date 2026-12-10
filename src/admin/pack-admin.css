@@ -22,6 +22,33 @@
 .pa-item small.is-live{color:#3be37a}
 .pa-item small.is-edited{color:var(--gold)}
 .pa-item small.is-hidden{color:#ffb35c}
+/* Danh sách gói (2026-12-09): tìm, lọc, nhóm theo sự kiện thu gọn được. */
+.pa-search,.pa-season-search{display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid #2c3644;border-radius:6px;background:#0f141c;color:var(--muted)}
+.pa-search:focus-within,.pa-season-search:focus-within{border-color:var(--gold)}
+.pa-search input,.pa-season-search input{flex:1;min-width:0;min-height:34px;border:0;background:transparent;color:#f0f1f3;font:inherit;font-size:13px;outline:none}
+.pa-season-search{margin-bottom:8px}
+.pa-filters{display:flex;flex-wrap:wrap;gap:4px}
+.pa-filters button{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:1px solid #2c3644;border-radius:999px;font-size:12px;color:#c5ccd6}
+.pa-filters button small{font-size:10px;color:var(--muted);font-variant-numeric:tabular-nums}
+.pa-filters button.is-on{border-color:var(--gold);background:#1a2230;color:var(--gold)}
+.pa-group{display:flex;flex-direction:column;gap:2px}
+.pa-group-head{display:flex;align-items:center;gap:6px;width:100%;padding:6px 4px;border-bottom:1px solid #1c2430;color:#c5ccd6;font-size:12px;font-weight:600;text-align:left}
+.pa-group-head span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pa-group-head small{padding:0 6px;border-radius:999px;background:#1a2230;color:var(--muted);font-size:11px;font-variant-numeric:tabular-nums}
+.pa-group-head:hover{color:var(--gold)}
+.pa-item small em{font-style:normal}
+.pa-item small em.is-live{color:#3be37a}
+.pa-item small em.is-hidden{color:#ffb35c}
+.pa-unused{font-style:normal;color:#8d99aa}
+.pa-copy-note{display:flex;align-items:center;gap:6px;margin:0;padding:8px 12px;border-radius:5px;background:#d9ba7614;color:#f6e3ae;font-size:13px}
+.pa-dirty{color:#ffb35c;font-weight:600}
+.pa-usage{margin:0;font-size:12px;color:#c5ccd6}
+.pa-usage.is-free{color:var(--muted)}
+.pa-usage summary{cursor:pointer;color:#ffcf8f}
+.pa-usage ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+.pa-usage code{font-size:11px}
+.pa-actions kbd{margin-left:4px;padding:1px 5px;border:1px solid #ffffff33;border-radius:3px;font:500 10px/1.4 inherit;opacity:.7}
+
 .pa-deleted{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;border:1px dashed #2c3644;border-radius:6px;font-size:12px;color:var(--muted)}
 .pa-deleted button{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border:1px solid #3d4a5c;border-radius:4px;font-size:11px;color:var(--gold);white-space:nowrap}
 .pa-deleted button:hover{border-color:var(--gold)}

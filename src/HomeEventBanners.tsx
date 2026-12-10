@@ -70,6 +70,17 @@ export function SeasonGuideBanner({ onOpen }: { onOpen: () => void }) {
 
 /** Banner Đường chuyền siêu sao: nền sân sự kiện tối dần sang trái, logo lớn bên trái, cầu thủ áo tím tung chân sút bên phải (quầng sáng + bóng),
  *  nút VÀO NGAY + dòng mô tả; viền dưới tím → xanh như màu sự kiện. Bấm vào thẳng sự kiện. (2026-12-06, làm lại sau khi người dùng chê "chưa đẹp lắm".) */
+// Banner sự kiện G.O.A.T (2026-12-09): nền sự kiện (Ronaldo trái, Messi phải), chữ G.O.A.T vàng kim giữa, nút VÀO NGAY. Cùng khổ 268 × 150 với banner Đường chuyền siêu sao.
+export function GoatHomeBanner({ onOpen }: { onOpen: () => void }) {
+  return <button type="button" className="hb-goat" onClick={onOpen} aria-label="Sự kiện G.O.A.T · bấm để vào sự kiện">
+    <img className="hb-goat-bg" src={asset('/assets/goat/bg-1.webp')} alt="" draggable={false}/>
+    <span className="hb-goat-title">G.O.A.T</span>
+    <span className="hb-goat-sub">Greatest Of All Time</span>
+    <span className="hb-goat-foot"><span className="hb-goat-cta">VÀO NGAY</span></span>
+    <span className="hb-dcss-shine" aria-hidden="true"/>
+  </button>;
+}
+
 export function DcssHomeBanner({ onOpen }: { onOpen: () => void }) {
   return <button type="button" className="hb-dcss" onClick={onOpen} aria-label="Sự kiện Đường chuyền siêu sao · bấm để vào sự kiện">
     <img className="hb-dcss-bg" src={asset('/assets/dcss/home-banner-bg.webp')} alt="" draggable={false}/>

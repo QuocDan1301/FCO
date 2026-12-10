@@ -24,7 +24,9 @@ import MarketAdvanced, { EMPTY_ADV, advCount, matchAdv } from './MarketAdvanced'
 import { seasonFullName } from './season-names';
 import type { SeasonChoice } from './SeasonDialog';
 import type { Adv } from './MarketAdvanced';
-import type { BookLevel, MarketPending, MyOrder } from './inventory-server';
+import type { BookLevel, MarketPending, MarketTakeQuote, MyOrder } from './inventory-server';
+import { voucherOptions } from './sell-receipt';
+import { voucherTotal } from './stp';
 
 
 type Props = {
@@ -52,7 +54,9 @@ type Props = {
   // Cầu thủ yêu thích (Save.favorites) và hàm bật / tắt ngôi sao ở từng dòng.
   favorites?: number[];
   onFavorite?: (playerId: number) => void;
-  onTake?: (kind: 'buy' | 'sell') => Promise<boolean>;
+  onTake?: (kind: 'buy' | 'sell', voucher?: number | null, ids?: number[] | null) => Promise<boolean>;
+  // Xem trước lượt nhận BP bán thẻ (thuế tính lúc nhận, 202612090005); null = máy chủ chưa có.
+  loadTakeQuote?: (voucher: number | null) => Promise<MarketTakeQuote | null>;
 };
 const normalize = (value: string) => value.toLocaleLowerCase('vi').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').trim();
 
@@ -105,7 +109,7 @@ function highlight(name: string, query: string): ReactNode {
   return at < 0 ? name : <>{name.slice(0, at)}<mark>{name.slice(at, at + needle.length)}</mark>{name.slice(at + needle.length)}</>;
 }
 
-export default function TransferMarket({ save, free, onTrade, onHistory, onOpenPacks, renderCard, levelBadge, onDetail, loadTopViewed, loadBook, loadMine, onCancelOrder, onRefreshClaims, onRelist, pending, onTake, ordersNotice, favorites = [], onFavorite }: Props) {
+export default function TransferMarket({ save, free, onTrade, onHistory, onOpenPacks, renderCard, levelBadge, onDetail, loadTopViewed, loadBook, loadMine, onCancelOrder, onRefreshClaims, onRelist, pending, onTake, loadTakeQuote, ordersNotice, favorites = [], onFavorite }: Props) {
   // Vừa vào TTCN là thấy Tâm điểm.
   const [mode, setMode] = useState<'buy' | 'sell' | 'spotlight' | 'orders'>('spotlight');
   const [viewedRows, setViewedRows] = useState<{ id: number; views: number }[]>(() => viewedCache?.rows ?? []);
@@ -211,6 +215,11 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
   // Cấp chọn ở bảng giá bên phải (cả mua lẫn bán): xem / mua / bán cầu thủ đang chọn ở cấp khác mà không đổi bộ lọc chung.
   const panelCard = selected && panelLevel && panelLevel !== selected.level ? marketCard(selected.playerId, panelLevel) : selected;
   const taxPercent = saleTaxPercent(save);
+  // Chợ trên máy chủ: thuế trừ khi nhận BP (202612090005) nên danh sách bán hiện GIÁ BÁN, không hiện số sau phí.
+  const taxAtClaim = !!loadMine;
+  // Chấm xanh ở tab "DS của bạn" (người dùng 2026-12-09): còn thẻ mua được / BP bán được chờ nhận. Cùng điều kiện với chấm ở nút TTCN (App.tsx marketTodo).
+  const ordersTodo = !!pending && (pending.cards > 0 || pending.sells > 0);
+  const takeVouchers = voucherOptions(save);
   const quote = panelCard && marketQuote(panelCard, taxPercent);
   const reset = () => { setQuery(''); setPosition(''); setSeason(''); setSellLevel(''); setOvrMin(''); setOvrMax(''); setTeamColor(''); setAdv(EMPTY_ADV); setBuyLevel('1'); setLevelMax(''); setSort('price-desc'); setUnavailableOnly(false); setPage(0); setPanelLevel(null); };
   const switchMode = (next: typeof mode) => { setMode(next); setFavOnly(false); setPage(0); setPanelLevel(null); };
@@ -251,7 +260,7 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
       <button type="button" role="tab" aria-selected={mode === 'spotlight'} onClick={() => switchMode('spotlight')}>Cầu thủ phổ biến</button>
       <button type="button" role="tab" aria-selected={mode === 'sell'} onClick={() => switchMode('sell')}>Cầu thủ của tôi</button>
       <button type="button" role="tab" aria-selected={mode === 'buy' && favOnly} onClick={() => { switchMode('buy'); setFavOnly(true); }}>Cầu thủ yêu thích{favorites.length > 0 && <small className="mk-tab-n">{favorites.length}</small>}</button>
-      <button type="button" role="tab" aria-selected={mode === 'orders'} disabled={!hasOrders} onClick={() => switchMode('orders')}>DS của bạn</button>
+      <button type="button" role="tab" aria-selected={mode === 'orders'} disabled={!hasOrders} onClick={() => switchMode('orders')} title={ordersTodo ? 'Có giao dịch chờ nhận' : undefined}>{ordersTodo && <i className="mk-tab-dot" aria-hidden="true"/>}DS của bạn</button>
       {mode === 'buy' && !favOnly && <button type="button" role="tab" aria-selected>Danh sách tìm kiếm</button>}
     </div>
     {filtersExpanded && <MarketAdvanced adv={adv} onAdv={a => { setAdv(a); setPage(0); }} position={position} onPosition={v => { setPosition(v); setPage(0); }} positions={[...new Set(players.map(p => p.pos))].sort()}
@@ -264,7 +273,7 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
       savedSlots={saved.map(Boolean)} onSave={() => { const snap: Snapshot = { adv, position, season, ovrMin, ovrMax, level: buying ? buyLevel : sellLevel, teamColor }; const next = saved.map((s, i) => i === slot - 1 ? snap : s); setSaved(next); try { localStorage.setItem('fco-market-saved', JSON.stringify(next)); } catch { /* không lưu được thì thôi */ } }}
       onReset={() => { reset(); }}/>}
     <div className={mode === 'spotlight' ? 'mk-body' : 'mk-pad'}>
-    {mode === 'orders' && !(loadMine && onCancelOrder) && ordersNotice ? <div className="mo-empty"><p>Chưa xem được lịch sử chuyển nhượng.</p><small>{ordersNotice}</small></div> : mode === 'orders' && loadMine && onCancelOrder ? <MarketOrders load={loadMine} onCancel={onCancelOrder} onRefreshClaims={onRefreshClaims} onRelist={onRelist} pending={pending} onTake={onTake} levelBadge={levelBadge}/> : mode === 'spotlight' ? <MarketHome renderCard={renderCard} levelBadge={levelBadge} viewed={viewedRows} onOpen={card => onDetail ? onDetail(card) : viewInList(card)}/> : <>
+    {mode === 'orders' && !(loadMine && onCancelOrder) && ordersNotice ? <div className="mo-empty"><p>Chưa xem được lịch sử chuyển nhượng.</p><small>{ordersNotice}</small></div> : mode === 'orders' && loadMine && onCancelOrder ? <MarketOrders load={loadMine} onCancel={onCancelOrder} onRefreshClaims={onRefreshClaims} onRelist={onRelist} pending={pending} onTake={onTake} levelBadge={levelBadge} renderCard={renderCard} loadQuote={loadTakeQuote} voucherOptions={takeVouchers} vouchers={voucherTotal(save)}/> : mode === 'spotlight' ? <MarketHome renderCard={renderCard} levelBadge={levelBadge} viewed={viewedRows} onOpen={card => onDetail ? onDetail(card) : viewInList(card)}/> : <>
     <div className={`market-filters ${filtersExpanded ? 'filters-open' : ''}`}>
       <div className="search-field"><Search size={17}/><input aria-label="Tìm cầu thủ trên thị trường" placeholder="Tìm tên cầu thủ…" value={query} onChange={e => { setQuery(e.target.value); setPage(0); }}/></div>
       <button className="market-filter-toggle" aria-expanded={filtersExpanded} aria-controls="market-filter-fields" onClick={() => setFiltersExpanded(value => !value)}>{filtersExpanded ? 'Ẩn bộ lọc' : 'Bộ lọc'}<span>{[position, season, !buying && sellLevel, buying && buyLevel !== '1' ? buyLevel : '', ovrMin || ovrMax, teamColor].filter(Boolean).length || ''}</span></button>
@@ -278,9 +287,9 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
     <div className="market-count"><label className="market-unavailable-filter"><input type="checkbox" checked={unavailableOnly} onChange={event => { setUnavailableOnly(event.target.checked); setPage(0); }}/>Chỉ thẻ chưa có giá</label><span role="status">{filtered.length ? `${money(filtered.length)} thẻ` : '0 thẻ phù hợp'}</span><button className="text-action" onClick={reset}>Đặt lại bộ lọc</button></div>
     {visible.length ? <div className="market-layout"><div className={`market-list-panel${buying ? '' : ' is-mine'}`}>
       {!buying && mineSeg}
-      <div className="market-columns">{column(['position', 'position-desc'], 'Vị trí')}{column(['name', 'name-desc'], 'Tên cầu thủ')}{column(['wage-desc', 'wage'], 'Lương', 'is-center')}{column(['level', 'level-asc'], 'Cấp thẻ', 'is-center')}{column(['ovr', 'ovr-asc'], 'OVR', 'is-center')}<span className="is-center">Chân thuận</span><span className="is-center">C.Số ẩn</span>{column(['price-desc', 'price'], buying ? 'Giá cầu thủ' : 'Nhận sau phí', 'is-end')}</div>
+      <div className="market-columns">{column(['position', 'position-desc'], 'Vị trí')}{column(['name', 'name-desc'], 'Tên cầu thủ')}{column(['wage-desc', 'wage'], 'Lương', 'is-center')}{column(['level', 'level-asc'], 'Cấp thẻ', 'is-center')}{column(['ovr', 'ovr-asc'], 'OVR', 'is-center')}<span className="is-center">Chân thuận</span><span className="is-center">C.Số ẩn</span>{column(['price-desc', 'price'], buying ? 'Giá cầu thủ' : taxAtClaim ? 'Giá bán' : 'Nhận sau phí', 'is-end')}</div>
       <div ref={listRef} className="market-list" onScroll={loadMore}>{visible.map(card => {
-        const player = getPlayer(card), rowQuote = marketQuote(card, taxPercent), unpriced = isUnpriced(rowQuote), shown = buying ? rowQuote.price : rowQuote.proceeds;
+        const player = getPlayer(card), rowQuote = marketQuote(card, taxPercent), unpriced = isUnpriced(rowQuote), shown = buying || taxAtClaim ? rowQuote.price : rowQuote.proceeds;
         const tradeLocked = isTradeLocked(card);
         // Chợ người chơi: đặt mua trước được với giá thấp tới −10% giá tham chiếu, nên chỉ cần đủ BP cho mức giá thấp nhất trong khung.
         const canAfford = !tradeLocked && rowQuote.available && (!buying || free || save.balance >= (loadBook ? Math.ceil(rowQuote.price * (100 - SELL_BAND_PERCENT) / 100) : rowQuote.price));

@@ -11,6 +11,7 @@ import { roundLeft } from './rank-round';
 import './ranks.css';
 import { nameEffectClass } from './name-effects';
 import { clubLogoUrl } from './club-logo';
+import { faceOf } from './portraits';
 import { tierById } from './ranked';
 import type { RankedState } from './ranked';
 import LineupViewer from './LineupViewer';
@@ -72,8 +73,9 @@ export default function RanksPage({ load, loadRanked, loadRound, online, levelBa
       <span className="rk-rank">{i + 1}</span>
       <span className="rk-coach">{clubLogoUrl(r.club) && <img className="rk-club" src={clubLogoUrl(r.club)!} alt=""/>}<span className={nameEffectClass(r.effect).trim() || undefined}>{r.name}</span>{r.mine && <em>Bạn</em>}</span>
       <span className="rk-card">
-        {/* Chỉ lấy phần mặt: ảnh gốc in sẵn ô cấp +1, cấp thật hiện ở huy hiệu bên cạnh. */}
-        {p?.cardFace && <span className="squad-face rk-face"><img src={p.cardFace} alt=""/></span>}
+        {/* Miniface (người dùng 2026-12-10): chân dung không nền như trên sân (miniface người xem chọn → chân dung tự gán); thẻ chưa có chân dung
+            thì vẫn cắt phần mặt từ ảnh thẻ như cũ (ảnh gốc in sẵn ô cấp +1, cấp thật hiện ở huy hiệu bên cạnh). */}
+        {p?.cardFace && (f => <span className={`squad-face rk-face${f.portrait ? ' is-portrait' : ''}`}><img src={f.src} alt="" loading="lazy"/></span>)(faceOf(p))}
         <span className="rk-player">{p && <b className={`squad-season season-tag-${p.tier}`}>{seasonShort(p.tier)}</b>}{p?.name ?? '—'}</span>
         {r.level ? <img className="rk-level" src={levelBadge(r.level)} alt={`+${r.level}`}/> : null}
       </span>

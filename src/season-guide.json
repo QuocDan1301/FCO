@@ -400,6 +400,13 @@
      "name": "Mythic (MY)",
      "date": "06/12/2026",
      "text": "Mùa thẻ vinh danh các thần thoại sống, những cầu thủ đạt đến ngưỡng phi thường."
+    },
+    {
+     "no": 55,
+     "tier": "db",
+     "name": "Dragon Ball (DB)",
+     "date": "09/12/2026",
+     "text": "Mùa thẻ kết hợp giữa các chiến binh trong bộ manga/anime huyền thoại Dragon Ball."
     }
    ]
   }

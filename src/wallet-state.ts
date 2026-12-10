@@ -2,6 +2,7 @@ import { ACCOUNT_LOCKED_MESSAGE } from './account-identity';
 import { ACCOUNT_PAUSED_MESSAGE } from './maintenance-state';
 import { OTHER_DEVICE_MESSAGE } from './session-guard';
 import { dayKey } from './game';
+import { TIER_FOREVER } from './profile';
 import type { EventReward, Save } from './game';
 import { eventState } from './event';
 import type { Membership } from './membership';
@@ -33,7 +34,7 @@ export type CtpMilestone = { idx: number; points: number; options: CtpReward[][]
 export type CtpConfig = { open: boolean; round: number; milestones: CtpMilestone[] };
 // save: bản lưu mới khi máy chủ vừa cộng quà vào kho (điểm danh ngày 7), xem src/inventory-sync.ts.
 // stp: Star Point (migration 202611110007_fco_star_point.sql), máy chủ chưa chạy migration thì không có.
-export type Wallet = { fc: number; stp?: number; dailyClaimed: boolean; checkin?: Checkin; bilac?: BilacState; vqtg?: VqtgState; ctp?: CtpState; membership?: Membership; event: { points: number; free: number; paid: number; missions: string[] }; admin: boolean; save?: ServerRecord | null; tier?: 'classic' | 'premium' | 'luxury' | 'royal'; tierUntil?: number | null; effect?: NameEffect | null; club?: string | null };
+export type Wallet = { fc: number; stp?: number; dailyClaimed: boolean; checkin?: Checkin; bilac?: BilacState; vqtg?: VqtgState; ctp?: CtpState; membership?: Membership; event: { points: number; free: number; paid: number; missions: string[] }; admin: boolean; save?: ServerRecord | null; tier?: 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme'; tierUntil?: number | null; effect?: NameEffect | null; club?: string | null };
 export type ServerJackpotWin = { name: string; amount: number; kind: 'special' | 'mini'; time: number; mine: boolean };
 export type ServerJackpot = { pot: number; feed: ServerJackpotWin[] };
 // Bảng xếp hạng HLV (fco_leaderboard): top 10 kỷ lục đập thẻ OVR, top 10 giá trị đội hình, hạng của người xem.
@@ -76,7 +77,7 @@ export type FcStats = { topup: number; spent: number };
 export type AdminAccount = { id: string; login: string; name?: string | null; registered: number; lastSeen: number | null; online: boolean; playSeconds: number; topupFc: number; topupVnd: number; fc: number; bp: number; cards: number; packs: number; hasSave: boolean; locked: boolean; admin: boolean; paused: boolean; unconfirmed?: boolean; sub?: boolean };
 // online: số tài khoản đang online (migration 202611090014); chưa chạy migration thì không có.
 export type AdminAccountList = { total: number; matched: number; online?: number; accounts: AdminAccount[]; now: number };
-export const LEDGER_REASONS: Record<string, string> = { rename: 'Đổi tên HLV', admin: 'Admin nạp', admin_old: 'Admin nạp (trước reset)', daily: 'Quà ngày', shop: 'Mua gói', event: 'Chơi sự kiện', event_jar: 'Hũ sự kiện', jackpot: 'Jackpot', gift: 'Gift code', admin_gift: 'Admin tặng quà', admin_deduct: 'Admin trừ FC', reset: 'Admin reset tài khoản', topup_bonus: 'Khuyến mãi nạp', topup_milestone: 'Quà mốc nạp', dcss: 'Đường chuyền siêu sao', dcss_win: 'Thắng Đường chuyền siêu sao', pk_cup: 'Vô địch giải Penalty' };
+export const LEDGER_REASONS: Record<string, string> = { rename: 'Đổi tên HLV', admin: 'Admin nạp', admin_old: 'Admin nạp (trước reset)', daily: 'Quà ngày', shop: 'Mua gói', event: 'Chơi sự kiện', event_jar: 'Hũ sự kiện', jackpot: 'Jackpot', gift: 'Gift code', admin_gift: 'Admin tặng quà', admin_deduct: 'Admin trừ FC', reset: 'Admin reset tài khoản', topup_bonus: 'Khuyến mãi nạp', topup_milestone: 'Quà mốc nạp', dcss: 'Đường chuyền siêu sao', goat: 'G.O.A.T · quay ô', dcss_win: 'Thắng Đường chuyền siêu sao', pk_cup: 'Vô địch giải Penalty' };
 export type AdminStats = { summary: StatsSummary; days: StatsDay[]; players: StatsPlayer[]; now: number };
 // Bi Lắc (supabase/migrations/202611070005_fco_bilac.sql): quà {fc} / {bp} / {pack,count}; quà Giải Đặc Biệt / Phụ trả về {fc, jackpot}.
 export type BilacReward = EventReward | { fc: number; jackpot: 'special' | 'mini' } | { jackpot: 'special' | 'mini' };
@@ -130,6 +131,17 @@ export type DcssMsAction = { pick: [points: number, option: number] } | { picks:
 export type DcssDraftResult = CtpDraftResult & { state: DcssState };
 export type DcssPending = { count: number; paid: number; special: boolean; coupon: number | null; luck: string[] | null; sets: DcssShot[][]; pts: number[] };
 export type DcssConfig = { open: boolean; state: DcssState };
+// Sự kiện G.O.A.T (202612090006_fco_goat_spin.sql): hits = các ô đã trúng trong vòng hiện tại (0 … 9), trúng đủ 10 ô thì sang vòng mới.
+// claimed (202612100006_fco_goat_once_cells.sql): các ô 'chỉ trúng 1 lần' (ô 1 C.Ronaldo, ô 6 L.Messi) tài khoản đã nhận — không quay ra nữa.
+export type GoatState = { round: number; hits: number[]; spins: number; spent: number; claimed?: number[] };
+// prizes (202612090007_fco_goat_prizes.sql): quà từng ô theo chỉ số 0 … 9, null = ô chưa có quà. reward = quà ô vừa trúng; save = kho máy chủ sau khi cộng (null nếu kho chưa lên máy chủ → game tự cộng).
+export type GoatPrize = { bp: number } | { pack: string; count: number } | null;
+export type GoatConfig = { open: boolean; rules: { cells: number; prices: number[]; prizes?: GoatPrize[]; weights?: number[]; once?: number[] }; state: GoatState };
+// Quay nhiều lượt một lần (202612100007_fco_goat_spin_many.sql, nút QUAY 10 LẦN): cells / rewards theo thứ tự từng lượt, paid = tổng FC.
+// Lịch sử nhận quà G.O.A.T (202612100016_fco_goat_history.sql): mỗi lần bấm quay 1 dòng, quà đúng lúc quay.
+export type GoatHistRow = { at: string; count: number; paid: number; cells: number[]; rewards: GoatPrize[] };
+export type GoatSpinManyResult = { cells: number[]; rewards: GoatPrize[]; paid: number; save?: ServerRecord | null; state: GoatState; wallet: Wallet };
+export type GoatSpinResult = { cell: number; paid: number; done: boolean; round: number; reward?: GoatPrize; save?: ServerRecord | null; state: GoatState; wallet: Wallet };
 // BXH ngày + BXH tổng Đường chuyền siêu sao (202612040019_fco_dcss_rank.sql): Top 10 + hạng của tôi; tổng kết thúc lúc endsAt (ms), ended = đã chốt.
 // Lịch sử nhận quà Đường chuyền siêu sao (202612040020_fco_dcss_history.sql): 'shot' = từng cú sút, loại khác = mỗi lần nhận một dòng (at = mili giây).
 export type DcssHistKind = 'shot' | 'ms' | 'wheel' | 'tactic';
@@ -305,9 +317,10 @@ const MESSAGES: Record<string, string> = {
   FCO_PREMIUM_ONLY: 'Hiệu ứng này chỉ dành cho tài khoản Premium.',
   FCO_LUXURY_ONLY: 'Hiệu ứng này chỉ dành cho tài khoản Luxury.',
   FCO_ROYAL_ONLY: 'Hiệu ứng này độc quyền hạng Royal (nạp đủ 100.000 FC).',
+  FCO_SUPREME_ONLY: 'Hiệu ứng này độc quyền hạng Supreme (nạp đủ 500.000 FC).',
   FCO_BAD_EFFECT: 'Hiệu ứng không hợp lệ.',
   FCO_BAD_PRICE: 'Giá đặt phải nằm trong ±10% giá thị trường. Giá có thể vừa đổi kỳ, hãy mở lại cửa sổ.',
-  FCO_NO_SYSTEM_SALE: 'Hệ thống không bán thẻ mùa này: chỉ mua được từ người chơi khác (đặt mua trên TTCN).',
+  FCO_NO_SYSTEM_SALE: 'Hệ thống không bán thẻ này: chỉ mua được từ người chơi khác (đặt mua trên TTCN).',
   FCO_SYSTEM_PLUS1: 'Hệ thống chỉ bán thẻ +1. Thẻ từ +2 mua từ người chơi khác: đặt lệnh mua trên TTCN.',
   FCO_SELL_VIA_MARKET: 'Máy chủ chưa cập nhật cách bán cho hệ thống. Hãy chọn Bán cho người chơi hoặc thử lại sau.',
   FCO_TOO_MANY_ORDERS: 'Bạn đang có quá nhiều lệnh treo (tối đa 100 lệnh bán, 50 lệnh mua). Huỷ bớt hoặc chờ khớp.',
@@ -315,11 +328,13 @@ const MESSAGES: Record<string, string> = {
   FCO_NO_SELLER: 'Hiện không có ai bán thẻ này trong mức giá tối đa (hệ thống chỉ bán +1 và hàng phôi). Thử nâng giá tối đa, đổi điều kiện hoặc đặt mua ở TTCN.',
   'Authentication required': 'Phiên đăng nhập đã hết. Hãy đăng nhập lại.',
 };
+// Máy chủ chưa có hàm được gọi (chưa chạy migration mới): nơi gọi có thể so câu này để quay về cách cũ.
+export const MISSING_FUNCTION = 'Máy chủ chưa cài chức năng này (admin cần chạy migration Supabase mới nhất).';
 export function walletMessage(error: unknown) {
   const text = error instanceof Error ? error.message : typeof error === 'object' && error && 'message' in error ? String((error as { message: unknown }).message) : String(error);
   const code = Object.keys(MESSAGES).find(key => text.includes(key));
   if (code) return MESSAGES[code];
-  if (/PGRST202|Could not find the function/i.test(text)) return 'Máy chủ chưa cài chức năng này (admin cần chạy migration Supabase mới nhất).';
+  if (/PGRST202|Could not find the function/i.test(text)) return MISSING_FUNCTION;
   if (/fetch|network|timeout|abort/i.test(text)) return 'Không kết nối được máy chủ. Kiểm tra mạng rồi thử lại.';
   // Kèm mã / câu lỗi gốc (rút gọn) để biết lỗi gì khi người chơi chụp màn hình gửi admin.
   const raw = (text.match(/FCO_[A-Z0-9_]+/)?.[0] ?? text).replace(/\s+/g, ' ').trim().slice(0, 90);
@@ -330,5 +345,5 @@ export function walletMessage(error: unknown) {
 export function applyWallet(state: Save, wallet: Wallet, today = dayKey()): Save {
   const event = eventState(state, today);
   const daily = wallet.dailyClaimed ? today : state.daily === today ? '' : state.daily;
-  return { ...state, fc: wallet.fc, ...(wallet.stp !== undefined ? { stp: wallet.stp } : {}), ...(wallet.tier ? { premiumUntil: wallet.tier === 'premium' ? wallet.tierUntil ?? null : null, luxuryUntil: wallet.tier === 'luxury' ? wallet.tierUntil ?? null : null, royal: wallet.tier === 'royal' } : {}), daily, ...(wallet.membership ? { membership: wallet.membership } : {}), event: { ...event, day: today, points: wallet.event.points, free: wallet.event.free, paid: wallet.event.paid, missions: [...wallet.event.missions] } };
+  return { ...state, fc: wallet.fc, ...(wallet.stp !== undefined ? { stp: wallet.stp } : {}), ...(wallet.tier ? { premiumUntil: wallet.tier === 'premium' ? wallet.tierUntil ?? TIER_FOREVER : null, luxuryUntil: wallet.tier === 'luxury' ? wallet.tierUntil ?? TIER_FOREVER : null, royal: wallet.tier === 'royal' || wallet.tier === 'supreme', supreme: wallet.tier === 'supreme' } : {}), daily, ...(wallet.membership ? { membership: wallet.membership } : {}), event: { ...event, day: today, points: wallet.event.points, free: wallet.event.free, paid: wallet.event.paid, missions: [...wallet.event.missions] } };
 }

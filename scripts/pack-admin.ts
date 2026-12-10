@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { artError, packError } from '../src/admin/pack-rules.ts';
+import { referencedIds } from '../src/admin/pack-groups.ts';
 
 const CUSTOM_ART_DIR = 'public/assets/custom';
 type CustomPackData = { id: string; published: boolean; name?: string };
@@ -18,6 +19,23 @@ async function body(req: Connect.IncomingMessage) {
     chunks.push(chunk);
   }
   return JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}');
+}
+
+// Gói đang được dùng ở đâu (2026-12-09): quét mã nguồn src (.ts/.tsx, trừ packs.json) và supabase/migrations (.sql) tìm chuỗi đúng mã gói.
+// Trả { usage: { <mã>: [tệp…] } } — trang quản trị hiện "Đang dùng ở" và cảnh báo trước khi xoá gói còn được sự kiện / quà dùng.
+async function packUsage(root: string, ids: Set<string>) {
+  const usage: Record<string, string[]> = {};
+  const scan = async (dir: string, test: (name: string) => boolean) => {
+    for (const entry of await readdir(path.join(root, dir), { withFileTypes: true }).catch(() => [])) {
+      const rel = `${dir}/${entry.name}`;
+      if (entry.isDirectory()) { await scan(rel, test); continue; }
+      if (!test(entry.name)) continue;
+      for (const id of referencedIds(await readFile(path.join(root, rel), 'utf8'), ids)) (usage[id] ??= []).push(rel);
+    }
+  };
+  await scan('src', name => /\.tsx?$/.test(name) && !name.endsWith('.d.ts'));
+  await scan('supabase/migrations', name => name.endsWith('.sql'));
+  return usage;
 }
 
 function compose(root: string, input: { id: string; title: string; seasons: string[]; minOvr: number | null; topPrice?: number | null; choose?: boolean; voucher?: number }) {
@@ -58,6 +76,10 @@ export function packAdmin(): Plugin {
             const dir = path.join(root, CUSTOM_ART_DIR);
             for (const file of await readdir(dir).catch(() => [] as string[])) if (/-back\.webp$/.test(file) && !keep.has(file)) await rm(path.join(dir, file));
             return send(200, { ok: true });
+          }
+          if (req.url === '/usage' && req.method === 'GET') {
+            const { packs } = JSON.parse(await readFile(dataFile(), 'utf8')) as { packs: CustomPackData[] };
+            return send(200, { usage: await packUsage(root, new Set(packs.map(pack => pack.id))) });
           }
           if (req.url === '/compose' && req.method === 'POST') {
             const input = await body(req);

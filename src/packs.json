@@ -16,7 +16,7 @@
       ],
       "price": 500,
       "description": "Nơi những huyền thoại trở lại.",
-      "range": "117–127",
+      "range": "117–128",
       "back": null,
       "published": true,
       "eventOnly": true
@@ -2016,7 +2016,7 @@
       ],
       "price": 3000,
       "description": "Gói TM.",
-      "range": "122–127",
+      "range": "122–128",
       "back": "/assets/custom/the-moment-back.webp",
       "published": true
     },
@@ -8826,7 +8826,7 @@
       ],
       "price": 25700000,
       "description": "Gói ICON TM, cầu thủ OVR từ 122, thẻ +2. Quà mốc sự kiện Cờ tỷ phú.",
-      "range": "123–128",
+      "range": "123–129",
       "back": "/assets/custom/ctpm-9000-back.webp",
       "published": true,
       "eventOnly": true
@@ -9816,7 +9816,7 @@
       ],
       "price": 6760000,
       "description": "Gói ICON TM, thẻ +3. Quà sự kiện Đường chuyền siêu sao.",
-      "range": "119–129",
+      "range": "119–130",
       "back": null,
       "published": true,
       "eventOnly": true
@@ -12569,7 +12569,7 @@
       ],
       "price": 38200000,
       "description": "Gói ICON TM, cầu thủ OVR từ 122, thẻ +3. Quà mốc sự kiện Đường chuyền siêu sao.",
-      "range": "124–129",
+      "range": "124–130",
       "back": "/assets/custom/dcssm-s7500-1-back.webp",
       "published": true,
       "eventOnly": true
@@ -14837,7 +14837,7 @@
       ],
       "price": 48400000000,
       "description": "Gói TM, thẻ +11.",
-      "range": "145–148",
+      "range": "145–149",
       "back": "/assets/custom/the-moment-11-back.webp",
       "published": true,
       "eventOnly": true
@@ -14923,6 +14923,138 @@
       "description": "Gói MY, cầu thủ OVR từ 138.",
       "range": "138–138",
       "back": "/assets/custom/mythic-my-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "the-moment-2",
+      "name": "THE MOMENT",
+      "short": "THE",
+      "title": "THE MOMENT",
+      "seasons": [
+        "eternal"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        7,
+        8
+      ],
+      "price": 3970000,
+      "description": "Gói TM.",
+      "range": "128–143",
+      "back": "/assets/custom/the-moment-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "goat-itm-ronaldo",
+      "name": "Gói cầu thủ C.Ronaldo ITM",
+      "short": "C.RONALDO",
+      "title": "C.RONALDO ITM",
+      "seasons": [
+        "eternal"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 1493508836,
+      "names": [
+        "Cristiano Ronaldo"
+      ],
+      "description": "Gói cầu thủ: 1 thẻ Cristiano Ronaldo ICON TM (+1). Quà ô 1 sự kiện G.O.A.T.",
+      "range": "128–128",
+      "back": "/assets/custom/goat-itm-ronaldo-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "goat-itm-messi",
+      "name": "Gói cầu thủ L.Messi ITM",
+      "short": "L.MESSI",
+      "title": "L.MESSI ITM",
+      "seasons": [
+        "eternal"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 1493508836,
+      "names": [
+        "L. Messi"
+      ],
+      "description": "Gói cầu thủ: 1 thẻ L. Messi ICON TM (+1). Quà ô 6 sự kiện G.O.A.T.",
+      "range": "128–128",
+      "back": "/assets/custom/goat-itm-messi-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "goat-itm-all-7-8",
+      "name": "Gói ITM All (+7~+8)",
+      "short": "ICON TM",
+      "title": "THE MOMENT",
+      "seasons": [
+        "eternal"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        7,
+        8
+      ],
+      "price": 92550948037,
+      "description": "Gói ICON TM: 1 thẻ ICON TM bất kỳ, thẻ +7 hoặc +8. Quà ô 8 sự kiện G.O.A.T.",
+      "range": "128–143",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "goat-prm-all-8",
+      "name": "Gói PRIME All (+8)",
+      "short": "PRIME",
+      "title": "PRIME",
+      "seasons": [
+        "prm"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 126020087455,
+      "description": "Gói PRIME: 1 thẻ PRIME bất kỳ, thẻ +8. Quà ô 4 sự kiện G.O.A.T.",
+      "range": "134–141",
+      "back": "/assets/custom/goat-prm-all-8-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "goat-db-all",
+      "name": "Gói DB All",
+      "short": "DB",
+      "title": "DRAGON BALL",
+      "seasons": [
+        "db"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 23744749632,
+      "description": "Gói DRAGON BALL: 1 thẻ DB bất kỳ, thẻ +1. Quà ô 9 sự kiện G.O.A.T.",
+      "range": "131–138",
+      "back": null,
       "published": true,
       "eventOnly": true
     }

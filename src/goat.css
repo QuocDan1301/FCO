@@ -1,0 +1,140 @@
+/* Sự kiện G.O.A.T (src/GoatPage.tsx) — đang dựng, mới có nền. Cùng cách dựng với dcss.css; tông vàng kim theo ảnh nền. */
+.main-content>.workspace.goat-page{position:relative;display:block;width:100%;max-width:none;height:100%;min-height:0;margin:0;padding:0;
+  overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:thin;container-type:size;background:#0a0703}
+/* --u = 1 px ảnh nền. Người dùng 2026-12-10 "Trang sự kiện còn hai khoảng mờ 2 bên": trước là min(100cqw / 1920, 100cqh / 1080) — thấy trọn nền nên màn rộng
+   hơn 16:9 dư hai bên (phủ nền mờ). Giờ nền phủ kín bề ngang, cắt bớt trên / dưới; chỉ khi màn quá dẹt (rộng / cao > 1920 / 860) mới giới hạn theo chiều cao
+   để vẫn thấy trọn bảng lục giác (y 202 → 968 px nền; cắt đáy trước tối đa 96 px nền rồi mới cắt đỉnh, chừa thanh trên 68 px nền: cần cao ≥ 850 px nền) — lúc đó mới lại có dải mờ hai bên. */
+.goat-page{--u:min(calc(100cqw / 1920),calc(100cqh / 860));--bar:max(44px,calc(var(--u) * 68))}
+.goat-preview.is-warn{top:calc(var(--bar) + 30px);background:#5a0f0ae6;color:#ffd7c2;max-width:min(900px,calc(100% - 140px));white-space:normal;text-align:center}
+/* Dòng báo nằm đè lên nền (absolute), không chiếm chỗ → trang không cuộn (trước: sticky + margin âm vẫn dư 2 px). */
+.goat-preview{position:absolute;top:var(--bar);left:50%;translate:-50% 0;z-index:30;width:max-content;max-width:calc(100% - 140px);margin:0;padding:4px 12px;border-radius:0 0 8px 8px;
+  background:#120c04e6;color:#f1d58a;font-size:12px;font-weight:700;pointer-events:none}
+/* Mỗi tầng cao đúng --h hàng nền; ảnh nằm trong .goat-canvas rộng 1920 × u căn giữa, hai bên dư phủ nền mờ. Tầng cuối kéo cho đủ màn khi màn hẹp hơn tỉ lệ nền. */
+.goat-row{position:relative;height:calc(var(--u) * var(--h));overflow:hidden}
+.goat-row:last-child{min-height:100cqh}
+.goat-fill{position:absolute;inset:-40px;background:#0a0703 center/cover no-repeat;filter:blur(28px) brightness(.42) saturate(1.1)}
+.goat-canvas{position:absolute;left:50%;top:0;width:calc(var(--u) * 1920);height:calc(var(--u) * var(--h));margin-left:calc(var(--u) * -960)}
+.goat-canvas>img.goat-bg{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;pointer-events:none;
+  -webkit-mask-image:linear-gradient(90deg,#0000,#000 2.5%,#000 97.5%,#0000);mask-image:linear-gradient(90deg,#0000,#000 2.5%,#000 97.5%,#0000)}
+.goat-canvas>*:not(.goat-bg){position:absolute}
+/* Viền mờ dần hai mép ảnh chỉ cần khi hai bên còn dải nền mờ (màn quá dẹt). */
+@container (max-aspect-ratio: 1920 / 860){.goat-canvas>img.goat-bg{-webkit-mask-image:none;mask-image:none}}
+/* Màn cao hơn tỉ lệ nền (điện thoại dọc, cửa sổ hẹp): nền canh giữa theo chiều dọc, trên / dưới phủ nền mờ.
+   Trang chỉ 1 tầng (hiện tại; :only-of-type vì cùng cấp còn thanh trên / dòng báo): tầng cao đúng màn, không cuộn (người dùng: "căn chỉnh vừa trang, không cuộn"); màn rộng hơn 16:9 thì nền cao hơn màn → canh giữa, cắt đều trên / dưới. */
+.goat-row:last-child>.goat-canvas{top:max(0px,calc((100cqh - var(--u) * var(--h)) / 2))}
+.goat-row:only-of-type{height:100cqh}
+/* Người dùng "logo … vẫn còn bị đè": màn rộng hơn 16:9 thì cắt phần trống DƯỚI đáy lục giác trước (tới y 984 px nền), thừa mới cắt đỉnh → thêm chỗ cho logo. */
+.goat-row:only-of-type>.goat-canvas{top:calc(max(0px,(100cqh - var(--u) * var(--h)) / 2) - max(0px,var(--u) * 984 - 100cqh))}
+/* Thanh trên đầu: dính trên cùng, nằm đè lên nền (margin-bottom âm), trong mờ; vạch vàng ở đáy. */
+.goat-bar{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:calc(var(--bar) * .3);height:var(--bar);margin-bottom:calc(var(--bar) * -1);padding:0 0 0 clamp(14px,calc(var(--u) * 110),140px);
+  background:linear-gradient(90deg,#2a1c06d9,#140d04bf 45%,#140d04bf 60%,#2a1c06d9);color:#fff;box-shadow:0 2px 14px #0008}
+.goat-bar::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:linear-gradient(90deg,#0000,#f4d27a 20%,#fff1c2 50%,#f4d27a 80%,#0000);opacity:.9;pointer-events:none}
+/* "Hi tên" + nút thoát luôn ở mép phải (người dùng 2026-12-10 "đưa này qua lại bên phải"), kể cả khi bên trái không còn gì. */
+.goat-bar-user{margin-left:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:max(14px,calc(var(--bar) * .36));font-weight:600;color:#ecdcb4}
+.goat-bar-user b{font-weight:800;color:#fff}
+.goat-bar-exit{flex:none;display:grid;place-items:center;align-self:stretch;aspect-ratio:1;padding:0;border:0;background:linear-gradient(160deg,#f3c862,#b07a1d);color:#1d1305;cursor:pointer}
+.goat-bar-exit svg{width:46%;height:46%}
+.goat-bar-exit:is(:hover,:focus-visible){filter:brightness(1.12);outline:0}
+
+/* Bảng lục giác giữa nền (2026-12-09): 2 lục giác vàng kim đồng tâm, vành giữa 8 ô kính tối; quầng sáng thở nhẹ quanh lục giác lớn. Độ dày nét theo px nền (co theo --u). */
+.goat-board{position:absolute;overflow:visible;pointer-events:none}
+/* Nét dày tăng 30% cùng bảng (2026-12-09). */
+.goat-hex-halo{fill:none;stroke:#f4d27a;stroke-width:18;opacity:.22;filter:url(#goat-glow);animation:goat-halo 3.2s ease-in-out infinite}
+.goat-cell{fill:url(#goat-cell);stroke:url(#goat-gold);stroke-width:4;stroke-linejoin:round;pointer-events:auto;cursor:pointer;transition:fill .18s,filter .18s;outline:0}
+.goat-cell:is(:hover,:focus-visible){fill:#6b4c14b3;filter:url(#goat-glow)}
+.goat-hex-core{fill:url(#goat-core)}
+.goat-hex{fill:none;stroke:url(#goat-gold);stroke-linejoin:round}
+.goat-hex.is-outer{stroke-width:9;filter:url(#goat-glow)}
+.goat-hex.is-inner{stroke-width:6.5}
+@keyframes goat-halo{50%{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.goat-hex-halo{animation:none}}
+.reduced-motion .goat-hex-halo{animation:none}
+
+/* Lượt quay: đèn chạy (is-lit) qua các ô còn quay được, ô vừa trúng nhấp nháy rồi giữ sáng vàng tới lượt sau (is-won).
+   Ô chỉ trúng 1 lần đã nhận (is-claimed: C.Ronaldo / L.Messi): ảnh mờ + dấu ✓ lớn, không còn trong đường đèn. */
+.goat-cell-mark{fill:#f1d58a;font:900 34px/1 system-ui,sans-serif;opacity:.42;pointer-events:none;paint-order:stroke;stroke:#0008;stroke-width:3}
+.goat-slot.is-won .goat-cell{fill:#8a6418d9}
+.goat-slot.is-claimed .goat-cell{fill:#2a1d08e6}
+.goat-slot.is-claimed .goat-prize{opacity:.32}
+.goat-slot.is-claimed .goat-cell-mark{fill:#fff6d6;font-size:58px;opacity:1}
+/* Quà BP trong ô (2026-12-09, theo ảnh mẫu): ảnh chồng xu + số trắng trên tam giác tối góc dưới phải; ô đã trúng thì ảnh mờ, dấu ✓ đè lên. */
+.goat-over{pointer-events:none}
+/* Không dùng filter drop-shadow trên ảnh quà: Chrome headless treo khi vẽ, máy yếu dễ giật. */
+.goat-prize{pointer-events:none;transition:opacity .2s}
+.goat-prize text{fill:#fff;font-family:system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
+/* Nhãn cấp gói (vd. +7~+8) dưới ảnh gói trong ô. */
+/* Ảnh gói trong ô: PackImage (ảnh gói + huy hiệu cấp) lấp khung foreignObject; bỏ bóng đổ (filter trong SVG làm Chrome headless treo). */
+.goat-pack-img{width:100%;height:100%}
+.goat-pack-img .pack-img-back,.goat-pack-img .pack-level-badge{filter:none}
+.goat-slot.is-lit .goat-cell{fill:#f4d27ae6;filter:url(#goat-glow)}
+.goat-slot.is-lit .goat-cell-mark{fill:#1d1305;opacity:1}
+.goat-slot.is-won .goat-cell{animation:goat-won .5s ease-in-out 3}
+@keyframes goat-won{50%{fill:#fff1c2;filter:url(#goat-glow)}}
+/* Giữa lục giác nhỏ (người dùng 2026-12-09): FC, BP (icon như thanh trên của game) và ngay dưới là nút QUAY (giá lượt kế); cột hẹp 200 px nền.
+   Không hiện vòng, FC đã dùng, số ô. */
+.goat-core-info{display:flex;flex-direction:column;align-items:stretch;gap:calc(var(--u) * 9);width:calc(var(--u) * 200);transform:translate(-50%,-50%);
+  color:#f1d58a;text-align:center;text-shadow:0 2px 6px #000c}
+.goat-chip{display:flex;align-items:center;gap:calc(var(--u) * 8);height:calc(var(--u) * 44);padding:0 calc(var(--u) * 14) 0 calc(var(--u) * 10);
+  border:calc(var(--u) * 2) solid #f4d27a99;border-radius:calc(var(--u) * 24);background:linear-gradient(180deg,#2a1c06e6,#120c04e6);box-shadow:0 4px 12px #0009;color:#fff;white-space:nowrap}
+.goat-chip img{flex:none;width:calc(var(--u) * 28);height:calc(var(--u) * 28);object-fit:contain}
+.goat-chip b{margin-left:auto;font-size:calc(var(--u) * 22);font-weight:900}
+.goat-spin{display:flex;flex-direction:column;align-items:center;justify-content:center;height:calc(var(--u) * 64);margin-top:calc(var(--u) * 3);padding:0 calc(var(--u) * 12);
+  border:calc(var(--u) * 2.5) solid #fff1c2;border-radius:calc(var(--u) * 32);background:linear-gradient(180deg,#ffe9a3,#e0a93a 55%,#a86e14);color:#1d1305;cursor:pointer;
+  box-shadow:0 0 calc(var(--u) * 18) #f4d27a99,0 5px 14px #000a;transition:filter .15s,transform .15s;white-space:nowrap;text-shadow:none}
+.goat-spin b{font-size:calc(var(--u) * 27);font-weight:900;letter-spacing:.12em;line-height:1.05}
+.goat-spin small{font-size:calc(var(--u) * 16);font-weight:800}
+.goat-spin:not(:disabled):is(:hover,:focus-visible){filter:brightness(1.1);transform:translateY(-1px);outline:0}
+.goat-spin:disabled{cursor:default;filter:grayscale(.55) brightness(.75)}
+/* Nút 10 LẦN / 100 LẦN (2026-12-10, "Căn chỉnh gọn, đẹp các nút này"): hai nút cùng cỡ xếp cạnh nhau dưới nút QUAY, viền vàng mảnh hơn;
+   10 lần nền đỏ đậm, 100 lần nền tím. Chữ cùng cỡ, giá ghi nhỏ bên dưới. */
+.goat-spin-row{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u) * 8)}
+.goat-spin.is-many{min-width:0;height:calc(var(--u) * 52);margin-top:0;padding:0 calc(var(--u) * 4);border-width:calc(var(--u) * 2);border-color:#f4d27a;border-radius:calc(var(--u) * 16);
+  background:linear-gradient(180deg,#d9483a,#8f1d14 60%,#5c0f09);color:#fff1c2;box-shadow:0 0 calc(var(--u) * 10) #e0473f77,0 4px 10px #000a;text-shadow:0 1px 2px #0009}
+.goat-spin.is-many b{font-size:calc(var(--u) * 19);letter-spacing:.04em}
+.goat-spin.is-many small{font-size:calc(var(--u) * 12.5);opacity:.92}
+/* Nhãn ×n trên ô trúng nhiều lần khi quay 10 lần. */
+.goat-times circle{fill:#8f1d14;stroke:#fff1c2;stroke-width:3}
+.goat-times text{fill:#fff6d6;font:900 22px/1 system-ui,sans-serif}
+.goat-times.is-wide text{font-size:19px}
+.goat-spin.is-hundred{background:linear-gradient(180deg,#8a4bd9,#4d1f8f 60%,#2a0f55);box-shadow:0 0 calc(var(--u) * 10) #8a4bd977,0 4px 10px #000a}
+.reduced-motion .goat-slot.is-won .goat-cell{animation:none}
+@media (prefers-reduced-motion:reduce){.goat-slot.is-won .goat-cell{animation:none}}
+/* Logo G.O.A.T (2026-12-10) trên đỉnh lục giác, người dùng "logo to lên và nổi bậc hơn" rồi "vẫn còn bị đè" → logo nằm TRỌN phía trên lục giác
+   (đáy logo y 198 px nền, quầng lục giác bắt đầu y ≈ 202), cao tối đa 230 px nền, bóng tối phía sau + quầng vàng nhịp nhẹ.
+   Mép trên = ngay dưới thanh trên, tính theo phần nền bị cắt (công thức top của .goat-canvas ở trên); logo tự co theo khoảng còn lại. */
+.goat-logo{left:0;right:0;top:var(--bar);bottom:calc(var(--u) * 882);display:flex;align-items:center;justify-content:center;pointer-events:none;z-index:3}
+.goat-row:only-of-type .goat-logo{top:max(0px,calc(var(--bar) + var(--u) * 4 - max(0px,(100cqh - var(--u) * 1080) / 2) + max(0px,var(--u) * 984 - 100cqh)))}
+.goat-logo-svg{display:block;height:min(100%,calc(var(--u) * 230));width:auto;max-width:calc(var(--u) * 900);overflow:visible;
+  filter:drop-shadow(0 calc(var(--u) * 6) calc(var(--u) * 10) #000e) drop-shadow(0 0 calc(var(--u) * 26) #f4b8307a);animation:goat-logo-glow 2.6s ease-in-out infinite}
+@keyframes goat-logo-glow{50%{filter:drop-shadow(0 calc(var(--u) * 6) calc(var(--u) * 10) #000e) drop-shadow(0 0 calc(var(--u) * 40) #ffd25acc)}}
+.goat-logo-word{font:900 134px/1 var(--display,system-ui),system-ui,sans-serif;letter-spacing:12px}
+.goat-logo-sub{font:900 18px/1 var(--display,system-ui),system-ui,sans-serif;letter-spacing:5px}
+.reduced-motion .goat-logo-svg{animation:none}
+@media (prefers-reduced-motion:reduce){.goat-logo-svg{animation:none}}
+/* Nút Lịch sử nhận quà thay chữ G.O.A.T trên thanh (người dùng 2026-12-10). */
+.goat-bar-history{margin-right:auto;display:inline-flex;align-items:center;gap:8px;height:calc(var(--bar) * .64);padding:0 14px;border:1px solid #f4d27a99;border-radius:999px;
+  background:linear-gradient(180deg,#3a2808e6,#1a1104e6);color:#f6dd98;font-size:max(13px,calc(var(--bar) * .27));font-weight:800;letter-spacing:.02em;white-space:nowrap;cursor:pointer;box-shadow:0 2px 8px #0008}
+.goat-bar-history svg{width:1.2em;height:1.2em}
+.goat-bar-history:is(:hover,:focus-visible){filter:brightness(1.15);outline:0}
+/* Bảng lịch sử: phủ cả trang sự kiện, khung giữa màn kiểu bảng vàng kim. */
+.goat-hist-backdrop{position:absolute;inset:0;z-index:60;display:grid;place-items:center;padding:calc(var(--bar) + 12px) 16px 16px;background:#000b}
+.goat-hist{display:flex;flex-direction:column;width:min(640px,100%);max-height:100%;border:2px solid #f4d27a;border-radius:14px;
+  background:linear-gradient(180deg,#24180a,#120c05);box-shadow:0 0 30px #f4c24f44,0 12px 40px #000c;color:#f3e6c4;overflow:hidden}
+.goat-hist>header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 6px 18px}
+.goat-hist h2{font-size:20px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;
+  background:linear-gradient(180deg,#fff6d6,#f1cf74 55%,#b8862c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.goat-hist-close{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#ffffff14;color:#f6dd98;cursor:pointer}
+.goat-hist-close:is(:hover,:focus-visible){background:#ffffff26;outline:0}
+.goat-hist-note{padding:0 18px 10px;font-size:12px;color:#bfa978}
+.goat-hist-list{flex:1;min-height:0;overflow-y:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:8px;scrollbar-width:thin;scrollbar-color:#8a6a2a transparent}
+.goat-hist-row{padding:9px 12px;border:1px solid #f4d27a33;border-radius:10px;background:#ffffff08}
+.goat-hist-head{display:flex;align-items:baseline;gap:10px;font-size:13px}
+.goat-hist-head time{color:#a8946a;font-variant-numeric:tabular-nums}
+.goat-hist-head b{color:#fff1c2;font-weight:800}
+.goat-hist-head span{margin-left:auto;color:#ff9a8a;font-weight:700;font-variant-numeric:tabular-nums}
+.goat-hist-prizes{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.goat-hist-prize{padding:3px 9px;border-radius:999px;background:#ffffff12;font-size:12px;font-weight:700;color:#e9dcb8}
+.goat-hist-prize.is-pack{background:#f4d27a26;color:#ffe7a3;border:1px solid #f4d27a55}
+.goat-hist-prize.is-bp{background:#3be37a1f;color:#8ff0b2;border:1px solid #3be37a44}
+.goat-hist-empty{padding:28px 8px;text-align:center;color:#bfa978}
+.goat-hist-empty.is-error{color:#ffb4a6}

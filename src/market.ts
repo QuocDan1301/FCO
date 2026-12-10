@@ -10,7 +10,7 @@ import { FLAT_PRICE } from './group-price';
 // player-prices.json giữ giá chuẩn theo nhóm và OVR (group-price.ts). Giá thật dao động quanh giá chuẩn và đổi mỗi 5 giờ.
 // 2026-11-27 tắt dao động (±10% đủ để mua thấp bán cao có lãi với tài khoản thuế thấp); 2026-11-30 người dùng bật lại 1–3%:
 // mỗi kỳ giá lệch 1–3% lên hoặc xuống. 2026-12-02 người dùng: "chỉ giao động 0-1%" → lệch 0–1%, không còn mức lệch tối thiểu.
-// Chênh tối đa 1% + 1% thấp hơn thuế bán thấp nhất (Royal 6%) nên không lãi được.
+// Chênh tối đa 1% + 1% thấp hơn thuế bán thấp nhất (Supreme 4%) nên không lãi được.
 export const PRICE_AS_OF = priceData.updatedAt;
 const recordedPrices: Record<string, (number | null)[]> = priceData.players;
 export const formatMarketPrice = (price: number | null) => price === null ? 'Chưa có giá' : `${money(price)} BP`;
@@ -81,11 +81,15 @@ export const LUXURY_TAX_DISCOUNT = 75;
 // Hạng Royal (tự lên khi tổng FC đã nạp đạt ROYAL_TOPUP_FC, vĩnh viễn; migration 202611240003_fco_royal.sql): giảm 85% thuế bán, KHÔNG cộng dồn.
 export const ROYAL_TAX_DISCOUNT = 85;
 export const ROYAL_TOPUP_FC = 100_000;
-type TaxState = Pick<Save, 'membership' | 'premiumUntil' | 'luxuryUntil' | 'royal'>;
+// Hạng Supreme (tự lên khi tổng FC đã nạp đạt SUPREME_TOPUP_FC, vĩnh viễn, đứng trên Royal; migration 202612100017_fco_supreme.sql):
+// người dùng 2026-12-10 "hưởng 90% thuế" → giảm 90% thuế bán (40% → 4%, bán hệ thống 50% → 5%), KHÔNG cộng dồn.
+export const SUPREME_TAX_DISCOUNT = 90;
+export const SUPREME_TOPUP_FC = 500_000;
+type TaxState = Pick<Save, 'membership' | 'premiumUntil' | 'luxuryUntil' | 'royal' | 'supreme'>;
 export const premiumActive = (state: Pick<Save, 'premiumUntil'>, at = marketNow()) => (state.premiumUntil ?? 0) > at;
 export const luxuryActive = (state: Pick<Save, 'luxuryUntil'>, at = marketNow()) => (state.luxuryUntil ?? 0) > at;
 // Phần giảm thuế của hạng tài khoản đang có hiệu lực (Luxury 75 / Premium 65), không có thì null.
-const tierDiscount = (state: TaxState, at: number) => state.royal ? ROYAL_TAX_DISCOUNT : luxuryActive(state, at) ? LUXURY_TAX_DISCOUNT : premiumActive(state, at) ? PREMIUM_TAX_DISCOUNT : null;
+const tierDiscount = (state: TaxState, at: number) => state.supreme ? SUPREME_TAX_DISCOUNT : state.royal ? ROYAL_TAX_DISCOUNT : luxuryActive(state, at) ? LUXURY_TAX_DISCOUNT : premiumActive(state, at) ? PREMIUM_TAX_DISCOUNT : null;
 // Thuế người chơi này phải trả: Luxury 10%, Premium 14% (bỏ qua gói thành viên); ngược lại trừ phần giảm của gói thành viên còn hạn (SVIP Class 28%, Premium 20%).
 // base: thuế gốc (MARKET_FEE_PERCENT bán cho người chơi, SYSTEM_SALE_FEE_PERCENT bán cho hệ thống).
 export const saleTaxPercent = (state: TaxState, at = marketNow(), base = MARKET_FEE_PERCENT) => {
@@ -139,9 +143,11 @@ export const isTradeLocked = (card: Pick<Card, 'playerId'>) => TRADE_LOCKED_TIER
 // 2026-11-25: NARUTO cũng không có hệ thống bán (migration 202611250003_fco_naruto_no_system_sale.sql).
 // 2026-11-26: TKL cũng không có hệ thống bán (migration 202611260002_fco_tkl_no_system_sale.sql).
 // 2026-12-04: ML (G. Bale) cũng không có hệ thống bán (migration 202612040015_fco_ml_no_system_sale.sql).
-export const NO_SYSTEM_SALE_TIERS: ReadonlySet<string> = new Set(['el', 'tsubasa', 'naruto', 'tkl', 'ml', 'my']);
-export const NO_SYSTEM_SALE = 'Hệ thống không bán thẻ mùa này: chỉ mua được từ người chơi khác (đặt mua trên TTCN).';
-export const hasSystemSale = (card: Pick<Card, 'playerId'>) => !isTradeLocked(card) && !NO_SYSTEM_SALE_TIERS.has(getPlayer(card).tier);
+export const NO_SYSTEM_SALE_TIERS: ReadonlySet<string> = new Set(['el', 'tsubasa', 'naruto', 'tkl', 'ml', 'my', 'db']);
+// 2026-12-09: riêng 2 thẻ ICON TM L. Messi (4834) / Cristiano Ronaldo (4835) cũng không có hệ thống bán, các thẻ ITM khác vẫn bán (migration 202612090004_fco_itm_messi_ronaldo_no_system_sale.sql).
+export const NO_SYSTEM_SALE_IDS: ReadonlySet<number> = new Set([4834, 4835]);
+export const NO_SYSTEM_SALE = 'Hệ thống không bán thẻ này: chỉ mua được từ người chơi khác (đặt mua trên TTCN).';
+export const hasSystemSale = (card: Pick<Card, 'playerId'>) => !isTradeLocked(card) && !NO_SYSTEM_SALE_TIERS.has(getPlayer(card).tier) && !NO_SYSTEM_SALE_IDS.has(card.playerId);
 
 export function buyPlayer(state: Save, playerId: number, level: number, free = false) {
   if (isTradeLocked({ playerId })) throw new Error(TRADE_LOCKED);

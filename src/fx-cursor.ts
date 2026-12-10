@@ -20,6 +20,10 @@ export const CURSOR_COLORS: Record<NameEffect, [string, string, string]> = {
   sakura: ['#fff0f6', '#ffb7d5', '#ff6fa8'],
   obsidian: ['#fff3c4', '#e0b13a', '#1b1b1f'],
   celestial: ['#ffffff', '#fff3c4', '#e8c35a'],
+  seraph: ['#fff6cf', '#f4cd62', '#7a5cff'],
+  astral: ['#ffffff', '#bfeaff', '#2f6bff'],
+  inferno: ['#fff2b8', '#ff7a1a', '#e8261c'],
+  abyss: ['#ffe9a0', '#c58bff', '#2a0838'],
 };
 
 const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;

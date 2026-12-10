@@ -1,0 +1,28 @@
+/* DB (DRAGON BALL): tạo bởi scripts/import-db.py. Thẻ dựng từ khung trống (rồng thần) + ảnh nhân vật / cầu thủ; OVR / tên / cấp vẽ bằng HTML. */
+.rarity-dot.db{background:#ff8a1f}
+.player-card.face-art.season-db{aspect-ratio:1052/1494}
+.player-card.face-art.season-db>.face-art-img{filter:drop-shadow(0 0 6px #ffc63a40)}
+.season-db .face-art-ovr{left:14.45%;top:28.05%;width:19.01%;font-size:8.43cqw;color:#ffe48f;background:none;transform:none;text-align:center;letter-spacing:-.01em;line-height:1;text-shadow:0 0 .14em #ffc23ccc,0 0 .32em #ffb0207a,0 .03em .06em #0009}
+.season-db .face-art-level{left:16.16%;top:54.22%;width:12.55%;height:5.35%;transform:none;object-fit:fill}
+.season-db{--name-size:5.55cqw;--name-color:#f6e3a0;--nx:16.63%;--nw:67.02%;--ny:65.93%}
+/* Người dùng 2026-12-10 "lỗi khung mùa bị khuất": huy hiệu DB trước tên cao 1,33em, hạ -0,36em nên đáy vượt ô tên chung (cao 1,36em, overflow:hidden) và bị cắt.
+   Nới riêng ô tên DB xuống 1,62em (top giữ nguyên nên chữ không xê dịch). */
+.season-db .face-art-name{height:1.62em;text-align:center;text-shadow:0 0 .2em #ffc23c66,0 .04em .1em #000c}
+.season-db .face-art-name.is-long{text-align:left}
+.season-db .face-art-name>b::before{content:"";display:inline-block;width:1.98em;height:1.33em;margin-right:.2em;vertical-align:-.36em;background:url(/assets/seasons/db.webp) center/100% 100% no-repeat}
+[data-tone=db]{--shop-tone:#ff8a1f;--shop-tone2:#123a7a}
+.season-tag-db{color:#ffc63a}
+.reveal-db .reveal-panel{--led:#ffc63a;--led2:#0b1d3f;border-color:#ff8a1f66}
+.reveal-db .reveal-stats dt{color:#ffffff}
+.reveal-db .reveal-podium{background:linear-gradient(180deg,#123a7a,#071226);border-top-color:#ffc63a}
+.reveal-db .reveal-podium span{color:#ffffff}
+/* Màn mở thẻ (người dùng 2026-12-10: "ảnh thẻ bị to quá"): khung rồng cao 1052:1494 nên cùng bề ngang thẻ DB cao hơn thẻ thường ~30%
+   (603 so với 458 px ở 1536×826), tràn lên bảng LED và đè bục. Thu riêng thẻ DB 80% (gốc 18% từ trên: hạ nhẹ cho chân rồng chạm bục); scale không đẩy bố cục nên dùng chung mọi cỡ màn. */
+.reveal-db .reveal-card>.player-card.season-db{scale:.8;transform-origin:50% 18%}
+/* Dải thẻ phụ khi mở nhiều gói (người dùng 2026-12-10: "lỗi hiển thị ở thẻ phụ"): dải cao cố định, overflow-y:hidden, ô thẻ rộng theo tỉ lệ thẻ thường 666:725
+   nên thẻ DB (1052:1494) cao 208 so với dải 191 px ở 1536×826 và mất đầu rồng. Thu bề ngang còn 76,6% (= 1.0886 / 1.4202) để thẻ DB cao bằng thẻ thường. */
+.secondary-player>.player-card.season-db{width:76.6%}
+/* Lần 2 (người dùng "thẻ DB bị lệch"): chỉ thu thẻ thì ô vẫn rộng như thẻ thường, hai bên thẻ trống ~50 px so với khe 12 px giữa các thẻ khác.
+   Thu luôn ô (flex-basis); trình duyệt chưa có :has thì vẫn còn dòng trên (thẻ đúng cỡ, chỉ khe rộng hơn). */
+.secondary-player:has(>.player-card.season-db){flex-basis:calc(var(--secondary-card-width) * .766)}
+.secondary-player:has(>.player-card.season-db)>.player-card{width:100%}

@@ -20,7 +20,7 @@ export function assetGroup(file: string): AssetGroup {
   // Ảnh trang sự kiện (Cờ tỷ phú, Vòng quanh thế giới, Bi lắc), biểu tượng chỉ số ẩn, ảnh team color: tải dần sau khi vào game.
   if (/^(?:ctp|vqtg|bilac|traits|training-traits|team-color)\//.test(file)) return 'background';
   // Nền khung Thông tin cầu thủ mùa INFINITE PRIME (cẩm thạch, cánh, lụa): chỉ hiện khi mở thẻ IP, tải dần.
-  if (/^pd-(?:ip|tsubasa|el|itm|naruto|my)-/.test(name)) return 'background';
+  if (/^pd-(?:ip|tsubasa|el|itm|naruto|my|db)-/.test(name)) return 'background';
   if (/^(?:custom|clubs|event)\//.test(file) || /-(?:back|tunnel|team)\.[a-z0-9]+$/i.test(name) || /^(?:rs|pf)-/.test(name) || /\.(?:wav|css)$/i.test(name) || name === 'tfc-vip-opening-logo.webp' || name === 'messi.jpg') return 'background';
   return 'critical';
 }
