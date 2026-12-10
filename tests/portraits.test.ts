@@ -52,7 +52,8 @@ test('Miniface riêng người dùng gửi: có file ảnh, đứng đầu danh 
   const entries = Object.entries(data.items);
   assert.ok(entries.length >= 13);
   for (const [id, c] of entries) {
-    assert.ok(existsSync(`public/assets/portraits/custom/${id}.webp`), `thiếu ảnh ${id}.webp`);
+    const file = (c as { file?: string }).file ?? id;
+    assert.ok(existsSync(`public/assets/portraits/custom/${file}.webp`), `thiếu ảnh ${file}.webp`);
     const cardsOf = players.filter(p => personKey(p) === c.person);
     assert.ok(cardsOf.length > 0, `không có thẻ nào của ${c.person}`);
     assert.equal(minifaceOptions(cardsOf[0]).find(o => o.value === id)?.label, c.label);
@@ -201,17 +202,41 @@ test('Xem đội hình người khác: ảnh mặt theo miniface của chủ đ�
 test('Miniface Chelsea: 11 cầu thủ, chọn được, không tự thành mặc định của thẻ nào', async () => {
   const data = JSON.parse(readFileSync('src/minifaces-custom.json', 'utf8')) as { items: Record<string, { person: string; label: string }> };
   const { faceOf, minifaceOptions, personKey, customDefaultOf } = await import('../src/portraits.ts');
-  const ids = Object.keys(data.items).filter(id => id.startsWith('chelsea-'));
+  const ids = Object.keys(data.items).filter(id => id.startsWith('chelsea-') && !id.endsWith('-2'));
   assert.deepEqual(ids.sort(), ['chelsea-a-cole', 'chelsea-a-shevchenko', 'chelsea-c-makelele', 'chelsea-d-drogba', 'chelsea-f-lampard', 'chelsea-fernando-torres',
     'chelsea-r-gullit', 'chelsea-r-james', 'chelsea-t-chalobah', 'chelsea-t-courtois', 'chelsea-thiago-silva']);
   for (const id of ids) {
     assert.equal(data.items[id].label, 'Chelsea');
+    // Người dùng 2026-12-10 "chỉ bỏ nền đen, logo chelsea vẫn giữ": làm lại ảnh, đổi tên -v2 (bản cũ đã phát hành, tránh ảnh cũ trong bộ nhớ đệm).
+    assert.equal((data.items[id] as { file?: string }).file, `${id}-v2`);
+    assert.ok(existsSync(`public/assets/portraits/custom/${id}-v2.webp`) && !existsSync(`public/assets/portraits/custom/${id}.webp`), `${id}: chỉ còn ảnh -v2`);
+    assert.ok(minifaceOptions(players.find(p => personKey(p) === data.items[id].person)!).find(o => o.value === id)?.src.endsWith(`/custom/${id}-v2.webp`) === true, `${id}: danh sách chọn dùng ảnh -v2`);
     const cards = players.filter(p => personKey(p) === data.items[id].person);
     assert.ok(cards.length > 0, id);
     for (const p of cards) {
       assert.ok(minifaceOptions(p).some(o => o.value === id), `${id} có trong danh sách chọn của ${p.name} (${p.tier})`);
       assert.notEqual(customDefaultOf(p.id), id, `${id} không tự làm mặc định`);
       assert.ok(!faceOf(p, {}).src.endsWith(`/custom/${id}.webp`));
+    }
+  }
+});
+
+// Người dùng 2026-12-10 gửi thêm 5 ảnh Chelsea khác (Shevchenko, Drogba, Makélélé, Gullit, Torres) "Thêm các mini face này vào":
+// chelsea-<tên>-2, nhãn 'Chelsea 2' (mình tự đặt để phân biệt với bản đầu), chỉ xoá nền đen như bản -v2, là lựa chọn thêm.
+test('Miniface Chelsea 2: 5 ảnh mới, chọn được bên cạnh ảnh Chelsea đầu', async () => {
+  const data = JSON.parse(readFileSync('src/minifaces-custom.json', 'utf8')) as { items: Record<string, { person: string; label: string; file?: string }> };
+  const { minifaceOptions, personKey, customDefaultOf } = await import('../src/portraits.ts');
+  const ids = Object.keys(data.items).filter(id => id.startsWith('chelsea-') && id.endsWith('-2'));
+  assert.deepEqual(ids.sort(), ['chelsea-a-shevchenko-2', 'chelsea-c-makelele-2', 'chelsea-d-drogba-2', 'chelsea-fernando-torres-2', 'chelsea-r-gullit-2']);
+  for (const id of ids) {
+    const first = data.items[id.slice(0, -2)];
+    assert.equal(data.items[id].label, 'Chelsea 2');
+    assert.equal(data.items[id].person, first.person, `${id} cùng cầu thủ với ảnh đầu`);
+    assert.ok(existsSync(`public/assets/portraits/custom/${id}.webp`), `thiếu ảnh ${id}.webp`);
+    for (const p of players.filter(c => personKey(c) === first.person)) {
+      const opts = minifaceOptions(p).map(o => o.value);
+      assert.ok(opts.includes(id) && opts.includes(id.slice(0, -2)), `${p.name}: chọn được cả 2 ảnh Chelsea`);
+      assert.notEqual(customDefaultOf(p.id), id);
     }
   }
 });

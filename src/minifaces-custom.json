@@ -715,47 +715,78 @@
   },
   "chelsea-a-shevchenko": {
    "person": "A. Shevchenko|Ukraine",
-   "label": "Chelsea"
+   "label": "Chelsea",
+   "file": "chelsea-a-shevchenko-v2"
   },
   "chelsea-d-drogba": {
    "person": "D. Drogba|Bờ Biển Ngà",
-   "label": "Chelsea"
+   "label": "Chelsea",
+   "file": "chelsea-d-drogba-v2"
   },
   "chelsea-fernando-torres": {
    "person": "Fernando Torres|Tây Ban Nha",
-   "label": "Chelsea"
+   "label": "Chelsea",
+   "file": "chelsea-fernando-torres-v2"
   },
   "chelsea-c-makelele": {
    "person": "C. Makélélé|Pháp",
-   "label": "Chelsea"
+   "label": "Chelsea",
+   "file": "chelsea-c-makelele-v2"
   },
   "chelsea-r-gullit": {
    "person": "R. Gullit|Hà Lan",
-   "label": "Chelsea"
+   "label": "Chelsea",
+   "file": "chelsea-r-gullit-v2"
   },
   "chelsea-r-james": {
    "person": "R. James|Anh",
-   "label": "Chelsea"
+   "label": "Chelsea",
+   "file": "chelsea-r-james-v2"
   },
   "chelsea-a-cole": {
    "person": "A. Cole|Anh",
-   "label": "Chelsea"
+   "label": "Chelsea",
+   "file": "chelsea-a-cole-v2"
   },
   "chelsea-thiago-silva": {
    "person": "Thiago Silva|Brazil",
-   "label": "Chelsea"
+   "label": "Chelsea",
+   "file": "chelsea-thiago-silva-v2"
   },
   "chelsea-t-chalobah": {
    "person": "T. Chalobah|Anh",
-   "label": "Chelsea"
+   "label": "Chelsea",
+   "file": "chelsea-t-chalobah-v2"
   },
   "chelsea-t-courtois": {
    "person": "T. Courtois|Bỉ",
-   "label": "Chelsea"
+   "label": "Chelsea",
+   "file": "chelsea-t-courtois-v2"
   },
   "chelsea-f-lampard": {
    "person": "F. Lampard|Anh",
-   "label": "Chelsea"
+   "label": "Chelsea",
+   "file": "chelsea-f-lampard-v2"
+  },
+  "chelsea-a-shevchenko-2": {
+   "person": "A. Shevchenko|Ukraine",
+   "label": "Chelsea 2"
+  },
+  "chelsea-c-makelele-2": {
+   "person": "C. Makélélé|Pháp",
+   "label": "Chelsea 2"
+  },
+  "chelsea-d-drogba-2": {
+   "person": "D. Drogba|Bờ Biển Ngà",
+   "label": "Chelsea 2"
+  },
+  "chelsea-fernando-torres-2": {
+   "person": "Fernando Torres|Tây Ban Nha",
+   "label": "Chelsea 2"
+  },
+  "chelsea-r-gullit-2": {
+   "person": "R. Gullit|Hà Lan",
+   "label": "Chelsea 2"
   }
  }
 }

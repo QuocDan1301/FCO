@@ -15,11 +15,12 @@ import type { Player, Tier } from './game';
 type Data = { cards: Record<string, string>; persons?: Record<string, string[]>; seasons?: Record<string, string> };
 const { cards, persons = {}, seasons: codes = {} } = data as Data;
 // Miniface tùy chọn người dùng gửi (minifaces-custom.json, ảnh ở portraits/custom/<mã>.webp): thêm vào đầu danh sách chọn của cầu thủ đó.
-const custom = (customData as { items: Record<string, { person: string; label: string }> }).items;
+// file: tên ảnh khác mã (sửa ảnh đã phát hành thì đổi tên -v2 cho người chơi khỏi thấy ảnh cũ trong bộ nhớ đệm; mã giữ nguyên vì đã lưu trong bản lưu).
+const custom = (customData as { items: Record<string, { person: string; label: string; file?: string }> }).items;
 const customOf: Record<string, string[]> = {};
 for (const [id, c] of Object.entries(custom)) (customOf[c.person] ??= []).push(id);
 export const isCustomMiniface = (v: string) => Object.hasOwn(custom, v);
-const url = (spid: string) => asset(isCustomMiniface(spid) ? `/assets/portraits/custom/${spid}.webp` : `/assets/portraits/${spid}.webp`);
+const url = (spid: string) => asset(isCustomMiniface(spid) ? `/assets/portraits/custom/${custom[spid].file ?? spid}.webp` : `/assets/portraits/${spid}.webp`);
 // Thẻ NARUTO… (người dùng 2026-11-25 "lấy miniface tôi gửi làm miniface luôn"): có miniface người dùng gửi (minifaces-custom.json) cùng cầu thủ
 // và cùng CLB trên thẻ (nhãn Barça ↔ Barcelona, Real Madrid) thì dùng làm miniface mặc định; không có thì chân dung mùa mới nhất của cùng cầu thủ.
 const CUSTOM_LABEL_CLUB: Record<string, string> = { 'Barça': 'Barcelona', 'Real Madrid': 'Real Madrid' };
