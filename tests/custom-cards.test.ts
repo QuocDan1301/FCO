@@ -142,7 +142,7 @@ test('thẻ riêng Quỷ Vương Faker 4840: mùa NARUTO, ST, OVR 132, Hàn Qu�
   assert.equal(goldTraitOf(4840)?.name, 'Ảo thuật gia');
   assert.ok(extraOf(4840)?.birth && physicalOf(4840)?.height);
   assert.deepEqual(playerClubs(p), ['Bayern']);
-  for (const f of ['naruto-4840-card.webp', 'portraits/custom/mycard-faker.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
+  for (const f of ['naruto-4840-card.webp', 'portraits/custom/mycard-faker-v2.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
   assert.equal(customDefaultOf(4840), 'mycard-faker');
   assert.ok(isCustomCard(4840) && isTradeLocked({ playerId: 4840 }) && !hasSystemSale({ playerId: 4840 }));
   for (let level = 1; level <= 13; level++) assert.equal(marketQuote({ playerId: 4840, level }).price, 0);

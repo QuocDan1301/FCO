@@ -42,7 +42,7 @@ CARDS = [
     # 2026-12-10: Sữa (mèo trắng, ảnh đã tách nền sẵn, chạm mép trái / dưới ảnh) — CB, lương 30.
     dict(id=4839, slug='mycard-sua', src='sua.png', season='my', pos='CB', wage='30', flag='VN', face=(-420, 230, 2340), lfade=260),
     # 2026-12-10: Faker (mùa NARUTO, ST, OVR 132, Hàn Quốc) — ảnh chụp trên sân khấu (nền khán đài + cúp): u2net chỉ lấy người, bỏ cúp.
-    dict(id=4840, slug='mycard-faker', src='faker.png', season='naruto', pos='ST', wage='31', flag='KR', club='Tự do', art_bottom=470, rfade=36, face=(235, -80, 360), mini_logo='T1'),
+    dict(id=4840, slug='mycard-faker', src='faker.png', season='naruto', pos='ST', wage='31', flag='KR', club='Tự do', art_bottom=470, rfade=36, face=(235, -80, 360), mini_logo='t1-logo.png', file='mycard-faker-v2'),   # -v2: miniface cũ (chữ T1 tự vẽ) đã lên bản chạy thật
     # 2026-12-10: Cristiano Ronaldo IP (id 4841, OVR 136; vị trí / lương / quốc tịch / CLB / CSA theo thẻ EL 4085) — poster nền đen (huy hiệu Real,
     # Quả bóng vàng, chữ ký): bỏ nền đen như Nani. Bản đầu cắt mất thân (mặt sát dải đỏ đáy thẻ) → người dùng: "bị che hết phần thân" → lấy cả
     # chiều cao ảnh (chữ ký đè ngực giữ nguyên như poster), thu nhỏ + đẩy lên để thấy từ bóng tới ngực.
@@ -308,17 +308,14 @@ def build_naruto(c):
     x0, y0, side = c['face']
     sq = Image.new('RGBA', (side, side), (0, 0, 0, 0)); sq.alpha_composite(person.crop((x0, y0, x0 + side, y0 + side)))
     if c.get('mini_logo'):
-        # Người dùng 2026-12-10: "logo T1 ngay trên đầu mini face" — chữ T1 đỏ tự vẽ (không có file logo gốc), viền tối mảnh cho nổi trên mọi nền;
-        # canh giữa theo đỉnh đầu (cột alpha cao nhất của người), đáy chữ cách đỉnh đầu 6 px.
-        from PIL import ImageDraw, ImageFont
+        # Người dùng 2026-12-10: "logo T1 ngay trên đầu mini face" (bản đầu chữ T1 đỏ tự vẽ) → người dùng gửi logo T1 vàng 5 sao (PNG nền trong suốt,
+        # scripts/data/mycard-src/<mini_logo>): cắt sát, cao 24 % ô, canh giữa theo đỉnh đầu (cột alpha cao nhất của người), đáy logo cách đỉnh đầu 6 px.
         al = np.asarray(sq)[..., 3]; rows = np.where(al.max(1) > 128)[0]; top = rows[0]
         cols = np.where(al[top:top + 25].max(0) > 128)[0]; cx = (cols[0] + cols[-1]) // 2
-        f = ImageFont.truetype('ariblk.ttf', 120)
-        tmp = Image.new('RGBA', (400, 200), (0, 0, 0, 0)); d = ImageDraw.Draw(tmp)
-        d.text((20, 10), c['mini_logo'], font=f, fill=(226, 1, 45, 255), stroke_width=5, stroke_fill=(20, 8, 10, 230))
-        tmp = tmp.crop(tmp.getbbox()); hgt = round(side * .19)
-        tmp = tmp.resize((round(tmp.width * hgt / tmp.height), hgt), Image.Resampling.LANCZOS)
-        sq.alpha_composite(tmp, (int(cx - tmp.width // 2), int(max(2, top - 6 - hgt))))
+        logo = Image.open(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['mini_logo'])).convert('RGBA')
+        logo = logo.crop(logo.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()); hgt = round(side * .24)
+        logo = logo.resize((round(logo.width * hgt / logo.height), hgt), Image.Resampling.LANCZOS)
+        sq.alpha_composite(logo, (int(cx - logo.width // 2), int(max(2, top - 6 - hgt))))
     return naruto_tfc_logo(card), sq
 
 
@@ -385,7 +382,7 @@ for c in CARDS:
             sheet.save(os.path.join(d, f"{c['slug']}.png"))
             continue
         cardimg.save(A(f"naruto-{c['id']}-card.webp"), quality=92, method=6)
-        mini.save(A('portraits', 'custom', f"{c['slug']}.webp"), quality=90, method=6)
+        mini.save(A('portraits', 'custom', f"{c.get('file', c['slug'])}.webp"), quality=90, method=6)   # file: tên ảnh đổi khi sửa ảnh đã lên bản chạy thật (cache)
         print(c['id'], c['slug'], 'ok')
         continue
     if c['season'] == 'my':
