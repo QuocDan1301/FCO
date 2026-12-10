@@ -140,7 +140,9 @@ test('thẻ riêng Quỷ Vương Faker 4840: mùa NARUTO, ST, OVR 132, Hàn Qu�
   assert.equal(p.name, 'Quỷ Vương Faker'); assert.equal(p.tier, 'naruto'); assert.equal(p.pos, 'ST'); assert.equal(p.nation, 'Hàn Quốc'); assert.equal(p.flag, 'KR');
   assert.equal(ovr({ playerId: 4840, level: 1 }), 132);
   assert.equal(goldTraitOf(4840)?.name, 'Ảo thuật gia');
-  assert.ok(extraOf(4840)?.birth && physicalOf(4840)?.height);
+  assert.ok(extraOf(4840)?.birth);
+  // Người dùng 2026-12-10: "chỉnh 1m77 vs 2c 55" — cao 177 cm, hai chân 5/5 (cân nặng 81 vẫn chép R. Lewandowski).
+  assert.deepEqual([physicalOf(4840)?.height, physicalOf(4840)?.left, physicalOf(4840)?.right], [177, 5, 5]);
   assert.deepEqual(playerClubs(p), ['Bayern']);
   for (const f of ['naruto-4840-card.webp', 'portraits/custom/mycard-faker-v2.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
   assert.equal(customDefaultOf(4840), 'mycard-faker');
