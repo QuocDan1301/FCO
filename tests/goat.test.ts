@@ -9,7 +9,7 @@ test('sự kiện G.O.A.T: có nền, trang riêng, nút riêng chạy song song
   const page = readFileSync('src/GoatPage.tsx', 'utf8'), app = readFileSync('src/App.tsx', 'utf8'), config = readFileSync('src/config.ts', 'utf8');
   assert.match(page, /\{ id: 'hero', file: 'bg-1\.webp', h: 1080 \}/);
   assert.match(page, /import '\.\/goat\.css';/);
-  assert.match(config, /export const EVENT_GOAT_ENABLED = false;/, 'đang dựng: người chơi chưa thấy');
+  assert.match(config, /export const EVENT_GOAT_ENABLED = true;/, 'đã mở cho người chơi (2026-12-10)');
   assert.match(config, /export const EVENT_GOAT_PREVIEW = !!import\.meta\.env\?\.DEV;/);
   assert.match(config, /export const EVENT_DCSS_ENABLED = true;/, 'Đường chuyền siêu sao vẫn mở');
   // Chung nút "Sự kiện" với Đường chuyền siêu sao, chọn trong bảng banner (người dùng 2026-12-09).

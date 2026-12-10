@@ -50,5 +50,6 @@ export const EVENT_DCSS_ENABLED = true;
 export const EVENT_DCSS_PREVIEW = !!import.meta.env?.DEV;
 // Sự kiện G.O.A.T (src/GoatPage.tsx, 2026-12-09 ĐANG DỰNG): chạy SONG SONG với Đường chuyền siêu sao (nút "G.O.A.T" riêng ở thanh dưới, không thay nút "Sự kiện").
 // false = người chơi chưa thấy; bản chạy thử (npm run dev) vẫn có nút xem trước (EVENT_GOAT_PREVIEW).
-export const EVENT_GOAT_ENABLED = false;
+// Người dùng 2026-12-10 "sao vẫn chưa hiện sự kiện" → mở cho người chơi (máy chủ: update public.fco_goat_state set open = true where id = 1).
+export const EVENT_GOAT_ENABLED = true;
 export const EVENT_GOAT_PREVIEW = !!import.meta.env?.DEV;
