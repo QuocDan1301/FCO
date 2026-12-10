@@ -166,3 +166,8 @@ test('thẻ riêng Cristiano Ronaldo IP 4841: mùa IP, OVR 136; vị trí / lư�
   const sql = readFileSync('supabase/migrations/202612100032_fco_custom_card_ronaldo_ip.sql', 'utf8');
   assert.ok(sql.includes("(4841, 'Cristiano Ronaldo · IP')") && sql.includes("(4841,'prime')") && sql.includes("('MYCARD-4841', 4841, 4841)"));
 });
+
+test('mọi thẻ IP (kể cả thẻ riêng 4841) có vị trí OVR / ô cấp, tên và huy hiệu mùa động riêng — thiếu thì OVR rơi ra ngoài thẻ (lỗi 2026-12-10)', () => {
+  const css = ['src/prime-cards.css', 'src/card-names.css', 'src/itm-badges.css'].map(f => readFileSync(f, 'utf8'));
+  for (const p of players.filter(x => x.tier === 'prime')) for (const [i, c] of css.entries()) assert.ok(c.includes(`.face-${p.id}{`), `${p.name} (${p.id}) thiếu .face-${p.id} ở ${['prime-cards.css', 'card-names.css', 'itm-badges.css'][i]}`);
+});
