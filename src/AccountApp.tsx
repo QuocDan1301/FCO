@@ -17,6 +17,8 @@ import { OTHER_DEVICE_EVENT, OTHER_DEVICE_MESSAGE, takeOtherDevice } from './ses
 import { ACCOUNT_PAUSED_MESSAGE, maintenanceBlocks, maintenanceText } from './maintenance-state';
 import type { MaintenanceState } from './maintenance-state';
 import ZaloIcon from './ZaloIcon';
+import VerifyGate from './VerifyGate';
+import { verifyBlocks } from './account-verify';
 import { ZALO_GROUP } from './config';
 import { TERMS_VERSION, TermsDialog } from './Terms';
 import { clearPinOk, introPending, introSeenThisLoad, isPinOk, lockText, markIntroSeen, markPinOk, pinSet, pinStatus, pinVerify, setIntroPending, touchPinOk } from './second-pin';
@@ -220,6 +222,8 @@ function AccountForm({ maintenance, onHold }: { maintenance: MaintenanceState | 
   </AccountFrame>;
 }
 
+const coachName = (user: User) => typeof user.user_metadata.display_name === 'string' ? user.user_metadata.display_name : user.email?.split('@')[0] ?? 'HLV';
+
 function SavedGame({ user, maintenance, onSignOut, onDeleted }: { user: User; maintenance: MaintenanceState | null; onSignOut: () => Promise<void>; onDeleted: () => void }) {
   const [store, setStore] = useState<CloudSaveStore | null>(null);
   const [revision, render] = useState(0);
@@ -227,7 +231,7 @@ function SavedGame({ user, maintenance, onSignOut, onDeleted }: { user: User; ma
   const [error, setError] = useState('');
   const [signingOut, setSigningOut] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const name = typeof user.user_metadata.display_name === 'string' ? user.user_metadata.display_name : user.email?.split('@')[0] ?? 'HLV';
+  const name = coachName(user);
   useEffect(() => {
     const next = new CloudSaveStore(`${STORAGE_KEY}:account:${user.id}`, saveRemote(user.id), localStorage);
     const unsubscribe = next.subscribe(() => render(value => value + 1));
@@ -279,6 +283,8 @@ function SavedGame({ user, maintenance, onSignOut, onDeleted }: { user: User; ma
   // Tài khoản bị admin tạm dừng: popup chặn, game không chạy phía sau (hết nhạc, hết gửi lên máy chủ); bỏ tạm dừng thì tự mở lại.
   if (maintenance?.paused) return <main className="account-screen account-paused-screen" data-ui="account"><img className="account-background" src={asset('/assets/login-background.webp')} alt="" aria-hidden="true"/><div className="account-paused" role="alertdialog" aria-modal="true" aria-labelledby="account-paused-title"><h2 id="account-paused-title">{ACCOUNT_PAUSED_MESSAGE}</h2>{error && <p role="alert" className="account-error">{error}</p>}<button className="account-guest" disabled={signingOut} onClick={() => void signOut()}>{signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</button></div></main>;
   // Màn bảo trì nằm trong SavedGame để bản lưu vẫn đồng bộ nốt phần vừa chơi; hết bảo trì thì game tự mở lại từ bản lưu.
+  // Tài khoản chưa nhập mã xác nhận (202612100020) mà đang ở trong game (vd. admin vừa bật bắt buộc): gỡ game, hiện popup nhập mã; đăng xuất thì đồng bộ tiến trình trước.
+  if (!maintenanceBlocks(maintenance) && verifyBlocks(maintenance)) return <VerifyGate name={name} onSignOut={async () => { if (store) await store.flush(); await onSignOut(); }}/>;
   if (maintenanceBlocks(maintenance)) return <AccountFrame><h2>Game đang bảo trì</h2><p>{maintenanceText(maintenance)}</p><p className="account-maintenance-note">Tiến trình của bạn vẫn được giữ. Game sẽ tự mở lại khi bảo trì xong, không cần tải lại trang.</p>{error && <p role="alert" className="account-error">{error}</p>}<button className="account-guest" disabled={signingOut} onClick={() => void signOut()}>{signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</button></AccountFrame>;
   // Lỗi kết nối khi đã có dữ liệu: vẫn chơi tiếp (lưu trên máy, tự gửi lại), chỉ chặn khi chưa tải được lần đầu hoặc xung đột hai máy.
   const blocked = !store || store.status === 'loading' || store.status === 'conflict' || (store.status === 'error' && !store.ready);
@@ -422,7 +428,10 @@ export default function AccountApp() {
   // Đang bảo trì / tài khoản bị tạm dừng (người dùng 2026-12-10): người chơi vào thẳng màn bảo trì, không chiếu intro, không hỏi mật khẩu cấp 2.
   // Cờ intro chưa bị đánh dấu nên hết bảo trì (màn tự mở lại, không cần tải trang) vẫn đi qua intro → mật khẩu cấp 2 như thường. Admin (bypass) không bị chặn nên vẫn thấy intro.
   const closedForUser = maintenanceBlocks(maintenance) || !!maintenance?.paused;
-  if (user && !closedForUser && (!isPinOk(user.id) || !introSeenThisLoad())) return <EntryGate key={user.id} user={user}/>;
+  // Chưa nhập mã xác nhận tài khoản (người dùng 2026-12-10): popup nhập mã hiện ngay sau đăng nhập, trước intro / mật khẩu cấp 2.
+  if (user && !closedForUser && (!isPinOk(user.id) || !introSeenThisLoad())) return verifyBlocks(maintenance)
+    ? <VerifyGate key={user.id} name={coachName(user)} onSignOut={async () => { const result = await accountClient!.auth.signOut({ scope: 'local' }); if (result.error) throw result.error; }}/>
+    : <EntryGate key={user.id} user={user}/>;
   if (user) return <SavedGame user={user} maintenance={maintenance} onDeleted={() => { setUser(null); setError('Đã xóa tài khoản và tiến trình trên máy chủ.'); }} onSignOut={async () => { const result = await accountClient!.auth.signOut({ scope: 'local' }); if (result.error) throw result.error; }}/ >;
   // Không còn chế độ khách (2026-11-07): phải đăng nhập mới vào game.
   return <>{error && <div className="account-floating-error" role="alert">{error}</div>}<AccountForm maintenance={maintenance} onHold={holdSession}/></>;

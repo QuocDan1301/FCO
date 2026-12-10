@@ -15,6 +15,8 @@ import type { RankedFinish, RankedMatch, RankedState } from './ranked';
 import { LOGIN_FOR_FC, walletMessage } from './wallet-state';
 import { MAINTENANCE_CHANGED } from './maintenance-state';
 import type { MaintenanceState } from './maintenance-state';
+import type { VerifyResult } from './account-verify';
+import type { MycardState, MycardUse } from './mycard';
 import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
@@ -33,7 +35,7 @@ async function call<T>(fn: string, args: Record<string, unknown> = {}, timeoutMs
     // Lỗi gốc của máy chủ (thông báo cho người chơi đã được dịch gọn): xem ở Console khi cần tìm nguyên nhân.
     console.error(`[fco] ${fn}`, error);
     // Máy chủ vừa báo bảo trì: kiểm tra lại ngay để hiện màn bảo trì, khỏi chờ tới lần kiểm tra định kỳ.
-    if (/FCO_MAINTENANCE|FCO_ACCOUNT_PAUSED/.test(error.message ?? '')) window.dispatchEvent(new Event(MAINTENANCE_CHANGED));
+    if (/FCO_MAINTENANCE|FCO_ACCOUNT_PAUSED|FCO_NOT_VERIFIED/.test(error.message ?? '')) window.dispatchEvent(new Event(MAINTENANCE_CHANGED));
     // Dữ liệu game trên máy chủ đã đổi: có bản game mới thì tải lại luôn (bản mới chưa đồng bộ dữ liệu thì chỉ báo lỗi, tránh tải lại liên tục).
     if (/FCO_CATALOG_STALE/.test(error.message ?? '')) void checkForUpdate().then(fresh => { if (fresh) requestReload(); });
     throw new Error(walletMessage(error));
@@ -157,6 +159,22 @@ export type CloneGroup = { kind: 'device' | 'ip'; key: string; allowed: boolean;
 export const adminCloneGroups = () => call<CloneGroup[]>('fco_admin_clone_groups');
 export const adminDeviceAllow = (device: string, allow: boolean) => call<null>('fco_admin_device_allow', { p_device: device, p_allow: allow });
 export const fetchMaintenanceState = () => call<MaintenanceState>('fco_maintenance_state');
+// Mã xác nhận tài khoản (202612100020).
+export const verifyRedeem = (code: string) => call<VerifyResult>('fco_verify_redeem', { p_code: code });
+export type VerifyCodeRow = { hash: string; hint: string; note: string; created: number; usedBy: string | null; usedAt: number | null };
+export type VerifyAdminState = { required: boolean; verified: number; unverified: number; codes: VerifyCodeRow[]; created?: string[] };
+export const adminVerifyCodes = () => call<VerifyAdminState>('fco_admin_verify_codes');
+export const adminVerifyCreate = (count: number, note: string) => call<VerifyAdminState>('fco_admin_verify_create', { p_count: count, p_note: note });
+export const adminVerifyDelete = (hash: string) => call<VerifyAdminState>('fco_admin_verify_delete', { p_hash: hash });
+export const adminVerifyRequired = (required: boolean) => call<VerifyAdminState>('fco_admin_verify_required', { p_required: required });
+// Sự kiện Tạo thẻ cầu thủ của bạn (202612100021).
+export const fetchMycard = () => call<MycardState>('fco_mycard_me');
+export type MycardAdminPlayer = { id: string; name: string; fc: number; maxOvr: number | null; tier: string; universal: boolean; normalUsed: MycardUse; universalUsed: MycardUse };
+export type MycardAdminState = { startsAt: number; endsAt: number | null; players: MycardAdminPlayer[] };
+export const adminMycardList = () => call<MycardAdminState>('fco_admin_mycard_list');
+export const adminMycardUse = (user: string, kind: 'normal' | 'universal', used: boolean, ovr: number | null = null, note = '') =>
+  call<MycardAdminState>('fco_admin_mycard_use', { p_user: user, p_kind: kind, p_used: used, p_ovr: ovr, p_note: note });
+export const adminMycardEvent = (starts: string, ends: string | null) => call<MycardAdminState>('fco_admin_mycard_event', { p_starts: starts, p_ends: ends });
 export const adminMaintenanceSet = (enabled: boolean, message: string) => call<MaintenanceState>('fco_admin_maintenance_set', { p_enabled: enabled, p_message: message });
 export const adminAccounts = (search: string, sort: string, limit: number, offset: number, status: string | null = null) => call<AdminAccountList>('fco_admin_accounts', { p_search: search || null, p_sort: sort, p_limit: limit, p_offset: offset, p_status: status });
 // target: danh sách id, hoặc all = mọi tài khoản khớp tìm kiếm + bộ lọc đang xem (kể cả ở trang khác).

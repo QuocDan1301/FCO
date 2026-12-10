@@ -53,3 +53,5 @@ export const EVENT_DCSS_PREVIEW = !!import.meta.env?.DEV;
 // Người dùng 2026-12-10 "sao vẫn chưa hiện sự kiện" → mở cho người chơi (máy chủ: update public.fco_goat_state set open = true where id = 1).
 export const EVENT_GOAT_ENABLED = true;
 export const EVENT_GOAT_PREVIEW = !!import.meta.env?.DEV;
+// Sự kiện "Tạo thẻ cầu thủ của bạn" (người dùng 2026-12-10; src/MyCardPage.tsx, migration 202612100021_fco_mycard.sql): banner trên băng chuyền trang chủ + menu Sự kiện.
+export const EVENT_MYCARD_ENABLED = true;

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { BarChart3, Boxes, Coins, Copy, Gift, Receipt, RotateCcw, Search, ShieldAlert, ShieldCheck, Users, Wrench, X } from 'lucide-react';
+import { BarChart3, Boxes, Coins, Copy, Gift, IdCard, KeyRound, Receipt, RotateCcw, Search, ShieldAlert, ShieldCheck, Users, Wrench, X } from 'lucide-react';
 import TopupOrdersAdmin from './admin/TopupOrdersAdmin';
 import { money, packs } from './game';
 import GiftCodeAdmin from './admin/GiftCodeAdmin';
+import VerifyCodeAdmin from './admin/VerifyCodeAdmin';
+import MycardAdmin from './admin/MycardAdmin';
 import Accounts from './Accounts';
 import Anomalies from './Anomalies';
 import GuardPanel from './GuardPanel';
@@ -79,7 +81,7 @@ function CreditFc() {
 }
 
 // Mục quản trị, chia nhóm. Huy hiệu: việc đang cần xử lý (bất thường chưa xem, nhóm nghi clone, bảo trì đang bật, kho thẻ cần đồng bộ).
-export type AdminTab = 'stats' | 'accounts' | 'topup' | 'fc' | 'gift' | 'guard' | 'audit' | 'clones' | 'maintenance' | 'inventory';
+export type AdminTab = 'stats' | 'accounts' | 'topup' | 'fc' | 'gift' | 'verify' | 'mycard' | 'guard' | 'audit' | 'clones' | 'maintenance' | 'inventory';
 type Tab = AdminTab;
 type Badges = { topup?: number; audit?: number; clones?: number; maintenance?: boolean; inventory?: 'sync' | 'off' | null; guard?: number | 'off' };
 const GROUPS: { title: string; items: { id: Tab; label: string; hint: string; icon: typeof Users }[] }[] = [
@@ -89,6 +91,8 @@ const GROUPS: { title: string; items: { id: Tab; label: string; hint: string; ic
     { id: 'topup', label: 'Đơn nạp', hint: 'Duyệt đơn nạp FC, mốc khuyến mãi', icon: Receipt },
     { id: 'fc', label: 'Nạp FC & sổ cái', hint: 'Cộng FC theo bill, xem giao dịch', icon: Coins },
     { id: 'gift', label: 'Gift code', hint: 'Tạo và quản lý mã quà', icon: Gift },
+    { id: 'verify', label: 'Mã xác nhận', hint: 'Mã cho người chơi vào game lần đầu', icon: KeyRound },
+    { id: 'mycard', label: 'Tạo thẻ riêng', hint: 'Vé sự kiện Tạo thẻ cầu thủ của bạn', icon: IdCard },
   ] },
   { title: 'An ninh', items: [
     { id: 'guard', label: 'Chống gian lận', hint: 'Bảo vệ một chạm, sổ nghi vấn, khoá nhanh', icon: ShieldCheck },
@@ -173,7 +177,7 @@ export default function AdminPanel({ onClose, initialTab, account }: { onClose?:
       </nav>
       <main className="pa-admin-main" aria-label={current.label}>
         <div className="pa-admin-crumb"><current.icon size={16} aria-hidden="true"/><span>{GROUPS.find(g => g.items.includes(current))!.title}</span><b>{current.label}</b></div>
-        {tab === 'stats' ? <Stats/> : tab === 'accounts' ? <Accounts key={find.n} initialSearch={find.text}/> : tab === 'topup' ? <TopupOrdersAdmin onChanged={() => void loadBadges().then(setBadges).catch(() => {})}/> : tab === 'fc' ? <CreditFc/> : tab === 'guard' ? <GuardPanel onOpenTab={setTab} onFind={text => { setFind(f => ({ text, n: f.n + 1 })); setTab('accounts'); }}/> : tab === 'audit' ? <Anomalies/> : tab === 'clones' ? <CloneSuspects/> : tab === 'maintenance' ? <MaintenancePanel/> : tab === 'inventory' ? <InventoryAdmin/> : <GiftCodeAdmin packs={packs.filter(pack => !pack.draft).map(pack => ({ id: pack.id, name: pack.name }))}/>}
+        {tab === 'stats' ? <Stats/> : tab === 'accounts' ? <Accounts key={find.n} initialSearch={find.text}/> : tab === 'topup' ? <TopupOrdersAdmin onChanged={() => void loadBadges().then(setBadges).catch(() => {})}/> : tab === 'fc' ? <CreditFc/> : tab === 'guard' ? <GuardPanel onOpenTab={setTab} onFind={text => { setFind(f => ({ text, n: f.n + 1 })); setTab('accounts'); }}/> : tab === 'audit' ? <Anomalies/> : tab === 'clones' ? <CloneSuspects/> : tab === 'maintenance' ? <MaintenancePanel/> : tab === 'inventory' ? <InventoryAdmin/> : tab === 'verify' ? <VerifyCodeAdmin/> : tab === 'mycard' ? <MycardAdmin/> : <GiftCodeAdmin packs={packs.filter(pack => !pack.draft).map(pack => ({ id: pack.id, name: pack.name }))}/>}
       </main>
     </div>
   </div>;

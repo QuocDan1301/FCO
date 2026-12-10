@@ -307,3 +307,28 @@
 .pa-admin-account>span{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;color:#929cab}
 .pa-admin-account>a{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 @media(max-width:1100px){.pa-admin-account>span{display:none}}
+
+/* Mã xác nhận tài khoản (src/admin/VerifyCodeAdmin.tsx, 202612100020). */
+.pa-verify-stats{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+.pa-verify-stats span{padding:6px 12px;border:1px solid #2c3644;border-radius:6px;background:#0f141c;font-size:12px;color:var(--muted)}
+.pa-verify-stats b{margin-left:6px;font-size:15px;color:#fff}
+.pa-verify-count{flex:0 0 110px}
+.pa-verify-created{align-items:flex-start}
+.pa-verify-created>div{display:flex;flex-wrap:wrap;gap:6px 14px;max-height:220px;overflow:auto}
+.pa-verify .pa-gift-list>.pa-row{align-items:center;justify-content:space-between}
+.pa-gift-item b.pa-verify-user{font-size:12px;letter-spacing:0;color:#cfe6ff}
+
+/* Sự kiện Tạo thẻ cầu thủ của bạn (src/admin/MycardAdmin.tsx, 202612100021). */
+.pa-mycard .pa-gift-list>.pa-row{align-items:center;justify-content:space-between}
+.pa-mycard-search{display:flex;align-items:center;gap:6px;padding:0 8px;border:1px solid #2c3644;border-radius:5px;background:#0f141c;color:var(--muted)}
+.pa-mycard-search input{width:160px;min-height:30px;border:0;background:none;color:inherit;font:inherit}
+.pa-mycard-item{flex-wrap:wrap;align-items:flex-start}
+.pa-mycard-tickets{display:grid;gap:6px;flex:1 1 420px;min-width:0}
+.pa-mycard-ticket{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border:1px dashed #3d4a5c;border-radius:5px;font-size:12px}
+.pa-mycard-ticket>span{display:inline-flex;align-items:center;gap:4px;min-width:130px;color:#dfe4ec;font-weight:700}
+.pa-mycard-ticket>span b{color:#f4d27a;font-size:12px;letter-spacing:0}
+.pa-mycard-ticket input{min-height:28px;padding:2px 8px;border:1px solid #2c3644;border-radius:4px;background:#0a0e14;color:#fff;font:inherit}
+.pa-mycard-ticket input[inputmode=numeric]{width:58px}
+.pa-mycard-ticket input:not([inputmode]){flex:1 1 140px;min-width:0}
+.pa-mycard-ticket.is-used{border-style:solid;border-color:#2ecc7166;background:#2ecc710f}
+.pa-mycard-ticket.is-used small{flex:1;color:#7ff0ad}

@@ -30,7 +30,7 @@ test('Luồng: bấm Đăng nhập → intro → mật khẩu cấp 2 → mới 
   const login = app.slice(app.indexOf('const login = () => run('), app.indexOf('const register = () => run('));
   assert.ok(login.indexOf('setIntroPending(true)') < login.indexOf('signInWithPassword'), 'đặt cờ intro trước khi gửi đăng nhập');
   assert.match(login, /if \(error\) setIntroPending\(false\)/, 'đăng nhập lỗi thì bỏ cờ intro');
-  const gate = app.indexOf('if (user && !closedForUser && (!isPinOk(user.id) || !introSeenThisLoad())) return <EntryGate'), game = app.indexOf('if (user) return <SavedGame');
+  const gate = app.indexOf('if (user && !closedForUser && (!isPinOk(user.id) || !introSeenThisLoad())) return verifyBlocks(maintenance)'), game = app.indexOf('if (user) return <SavedGame');
   assert.ok(gate > 0 && gate < game, 'chưa qua mật khẩu cấp 2 thì chưa dựng SavedGame (chưa tải kho)');
   assert.match(app, /if \(!session\) clearPinOk\(\)/, 'đăng xuất / bị out thì lần sau phải nhập lại');
   const sp = readFileSync('src/SecondPin.tsx', 'utf8');
@@ -44,7 +44,7 @@ test('Đang bảo trì / tài khoản bị tạm dừng: người chơi không t
   const app = readFileSync('src/AccountApp.tsx', 'utf8');
   assert.match(app, /const closedForUser = maintenanceBlocks\(maintenance\) \|\| !!maintenance\?\.paused;/, 'admin (bypass) không bị chặn nên vẫn xem intro');
   const root = app.slice(app.indexOf('export default function AccountApp('));
-  assert.ok(root.indexOf('const closedForUser') < root.indexOf('return <EntryGate'), 'xét bảo trì trước cổng intro');
+  assert.ok(root.indexOf('const closedForUser') < root.indexOf(': <EntryGate'), 'xét bảo trì trước cổng intro');
   const saved = app.slice(app.indexOf('function SavedGame('), app.indexOf('function EntryGate('));
   assert.ok(saved.indexOf('maintenanceBlocks(maintenance)) return') < saved.indexOf('<App '), 'SavedGame tự hiện màn bảo trì thay cho game');
   assert.ok(saved.indexOf('maintenance?.paused) return') < saved.indexOf('<App '));

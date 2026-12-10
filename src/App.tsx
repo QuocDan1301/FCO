@@ -35,7 +35,7 @@ import type { StpMissionId, StpMissionState } from './stp-missions';
 import { claimableGrind } from './grind-missions';
 import type { GrindPeriod, GrindState } from './grind-missions';
 import { applyAdminGifts, applyGiftRewards, giftRewardText, prepareGiftCode } from './gift-codes';
-import { viewLineup, adminGuardSummary, playDcss, dcssDraft, dcssMilestone, fetchDcssConfig, fetchGoatConfig, fetchGoatHistory, spinGoat, spinGoatMany, fetchDcssTop, fetchDcssHistory, drawDcssTactic, pickDcssTactic, quickDcssTactic, claimDcssWheel, spinDcssWheel, chooseDcss } from './wallet';
+import { viewLineup, adminGuardSummary, playDcss, dcssDraft, dcssMilestone, fetchDcssConfig, fetchGoatConfig, fetchGoatHistory, fetchMycard, spinGoat, spinGoatMany, fetchDcssTop, fetchDcssHistory, drawDcssTactic, pickDcssTactic, quickDcssTactic, claimDcssWheel, spinDcssWheel, chooseDcss } from './wallet';
 import { LOGIN_FOR_FC, pvpAccess, setClubLogo, fetchMyPlaySeconds, fetchTopupRace, fetchRanked, finishRanked, abandonRanked, playRanked, buyStpPackage, claimStpMission, fetchStpMissions, fetchGrind, claimGrind, fetchStpToday, penaltyKick, penaltyStart, penaltyKeepStart, penaltySave, setNameEffect as setNameEffectOnServer, fetchRenameInfo, renameCoach, ackMyGifts, applyWallet, claimBilac, claimDailyFc, claimMissionFc, fetchBilacConfig, fetchVqtgConfig, playCtp, ctpMissionAccept, ctpMissionClaim, fetchCtpConfig, claimCtp, fetchCtpPending, pickCtp, ctpDraft, fetchCtpTop, fetchVqtgTop, fetchTopViewed, fetchPlus8Board, fetchPlus8History, fetchRankRound, playVqtg, claimVqtg, claimVqtgMany, fetchJackpot, fetchLeaderboard, fetchMyGifts, fetchServerNow, fetchWallet, heartbeat, playBilac, playEventFc, redeemGiftHash, reportSquadRank, reportUpgradeRank, spendFc, buyMembership } from './wallet';
 import { ADMIN_MFA_EVENT, adminHasAal2 } from './admin-mfa';
 import { openAdminPage } from './admin-page';
@@ -69,13 +69,14 @@ import Progressive from './Progressive';
 import PackStage from './cinema/PackStage';
 import { GATE_CROSS, OPENING_CUES, OPENING_ENTRY, OPENING_RESULT, openingPhase } from './cinema/timeline';
 import { unlockCinemaAudio } from './cinema/audio';
-import { AGE_RATING, AUDIO_ENABLED, EVENT_BILAC_ENABLED, EVENT_CTP_ENABLED, EVENT_DCSS_ENABLED, EVENT_DCSS_PREVIEW, EVENT_GOAT_ENABLED, EVENT_GOAT_PREVIEW, EVENT_NCSS_ENABLED, EVENT_VQTG_ENABLED, UNLIMITED_COINS, ZALO_GROUP } from './config';
+import { AGE_RATING, AUDIO_ENABLED, EVENT_BILAC_ENABLED, EVENT_CTP_ENABLED, EVENT_DCSS_ENABLED, EVENT_DCSS_PREVIEW, EVENT_GOAT_ENABLED, EVENT_GOAT_PREVIEW, EVENT_MYCARD_ENABLED, EVENT_NCSS_ENABLED, EVENT_VQTG_ENABLED, UNLIMITED_COINS, ZALO_GROUP } from './config';
 import BilacPage from './BilacPage';
 import VqtgPage from './VqtgPage';
 import CtpPage from './CtpPage';
 import DcssPage from './DcssPage';
 import GoatPage, { type GoatSpinTurn } from './GoatPage';
-import HomeEventBanners, { DcssHomeBanner, GoatHomeBanner, SeasonGuideBanner } from './HomeEventBanners';
+import HomeEventBanners, { DcssHomeBanner, GoatHomeBanner, MyCardHomeBanner, SeasonGuideBanner } from './HomeEventBanners';
+import MyCardPage from './MyCardPage';
 import EventMenu, { type EventMenuItem } from './EventMenu';
 import { UpdateNotes, UpdateNotesBanner } from './UpdateNotes';
 import { UPDATE_NOTES, latestUpdate, markUpdateSeen, updateUnseen } from './update-notes';
@@ -164,7 +165,7 @@ function CardSortSelect({ id, value, onChange }: { id: string; value: CardSort; 
 // Lịch sử lưu từ trước khi bỏ tiền xu vẫn ghi "xu": hiển thị theo đơn vị duy nhất BP.
 const historyDetail = (entry: Entry) => (entry.type === 'upgrade' ? entry.detail.replace(/ · Tỷ lệ [0-9.,]+%/g, '') : entry.detail).replace(/(^|[\s(])xu(?=$|[\s·.,)])/g, '$1BP').replace(/(\d{1,3}(?:[.,]\d{3})+|\d{7,})(?=\s*BP)/g, value => money(Number(value.replace(/[.,]/g, ''))));
 
-type View = 'packs' | 'upgrade' | 'collection' | 'lineup' | 'inventory' | 'history' | 'market' | 'shop' | 'event' | 'bilac' | 'vqtg' | 'ctp' | 'dcss' | 'goat' | 'ranks' | 'penalty' | 'ranked' | 'plus8' | 'locker' | 'missions' | 'pvp';
+type View = 'packs' | 'upgrade' | 'collection' | 'lineup' | 'inventory' | 'history' | 'market' | 'shop' | 'event' | 'bilac' | 'vqtg' | 'ctp' | 'dcss' | 'goat' | 'mycard' | 'ranks' | 'penalty' | 'ranked' | 'plus8' | 'locker' | 'missions' | 'pvp';
 type Animation = { id: string; kind: 'pack'; cards: Card[]; pack: Pack; quick: boolean } | { id: string; kind: 'upgrade'; card: Card; success: boolean; before: number; droppedLevel: number | null; restoredLevel: number | null; shielded?: boolean };
 const preview = (id: number): Card => ({ uid: `preview-${id}`, playerId: id, level: 1, received: 0 });
 let audioContext: AudioContext | undefined;
@@ -427,7 +428,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   };
   // Vừa tải lại để lấy bản mới khi đang chuyển trang: mở thẳng trang người chơi muốn tới (update-check.ts).
   // Trang sự kiện đang ẩn (EVENT_*_ENABLED = false) thì mở về trang chủ, kể cả khi tải lại sau cập nhật đúng lúc đang ở trang đó.
-  const [view, setView] = useState<View>(() => { const next = takeNextView() as View | null; return (next === 'bilac' && !EVENT_BILAC_ENABLED) || (next === 'vqtg' && !EVENT_VQTG_ENABLED) || next === 'ctp' || (next === 'dcss' && !(EVENT_DCSS_ENABLED || EVENT_DCSS_PREVIEW)) || (next === 'goat' && !(EVENT_GOAT_ENABLED || EVENT_GOAT_PREVIEW)) || (next === 'event' && !EVENT_NCSS_ENABLED) ? 'packs' : next ?? 'packs'; });
+  const [view, setView] = useState<View>(() => { const next = takeNextView() as View | null; return (next === 'bilac' && !EVENT_BILAC_ENABLED) || (next === 'vqtg' && !EVENT_VQTG_ENABLED) || next === 'ctp' || (next === 'dcss' && !(EVENT_DCSS_ENABLED || EVENT_DCSS_PREVIEW)) || (next === 'goat' && !(EVENT_GOAT_ENABLED || EVENT_GOAT_PREVIEW)) || (next === 'mycard' && !EVENT_MYCARD_ENABLED) || (next === 'event' && !EVENT_NCSS_ENABLED) ? 'packs' : next ?? 'packs'; });
   const mainRef = useRef<HTMLElement>(null);
   const [selectedPack, setSelectedPack] = useState(packs[0]);
   const [readyPack, setReadyPack] = useState<Pack | null>(null);
@@ -1645,6 +1646,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   // Sự kiện chọn được ở nút "Sự kiện" (thanh dưới): mỗi sự kiện một banner trong bảng chọn. Sự kiện đang dựng chỉ có ở bản chạy thử (preview).
   const eventChoices: (EventMenuItem & { id: View })[] = [
     ...(EVENT_DCSS_ENABLED || EVENT_DCSS_PREVIEW ? [{ id: 'dcss' as View, name: 'Đường chuyền siêu sao', preview: !EVENT_DCSS_ENABLED, banner: <DcssHomeBanner onOpen={() => { setEventMenuOpen(false); switchView('dcss'); }}/> }] : []),
+    ...(EVENT_MYCARD_ENABLED ? [{ id: 'mycard' as View, name: 'Tạo thẻ cầu thủ của bạn', preview: false, banner: <MyCardHomeBanner onOpen={() => { setEventMenuOpen(false); switchView('mycard'); }}/> }] : []),
     ...(EVENT_GOAT_ENABLED || EVENT_GOAT_PREVIEW ? [{ id: 'goat' as View, name: 'G.O.A.T', preview: !EVENT_GOAT_ENABLED, banner: <GoatHomeBanner onOpen={() => { setEventMenuOpen(false); switchView('goat'); }}/> }] : []),
   ];
   const eventFull = view === 'event' || view === 'bilac' || view === 'vqtg' || view === 'ctp' || view === 'dcss' || view === 'goat';
@@ -1665,6 +1667,8 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
           // Băng chuyền banner sự kiện (2026-12-06): Đường chuyền siêu sao (bấm vào sự kiện) + Đặc huấn (bấm mở bảng), 3 giây đổi, rê chuột thì dừng.
           // G.O.A.T đứng đầu băng chuyền (người dùng 2026-12-10: "Thêm banner GOAT ngoài trang chủ"); cùng điều kiện với nút trong menu Sự kiện:
           // người chơi thấy khi EVENT_GOAT_ENABLED = true, bản chạy thử (npm run dev) thấy luôn để xem trước.
+          // Tạo thẻ cầu thủ của bạn (người dùng 2026-12-10: "banner nằm trên băng chuyền banner ngoài trang chủ"): đứng đầu băng chuyền.
+          ...(EVENT_MYCARD_ENABLED ? [{ key: 'mycard', node: <MyCardHomeBanner onOpen={() => switchView('mycard')}/> }] : []),
           ...(EVENT_GOAT_ENABLED || EVENT_GOAT_PREVIEW ? [{ key: 'goat', node: <GoatHomeBanner onOpen={() => switchView('goat')}/> }] : []),
           ...(EVENT_DCSS_ENABLED ? [{ key: 'dcss', node: <DcssHomeBanner onOpen={() => switchView('dcss')}/> }] : []),
           ...(topupRace?.stage ? [{ key: 'topup', node: <TopupRaceBanner race={topupRace} onOpen={() => setTopupOpen(true)}/> }] : [])]}/><div className="hero-content"><motion.div initial={save.reduced ? false : { opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .5 }} className="hero-modes-wrap"><HomeModes onRanked={() => switchView('ranked')} onPenalty={() => switchView('penalty')} onUpgrade={() => switchView('upgrade')} onRanks={() => switchView('ranks')} onPlus8={() => switchView('plus8')}/></motion.div>
@@ -1739,6 +1743,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       {EVENT_BILAC_ENABLED && view === 'bilac' && <BilacPage fc={save.fc ?? 0} bilac={bilac} loadConfig={fetchBilacConfig} loadJackpot={fetchJackpot} onPlay={playBilacTurns} onClaim={claimBilacMilestone} onRefresh={refreshWallet}/>}
       {EVENT_VQTG_ENABLED && view === 'vqtg' && <VqtgPage fc={save.fc ?? 0} vqtg={vqtg} loadConfig={fetchVqtgConfig} loadTop={fetchVqtgTop} loadJackpot={fetchJackpot} onPlay={playVqtgTurns} onClaim={claimVqtgMilestone} onRefresh={refreshWallet} onHistory={() => { setHistoryType('event'); switchView('history'); }}/>}
       {EVENT_CTP_ENABLED && view === 'ctp' && <CtpPage preview={!EVENT_CTP_ENABLED} fc={save.fc ?? 0} ctp={ctp} loadJackpot={fetchJackpot} onPlay={playCtpTurns} onMission={ctpMission} onRefresh={refreshWallet} loadConfig={fetchCtpConfig} onClaim={claimCtpMilestone} loadPending={fetchCtpPending} onPick={pickCtpTurn} onDraft={draftCtp} renderCard={card => <PlayerCard card={card} compact/>} loadTop={fetchCtpTop}/>}
+      {EVENT_MYCARD_ENABLED && view === 'mycard' && <MyCardPage name={coachName ?? 'HLV'} load={fetchMycard}/>}
       {(EVENT_GOAT_ENABLED || EVENT_GOAT_PREVIEW) && view === 'goat' && <GoatPage preview={!EVENT_GOAT_ENABLED} name={coachName ?? 'HLV'} fc={save.fc ?? 0} bp={save.balance} loadConfig={fetchGoatConfig} loadHistory={fetchGoatHistory} onSpin={spinGoatTurn} onExit={() => switchView('packs')}/>}
       {(EVENT_DCSS_ENABLED || EVENT_DCSS_PREVIEW) && view === 'dcss' && <DcssPage preview={!EVENT_DCSS_ENABLED} name={coachName ?? 'HLV'} fc={save.fc ?? 0} onRefresh={refreshWallet} loadConfig={fetchDcssConfig} loadTop={fetchDcssTop} onPlay={playDcssTurns} onDraw={drawDcss} onPick={pickDcss} onQuick={quickDcss} onWheelClaim={claimDcssWheelGoal} onWheelSpin={spinDcss} onChoose={chooseDcssSet} onDraft={draftDcss} onMilestone={milestoneDcss} loadJackpot={fetchJackpot} loadHistory={fetchDcssHistory} renderCard={card => <PlayerCard card={card}/>} onExit={() => switchView('packs')}/>}
       {EVENT_NCSS_ENABLED && view === 'event' && <EventPage save={save} free={UNLIMITED_COINS} onPlay={playEventTurns} onClaim={claimEventGift} onMission={claimEventMission} serverJackpot={online ? fetchJackpot : undefined}/>}

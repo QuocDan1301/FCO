@@ -81,6 +81,17 @@ export function GoatHomeBanner({ onOpen }: { onOpen: () => void }) {
   </button>;
 }
 
+// Banner "Tạo thẻ cầu thủ của bạn" (2026-12-10): tự vẽ CSS — chữ trái, thẻ khiên vàng có dấu ? + OVR 136 bên phải, nút VÀO NGAY.
+export function MyCardHomeBanner({ onOpen }: { onOpen: () => void }) {
+  return <button type="button" className="hb-mycard" onClick={onOpen} aria-label="Sự kiện Tạo thẻ cầu thủ của bạn · bấm để xem">
+    <span className="hb-mycard-rays" aria-hidden="true"/>
+    <span className="hb-mycard-text"><small>Sự kiện đặc biệt</small><b>TẠO THẺ<br/>CẦU THỦ</b><em>CỦA BẠN</em></span>
+    <span className="hb-mycard-card" aria-hidden="true"><b>136</b><i>?</i><small>YOUR NAME</small></span>
+    <span className="hb-mycard-foot"><span className="hb-goat-cta">VÀO NGAY</span></span>
+    <span className="hb-dcss-shine" aria-hidden="true"/>
+  </button>;
+}
+
 export function DcssHomeBanner({ onOpen }: { onOpen: () => void }) {
   return <button type="button" className="hb-dcss" onClick={onOpen} aria-label="Sự kiện Đường chuyền siêu sao · bấm để vào sự kiện">
     <img className="hb-dcss-bg" src={asset('/assets/dcss/home-banner-bg.webp')} alt="" draggable={false}/>

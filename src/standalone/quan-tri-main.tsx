@@ -15,7 +15,7 @@ import './standalone.css';
 // chống gian lận, bất thường, nghi clone, kho thẻ, bảo trì) chạy ở trang này thay vì cửa sổ trong game. Cùng tên miền với game nên
 // đã đăng nhập trong game là vào thẳng; phải qua mã 2 lớp (AdminMfaGate) như trước. Máy chủ vẫn kiểm tra quyền admin ở mọi lệnh.
 // #guard, #accounts… trên địa chỉ mở thẳng mục đó (nút khiên Chống gian lận trong game mở #guard).
-const TABS: AdminTab[] = ['stats', 'accounts', 'topup', 'fc', 'gift', 'guard', 'audit', 'clones', 'maintenance', 'inventory'];
+const TABS: AdminTab[] = ['stats', 'accounts', 'topup', 'fc', 'gift', 'verify', 'mycard', 'guard', 'audit', 'clones', 'maintenance', 'inventory'];
 const hashTab = (): AdminTab | undefined => { const h = location.hash.slice(1) as AdminTab; return TABS.includes(h) ? h : undefined; };
 
 function AdminOnly({ children }: { children: ReactNode }) {

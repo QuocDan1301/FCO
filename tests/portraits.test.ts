@@ -196,3 +196,22 @@ test('Xem đội hình người khác: ảnh mặt theo miniface của chủ đ�
   assert.match(sql, /'faces', case when bot then null else public\.fco_public_faces\(opp\.user_id/);
   assert.match(sql, /revoke all on function public\.fco_public_faces\(uuid, integer\[\]\) from public, anon, authenticated/);
 });
+
+// Người dùng 2026-12-10 gửi 11 ảnh Chelsea (nền logo + chữ ký vàng) "Thêm các mini face này vào": chelsea-<tên>, nhãn Chelsea, chỉ là lựa chọn thêm.
+test('Miniface Chelsea: 11 cầu thủ, chọn được, không tự thành mặc định của thẻ nào', async () => {
+  const data = JSON.parse(readFileSync('src/minifaces-custom.json', 'utf8')) as { items: Record<string, { person: string; label: string }> };
+  const { faceOf, minifaceOptions, personKey, customDefaultOf } = await import('../src/portraits.ts');
+  const ids = Object.keys(data.items).filter(id => id.startsWith('chelsea-'));
+  assert.deepEqual(ids.sort(), ['chelsea-a-cole', 'chelsea-a-shevchenko', 'chelsea-c-makelele', 'chelsea-d-drogba', 'chelsea-f-lampard', 'chelsea-fernando-torres',
+    'chelsea-r-gullit', 'chelsea-r-james', 'chelsea-t-chalobah', 'chelsea-t-courtois', 'chelsea-thiago-silva']);
+  for (const id of ids) {
+    assert.equal(data.items[id].label, 'Chelsea');
+    const cards = players.filter(p => personKey(p) === data.items[id].person);
+    assert.ok(cards.length > 0, id);
+    for (const p of cards) {
+      assert.ok(minifaceOptions(p).some(o => o.value === id), `${id} có trong danh sách chọn của ${p.name} (${p.tier})`);
+      assert.notEqual(customDefaultOf(p.id), id, `${id} không tự làm mặc định`);
+      assert.ok(!faceOf(p, {}).src.endsWith(`/custom/${id}.webp`));
+    }
+  }
+});

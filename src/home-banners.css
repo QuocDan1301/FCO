@@ -179,3 +179,25 @@
   .sg-body{flex:none;overflow:visible;margin-right:0;padding-right:0}
   .sg-head{position:static}
 }
+
+/* Banner Tạo thẻ cầu thủ của bạn (2026-12-10): nền xanh đêm + tia vàng, chữ trái, thẻ khiên vàng phải; cùng khổ 268 × 150. */
+.hb-mycard{position:absolute;inset:0;width:100%;height:100%;padding:0;overflow:hidden;border:1px solid #d9b25c;border-radius:0;background:radial-gradient(ellipse 60% 90% at 78% 45%,#5a3f0f,#0000 70%),linear-gradient(120deg,#0b1430,#101a36 45%,#1c1406);cursor:pointer;text-align:left;transition:border-color .18s,box-shadow .18s}
+.hb-mycard:hover{border-color:#fff1c2;box-shadow:inset 0 0 26px #f4d27a55,0 0 16px #f4d27a55}
+.hb-mycard:focus-visible{outline:2px solid #fff1c2;outline-offset:-3px}
+.hb-mycard>*{position:absolute;pointer-events:none}
+.hb-mycard::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;z-index:4;background:linear-gradient(90deg,#0000,#f4d27a 25%,#fff1c2 50%,#f4d27a 75%,#0000);box-shadow:0 0 10px #f4d27aaa}
+.hb-mycard-rays{inset:-40%;left:30%;background:repeating-conic-gradient(from 0deg at 50% 50%,#f4d27a14 0 6deg,#0000 6deg 18deg);animation:hb-mycard-spin 24s linear infinite}
+@keyframes hb-mycard-spin{to{rotate:360deg}}
+.hb-mycard-text{z-index:3;left:14px;top:14px;display:grid;gap:2px;line-height:1}
+.hb-mycard-text small{color:#f4d27a;font-size:8.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.hb-mycard-text b{margin-top:4px;color:#fff;font-size:22px;font-weight:900;letter-spacing:.03em;line-height:1.12;text-shadow:0 2px 6px #000c}
+.hb-mycard-text em{font-style:normal;font-size:22px;font-weight:900;letter-spacing:.03em;background:linear-gradient(180deg,#fff1c2,#f4d27a 55%,#d4a239);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 4px #000c)}
+.hb-mycard-card{z-index:3;right:22px;top:16px;display:grid;place-items:center;width:84px;height:112px;clip-path:polygon(50% 0,100% 9%,100% 86%,50% 100%,0 86%,0 9%);background:linear-gradient(160deg,#fff1c2,#f4d27a 35%,#8a6420 70%,#d4a239);rotate:6deg;filter:drop-shadow(0 6px 10px #000c)}
+.hb-mycard-card::before{content:"";position:absolute;inset:3px;clip-path:inherit;background:linear-gradient(170deg,#2b2110,#120d05 70%)}
+.hb-mycard-card>*{position:relative}
+.hb-mycard-card b{position:absolute;top:12px;left:11px;color:#f4d27a;font-size:17px;font-weight:900;line-height:1}
+.hb-mycard-card i{margin-top:4px;color:#f4d27a;font-size:44px;font-style:normal;font-weight:900;line-height:1;text-shadow:0 0 14px #f4d27a88}
+.hb-mycard-card small{position:absolute;bottom:15px;left:0;right:0;color:#fff1c2;font-size:7px;font-weight:800;letter-spacing:.12em;text-align:center}
+.hb-mycard-foot{z-index:3;left:14px;bottom:16px}
+.reduced-motion .hb-mycard-rays{animation:none}
+@media (prefers-reduced-motion:reduce){.hb-mycard-rays{animation:none}}

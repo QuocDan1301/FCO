@@ -81,3 +81,21 @@
 .intro-press>span{scale:min(var(--fit-inv,1),1.6);transform-origin:50% 100%}
 .logo-load-mark{scale:min(var(--fit-inv,1),1.4);transform-origin:50% 100%}
 .pin-panel{scale:min(var(--fit-inv,1),1.28)}
+
+/* Popup mã xác nhận tài khoản (src/VerifyGate.tsx, 202612100020): dùng khung account-paused, thêm ô nhập mã + nút Zalo. */
+.account-verify{display:grid;gap:12px;text-align:center}.account-verify h2{margin:0}
+.account-verify-icon{justify-self:center;color:#7bc9ff}
+.account-verify>p{margin:0;font-size:14px;line-height:1.55;color:#cfd3da}.account-verify>p b{color:#fff}
+.account-verify .account-error{margin:0}
+.account-verify-field{display:grid;gap:6px;text-align:left;font-size:13px;color:#aeb4be}
+.account-verify-field input{width:100%;box-sizing:border-box;min-height:48px;padding:10px 14px;border:1px solid #ffffff33;border-radius:10px;background:#0d0f13;color:#fff;font:inherit;font-size:22px;font-weight:700;letter-spacing:.12em;text-align:center;text-transform:uppercase}
+.account-verify-field input::placeholder{color:#ffffff40}
+.account-verify-field input:focus{outline:none;border-color:#7bc9ff;box-shadow:0 0 0 2px #7bc9ff55}
+.account-verify .account-primary{margin-top:2px}
+.account-verify-zalo{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:6px 16px 6px 8px;border-radius:999px;background:#0068ff26;border:1px solid #0068ff80;color:#fff;font-size:14px;font-weight:700;text-decoration:none;transition:background .15s}
+.account-verify-zalo:hover,.account-verify-zalo:focus-visible{background:#0068ff4d;outline:none}
+.account-verify-zalo:focus-visible{box-shadow:0 0 0 2px #7bc9ff}
+.account-verify .account-guest{margin-top:0}
+/* Điện thoại cầm ngang (màn thấp): thu gọn để thấy đủ ô nhập, nút Zalo và Đăng xuất; thiếu chỗ thì cuộn trong popup. */
+.account-verify{max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box}
+@media(max-height:560px){.account-verify{gap:7px;padding:14px 18px;width:min(560px,calc(100% - 24px))}.account-verify-icon{display:none}.account-verify h2{font-size:17px}.account-verify>p{font-size:12.5px;line-height:1.45}.account-verify-field{gap:3px;font-size:12px}.account-verify-field input{min-height:40px;font-size:18px;padding:6px 12px}.account-verify .account-primary,.account-verify-zalo,.account-verify .account-guest{min-height:36px;margin-top:0;padding-top:4px;padding-bottom:4px}}
