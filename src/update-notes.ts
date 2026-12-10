@@ -11,6 +11,8 @@ export const UPDATE_NOTES: readonly UpdateNote[] = [
     'Tăng giá mức thẻ +8 tất cả các mùa thẻ',
     'Thay đổi cơ chế áp dụng thuế bán cầu thủ',
     'Thêm đặc quyền Supreme',
+    'Yêu cầu mã xác nhận tối đa 3 tài khoản mỗi người chơi',
+    'Ra mắt sự kiện tạo thẻ của riêng bạn',
     'Fix 1 số lỗi',
   ] },
   { date: '06/12/2026', items: [
@@ -25,11 +27,13 @@ export const UPDATE_NOTES: readonly UpdateNote[] = [
 
 export const UPDATE_SEEN_KEY = 'fco-update-seen';
 export const latestUpdate = (): UpdateNote | null => UPDATE_NOTES[0] ?? null;
+// Dấu "đã xem" = ngày + số dòng: thêm dòng vào đợt cùng ngày (người dùng 2026-12-10 bổ sung 2 dòng vào đợt 10/12) thì nhãn MỚI hiện lại.
+export const updateSeenMark = (note: UpdateNote) => `${note.date}#${note.items.length}`;
 export function updateUnseen(read: (key: string) => string | null = k => { try { return localStorage.getItem(k); } catch { return null; } }) {
   const latest = latestUpdate();
-  return !!latest && read(UPDATE_SEEN_KEY) !== latest.date;
+  return !!latest && read(UPDATE_SEEN_KEY) !== updateSeenMark(latest);
 }
 export function markUpdateSeen() {
   const latest = latestUpdate();
-  if (latest) try { localStorage.setItem(UPDATE_SEEN_KEY, latest.date); } catch { /* Trình duyệt chặn lưu: lần sau vẫn hiện MỚI. */ }
+  if (latest) try { localStorage.setItem(UPDATE_SEEN_KEY, updateSeenMark(latest)); } catch { /* Trình duyệt chặn lưu: lần sau vẫn hiện MỚI. */ }
 }
