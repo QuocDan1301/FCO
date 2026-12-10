@@ -219,7 +219,7 @@ body:has(.sa-nap) { background: repeating-linear-gradient(45deg, transparent 0 4
   .np-resume em { padding: 8px 12px; font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .np-ms h3 { animation: none; } .np-amount, .np-cta { transition: none; } }
-/* Thẻ tiến độ Supreme (500.000 FC, 202612100017_fco_supreme.sql): cùng khung thẻ Royal, tông vàng – tím – lam. */
+/* Thẻ tiến độ Supreme (200.000 FC, 202612100017_fco_supreme.sql): cùng khung thẻ Royal, tông vàng – tím – lam. */
 .np-supreme { border-color: #a98bff99; background: radial-gradient(120% 120% at 0% 0%, #3a2470 0%, #1c1440 50%, #131a26 100%); }
 .np-supreme .np-royal-head { color: #f4cd62; }
 .np-supreme .np-royal-head b { background: linear-gradient(90deg, #fff6cf, #f4cd62, #a98bff, #5fc2ff); -webkit-background-clip: text; background-clip: text; }

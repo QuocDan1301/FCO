@@ -141,7 +141,7 @@ html.fx-cursor :is(input:not([type=checkbox]):not([type=radio]):not([type=range]
 .profile-effect.is-royal .fx-preview{width:42px;height:42px}.profile-effect.is-royal{padding-top:30px}
 .profile-effect .fx-royal-tag{z-index:2}
 
-/* ---- Hiệu ứng độc quyền SUPREME (fx-sp, kèm fx-lux; hạng Supreme = nạp đủ 500.000 FC, migration 202612100017_fco_supreme.sql) ----
+/* ---- Hiệu ứng độc quyền SUPREME (fx-sp, kèm fx-lux; hạng Supreme = nạp đủ 200.000 FC, migration 202612100017_fco_supreme.sql) ----
    Người dùng 2026-12-10: "đẹp hơn Royal, phong cách giống ảnh" (khung tròn vàng có đôi cánh lông tím / lam). Avatar: vòng ánh kim quay + khung đôi cánh
    SVG ở ::after (public/assets/supreme/frame-<id>.svg, tự có hoạt ảnh: vệt sáng, cánh vỗ, lông phát sáng, sao lấp lánh), cả khung bồng bềnh nhẹ.
    Hình học khung khớp scripts/make-supreme-frames.py: viewBox 200×170, avatar bán kính 40 tại (100, 78) → 250% × 212,5%, lệch −75% / −47,5%.

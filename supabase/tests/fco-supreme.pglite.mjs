@@ -38,6 +38,8 @@ const as = uid => db.query(`select set_config('test.uid', $1, false)`, [uid]);
 
 const U = '00000000-0000-0000-0000-0000000000b7';
 await db.query(`insert into auth.users(id, email) values ($1, 'supremetesterlong@gmail.com')`, [U]);
+// Từ 202612100020_fco_account_verify.sql tài khoản thường phải được xác nhận mới gọi được lệnh người chơi.
+await db.query(`insert into public.fco_verified_accounts(user_id) values ($1) on conflict do nothing`, [U]);
 await as(U);
 await db.query('select public.fco_wallet_lock($1)', [U]);
 const credit = async (delta, reason = 'admin') => db.query(`insert into public.fco_fc_ledger(user_id, delta, balance, reason, detail) values ($1, $2, 0, $3, '{}'::jsonb)`, [U, delta, reason]);
@@ -45,16 +47,16 @@ const tier = () => one('select public.fco_account_tier($1)', [U]);
 const rules = { marketFee: 40, membership: { svip: 28, premium: 20 } };
 const tax = (fee = 40) => one('select public.fco_inv_tax($1, $2::jsonb)', [U, JSON.stringify({ ...rules, marketFee: fee })]);
 
-// Royal ở 100.000 FC; Supreme cần 500.000 FC nạp thật (FC khuyến mãi không tính).
-await credit(300000);
+// Royal ở 100.000 FC; Supreme cần 200.000 FC nạp thật (FC khuyến mãi không tính; hạ từ 500.000 ở 202612100024_fco_supreme_200k.sql).
+await credit(150000);
 assert.equal(await tier(), 'royal');
 await assert.rejects(db.query(`select public.fco_set_name_effect('seraph')`), /FCO_SUPREME_ONLY/, 'Royal không đặt được hiệu ứng Supreme');
 await credit(300000, 'topup_bonus');
 assert.equal(await tier(), 'royal', 'KM không tính vào mốc Supreme');
-await credit(199999);
-assert.equal(await tier(), 'royal', '499.999 FC chưa đủ');
+await credit(49999);
+assert.equal(await tier(), 'royal', '199.999 FC chưa đủ');
 await credit(1);
-assert.equal(await tier(), 'supreme', 'nạp đủ 500.000 FC → Supreme');
+assert.equal(await tier(), 'supreme', 'nạp đủ 200.000 FC → Supreme');
 assert.ok(Math.abs(Number(await tax()) - 4) < 1e-9, 'Supreme: thuế 40% → 4%');
 assert.ok(Math.abs(Number(await tax(50)) - 5) < 1e-9, 'Supreme: bán hệ thống 50% → 5%');
 assert.equal((await db.query('select public.fco_wallet_json($1) j', [U])).rows[0].j.tier, 'supreme', 'ví trả tier supreme');
@@ -79,11 +81,11 @@ const V = '00000000-0000-0000-0000-0000000000b8';
 await db.query(`insert into auth.users(id, email) values ($1, 'supremebackfilllong@gmail.com')`, [V]);
 await db.query('select public.fco_wallet_lock($1)', [V]);
 await db.query(`alter table public.fco_fc_ledger disable trigger fco_supreme_ledger_sync`);
-await db.query(`insert into public.fco_fc_ledger(user_id, delta, balance, reason, detail) values ($1, 600000, 0, 'admin', '{}'::jsonb)`, [V]);
+await db.query(`insert into public.fco_fc_ledger(user_id, delta, balance, reason, detail) values ($1, 250000, 0, 'admin', '{}'::jsonb)`, [V]);
 await db.query(`alter table public.fco_fc_ledger enable trigger fco_supreme_ledger_sync`);
 assert.equal(await one('select public.fco_account_tier($1)', [V]), 'royal');
-await db.exec(readFileSync(`${dir}/202612100017_fco_supreme.sql`, 'utf8'));
-assert.equal(await one('select public.fco_account_tier($1)', [V]), 'supreme', 'backfill khi chạy migration');
+await db.exec(readFileSync(`${dir}/202612100024_fco_supreme_200k.sql`, 'utf8'));
+assert.equal(await one('select public.fco_account_tier($1)', [V]), 'supreme', 'nạp 250.000 FC từ trước: chạy migration hạ mốc thì lên Supreme ngay');
 
 // Quyền: người chơi không gọi được hàm nội bộ.
 for (const f of ['fco_supreme_topup_fc()', 'fco_supreme_ledger_sync()', 'fco_supreme_effect(text)'])

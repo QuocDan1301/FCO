@@ -30,7 +30,7 @@ type Props = { save: Save; accountId?: string; accountEmail?: string | null; clu
 // Lưới chọn hiệu ứng avatar + tên (mở từ nút "Hiệu ứng" trong ô tên / avatar HLV). Classic: khoá hết, gợi ý liên hệ admin.
 // luxury: hạng Luxury (dùng được cả nhóm hiệu ứng Luxury); Premium thấy nhóm Luxury bị khoá.
 // royal: hạng Royal (nạp đủ 100.000 FC) mở thêm nhóm hiệu ứng độc quyền Royal; hạng khác thấy nhóm này bị khoá.
-// supreme: hạng Supreme (nạp đủ 500.000 FC, 202612100017_fco_supreme.sql) mở mọi nhóm, kể cả 4 hiệu ứng khung cánh độc quyền Supreme.
+// supreme: hạng Supreme (nạp đủ 200.000 FC, 202612100017_fco_supreme.sql) mở mọi nhóm, kể cả 4 hiệu ứng khung cánh độc quyền Supreme.
 export function EffectPicker({ premium, luxury = false, royal = false, supreme = false, shown, initials, busy, onPick }: { premium: boolean; luxury?: boolean; royal?: boolean; supreme?: boolean; shown: NameEffect | null; initials: string; busy: boolean; onPick: (fx: NameEffect | null) => void }) {
   const card = (fx: (typeof NAME_EFFECTS)[number]) => {
     const open = fx.supreme ? supreme : fx.royal ? royal || supreme : fx.luxury ? luxury || royal || supreme : premium;

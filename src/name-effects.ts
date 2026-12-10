@@ -3,7 +3,7 @@
 // luxury: hiệu ứng riêng của Luxury (vòng đôi, hạt sáng bay quanh avatar, vệt sáng lướt trên tên).
 // royal: hiệu ứng độc quyền hạng Royal (nạp đủ 100.000 FC, migration 202611240003_fco_royal.sql): vòng ba lớp, quầng hào quang,
 // hạt sáng quay hai chiều, tên ánh kim có vương miện; dùng lớp fx-lux + fx-rx.
-// supreme: hiệu ứng độc quyền hạng Supreme (nạp đủ 500.000 FC, migration 202612100017_fco_supreme.sql): khung đôi cánh vàng kim xếp lớp lông
+// supreme: hiệu ứng độc quyền hạng Supreme (nạp đủ 200.000 FC, migration 202612100017_fco_supreme.sql): khung đôi cánh vàng kim xếp lớp lông
 // (public/assets/supreme/frame-<id>.svg, vẽ bằng scripts/make-supreme-frames.py), tên ánh kim có biểu tượng cánh; dùng lớp fx-lux + fx-sp.
 export type NameEffect = 'gold' | 'fire' | 'ice' | 'neon' | 'galaxy' | 'diamond' | 'aurora' | 'phoenix' | 'royal' | 'prism' | 'emperor' | 'nebula' | 'thunder' | 'sakura' | 'obsidian' | 'celestial' | 'seraph' | 'astral' | 'inferno' | 'abyss';
 export const NAME_EFFECTS: { id: NameEffect; name: string; description: string; luxury?: boolean; royal?: boolean; supreme?: boolean }[] = [

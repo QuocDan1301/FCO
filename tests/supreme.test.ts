@@ -11,15 +11,19 @@ import { CURSOR_COLORS } from '../src/fx-cursor.ts';
 import ProfileCard, { EffectPicker } from '../src/ProfileCard.tsx';
 import { initialSave } from './stocked-save.ts';
 
-// Hạng Supreme (người dùng 2026-12-10, 202612100017_fco_supreme.sql): tự lên khi tổng FC nạp ≥ 500.000, vĩnh viễn, đứng trên Royal,
+// Hạng Supreme (người dùng 2026-12-10, 202612100017_fco_supreme.sql): tự lên khi tổng FC nạp ≥ 200.000 (hạ từ 500.000 ở 202612100024_fco_supreme_200k.sql), vĩnh viễn, đứng trên Royal,
 // "hưởng 90% thuế" = giảm 90% thuế bán, 4 hiệu ứng khung cánh độc quyền.
 const sql = readFileSync('supabase/migrations/202612100017_fco_supreme.sql', 'utf8');
 const NOW = Date.now();
 const SUPREME = NAME_EFFECTS.filter(e => e.supreme).map(e => e.id);
 
-test('Supreme: mốc 500.000 FC và giảm 90% thuế khớp máy chủ; 40% → 4%, bán hệ thống 50% → 5%; đứng trên Royal; phiếu không cộng dồn', () => {
-  assert.equal(SUPREME_TOPUP_FC, 500_000);
+test('Supreme: mốc 200.000 FC (hạ từ 500.000) và giảm 90% thuế khớp máy chủ; 40% → 4%, bán hệ thống 50% → 5%; đứng trên Royal; phiếu không cộng dồn', () => {
+  assert.equal(SUPREME_TOPUP_FC, 200_000);
   assert.match(sql, /select 500000::bigint/);
+  // Người dùng 2026-12-10: giảm mốc xuống 200K FC — migration sau ghi đè hàm mốc + nâng hạng ngay tài khoản đã đủ.
+  const lower = readFileSync('supabase/migrations/202612100024_fco_supreme_200k.sql', 'utf8');
+  assert.match(lower, /select 200000::bigint/);
+  assert.match(lower, /set supreme_at = now\(\)/);
   assert.equal(SUPREME_TAX_DISCOUNT, 90);
   assert.match(sql, /when 'supreme' then \(p_rules->>'marketFee'\)::double precision \* \(100 - 90\) \/ 100/);
   assert.match(sql, /case when w\.supreme_at is not null then 'supreme'\s+when w\.royal_at is not null then 'royal'/, 'Supreme xét trước Royal');
@@ -76,11 +80,11 @@ test('Supreme: lưới hiệu ứng mở mọi nhóm cho Supreme, khoá nhóm Su
   assert.doesNotMatch(card('royal', 'seraph'), /fx-seraph/, 'Royal để hiệu ứng Supreme thì không hiện');
 });
 
-test('Supreme: trang nạp có thẻ tiến độ 500.000 FC; admin thấy hạng Supreme; GLXH có vòng cánh', () => {
+test('Supreme: trang nạp có thẻ tiến độ 200.000 FC; admin thấy hạng Supreme; GLXH có vòng cánh', () => {
   const topup = readFileSync('src/TopUp.tsx', 'utf8'), admin = readFileSync('src/Accounts.tsx', 'utf8'), ranked = readFileSync('src/RankedPage.tsx', 'utf8');
   assert.match(topup, /className=\{`np-royal np-supreme\$\{done \? ' is-done' : ''\}`\}/);
   assert.match(topup, /stats\.topup >= SUPREME_TOPUP_FC/);
-  assert.match(admin, /tier === 'supreme' \? 'Supreme · vĩnh viễn \(đã nạp đủ 500\.000 FC\)'/);
+  assert.match(admin, /tier === 'supreme' \? 'Supreme · vĩnh viễn \(đã nạp đủ 200\.000 FC\)'/);
   for (const id of SUPREME) assert.match(ranked, new RegExp(`  ${id}: \\{ colors:`));
   assert.match(ranked, /if \(isSupremeEffect\(fx\)\) \{/);
 });

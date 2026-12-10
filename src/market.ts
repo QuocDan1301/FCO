@@ -84,7 +84,7 @@ export const ROYAL_TOPUP_FC = 100_000;
 // Hạng Supreme (tự lên khi tổng FC đã nạp đạt SUPREME_TOPUP_FC, vĩnh viễn, đứng trên Royal; migration 202612100017_fco_supreme.sql):
 // người dùng 2026-12-10 "hưởng 90% thuế" → giảm 90% thuế bán (40% → 4%, bán hệ thống 50% → 5%), KHÔNG cộng dồn.
 export const SUPREME_TAX_DISCOUNT = 90;
-export const SUPREME_TOPUP_FC = 500_000;
+export const SUPREME_TOPUP_FC = 200_000;   // 2026-12-10 hạ từ 500.000 (202612100024_fco_supreme_200k.sql)
 type TaxState = Pick<Save, 'membership' | 'premiumUntil' | 'luxuryUntil' | 'royal' | 'supreme'>;
 export const premiumActive = (state: Pick<Save, 'premiumUntil'>, at = marketNow()) => (state.premiumUntil ?? 0) > at;
 export const luxuryActive = (state: Pick<Save, 'luxuryUntil'>, at = marketNow()) => (state.luxuryUntil ?? 0) > at;

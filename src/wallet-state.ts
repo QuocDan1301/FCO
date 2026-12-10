@@ -321,7 +321,7 @@ const MESSAGES: Record<string, string> = {
   FCO_PREMIUM_ONLY: 'Hiệu ứng này chỉ dành cho tài khoản Premium.',
   FCO_LUXURY_ONLY: 'Hiệu ứng này chỉ dành cho tài khoản Luxury.',
   FCO_ROYAL_ONLY: 'Hiệu ứng này độc quyền hạng Royal (nạp đủ 100.000 FC).',
-  FCO_SUPREME_ONLY: 'Hiệu ứng này độc quyền hạng Supreme (nạp đủ 500.000 FC).',
+  FCO_SUPREME_ONLY: 'Hiệu ứng này độc quyền hạng Supreme (nạp đủ 200.000 FC).',
   FCO_BAD_EFFECT: 'Hiệu ứng không hợp lệ.',
   FCO_BAD_PRICE: 'Giá đặt phải nằm trong ±10% giá thị trường. Giá có thể vừa đổi kỳ, hãy mở lại cửa sổ.',
   FCO_NO_SYSTEM_SALE: 'Hệ thống không bán thẻ này: chỉ mua được từ người chơi khác (đặt mua trên TTCN).',

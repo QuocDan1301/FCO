@@ -119,7 +119,7 @@
 .profile-tier.is-royal::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffffaa 50%,transparent 70%) -120% 0/60% 100% no-repeat;animation:profile-royal-sheen 2.6s ease-in-out infinite}
 @keyframes profile-royal-sheen{to{background-position:220% 0}}
 @media(prefers-reduced-motion:reduce){.profile-tier.is-royal::after{animation:none}}
-/* Hạng Supreme (nạp đủ 500.000 FC, 202612100017_fco_supreme.sql): avatar tím – vàng, nhãn hạng vàng – tím – lam có vệt sáng; chừa chỗ cho khung cánh. */
+/* Hạng Supreme (nạp đủ 200.000 FC, 202612100017_fco_supreme.sql): avatar tím – vàng, nhãn hạng vàng – tím – lam có vệt sáng; chừa chỗ cho khung cánh. */
 .profile-avatar.is-supreme{color:#fff6cf;background:radial-gradient(circle at 50% 30%,#3a2470,#140f2a);border-color:#f4cd62;box-shadow:0 0 0 3px rgba(169,139,255,.35),0 0 20px rgba(120,90,255,.45)}
 .profile-avatar.is-supreme.fx-sp{margin:22px 34px 30px}
 .profile-tier.is-supreme{position:relative;overflow:hidden;color:#1a0b2e;border-color:transparent;background:linear-gradient(135deg,#fff6cf,#f4cd62 35%,#a98bff 70%,#3fb4ff);box-shadow:0 0 12px rgba(169,139,255,.55);font-weight:800}
