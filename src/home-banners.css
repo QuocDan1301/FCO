@@ -201,3 +201,33 @@
 .hb-mycard-foot{z-index:3;left:14px;bottom:16px}
 .reduced-motion .hb-mycard-rays{animation:none}
 @media (prefers-reduced-motion:reduce){.hb-mycard-rays{animation:none}}
+/* Banner Bi Lắc (2026-12-11): nền sảnh cẩm thạch vàng của sự kiện tối dần sang trái, chữ BI LẮC FCO trái, bàn bi lắc phải; viền + vạch đáy vàng đồng. */
+.hb-bilac{position:absolute;inset:0;width:100%;height:100%;padding:0;overflow:hidden;border:1px solid #c9954a;border-radius:0;background:#1a1006;cursor:pointer;
+  box-shadow:inset 0 0 0 1px #ffffff14,inset 0 0 26px #c9954a44;transition:border-color .18s,box-shadow .18s}
+.hb-bilac:hover{border-color:#ffd77a;box-shadow:inset 0 0 0 1px #ffffff1f,inset 0 0 26px #ffd77a44,0 0 16px #ffd77a55}
+.hb-bilac:focus-visible{outline:2px solid #ffd77a;outline-offset:-3px}
+.hb-bilac>*{position:absolute;pointer-events:none}
+.hb-bilac-bg{inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;filter:saturate(1.1) brightness(.8)}
+.hb-bilac::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#1a1006f2 0%,#1a1006c4 40%,#1a100600 74%),linear-gradient(0deg,#1a1006e6 0%,#1a100600 44%);pointer-events:none}
+.hb-bilac::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;z-index:4;background:linear-gradient(90deg,#8a5a1c,#ffd77a,#8a5a1c);box-shadow:0 0 10px #ffd77a99;pointer-events:none}
+.hb-bilac-table{z-index:1;right:-30px;bottom:6px;width:180px;aspect-ratio:1546/938;container-type:inline-size;filter:drop-shadow(0 6px 10px #000c) drop-shadow(0 0 8px #ffd77a55);animation:hb-bilac-bob 3.2s ease-in-out infinite}
+.hb-bilac-table>img{position:absolute;inset:0;width:100%;height:100%}
+/* Quân cờ như .bl-men/.bl-fig ở trang sự kiện: thanh ngang eo (giữa hình), h theo cqw của bàn. */
+.hb-bilac-men{position:absolute;height:0}
+.hb-bilac-fig{position:absolute;top:0;width:auto;transform:translate(-50%,-50%);user-select:none}
+.hb-bilac-ball{z-index:2;width:22px;height:22px;filter:drop-shadow(0 3px 4px #000a)}
+.hb-bilac-ball.b1{right:92px;top:16px;animation:hb-bilac-hop 1.9s ease-in-out infinite}
+.hb-bilac-ball.b2{right:22px;top:10px;animation:hb-bilac-hop 1.9s ease-in-out .6s infinite}
+.hb-bilac-logo{z-index:3;left:9px;top:14px;width:150px;height:auto;filter:drop-shadow(0 4px 8px #000d)}
+.hb-bilac-tag{z-index:3;left:10px;top:52px;padding:2px 8px;border:1px solid #f0c77a99;background:linear-gradient(180deg,#c49a63,#5a3510);color:#fff6e4;
+  font-size:8.5px;font-weight:900;letter-spacing:.05em;white-space:nowrap;box-shadow:0 2px 6px #000a;text-shadow:0 1px 1px #0008}
+.hb-bilac-foot{z-index:3;left:10px;bottom:17px;display:flex;align-items:center;gap:8px}
+.hb-bilac-cta{padding:4px 13px;border-radius:999px;background:linear-gradient(180deg,#ffe29a,#e0a43a);color:#2a1600;font-size:10.5px;font-weight:900;letter-spacing:.07em;
+  box-shadow:0 2px 8px #000a,inset 0 1px 0 #fffa,0 0 12px #ffd77a66}
+.hb-bilac-foot>small{color:#f6e6c4;font-size:9.5px;font-weight:700;letter-spacing:.02em;text-shadow:0 1px 2px #000}
+.hb-bilac-shine{z-index:5;top:0;bottom:0;left:0;width:34%;background:linear-gradient(100deg,#fff0 0%,#ffffff26 50%,#fff0 100%);transform:translateX(-120%) skewX(-18deg);
+  animation:tr-shine 5.5s ease-in-out 1.2s infinite;will-change:transform}
+@keyframes hb-bilac-bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes hb-bilac-hop{0%,100%{transform:translateY(0) rotate(0)}45%{transform:translateY(-9px) rotate(-12deg)}}
+.reduced-motion .hb-bilac-table,.reduced-motion .hb-bilac-ball,.reduced-motion .hb-bilac-shine{animation:none}.reduced-motion .hb-bilac-shine{opacity:0}
+@media (prefers-reduced-motion:reduce){.hb-bilac-table,.hb-bilac-ball,.hb-bilac-shine{animation:none}.hb-bilac-shine{opacity:0}}

@@ -11,11 +11,12 @@
 .bl-pot b{font-size:clamp(20px,2.4vw,30px);font-weight:900;color:#fff;text-shadow:0 0 12px #29e3ffaa}
 .bl-pot small{font-size:12px;color:#aebdcc}
 
-/* Bàn bi lắc = ảnh public/assets/bilac/table-2.webp (1546×938, bàn canh giữa; đổi tên khi thay ảnh vì service worker giữ bản cũ). .bl-board giữ đúng tỉ lệ ảnh, rộng bằng 1,56 lần
+/* Bàn bi lắc = ảnh public/assets/bilac/table-3.webp (1546×938, bàn canh giữa; đổi tên khi thay ảnh vì service worker giữ bản cũ). .bl-board giữ đúng tỉ lệ ảnh, rộng bằng 1,56 lần
    cỡ vừa khung cũ, dính mép trên khung và tràn xuống/sang hai bên dưới các khung chữ; % vị trí trong bàn khớp với ảnh.
    Quỹ Giải Đặc Biệt nằm trong vòm vàng; 5 ô đích nằm trên thành sau của bàn (giữa mép vàng và thanh đầu tiên). Cỡ chữ/ô theo cqw của bàn. */
-.bl-table{position:relative;flex:1;min-height:200px;container-type:size}
-.bl-board{position:absolute;left:50%;top:0;width:calc(1.56 * min(100cqw, 100cqh * 1546 / 1088));aspect-ratio:1546/938;transform:translateX(-50%);container-type:inline-size;background:url(/assets/bilac/table-2.webp) center / 100% 100% no-repeat;filter:drop-shadow(0 10px 18px #0007)}
+/* flex-basis = min-height: với flex:1 (gốc 0) Chrome tính 100cqh = 0 khi bàn chỉ cao bằng min-height → .bl-board rộng 0, mất cả bàn (2026-12-11). */
+.bl-table{position:relative;flex:1 1 200px;min-height:200px;container-type:size}
+.bl-board{position:absolute;left:50%;top:0;width:calc(1.56 * min(100cqw, 100cqh * 1546 / 1088));aspect-ratio:1546/938;transform:translateX(-50%);container-type:inline-size;background:url(/assets/bilac/table-3.webp) center / 100% 100% no-repeat;filter:drop-shadow(0 10px 18px #0007)}
 .bl-controls,.bl-sidecol{position:relative;z-index:5}
 .bl-board .bl-pot{position:absolute;left:50%;top:.8%;z-index:5;width:30%;transform:translateX(-50%);flex-direction:column;gap:.1cqw;padding:.55cqw 1.4cqw;border:.25cqw solid #fff3dc;border-radius:1.6cqw;background:linear-gradient(180deg,#a9773b,#6b4214 55%,#4a2c0b);box-shadow:0 .5cqw 1.4cqw #0008,inset 0 .2cqw 0 #ffffff55}
 .bl-board .bl-pot-label{font-size:2.2cqw;line-height:1.15;font-weight:900;letter-spacing:.02em;color:#fff;text-shadow:0 .2cqw .4cqw #0007}
@@ -126,7 +127,7 @@
   .bl-play{min-height:40px}.bl-play b{font-size:14px}
   .bl-side{padding:8px}.bl-side h2{font-size:13px}
 }
-@media (max-width:700px) and (orientation:portrait){.bl-top{grid-template-columns:1fr;flex-basis:auto}.bl-table{min-height:280px}}
+@media (max-width:700px) and (orientation:portrait){.bl-top{grid-template-columns:1fr;flex-basis:auto}.bl-table{min-height:280px;flex-basis:280px}}
 
 /* Ô gói thu gọn (bảng quà, quà mốc): chỉ ảnh gói; tên hiện trong khung nhỏ khi trỏ chuột, chạm hoặc Tab. */
 .bl-chip.pack.compact{position:relative;padding:2px;cursor:help}
@@ -196,7 +197,7 @@
 @media (max-width:700px) and (orientation:portrait){.bl-side{overflow:visible}.bl-rowlist .bl-row{flex:none;height:56px}}
 /* Điện thoại ngang: bớt viền / chữ phụ để ảnh gói trong bảng quà to nhất có thể. */
 @media (max-width:1200px) and (orientation:landscape) and (max-height:500px){
-  .bl-table{min-height:120px}
+  .bl-table{min-height:120px;flex-basis:120px}
   .bl-side{gap:4px;padding:6px}.bl-side h2{margin:0;font-size:12px}
   .bl-rowlist{gap:3px}.bl-rowlist .bl-row{padding:0 6px;gap:6px;border-radius:7px}.bl-rowlist .bl-row.grp{margin-top:3px}
   .bl-rowlist .bl-combo{min-width:78px;gap:2px}.bl-rowlist .bl-combo b{font-size:10px}
@@ -204,18 +205,20 @@
   .bl-rowlist .bl-chip{padding:1px 4px}
 }
 
-/* Nền sự kiện (public/assets/bilac): bg-1 sân cẩm thạch phủ màn đầu; bg-2 rồi bg-3 nối tiếp dưới Quà tích lũy,
-   cùng rộng bằng trang (bg-2 cao 1226/1920 = 63.85cqw nên bg-3 bắt đầu ở 63.85cqw); phần còn lại tô màu mép dưới bg-3. */
-.bl-top{padding:10px max(12px,calc((100% - 1400px) / 2));background:url(/assets/bilac/bg-1.webp) center bottom / cover no-repeat}
+/* Nền sự kiện (public/assets/bilac): bg-1 phủ màn đầu; bg-2 rồi bg-3 nối tiếp dưới Quà tích lũy,
+   cùng rộng bằng trang (bg-2 cao 1226/1920 = 63.85cqw nên bg-3 bắt đầu ở 63.85cqw); phần còn lại tô màu mép dưới bg-3.
+   2026-12-11 người dùng thay nền (ảnh img-video → lottery-bg → accumulated-bg): bg-1-v2 đường vảy bạc; lottery-bg + accumulated-bg ghép sẵn thành
+   MỘT ảnh bg-ms-v2.webp (1920 × 3591) — vị trí 63.85cqw tính theo khung chứa ngoài, lệch bề rộng .bl-ms nên từng hở một dải tối giữa hai ảnh.
+   Chữ tiêu đề / mô tả Quà tích lũy đổi về màu sáng (trước chỉnh cho nền cẩm thạch sáng). */
+.bl-top{padding:10px max(12px,calc((100% - 1400px) / 2));background:url(/assets/bilac/bg-1-v2.webp) center bottom / cover no-repeat}
 .bl-ms{border:0;border-radius:0;box-shadow:none;padding:clamp(40px,7cqw,110px) max(12px,calc((100% - 1400px) / 2 + 40px)) 60px;
-  background:url(/assets/bilac/bg-2.webp) center top / 100% auto no-repeat,url(/assets/bilac/bg-3.webp) center 63.85cqw / 100% auto no-repeat,linear-gradient(90deg,#eddbc1,#e5e0da 30% 70%,#eddbc1)}
-.bl-ms-title{background:linear-gradient(180deg,#d6a43a,#9a6514 60%,#6a4207);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 #fff9)}
-.bl-ms-sub{color:#5b4630;font-weight:600}
+  background:url(/assets/bilac/bg-ms-v2.webp) center top / 100% auto no-repeat,#0d0907}
+.bl-ms-sub{color:#eadcc4;font-weight:600;text-shadow:0 1px 3px #000}
 /* Chữ nằm trên nền cẩm thạch sáng: đặt trong khung tối để đọc được. */
 .bl-effects{background:#0c1526e0}
 @media (max-width:1200px) and (orientation:landscape) and (max-height:500px){.bl-top{padding:3px 5px}.bl-ms{padding:clamp(28px,7cqw,60px) 10px 24px}}
 
-/* Cột phải: logo Bi Lắc FCO (public/assets/bilac/logo.webp) trên khung "Danh sách quà" nâu viền cam phát sáng.
+/* Cột phải: logo Bi Lắc FCO (public/assets/bilac/logo-v2.webp — 2026-12-11 bỏ ngày "05.11 - 12.11" cũ trên dải ruy băng) trên khung "Danh sách quà" nâu viền cam phát sáng.
    Mỗi hàng: ô + xN (chữ trắng) | quà trong viên thuốc nâu viền vàng phát sáng | ô "Điểm +N" cam viền trắng. */
 .bl-sidecol{display:flex;flex-direction:column;align-items:stretch;gap:4px;min-height:0}
 .bl-logo{flex:none;align-self:center;height:clamp(56px,16vh,150px);width:auto;max-width:85%;object-fit:contain;filter:drop-shadow(0 4px 8px #0006)}
@@ -250,6 +253,9 @@
 .bl-fc-card b{right:5%;bottom:6%}
 /* Danh sách quà gọn: khung hẹp lại, quà dồn giữa viên thuốc, gói/thẻ to hơn. */
 .bl-sidecol{width:100%;max-width:540px;justify-self:center}
+/* Người dùng 2026-12-11: logo + Danh sách quà sang phải 50px. Chỉ dời khi bên phải còn chỗ (trang rộng ≥ ~1480px), màn hẹp hơn dời ít dần
+   tới 0 để khung không tràn khỏi mép màn hình. */
+.bl-sidecol{left:clamp(0px,calc((100vw - 1400px) / 2 + 10px),50px)}
 .bl-logo{height:clamp(48px,13vh,128px)}
 .bl-side{padding:8px 12px 12px}
 .bl-side h2{margin:0 0 4px}
@@ -266,6 +272,9 @@
 .bl-rowlist .bl-row.mixed .bl-rewards{gap:2px;padding-inline:8px}
 .bl-rowlist .bl-row.mixed .bl-chip.pack.compact{padding:0}
 .bl-rowlist .bl-row.mixed .bl-chip.pack.compact .pack-img{height:min(52px,100cqh - 4px)}
+/* Hàng Khác nhau 8 quà: thẻ BP cùng cỡ 52px với gói và chừa lề hai đầu viên thuốc, không đè mép viền (soát 2026-12-11). */
+.bl-rowlist .bl-row.mixed .bl-rewards{padding-inline:14px}
+.bl-rowlist .bl-row.mixed .bl-bp-card.compact{width:calc(min(52px,100cqh - 4px) * 142 / 226)}
 
 /* Cầu thủ bi lắc (public/assets/bilac/man-*.png): đứng trước thanh, thanh ngang eo (giữa hình); mỗi thanh trượt chậm qua lại
    liên tục, lệch nhịp nhau như đang chơi. */
@@ -289,10 +298,10 @@
 .bl-buttons .bl-effects{grid-column:1;grid-row:1;justify-self:start;align-self:start}
 
 /* Logo Bi Lắc: nhấp nhô nhẹ, viền vàng sáng mờ theo nhịp, vệt sáng lướt qua chữ (::after cắt theo hình logo bằng mask). */
-.bl-logo{position:relative;display:block;aspect-ratio:877/282;animation:bl-logo-float 3.4s ease-in-out infinite}
+.bl-logo{position:relative;display:block;aspect-ratio:704/228;animation:bl-logo-float 3.4s ease-in-out infinite}
 .bl-logo img{display:block;width:100%;height:100%;object-fit:contain;animation:bl-logo-glow 2.2s ease-in-out infinite alternate}
 .bl-logo::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 40%,#fffbe6cc 50%,transparent 60%) no-repeat;background-size:300% 100%;
-  -webkit-mask:url(/assets/bilac/logo.webp) center / contain no-repeat;mask:url(/assets/bilac/logo.webp) center / contain no-repeat;animation:bl-logo-shine 4s ease-in-out infinite}
+  -webkit-mask:url(/assets/bilac/logo-v3.webp) center / contain no-repeat;mask:url(/assets/bilac/logo-v3.webp) center / contain no-repeat;animation:bl-logo-shine 4s ease-in-out infinite}
 @keyframes bl-logo-float{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-5px) scale(1.02)}}
 @keyframes bl-logo-glow{from{filter:drop-shadow(0 4px 8px #0006) drop-shadow(0 0 4px #ffd16644)}to{filter:drop-shadow(0 4px 8px #0006) drop-shadow(0 0 14px #ffd166bb)}}
 @keyframes bl-logo-shine{0%{background-position:100% 0}55%,100%{background-position:0 0}}
@@ -346,3 +355,179 @@
   .bl-pick-rewards{gap:10px}
   .bl-pick .bl-res-pack{width:60px}.bl-pick .bl-res-art{min-width:60px}.bl-pick .bl-bp-card{width:60px}
 }
+/* Shop quà tích lũy đặc biệt (2026-12-11, theo ảnh mẫu người dùng): khung tối viền vàng kim dưới quà mốc, bảng tên đen giữa mép trên,
+   mốc vòng (1.250) ở giữa, lưới ô quà có nhãn "Mở khóa sau … điểm" vàng + nút "Đã đổi n/1" nâu; hai dòng lưu ý cuối khung. */
+.bl-shop{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;margin-top:34px;padding:52px clamp(10px,2.4vw,30px) 26px;border-radius:22px;
+  background:radial-gradient(ellipse at 50% 30%,#3a2a17 0,#1d140a 55%,#120c06 100%);border:3px solid #e4b55a;
+  box-shadow:0 0 0 2px #5a3a10,0 0 0 5px #f3d18a66,0 0 28px #e4b55a66,inset 0 0 40px #000a}
+.bl-shop-title{position:absolute;top:0;left:50%;margin:0;transform:translate(-50%,-55%);padding:8px clamp(24px,4vw,56px);
+  background:linear-gradient(180deg,#4a4a4a,#1c1c1c);border:2px solid #8c8c8c;clip-path:polygon(4% 0,96% 0,100% 50%,96% 100%,4% 100%,0 50%);
+  font-size:clamp(18px,2.6vw,34px);font-weight:900;letter-spacing:.03em;text-transform:uppercase;color:#fff;white-space:nowrap;text-shadow:0 2px 4px #000}
+.bl-shop-turns{margin:0;font-size:clamp(16px,1.9vw,24px);font-weight:900;text-transform:uppercase;color:#fff;text-shadow:0 2px 4px #000}
+.bl-shop-turns b{color:#ffe17a}
+.bl-shop-round{display:flex;flex-direction:column;align-items:center;gap:10px}
+.bl-shop-plate{padding:7px 22px;border:2px solid #fff6c4;border-radius:8px;background:linear-gradient(180deg,#fff7a8,#ffd43b);color:#2a1a00;font-family:inherit;
+  font-size:clamp(14px,1.5vw,19px);font-weight:900;text-transform:uppercase;cursor:pointer;box-shadow:0 0 14px #ffd43b88;transition:filter .15s,transform .15s}
+.bl-shop-plate:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.bl-shop-round.ready .bl-shop-plate{box-shadow:0 0 0 2px #120c06,0 0 20px #ffb43a}
+.bl-shop-hint{margin:4px 0 0;font-size:15px;font-weight:600;color:#f1e6cf;text-align:center}
+.bl-shop-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 6px;width:100%}
+.bl-shop-item{flex:0 1 104px;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.bl-shop-item .bl-bundle{min-height:76px}
+.bl-shop-item.is-locked .bl-bundle{filter:grayscale(1) brightness(.75)}
+.bl-shop-item.is-claimed .bl-bundle{filter:grayscale(.7) brightness(.55)}
+.bl-shop-item.is-ready .bl-bundle{box-shadow:0 0 14px #ffd16688;background:#ffd16614}
+.bl-shop-unlock{width:100%;padding:6px 4px;border:2px solid #fff3b0;border-radius:6px 6px 0 0;background:linear-gradient(180deg,#fff7a8,#ffd43b);color:#2a1a00;
+  font-size:10px;font-weight:900;text-align:center;text-transform:uppercase;line-height:1.2}
+.bl-shop-btn{width:100%;margin-top:-6px;padding:9px 4px;border:2px solid #c99640;border-radius:0 0 8px 8px;background:linear-gradient(180deg,#6b4a1c,#3e2a0e);color:#fff1d0;
+  font-family:inherit;font-size:12px;font-weight:900;text-transform:uppercase;cursor:pointer;transition:filter .15s}
+.bl-shop-item.is-ready .bl-shop-btn{background:linear-gradient(180deg,#e0a43a,#9a6514);box-shadow:0 0 12px #ffb43a88}
+.bl-shop-btn:hover:not(:disabled){filter:brightness(1.15)}
+.bl-shop-btn:disabled{cursor:default}
+.bl-shop-empty{margin:6px 0;padding:18px 26px;border:1px dashed #e4b55a88;border-radius:12px;color:#f1e6cf;font-weight:700}
+.bl-shop-notes{display:flex;flex-direction:column;gap:6px;margin:6px 0 0;padding:0;list-style:none;font-size:clamp(12px,1.25vw,16px);font-weight:600;color:#fff;text-align:center;text-shadow:0 1px 2px #000}
+.bl-shop .bl-chip.pack.compact .pack-img{width:44px;height:66px}
+.bl-shop-item .bl-chip.pack.compact .pack-img{width:40px;height:60px}.bl-shop-item .bl-bundle>.bl-bp-card{z-index:4}
+@media (max-width:1200px) and (orientation:landscape) and (max-height:500px){.bl-shop{padding-top:40px}.bl-shop-item{flex-basis:100px}}
+/* Ô shop có 3 món (gói + phiếu + BP): xếp chồng lệch như ảnh mẫu cho vừa ô. */
+.bl-shop-item .bl-bundle{padding:4px 2px}
+.bl-shop-item .bl-bundle>*{position:relative}.bl-shop-item .bl-bundle>*+*{margin-left:-19px}
+.bl-shop-item .bl-bundle>*:nth-child(1){z-index:3}.bl-shop-item .bl-bundle>*:nth-child(2){z-index:2}
+
+/* Bộ ảnh mới người dùng gửi 2026-12-11 (public/assets/bilac, tên mới vì service worker giữ ảnh cũ):
+   logo-v3.webp (dải "11.12 - 17.12"), sym-*-v2.png (5 icon ô), prize-frame.webp + prize-title.png (khung "Danh sách quà" xám tối, chữ tiêu đề
+   tách khỏi khung để khung co giãn theo border-image không méo chữ), pot-plate.webp (bảng "Giải Đặc Biệt"), shop-title.webp, da-nhan.png (dấu ĐÃ NHẬN). */
+.bl-side{border:0;border-radius:14px;background:none;box-shadow:0 8px 20px #0009;border-image:url(/assets/bilac/prize-frame.webp) 24 fill / 24px stretch}
+.bl-side h2{flex:none;height:clamp(16px,2.3vw,30px);margin:4px 0 6px;font-size:0;color:transparent;text-shadow:none;background:url(/assets/bilac/prize-title.png) center / contain no-repeat}
+.bl-board .bl-pot{display:block;width:26%;aspect-ratio:388/119;padding:0;border:0;border-radius:0;box-shadow:none;background:url(/assets/bilac/pot-plate.webp) center / 100% 100% no-repeat;filter:drop-shadow(0 .5cqw 1cqw #000a)}
+.bl-board .bl-pot-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.bl-board .bl-pot b{position:absolute;left:31%;right:4%;top:76%;transform:translateY(-50%);display:block;overflow:hidden;font-size:1.75cqw;line-height:1;white-space:nowrap;text-overflow:ellipsis;color:#fff;text-shadow:0 .15cqw .3cqw #000}
+.bl-board .bl-pot small{position:absolute;left:50%;top:100%;margin-top:.35cqw;transform:translateX(-50%);padding:.15cqw .9cqw;border-radius:1cqw;background:#000b;white-space:nowrap;font-size:1.05cqw;color:#e8e8e8}
+.bl-shop-title{width:min(92%,600px);aspect-ratio:883/95;padding:0;border:0;clip-path:none;background:url(/assets/bilac/shop-title.webp) center / contain no-repeat;font-size:0;color:transparent;text-shadow:none}
+/* Dấu ĐÃ NHẬN đè lên quà đã nhận (mốc đã nhận hết lượt của vòng, ô shop đã đổi). */
+.bl-ms-single.done .bl-bundle,.bl-ms-pick.done .bl-ms-options,.bl-shop-round.done .bl-ms-options,.bl-shop-item.is-claimed .bl-bundle{position:relative}
+.bl-ms-single.done .bl-bundle::after,.bl-ms-pick.done .bl-ms-options::after,.bl-shop-round.done .bl-ms-options::after,.bl-shop-item.is-claimed .bl-bundle::after{
+  content:'';position:absolute;left:50%;top:50%;z-index:6;width:58px;aspect-ratio:71/77;transform:translate(-50%,-50%) rotate(-8deg);pointer-events:none;
+  background:url(/assets/bilac/da-nhan.png) center / contain no-repeat;filter:drop-shadow(0 2px 4px #000c)}
+.bl-ms-single.done .bl-bundle,.bl-ms-pick.done .bl-bundle,.bl-shop-item.is-claimed .bl-bundle{filter:none}
+.bl-ms-single.done .bl-bundle>*,.bl-ms-pick.done .bl-bundle>*,.bl-shop-item.is-claimed .bl-bundle>*{filter:grayscale(.7) brightness(.55)}
+/* Khung nền người dùng gửi 2026-12-11: ms-frame.webp (quà mốc: dải mốc đơn + ô chọn 1 trong N; nền trong mờ, góc lá vàng bạc) và
+   shop-frame.webp (Shop quà tích lũy đặc biệt; ảnh dán mất nền trong suốt nên đã tách màu nền xanh bên ngoài viền).
+   border-image giữ nguyên hình góc, chỉ kéo dãn cạnh + phần giữa theo cỡ khung. */
+.bl-ms-top,.bl-ms-pick{border:0;border-radius:0;box-shadow:none;background:none;border-image:url(/assets/bilac/ms-frame.webp) 200 300 fill / 40px 60px stretch}
+.bl-ms-top{padding:28px 30px}
+.bl-ms-pick{padding:20px 16px}
+.bl-shop{border:0;border-radius:0;box-shadow:none;background:none;border-image:url(/assets/bilac/shop-frame.webp) 160 fill / clamp(56px,8vw,120px) stretch;padding-bottom:clamp(40px,4.5vw,64px)}
+
+/* Đầu mục Quà tích lũy theo ảnh mẫu người dùng 2026-12-11: tiêu đề = ảnh ms-title.webp (chữ trắng viền nâu), mô tả trắng,
+   thanh điểm viền vàng nhạt: nửa trái cam "TỔNG ĐIỂM HIỆN CÓ", nửa phải vàng nhạt chữ xanh đậm, số đỏ sẫm. */
+.bl-ms-title{width:min(92%,574px);aspect-ratio:574/96;background:url(/assets/bilac/ms-title.webp) center / contain no-repeat;-webkit-background-clip:border-box;background-clip:border-box;
+  font-size:0;letter-spacing:0;color:transparent;filter:drop-shadow(0 3px 6px #0009)}
+.bl-ms-sub{margin:-8px 0 0;max-width:none;font-size:clamp(14px,1.5vw,19px);font-weight:600;color:#fff;text-shadow:0 1px 3px #000}
+.bl-ms-score{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:0;width:min(100%,860px);padding:4px;border:0;border-radius:16px;background:#fef5aa;box-shadow:0 4px 14px #0008}
+.bl-ms-score b{display:flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:12px 0 0 12px;background:#cb7b42;color:#fff;font-size:clamp(16px,1.9vw,24px);font-weight:800;text-transform:uppercase;text-align:center;text-shadow:none;white-space:normal}
+.bl-ms-score>span{display:flex;flex-direction:column;justify-content:center;padding:6px 16px;font-size:clamp(13px,1.25vw,16px);line-height:1.45;color:#1d2b5e;text-align:left}
+.bl-ms-score>span>span{font-size:inherit;color:inherit}
+.bl-ms-score em{font-style:normal;font-weight:800;color:#8e1b12}
+@media (max-width:640px),(max-width:1200px) and (orientation:landscape) and (max-height:500px){.bl-ms-score{grid-template-columns:1fr}.bl-ms-score b{border-radius:12px 12px 0 0;padding:6px 12px}.bl-ms-score>span{align-items:center;text-align:center}}
+
+/* Thông báo kết quả theo ảnh mẫu người dùng 2026-12-11: khung be-nâu chuyển sáng xuống dưới, viền vàng kem phát sáng, tiêu đề trắng
+   "CHÚC MỪNG BẠN ĐÃ NHẬN ĐƯỢC"; 1 lượt: ô tối [3 bóng] = [quà] + [ngôi sao +điểm], tên quà chữ hoa dưới ô quà. Nhiều lượt / quà mốc / Shop:
+   cùng khung, dưới tiêu đề là dòng kết quả + lưới quà. Bấm ra ngoài hoặc nút X để đóng. */
+.bl-result>.bl-congrats{--cg:clamp(70px,9.5vw,128px);width:min(1000px,100%);gap:clamp(12px,2vw,26px);padding:clamp(20px,3.4vw,44px) clamp(14px,3vw,40px);border-radius:22px;
+  background:linear-gradient(180deg,#575047 0%,#6f6558 45%,#a49784 100%);border:3px solid #f1d39a;box-shadow:0 0 0 2px #8a6a3a,0 0 26px #f0c97acc,inset 0 0 30px #0004}
+.bl-result>.bl-congrats.single{overflow:visible}
+.bl-congrats h3{margin:0;padding:0 24px;font-size:clamp(20px,3.3vw,44px);font-weight:900;line-height:1.15;text-transform:uppercase;text-align:center;color:#fff;text-shadow:0 2px 6px #0007}
+.bl-congrats .icon-button{color:#fff}
+.bl-cg-sub{font-size:clamp(13px,1.3vw,16px) !important;font-weight:700;color:#fff3d8 !important;text-align:center;text-shadow:0 1px 3px #0008}
+.bl-cg-eq{display:grid;grid-template-columns:auto auto auto auto auto;grid-template-rows:auto auto;align-items:center;justify-items:center;column-gap:clamp(14px,4.5vw,70px);row-gap:12px}
+.bl-cg-box{grid-row:1;display:flex;align-items:center;justify-content:center;height:var(--cg);min-width:var(--cg);padding:0 calc(var(--cg) * .1);
+  background:linear-gradient(180deg,#4b4b4b,#262626);border:calc(var(--cg) * .035) solid #3c3631;box-shadow:0 3px 8px #0006}
+.bl-cg-box.balls{gap:calc(var(--cg) * .1);padding:0 calc(var(--cg) * .2)}
+.bl-cg-box.balls img{width:calc(var(--cg) * .55);height:calc(var(--cg) * .55);object-fit:contain}
+.bl-cg-op{grid-row:1;font-size:calc(var(--cg) * .42);font-weight:900;line-height:1;color:#fff;text-shadow:0 2px 4px #0006}
+.bl-cg-box.prize .bl-res-art{min-width:0}
+.bl-cg-box.prize .bl-res-pack,.bl-cg-box.prize .bl-bp-card{width:calc(var(--cg) * .6)}
+.bl-cg-box.prize .bl-chip.jackpot{flex-direction:column;gap:4px;font-size:clamp(11px,1.1vw,14px);white-space:normal;text-align:center}
+.bl-cg-box.star{position:relative}
+.bl-cg-box.star svg{width:calc(var(--cg) * .66);height:calc(var(--cg) * .66);filter:drop-shadow(0 2px 3px #0006)}
+.bl-cg-box.star em{position:absolute;top:calc(var(--cg) * .07);right:calc(var(--cg) * .1);font-size:calc(var(--cg) * .2);font-style:normal;font-weight:900;color:#fff;text-shadow:0 1px 3px #000a}
+.bl-cg-name{grid-row:2;grid-column:3;max-width:calc(var(--cg) * 2.3);font-size:clamp(12px,1.25vw,16px);font-weight:800;line-height:1.5;text-align:center;text-transform:uppercase;color:#fff;text-shadow:0 1px 3px #0008}
+.bl-congrats .bl-res-item{background:linear-gradient(180deg,#4b4b4b,#262626);border:3px solid #3c3631;border-radius:4px}
+.bl-congrats .bl-res-item:hover,.bl-congrats .bl-res-item:focus-visible{border-color:#f1d39a;box-shadow:0 0 12px #f0c97a66}
+.bl-congrats .bl-res-item.jackpot{border-color:#f1d39a}
+.bl-congrats .bl-res-row{color:#e8dcc4}
+.bl-congrats .bl-res-list{scrollbar-color:#f1d39a88 transparent}
+@media (max-width:560px){.bl-result>.bl-congrats{--cg:62px}.bl-cg-eq{column-gap:10px}}
+.bl-congrats .primary-button{min-width:130px;border:2px solid #fff3b0;background:linear-gradient(180deg,#fff7a8,#ffd43b);color:#2a1a00;font-weight:900;box-shadow:0 2px 10px #0005}
+.bl-congrats .bl-res-count{background:#ffd43b;color:#2a1a00}
+
+/* Cụm nút chơi theo ảnh mẫu người dùng 2026-12-11: 4 cột — [Tắt hiệu ứng / ô "Số lượt chơi miễn phí"] [nút Chơi miễn phí] [20 FC] [190 FC],
+   900 FC giữa hai cột phải ở hàng dưới. Game không có MC nên bỏ dòng MC và "Chơi bằng FC | MC" của ảnh mẫu. */
+.bl-buttons{grid-template-columns:minmax(0,1.4fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;gap:14px clamp(10px,1.4vw,20px);align-items:center}
+.bl-buttons .bl-effects{grid-column:1;grid-row:1;justify-self:start;align-self:center;display:inline-flex;align-items:center;gap:8px;padding:0;border:0;border-radius:0;background:none;
+  color:#e8231a;font-family:inherit;font-size:clamp(12px,1.1vw,16px);font-weight:900;text-transform:uppercase;white-space:nowrap;cursor:pointer;
+  text-shadow:-1.5px -1.5px 0 #fff,1.5px -1.5px 0 #fff,-1.5px 1.5px 0 #fff,1.5px 1.5px 0 #fff,0 0 1.5px #fff,0 2px 5px #0009}
+.bl-buttons .bl-effects svg{flex:none;box-sizing:content-box;width:clamp(16px,1.5vw,20px);height:clamp(16px,1.5vw,20px);padding:6px;border:2px solid #fff;border-radius:50%;background:#8b8b8b;color:#fff;box-shadow:0 2px 5px #0008}
+.bl-buttons .bl-effects.off{color:#1f9d3a}
+.bl-buttons .bl-effects:hover{filter:brightness(1.12)}
+.bl-freebox{grid-column:1;grid-row:2;align-self:center;margin:0;padding:12px 5px;border:2px solid #fff6e6;border-radius:6px;background:linear-gradient(180deg,#a47b44,#6e4b20 70%,#5c3d17);
+  box-shadow:0 0 0 2px #8fd0ff,0 0 14px #8fd0ffaa;color:#fff3d8;font-size:clamp(9px,.76vw,12.5px);font-weight:900;line-height:1.25;white-space:nowrap;text-transform:uppercase;text-align:center;text-shadow:0 1px 2px #0008}
+.bl-play.free{grid-column:2;grid-row:2;align-self:stretch;min-height:64px;padding-inline:6px;border-radius:6px;font-size:clamp(11px,.95vw,15px);white-space:nowrap}
+.bl-play.p1{grid-column:3;grid-row:1}
+.bl-play.p10{grid-column:4;grid-row:1}
+.bl-play.p50{grid-column:3 / 5;grid-row:2;width:calc(50% - 8px)}
+.bl-feed p svg{width:34px;height:34px;color:#ffd35a}
+@media (max-width:1200px) and (orientation:landscape) and (max-height:500px){.bl-buttons{gap:6px 8px}.bl-freebox{padding:5px 4px}.bl-play.free{min-height:44px}.bl-buttons .bl-effects svg{padding:4px}}
+/* Soát 2026-12-11: màn hẹp (1366px, điện thoại ngang) chữ ô lượt miễn phí và nút Chơi/Hết lượt miễn phí bị cắt; cho xuống dòng khi thiếu chỗ. */
+.bl-freebox,.bl-play.free{white-space:normal;overflow-wrap:anywhere}.bl-play.free{line-height:1.15}
+@media (max-width:1200px) and (orientation:landscape) and (max-height:500px){.bl-freebox{font-size:8.5px}.bl-play.free{font-size:10px}}
+.bl-buttons .bl-play:not(.free){padding-inline:6px;white-space:nowrap}.bl-buttons .bl-play:not(.free) b{font-size:clamp(14px,1.35vw,20px)}.bl-buttons .bl-play:not(.free) small{font-size:clamp(9px,.78vw,12px)}
+
+/* Đua top Bi Lắc (2026-12-11): cuối mục Quà tích lũy, dưới Shop; khung ms-frame như quà mốc, tiêu đề chữ trắng viền nâu như ảnh "Quà tích lũy",
+   đầu bảng vàng nhạt chữ xanh đậm như thanh điểm; Top 1–3 huy hiệu vàng / bạc / đồng, hàng của mình viền vàng. */
+.bl-race{display:flex;flex-direction:column;align-items:center;gap:12px;width:100%;margin-top:44px;padding:30px clamp(12px,3vw,44px) 30px;border-image:url(/assets/bilac/ms-frame.webp) 200 300 fill / 40px 60px stretch}
+.bl-race-title{margin:0;font-size:clamp(32px,4.6vw,62px);font-weight:900;line-height:1.05;letter-spacing:.02em;text-transform:uppercase;color:#fff;
+  text-shadow:-3px -3px 0 #4a2408,3px -3px 0 #4a2408,-3px 3px 0 #4a2408,3px 3px 0 #4a2408,0 -3px 0 #4a2408,0 3px 0 #4a2408,-3px 0 0 #4a2408,3px 0 0 #4a2408,0 6px 10px #000a}
+/* Nút chọn Đợt 1 / Đợt 2 (202612110007). */
+.bl-race-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.bl-race-tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:150px;padding:6px 18px;border:2px solid #6b5a44;border-radius:12px;background:#1a120acc;color:#e9dcc4;cursor:pointer;font:inherit}
+.bl-race-tabs button b{font-size:clamp(15px,1.5vw,19px);font-weight:900;text-transform:uppercase}
+.bl-race-tabs button small{font-size:12px;font-weight:700;opacity:.85}
+.bl-race-tabs button em{font-size:11px;font-style:normal;font-weight:900;color:#7cff8a}
+.bl-race-tabs button.on{border-color:#f1d39a;background:linear-gradient(180deg,#f6d77a,#c8902a);color:#3a2200;box-shadow:0 0 12px #f0c97a88}
+.bl-race-tabs button.on em{color:#0d5a16}
+.bl-race-tabs button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.bl-race-clock{display:flex;align-items:baseline;gap:8px;padding:6px 18px;border:2px solid #f1d39a;border-radius:999px;background:#120c06d9;box-shadow:0 0 12px #f0c97a66;color:#fff}
+.bl-race-clock small{font-size:14px;font-weight:700;color:#f3e3c3}
+.bl-race-clock b{font-size:clamp(18px,1.9vw,24px);font-weight:900;font-variant-numeric:tabular-nums;color:#ffd54a}
+.bl-race-clock em{font-style:normal;font-size:14px;font-weight:700;color:#f3e3c3}
+.bl-race-sub{max-width:900px;margin:0;font-size:clamp(13px,1.2vw,15px);font-weight:600;line-height:1.5;text-align:center;color:#fff;text-shadow:0 1px 3px #000}
+.bl-race-table{display:flex;flex-direction:column;gap:6px;width:min(100%,1000px)}
+.bl-race-row{display:grid;grid-template-columns:64px minmax(0,1.3fr) 110px minmax(0,2fr);align-items:center;gap:10px;min-height:68px;padding:4px 12px;border:2px solid #3c3631;
+  background:linear-gradient(180deg,#4b4b4b,#262626);color:#fff}
+.bl-race-row.head{min-height:0;padding:8px 12px;border-color:#f1d39a;border-radius:10px 10px 0 0;background:#fef5aa;color:#1d2b5e;font-size:14px;font-weight:900;text-transform:uppercase}
+.bl-race-row.head span{text-align:center}.bl-race-row.head span:nth-child(2){text-align:left}
+.bl-race-row.mine{border-color:#ffd54a;box-shadow:0 0 12px #ffd54a88}
+.bl-race-rank{display:grid;place-items:center}
+.bl-race-rank b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#2c2c2c;border:2px solid #777;font-size:18px;font-weight:900}
+.bl-race-row.r1 .bl-race-rank b{background:radial-gradient(circle at 35% 30%,#fff3b0,#f2b81c 60%,#a86f00);border-color:#fff3b0;color:#4a2c00}
+.bl-race-row.r2 .bl-race-rank b{background:radial-gradient(circle at 35% 30%,#ffffff,#c4c9d1 60%,#7d848f);border-color:#f2f4f7;color:#2b2f36}
+.bl-race-row.r3 .bl-race-rank b{background:radial-gradient(circle at 35% 30%,#ffd9b0,#d9894a 60%,#8a4a1c);border-color:#ffe1c4;color:#3a1c06}
+.bl-race-name{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:800}
+.bl-race-name>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bl-race-name img{flex:none;width:28px;height:28px;object-fit:contain}
+.bl-race-name em{flex:none;padding:1px 8px;border-radius:999px;background:#ffd54a;color:#2a1a00;font-size:11px;font-style:normal;font-weight:900}
+.bl-race-name i,.bl-race-gifts i{font-size:13px;color:#bdb3a2}
+.bl-race-pts{font-size:18px;font-weight:900;text-align:center;color:#ffd54a;font-variant-numeric:tabular-nums}
+.bl-race-gifts{display:flex;justify-content:center;min-width:0}
+.bl-race-gifts .bl-bundle{flex-wrap:wrap;justify-content:center;gap:4px}
+.bl-race-gifts .bl-chip.pack.compact .pack-img{width:38px;height:57px}
+/* Thẻ BP cao bằng ảnh gói (57px; thẻ BP tỉ lệ 142/226). Cần thêm .bl-ms để thắng .bl-ms .bl-bp-card.compact{width:46px} của mục Quà tích lũy. */
+.bl-ms .bl-race-gifts .bl-bp-card.compact{width:calc(57px * 142 / 226);margin:3px 2px}
+.bl-ms .bl-race-gifts .bl-bp-card.compact b{font-size:9px}
+.bl-race-gifts .bl-bundle{align-items:center}
+.bl-race-me{margin:4px 0 0;font-size:15px;color:#fff;text-shadow:0 1px 3px #000}
+.bl-race-me b{color:#ffd54a}
+@media (max-width:700px){.bl-race-row{grid-template-columns:44px minmax(0,1fr) 72px;gap:6px;padding:4px 8px}.bl-race-row.head span:nth-child(4){display:none}
+  .bl-race-gifts{grid-column:1 / -1;justify-content:flex-start;padding-left:50px}.bl-race-rank b{width:32px;height:32px;font-size:15px}}

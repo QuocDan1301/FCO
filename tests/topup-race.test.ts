@@ -131,7 +131,7 @@ test('Băng chuyền banner sự kiện trang chủ (2026-12-06): Đường chuy
   assert.match(src, /onMouseEnter=\{\(\) => setHold\(true\)\} onMouseLeave=\{\(\) => setHold\(false\)\}/);
   assert.match(src, /\[\.\.\.banners, banners\[0\]\]/, 'bản sao banner đầu để vòng lại không trượt ngược');
   const app = readFileSync('src/App.tsx', 'utf8');
-  assert.match(app, /EVENT_DCSS_ENABLED \? \[\{ key: 'dcss', node: <DcssHomeBanner onOpen=\{\(\) => switchView\('dcss'\)\}\/> \}\]/, 'bấm banner vào thẳng sự kiện');
+  assert.match(app, /EVENT_BILAC_ENABLED \? \[\{ key: 'bilac', node: <BilacHomeBanner onOpen=\{\(\) => switchView\('bilac'\)\}\/> \}\]/, 'bấm banner vào thẳng sự kiện');
   assert.match(app, /topupRace\?\.stage \? \[\{ key: 'topup', node: <TopupRaceBanner race=\{topupRace\}/);
   // Cột .hb-stack giữ vị trí (băng chuyền + banner Ý nghĩa các mùa thẻ bên dưới), thu nhỏ 15% quanh góc phải trên.
   assert.match(readFileSync('src/home-banners.css', 'utf8'), /\.hb-stack\{position:absolute;top:calc\(var\(--ticker-h,30px\) \+ 10px\);right:calc\(4% \+ 80px\);z-index:6;width:268px;[^}]*scale:\.85;transform-origin:100% 0\}/, 'mép phải thẳng mép phải thanh tím trên cùng');

@@ -11,7 +11,7 @@ export const PACK_GROUPS: ReadonlyArray<readonly [prefix: string, label: string]
   ['dcssw', 'Đường chuyền siêu sao · vòng quay'], ['dcsst', 'Đường chuyền siêu sao · đua top'],
   ['ctp', 'Cờ tỷ phú · quà ô'], ['ctpm', 'Cờ tỷ phú · quà mốc'], ['ctpt', 'Cờ tỷ phú · đua top'],
   ['vq', 'Vòng Quanh Thế Giới · quà ô'], ['vqm', 'Vòng Quanh Thế Giới · quà mốc'], ['vqt', 'Vòng Quanh Thế Giới · đua top'],
-  ['bl', 'Bi Lắc · quà hàng'], ['blm', 'Bi Lắc · quà mốc'],
+  ['bl', 'Bi Lắc · quà hàng'], ['blm', 'Bi Lắc · quà mốc'], ['blt', 'Bi Lắc · đua top'],
   ['tdh', 'Top Đặc Huấn'], ['tdhm', 'Top Đặc Huấn · quà mốc'],
   ['event', 'Nâng Cấp Siêu Sao · hũ quà'], ['ms', 'Nâng Cấp Siêu Sao · quà mốc'],
   ['stp', 'Star Point'], ['gr', 'Nhiệm vụ cày chay'], ['p8', 'Trang Đập +8'],

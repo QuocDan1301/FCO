@@ -14,7 +14,11 @@ test('Vá bảo mật (202611140009): khoá API sự kiện ẩn, máy chủ t�
   // Game không gọi các API đã khoá khi sự kiện đang ẩn.
   const config = readFileSync('src/config.ts', 'utf8');
   assert.match(config, /EVENT_NCSS_ENABLED = false/);
-  assert.match(config, /EVENT_BILAC_ENABLED = false/);
+  // Bi Lắc mở lại 2026-12-11: phải có migration trả quyền fco_bilac_play cho người chơi đăng nhập (khách vẫn bị chặn).
+  assert.match(config, /EVENT_BILAC_ENABLED = true/);
+  const reopen = readFileSync('supabase/migrations/202612110002_fco_bilac_reopen.sql', 'utf8');
+  assert.match(reopen, /grant execute on function public\.fco_bilac_play\(integer, text\) to authenticated;/);
+  assert.match(reopen, /revoke all on function public\.fco_bilac_play\(integer, text\) from public, anon;/);
 });
 test('Chống gian lận (202611140010): sổ nghi vấn, chống dò gift code, nút khiên admin', () => {
   const sql = readFileSync('supabase/migrations/202611140010_fco_cheat_guard.sql', 'utf8');

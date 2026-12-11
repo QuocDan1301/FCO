@@ -36,12 +36,12 @@ import { claimableGrind } from './grind-missions';
 import type { GrindPeriod, GrindState } from './grind-missions';
 import { applyAdminGifts, applyGiftRewards, giftRewardText, prepareGiftCode } from './gift-codes';
 import { viewLineup, adminGuardSummary, playDcss, dcssDraft, dcssMilestone, fetchDcssConfig, fetchGoatConfig, fetchGoatHistory, fetchMycard, spinGoat, spinGoatMany, fetchDcssTop, fetchDcssHistory, drawDcssTactic, pickDcssTactic, quickDcssTactic, claimDcssWheel, spinDcssWheel, chooseDcss } from './wallet';
-import { LOGIN_FOR_FC, pvpAccess, setClubLogo, fetchMyPlaySeconds, fetchTopupRace, fetchRanked, finishRanked, abandonRanked, playRanked, buyStpPackage, claimStpMission, fetchStpMissions, fetchGrind, claimGrind, fetchStpToday, penaltyKick, penaltyStart, penaltyKeepStart, penaltySave, setNameEffect as setNameEffectOnServer, fetchRenameInfo, renameCoach, ackMyGifts, applyWallet, claimBilac, claimDailyFc, claimMissionFc, fetchBilacConfig, fetchVqtgConfig, playCtp, ctpMissionAccept, ctpMissionClaim, fetchCtpConfig, claimCtp, fetchCtpPending, pickCtp, ctpDraft, fetchCtpTop, fetchVqtgTop, fetchTopViewed, fetchPlus8Board, fetchPlus8History, fetchRankRound, playVqtg, claimVqtg, claimVqtgMany, fetchJackpot, fetchLeaderboard, fetchMyGifts, fetchServerNow, fetchWallet, heartbeat, playBilac, playEventFc, redeemGiftHash, reportSquadRank, reportUpgradeRank, spendFc, buyMembership } from './wallet';
+import { LOGIN_FOR_FC, pvpAccess, setClubLogo, fetchMyPlaySeconds, fetchTopupRace, fetchRanked, finishRanked, abandonRanked, playRanked, buyStpPackage, claimStpMission, fetchStpMissions, fetchGrind, claimGrind, fetchStpToday, penaltyKick, penaltyStart, penaltyKeepStart, penaltySave, setNameEffect as setNameEffectOnServer, fetchRenameInfo, renameCoach, ackMyGifts, applyWallet, claimBilac, buyBilacShop, fetchBilacRace, claimDailyFc, claimMissionFc, fetchBilacConfig, fetchVqtgConfig, playCtp, ctpMissionAccept, ctpMissionClaim, fetchCtpConfig, claimCtp, fetchCtpPending, pickCtp, ctpDraft, fetchCtpTop, fetchVqtgTop, fetchTopViewed, fetchPlus8Board, fetchPlus8History, fetchRankRound, playVqtg, claimVqtg, claimVqtgMany, fetchJackpot, fetchLeaderboard, fetchMyGifts, fetchServerNow, fetchWallet, heartbeat, playBilac, playEventFc, redeemGiftHash, reportSquadRank, reportUpgradeRank, spendFc, buyMembership } from './wallet';
 import { ADMIN_MFA_EVENT, adminHasAal2 } from './admin-mfa';
 import { openAdminPage } from './admin-page';
 import type { GuardSummary } from './wallet-state';
 import { CHECKIN_REWARDS, checkinReward } from './checkin';
-import type { BilacReward, BilacState, Checkin, VqtgState, CtpState, CtpResult, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, Wallet } from './wallet-state';
+import type { BilacReward, BilacShopItem, BilacState, Checkin, VqtgState, CtpState, CtpResult, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, Wallet } from './wallet-state';
 import UpgradeConfirm from './UpgradeConfirm';
 import { paidTier } from './profile';
 import ProfileCard from './ProfileCard';
@@ -75,7 +75,7 @@ import VqtgPage from './VqtgPage';
 import CtpPage from './CtpPage';
 import DcssPage from './DcssPage';
 import GoatPage, { type GoatSpinTurn } from './GoatPage';
-import HomeEventBanners, { DcssHomeBanner, GoatHomeBanner, MyCardHomeBanner, SeasonGuideBanner } from './HomeEventBanners';
+import HomeEventBanners, { BilacHomeBanner, DcssHomeBanner, GoatHomeBanner, MyCardHomeBanner, SeasonGuideBanner } from './HomeEventBanners';
 import MyCardPage from './MyCardPage';
 import EventMenu, { type EventMenuItem } from './EventMenu';
 import { UpdateNotes, UpdateNotesBanner } from './UpdateNotes';
@@ -1617,6 +1617,17 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       return commit(applyWallet({ ...granted.state, taxVouchers }, result.wallet)) ? result.rewards : null;
     } catch (e) { notify((e as Error).message); return null; }
   };
+  // Shop quà tích lũy đặc biệt Bi Lắc (202612110003_fco_bilac_shop.sql): như nhận quà mốc, trả thêm danh sách ô shop mới.
+  const buyBilacShopItem = async (item: number): Promise<{ rewards: BilacReward[]; shop: BilacShopItem[] } | null> => {
+    if (!online) { notify(LOGIN_FOR_FC); return null; }
+    try {
+      const result = await buyBilacShop(item);
+      if (result.save) { noteWallet(result.wallet); adoptRecord(result.save); return commit(applyWallet(latest.current, result.wallet)) ? { rewards: result.rewards, shop: result.shop } : null; }
+      const granted = grantBilac(latest.current, result.rewards, 'Bi Lắc · Shop quà tích lũy đặc biệt', result.rewards.map(bilacRewardText).join(' + '));
+      noteWallet(result.wallet);
+      return commit(applyWallet(granted.state, result.wallet)) ? { rewards: result.rewards, shop: result.shop } : null;
+    } catch (e) { notify((e as Error).message); return null; }
+  };
   const claimBilacMilestone = async (index: number, choice: number | null) => {
     if (!online) { notify(LOGIN_FOR_FC); return null; }
     try {
@@ -1646,6 +1657,8 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   // Giao diện sự kiện (Nâng Cấp Siêu Sao, Bi Lắc, Vòng Quanh Thế Giới, Cờ tỷ phú): ẩn thanh trên và thanh dưới, chỉ còn trang sự kiện và một nút thoát (người dùng 2026-11-24).
   // Sự kiện chọn được ở nút "Sự kiện" (thanh dưới): mỗi sự kiện một banner trong bảng chọn. Sự kiện đang dựng chỉ có ở bản chạy thử (preview).
   const eventChoices: (EventMenuItem & { id: View })[] = [
+    // Bi Lắc mở lại thay Đường chuyền siêu sao (người dùng 2026-12-11), chung nút "Sự kiện" với Tạo thẻ + G.O.A.T.
+    ...(EVENT_BILAC_ENABLED ? [{ id: 'bilac' as View, name: 'Bi Lắc', preview: false, banner: <BilacHomeBanner onOpen={() => { setEventMenuOpen(false); switchView('bilac'); }}/> }] : []),
     ...(EVENT_DCSS_ENABLED || EVENT_DCSS_PREVIEW ? [{ id: 'dcss' as View, name: 'Đường chuyền siêu sao', preview: !EVENT_DCSS_ENABLED, banner: <DcssHomeBanner onOpen={() => { setEventMenuOpen(false); switchView('dcss'); }}/> }] : []),
     ...(EVENT_MYCARD_ENABLED ? [{ id: 'mycard' as View, name: 'Tạo thẻ cầu thủ của bạn', preview: false, banner: <MyCardHomeBanner onOpen={() => { setEventMenuOpen(false); switchView('mycard'); }}/> }] : []),
     ...(EVENT_GOAT_ENABLED || EVENT_GOAT_PREVIEW ? [{ id: 'goat' as View, name: 'G.O.A.T', preview: !EVENT_GOAT_ENABLED, banner: <GoatHomeBanner onOpen={() => { setEventMenuOpen(false); switchView('goat'); }}/> }] : []),
@@ -1671,6 +1684,8 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
           // Tạo thẻ cầu thủ của bạn (người dùng 2026-12-10: "banner nằm trên băng chuyền banner ngoài trang chủ"): đứng đầu băng chuyền.
           ...(EVENT_MYCARD_ENABLED ? [{ key: 'mycard', node: <MyCardHomeBanner onOpen={() => switchView('mycard')}/> }] : []),
           ...(EVENT_GOAT_ENABLED || EVENT_GOAT_PREVIEW ? [{ key: 'goat', node: <GoatHomeBanner onOpen={() => switchView('goat')}/> }] : []),
+          // Bi Lắc thay Đường chuyền siêu sao trên băng chuyền (2026-12-11).
+          ...(EVENT_BILAC_ENABLED ? [{ key: 'bilac', node: <BilacHomeBanner onOpen={() => switchView('bilac')}/> }] : []),
           ...(EVENT_DCSS_ENABLED ? [{ key: 'dcss', node: <DcssHomeBanner onOpen={() => switchView('dcss')}/> }] : []),
           ...(topupRace?.stage ? [{ key: 'topup', node: <TopupRaceBanner race={topupRace} onOpen={() => setTopupOpen(true)}/> }] : [])]}/><div className="hero-content"><motion.div initial={save.reduced ? false : { opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .5 }} className="hero-modes-wrap"><HomeModes onRanked={() => switchView('ranked')} onPenalty={() => switchView('penalty')} onUpgrade={() => switchView('upgrade')} onRanks={() => switchView('ranks')} onPlus8={() => switchView('plus8')}/></motion.div>
           {/* 3 thẻ đại diện trang chủ: mùa DB (người dùng 2026-12-09: "messi, ronaldo và r9") — giữa L. Messi 4817, trái Cristiano Ronaldo 4830, phải Ronaldo (R9) 4805; vị trí trái / giữa / phải mình tự xếp. */}
@@ -1741,7 +1756,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       {view === 'ranked' && <RankedPage save={save} online={online} load={fetchRanked} play={playRanked} finish={finishRanked} abandon={abandonRanked} onLineup={() => switchView('lineup')} onMatchChange={setRankedMatchActive} viewLineup={viewLineup} levelBadge={levelBadge}/>}
       {view === 'penalty' && <PenaltyPage online={online} reduced={!!save.reduced} onStart={penaltyStart} onKick={penaltyKick} onKeepStart={penaltyKeepStart} onSave={penaltySave} onPvp={pvpAllowed ? () => switchView('pvp') : undefined}/>}
       {view === 'pvp' && <PenaltyPvp online={online} reduced={!!save.reduced} onBack={() => switchView('penalty')} onRefresh={refreshWallet}/>}
-      {EVENT_BILAC_ENABLED && view === 'bilac' && <BilacPage fc={save.fc ?? 0} bilac={bilac} loadConfig={fetchBilacConfig} loadJackpot={fetchJackpot} onPlay={playBilacTurns} onClaim={claimBilacMilestone} onRefresh={refreshWallet}/>}
+      {EVENT_BILAC_ENABLED && view === 'bilac' && <BilacPage fc={save.fc ?? 0} bilac={bilac} loadConfig={fetchBilacConfig} loadJackpot={fetchJackpot} loadRace={fetchBilacRace} onPlay={playBilacTurns} onClaim={claimBilacMilestone} onShop={buyBilacShopItem} onRefresh={refreshWallet}/>}
       {EVENT_VQTG_ENABLED && view === 'vqtg' && <VqtgPage fc={save.fc ?? 0} vqtg={vqtg} loadConfig={fetchVqtgConfig} loadTop={fetchVqtgTop} loadJackpot={fetchJackpot} onPlay={playVqtgTurns} onClaim={claimVqtgMilestone} onRefresh={refreshWallet} onHistory={() => { setHistoryType('event'); switchView('history'); }}/>}
       {EVENT_CTP_ENABLED && view === 'ctp' && <CtpPage preview={!EVENT_CTP_ENABLED} fc={save.fc ?? 0} ctp={ctp} loadJackpot={fetchJackpot} onPlay={playCtpTurns} onMission={ctpMission} onRefresh={refreshWallet} loadConfig={fetchCtpConfig} onClaim={claimCtpMilestone} loadPending={fetchCtpPending} onPick={pickCtpTurn} onDraft={draftCtp} renderCard={card => <PlayerCard card={card} compact/>} loadTop={fetchCtpTop}/>}
       {EVENT_MYCARD_ENABLED && view === 'mycard' && <MyCardPage name={coachName ?? 'HLV'} load={fetchMycard}/>}
@@ -1767,9 +1782,9 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
           { label: 'Vật phẩm', view: 'inventory', hint: hasPacks ? 'Có gói chưa mở' : undefined, dot: packTotal > seen.packs, onClick: () => switchView('inventory') },
           { label: 'Shop', view: 'shop', onClick: () => switchView('shop') },
           ...(EVENT_NCSS_ENABLED ? [{ label: 'Sự kiện', view: 'event' as View, hint: 'Nâng Cấp Siêu Sao', onClick: () => switchView('event') }] : []),
-          ...(EVENT_BILAC_ENABLED ? [{ label: 'Sự kiện', view: 'bilac' as View, hint: 'Sự kiện Bi Lắc', onClick: () => switchView('bilac') }] : []),
+          // Bi Lắc (2026-12-11): không còn nút riêng — nằm trong eventItem (bảng chọn sự kiện), tránh hai nút "Sự kiện".
           ...(EVENT_VQTG_ENABLED ? [{ label: 'Sự kiện', view: 'vqtg' as View, hint: 'Vòng Quanh Thế Giới', onClick: () => switchView('vqtg') }] : []),
-          // Đường chuyền siêu sao + G.O.A.T (chạy song song): chung một nút "Sự kiện", chọn trong bảng banner (eventChoices / EventMenu).
+          // Bi Lắc + Tạo thẻ + G.O.A.T (trước đó Đường chuyền siêu sao): chung một nút "Sự kiện", chọn trong bảng banner (eventChoices / EventMenu).
           ...eventItem,
           // Cờ tỷ phú: chỉ hiện khi EVENT_CTP_ENABLED (2026-12-03 ẩn hẳn, kể cả nút xem trước của admin).
           ...(EVENT_CTP_ENABLED ? [{ label: EVENT_CTP_ENABLED ? 'Sự kiện' : 'Cờ tỷ phú', view: 'ctp' as View, hint: EVENT_CTP_ENABLED ? 'Cờ tỷ phú' : 'Cờ tỷ phú · xem trước (chỉ admin)', onClick: () => switchView('ctp') }] : []),

@@ -21,7 +21,7 @@ import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 import type { KickDive, KickShot, PenaltyRun, PenaltyStart } from './penalty';
-import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacResult, BilacReward, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, GoatConfig, GoatSpinManyResult, GoatHistRow, GoatSpinResult, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
+import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacRace, BilacResult, BilacReward, BilacShopItem, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, GoatConfig, GoatSpinManyResult, GoatHistRow, GoatSpinResult, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
 import { checkForUpdate, requestReload } from './update-check';
 export * from './wallet-state';
 
@@ -250,8 +250,11 @@ export const penaltyKick = (shot: KickShot) => call<PenaltyRun>('fco_penalty_kic
 export const penaltyKeepStart = () => call<{ ready: boolean; streak: number; pressure: boolean }>('fco_penalty_keep_start');
 export const penaltySave = (d: KickDive) => call<PenaltyRun>('fco_penalty_save', { p_pos: d.pos, p_dive: d.dive, p_dt: Math.round(d.dt) });
 export const fetchBilacConfig = () => call<BilacConfig>('fco_bilac_config');
+export const fetchBilacRace = () => call<BilacRace>('fco_bilac_race_top');
 export const playBilac = (count: number, mode: 'fc' | 'free') => call<BilacResult>('fco_bilac_play', { p_count: count, p_mode: mode });
 export const claimBilac = (index: number, choice: number | null) => call<{ rewards: BilacReward[]; wallet: Wallet; save?: ServerRecord | null }>('fco_bilac_claim', { p_index: index, p_choice: choice });
+// Shop quà tích lũy đặc biệt (202612110003_fco_bilac_shop.sql): đổi 1 ô = trừ 1 lượt chọn quà của mốc vòng (1.250 điểm).
+export const buyBilacShop = (item: number) => call<{ rewards: BilacReward[]; wallet: Wallet; save?: ServerRecord | null; shop: BilacShopItem[] }>('fco_bilac_shop_buy', { p_item: item });
 export const fetchVqtgConfig = () => call<VqtgConfig>('fco_vqtg_config');
 // Cờ tỷ phú (202611220001_fco_ctp.sql).
 export const playCtp = (count: number, mode: 'fc' | 'free', chance = false, exclude: string[] | null = null) =>

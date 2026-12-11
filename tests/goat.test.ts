@@ -11,7 +11,7 @@ test('sự kiện G.O.A.T: có nền, trang riêng, nút riêng chạy song song
   assert.match(page, /import '\.\/goat\.css';/);
   assert.match(config, /export const EVENT_GOAT_ENABLED = true;/, 'đã mở cho người chơi (2026-12-10)');
   assert.match(config, /export const EVENT_GOAT_PREVIEW = !!import\.meta\.env\?\.DEV;/);
-  assert.match(config, /export const EVENT_DCSS_ENABLED = true;/, 'Đường chuyền siêu sao vẫn mở');
+  assert.match(config, /export const EVENT_DCSS_ENABLED = false;/, 'Đường chuyền siêu sao ẩn từ 2026-12-11 (thay bằng Bi Lắc)');
   // Chung nút "Sự kiện" với Đường chuyền siêu sao, chọn trong bảng banner (người dùng 2026-12-09).
   assert.match(app, /\{ id: 'goat' as View, name: 'G\.O\.A\.T', preview: !EVENT_GOAT_ENABLED, banner: <GoatHomeBanner/);
   assert.match(app, /view === 'goat' && <GoatPage preview=\{!EVENT_GOAT_ENABLED\}/);
@@ -416,5 +416,5 @@ test('G.O.A.T lịch sử nhận quà: máy chủ ghi mỗi lần quay, game g�
 // Người dùng 2026-12-10: "Thêm banner GOAT ngoài trang chủ" → banner G.O.A.T đứng đầu băng chuyền trang chủ, cùng điều kiện mở với menu Sự kiện.
 test('G.O.A.T banner trang chủ: đứng đầu băng chuyền, bấm vào sự kiện, ẩn với người chơi khi sự kiện chưa mở', () => {
   const app = readFileSync('src/App.tsx', 'utf8');
-  assert.match(app, /\.\.\.\(EVENT_GOAT_ENABLED \|\| EVENT_GOAT_PREVIEW \? \[\{ key: 'goat', node: <GoatHomeBanner onOpen=\{\(\) => switchView\('goat'\)\}\/> \}\] : \[\]\),\s*\.\.\.\(EVENT_DCSS_ENABLED \? \[\{ key: 'dcss'/);
+  assert.match(app, /\.\.\.\(EVENT_GOAT_ENABLED \|\| EVENT_GOAT_PREVIEW \? \[\{ key: 'goat', node: <GoatHomeBanner onOpen=\{\(\) => switchView\('goat'\)\}\/> \}\] : \[\]\),\s*(\/\/[^\n]*\n\s*)?\.\.\.\(EVENT_BILAC_ENABLED \? \[\{ key: 'bilac'/);
 });

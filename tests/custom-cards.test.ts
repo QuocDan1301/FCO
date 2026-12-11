@@ -115,10 +115,10 @@ test('thẻ riêng Dieu Duong 4838: mùa MY, ST, OVR 136, Việt Nam, CSA vàng 
   assert.ok(sql.includes("(4838, 'Dieu Duong · MY')") && sql.includes("(4838,'my')") && sql.includes("('MYCARD-4838', 4838, 4838)"));
 });
 
-test('thẻ riêng Sữa 4839: mùa MY, CB, OVR 135, lương 30, Việt Nam, CSA vàng Siêu đánh chặn, hai chân 5/5; không bán, BP 0', () => {
+test('thẻ riêng Sữa 4839: mùa MY, CB, OVR 134 (2026-12-11 giảm từ 135), lương 30, Việt Nam, CSA vàng Siêu đánh chặn, hai chân 5/5; không bán, BP 0', () => {
   const p = players.find(x => x.id === 4839)!;
   assert.equal(p.name, 'Sữa'); assert.equal(p.tier, 'my'); assert.equal(p.pos, 'CB'); assert.equal(p.wage, 30); assert.equal(p.nation, 'Việt Nam'); assert.equal(p.flag, 'VN');
-  assert.equal(ovr({ playerId: 4839, level: 1 }), 135);
+  assert.equal(ovr({ playerId: 4839, level: 1 }), 134);
   assert.equal(goldTraitOf(4839)?.name, 'Siêu đánh chặn');
   const ph = physicalOf(4839)!;
   assert.equal(ph.left, 5); assert.equal(ph.right, 5);

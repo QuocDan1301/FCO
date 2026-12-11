@@ -1,0 +1,1051 @@
+{
+ "rows": {
+  "special3": [
+   {
+    "jackpot": "special"
+   }
+  ],
+  "fc3": [
+   {
+    "fc": 3000
+   },
+   {
+    "fc": 2000
+   },
+   {
+    "fc": 1500
+   },
+   {
+    "fc": 1000
+   }
+  ],
+  "club3": [
+   {
+    "pack": "bl-n-club3-1",
+    "count": 1
+   },
+   {
+    "pack": "bl-n-club3-2",
+    "count": 1
+   },
+   {
+    "pack": "bl-n-club3-3",
+    "count": 1
+   },
+   {
+    "pack": "bl-n-club3-4",
+    "count": 1
+   }
+  ],
+  "bp3": [
+   {
+    "bp": 450000000
+   },
+   {
+    "bp": 400000000
+   },
+   {
+    "bp": 350000000
+   },
+   {
+    "bp": 300000000
+   }
+  ],
+  "card3": [
+   {
+    "pack": "bl-n-card3-1",
+    "count": 1
+   },
+   {
+    "pack": "bl-n-card3-2",
+    "count": 1
+   },
+   {
+    "pack": "bl-n-card3-3",
+    "count": 1
+   },
+   {
+    "pack": "bl-n-card3-4",
+    "count": 1
+   }
+  ],
+  "special2": [
+   {
+    "jackpot": "mini"
+   }
+  ],
+  "fc2": [
+   {
+    "fc": 1800
+   },
+   {
+    "fc": 400
+   },
+   {
+    "bp": 250000000
+   },
+   {
+    "fc": 200
+   },
+   {
+    "bp": 180000000
+   },
+   {
+    "pack": "bl-n-fc2-1",
+    "count": 1
+   }
+  ],
+  "club2": [
+   {
+    "pack": "bl-n-club2-1",
+    "count": 1
+   },
+   {
+    "pack": "bl-n-club2-2",
+    "count": 1
+   },
+   {
+    "pack": "bl-n-club2-3",
+    "count": 1
+   },
+   {
+    "pack": "bl-n-club2-4",
+    "count": 1
+   },
+   {
+    "pack": "bl-n-club2-5",
+    "count": 1
+   },
+   {
+    "pack": "bl-n-club2-6",
+    "count": 1
+   }
+  ],
+  "bp2": [
+   {
+    "bp": 380000000
+   },
+   {
+    "bp": 150000000
+   },
+   {
+    "bp": 90000000
+   },
+   {
+    "bp": 70000000
+   },
+   {
+    "bp": 60000000
+   },
+   {
+    "bp": 50000000
+   }
+  ],
+  "card2": [
+   {
+    "pack": "bl-n-card2-1",
+    "count": 1
+   },
+   {
+    "pack": "bl-n-card2-2",
+    "count": 1
+   },
+   {
+    "bp": 45000000
+   },
+   {
+    "pack": "bl-n-card2-3",
+    "count": 1
+   },
+   {
+    "bp": 40000000
+   },
+   {
+    "pack": "bl-n-card2-4",
+    "count": 1
+   }
+  ],
+  "mixed": [
+   {
+    "pack": "eternal",
+    "count": 1
+   },
+   {
+    "bp": 55000000
+   },
+   {
+    "pack": "bl-n-mixed-1",
+    "count": 1
+   },
+   {
+    "bp": 35000000
+   },
+   {
+    "pack": "bl-n-mixed-2",
+    "count": 1
+   },
+   {
+    "bp": 30000000
+   },
+   {
+    "pack": "bl-n-mixed-3",
+    "count": 1
+   },
+   {
+    "bp": 25000000
+   }
+  ]
+ },
+ "milestones": [
+  {
+   "points": 1,
+   "options": [
+    [
+     {
+      "pack": "blm-n-1-1",
+      "count": 1
+     },
+     {
+      "pack": "phieu-thue-30",
+      "count": 1
+     }
+    ]
+   ]
+  },
+  {
+   "points": 10,
+   "options": [
+    [
+     {
+      "pack": "blm-n-10-1",
+      "count": 1
+     },
+     {
+      "bp": 800000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 25,
+   "options": [
+    [
+     {
+      "pack": "blm-n-25-1",
+      "count": 1
+     },
+     {
+      "bp": 10000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 35,
+   "options": [
+    [
+     {
+      "pack": "blm-n-35-1",
+      "count": 1
+     },
+     {
+      "bp": 15000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 50,
+   "options": [
+    [
+     {
+      "pack": "blm-n-50-1",
+      "count": 1
+     },
+     {
+      "bp": 20000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 70,
+   "options": [
+    [
+     {
+      "pack": "blm-n-70-1",
+      "count": 1
+     },
+     {
+      "bp": 30000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-70-2",
+      "count": 1
+     },
+     {
+      "bp": 30000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-70-3",
+      "count": 1
+     },
+     {
+      "bp": 30000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 100,
+   "options": [
+    [
+     {
+      "pack": "blm-n-100-1",
+      "count": 1
+     },
+     {
+      "bp": 40000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-100-2",
+      "count": 1
+     },
+     {
+      "bp": 40000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-100-3",
+      "count": 1
+     },
+     {
+      "bp": 40000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 125,
+   "options": [
+    [
+     {
+      "pack": "blm-n-125-1",
+      "count": 1
+     },
+     {
+      "bp": 50000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-125-2",
+      "count": 1
+     },
+     {
+      "bp": 50000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-125-3",
+      "count": 1
+     },
+     {
+      "bp": 50000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 150,
+   "options": [
+    [
+     {
+      "pack": "blm-n-150-1",
+      "count": 1
+     },
+     {
+      "bp": 60000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-150-2",
+      "count": 1
+     },
+     {
+      "bp": 60000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-150-3",
+      "count": 1
+     },
+     {
+      "bp": 60000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 200,
+   "options": [
+    [
+     {
+      "pack": "blm-n-200-1",
+      "count": 1
+     },
+     {
+      "bp": 70000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-200-2",
+      "count": 1
+     },
+     {
+      "bp": 70000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-200-3",
+      "count": 1
+     },
+     {
+      "bp": 70000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 250,
+   "options": [
+    [
+     {
+      "pack": "blm-n-250-1",
+      "count": 1
+     },
+     {
+      "bp": 80000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-250-2",
+      "count": 1
+     },
+     {
+      "bp": 80000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-250-3",
+      "count": 1
+     },
+     {
+      "bp": 80000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 300,
+   "options": [
+    [
+     {
+      "pack": "blm-n-300-1",
+      "count": 1
+     },
+     {
+      "bp": 90000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-300-2",
+      "count": 1
+     },
+     {
+      "bp": 90000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-300-3",
+      "count": 1
+     },
+     {
+      "bp": 90000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 350,
+   "options": [
+    [
+     {
+      "pack": "blm-n-350-1",
+      "count": 1
+     },
+     {
+      "bp": 100000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-350-2",
+      "count": 1
+     },
+     {
+      "bp": 100000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-350-3",
+      "count": 1
+     },
+     {
+      "bp": 100000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 400,
+   "options": [
+    [
+     {
+      "pack": "blm-n-400-1",
+      "count": 1
+     },
+     {
+      "bp": 110000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-400-2",
+      "count": 1
+     },
+     {
+      "bp": 110000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-400-3",
+      "count": 1
+     },
+     {
+      "bp": 110000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 500,
+   "options": [
+    [
+     {
+      "pack": "blm-n-500-1",
+      "count": 1
+     },
+     {
+      "bp": 120000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-500-2",
+      "count": 1
+     },
+     {
+      "bp": 120000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-500-3",
+      "count": 1
+     },
+     {
+      "bp": 120000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 600,
+   "options": [
+    [
+     {
+      "pack": "blm-n-600-1",
+      "count": 1
+     },
+     {
+      "bp": 130000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-600-2",
+      "count": 1
+     },
+     {
+      "bp": 130000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-600-3",
+      "count": 1
+     },
+     {
+      "bp": 130000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 700,
+   "options": [
+    [
+     {
+      "pack": "blm-n-700-1",
+      "count": 1
+     },
+     {
+      "bp": 140000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-700-2",
+      "count": 1
+     },
+     {
+      "bp": 140000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-700-3",
+      "count": 1
+     },
+     {
+      "bp": 140000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 800,
+   "options": [
+    [
+     {
+      "pack": "blm-n-800-1",
+      "count": 1
+     },
+     {
+      "bp": 150000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-800-2",
+      "count": 1
+     },
+     {
+      "bp": 150000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-800-3",
+      "count": 1
+     },
+     {
+      "bp": 150000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 900,
+   "options": [
+    [
+     {
+      "pack": "blm-n-900-1",
+      "count": 1
+     },
+     {
+      "bp": 160000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-900-2",
+      "count": 1
+     },
+     {
+      "bp": 160000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-900-3",
+      "count": 1
+     },
+     {
+      "bp": 160000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 950,
+   "options": [
+    [
+     {
+      "pack": "blm-n-950-1",
+      "count": 1
+     },
+     {
+      "bp": 170000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-950-2",
+      "count": 1
+     },
+     {
+      "bp": 170000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-950-3",
+      "count": 1
+     },
+     {
+      "bp": 170000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 1050,
+   "options": [
+    [
+     {
+      "pack": "blm-n-1050-1",
+      "count": 1
+     },
+     {
+      "bp": 180000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-1050-2",
+      "count": 1
+     },
+     {
+      "bp": 180000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-1050-3",
+      "count": 1
+     },
+     {
+      "bp": 180000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 1150,
+   "options": [
+    [
+     {
+      "pack": "blm-n-1150-1",
+      "count": 1
+     },
+     {
+      "bp": 190000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-1150-2",
+      "count": 1
+     },
+     {
+      "bp": 190000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-1150-3",
+      "count": 1
+     },
+     {
+      "bp": 190000000
+     }
+    ]
+   ]
+  },
+  {
+   "points": 1250,
+   "options": [
+    [
+     {
+      "pack": "blm-n-1250-1",
+      "count": 1
+     },
+     {
+      "pack": "phieu-thue-30",
+      "count": 1
+     },
+     {
+      "bp": 200000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-1250-2",
+      "count": 1
+     },
+     {
+      "pack": "phieu-thue-30",
+      "count": 1
+     },
+     {
+      "bp": 200000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-1250-3",
+      "count": 1
+     },
+     {
+      "pack": "phieu-thue-30",
+      "count": 1
+     },
+     {
+      "bp": 200000000
+     }
+    ],
+    [
+     {
+      "pack": "blm-n-1250-4",
+      "count": 1
+     },
+     {
+      "pack": "phieu-thue-30",
+      "count": 1
+     },
+     {
+      "bp": 200000000
+     }
+    ]
+   ]
+  }
+ ],
+ "shop": [
+  {
+   "unlock": 6250,
+   "rewards": [
+    {
+     "pack": "blm-s-1",
+     "count": 1
+    },
+    {
+     "pack": "phieu-thue-35",
+     "count": 1
+    },
+    {
+     "bp": 230000000
+    }
+   ]
+  },
+  {
+   "unlock": 8750,
+   "rewards": [
+    {
+     "pack": "blm-s-2",
+     "count": 1
+    },
+    {
+     "pack": "phieu-thue-35",
+     "count": 1
+    },
+    {
+     "bp": 250000000
+    }
+   ]
+  },
+  {
+   "unlock": 12500,
+   "rewards": [
+    {
+     "pack": "blm-s-3",
+     "count": 1
+    },
+    {
+     "pack": "phieu-thue-40",
+     "count": 1
+    },
+    {
+     "bp": 280000000
+    }
+   ]
+  },
+  {
+   "unlock": 12500,
+   "rewards": [
+    {
+     "pack": "blm-s-4",
+     "count": 1
+    },
+    {
+     "pack": "phieu-thue-40",
+     "count": 1
+    },
+    {
+     "bp": 280000000
+    }
+   ]
+  },
+  {
+   "unlock": 18750,
+   "rewards": [
+    {
+     "pack": "blm-s-5",
+     "count": 1
+    },
+    {
+     "pack": "phieu-thue-40",
+     "count": 1
+    },
+    {
+     "bp": 300000000
+    }
+   ]
+  },
+  {
+   "unlock": 25000,
+   "rewards": [
+    {
+     "pack": "blm-s-6",
+     "count": 1
+    },
+    {
+     "pack": "phieu-thue-40",
+     "count": 1
+    },
+    {
+     "bp": 330000000
+    }
+   ]
+  },
+  {
+   "unlock": 31250,
+   "rewards": [
+    {
+     "pack": "blm-s-7",
+     "count": 1
+    },
+    {
+     "pack": "phieu-thue-40",
+     "count": 1
+    },
+    {
+     "bp": 350000000
+    }
+   ]
+  },
+  {
+   "unlock": 37500,
+   "rewards": [
+    {
+     "pack": "blm-s-8",
+     "count": 1
+    },
+    {
+     "pack": "phieu-thue-40",
+     "count": 1
+    },
+    {
+     "bp": 380000000
+    }
+   ]
+  },
+  {
+   "unlock": 37500,
+   "rewards": [
+    {
+     "pack": "blm-s-9",
+     "count": 1
+    },
+    {
+     "pack": "phieu-thue-40",
+     "count": 1
+    },
+    {
+     "bp": 380000000
+    }
+   ]
+  },
+  {
+   "unlock": 43750,
+   "rewards": [
+    {
+     "pack": "blm-s-10",
+     "count": 1
+    },
+    {
+     "pack": "phieu-thue-40",
+     "count": 1
+    },
+    {
+     "bp": 400000000
+    }
+   ]
+  },
+  {
+   "unlock": 43750,
+   "rewards": [
+    {
+     "pack": "blm-s-11",
+     "count": 1
+    },
+    {
+     "pack": "phieu-thue-40",
+     "count": 1
+    },
+    {
+     "bp": 400000000
+    }
+   ]
+  }
+ ]
+}

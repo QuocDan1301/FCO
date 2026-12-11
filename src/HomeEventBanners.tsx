@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { asset } from './asset';
+import { RODS } from './bilac-rods';
 import './home-banners.css';
 
 // Banner sự kiện góc phải trên trang chủ (người dùng 2026-12-06: "banner sự kiện đường chuyền siêu sao để dẫn tới sự kiện, banner đặt chung vị trí
@@ -89,6 +90,24 @@ export function MyCardHomeBanner({ onOpen }: { onOpen: () => void }) {
     <span className="hb-mycard-card" aria-hidden="true"><b>136</b><i>?</i><small>YOUR NAME</small></span>
     <span className="hb-mycard-foot"><span className="hb-goat-cta">VÀO NGAY</span></span>
     <span className="hb-dcss-shine" aria-hidden="true"/>
+  </button>;
+}
+
+// Banner Bi Lắc (2026-12-11, mở lại thay Đường chuyền siêu sao): nền sự kiện (bg-1-v2, đường vảy bạc) tối dần sang trái, chữ "BI LẮC FCO" trái,
+// bàn bi lắc phải, hai quả bóng ký hiệu nảy nhẹ; viền + vạch đáy vàng đồng.
+export function BilacHomeBanner({ onOpen }: { onOpen: () => void }) {
+  return <button type="button" className="hb-bilac" onClick={onOpen} aria-label="Sự kiện Bi Lắc · bấm để vào sự kiện">
+    <img className="hb-bilac-bg" src={asset('/assets/bilac/bg-1-v2.webp')} alt="" draggable={false}/>
+    <span className="hb-bilac-table"><img src={asset('/assets/bilac/table-3.webp')} alt="" draggable={false}/>
+      {/* Quân cờ trên 4 thanh, cùng toạ độ với bàn ở trang sự kiện (bilac-rods.ts). */}
+      {RODS.map((rod, r) => <span key={r} className="hb-bilac-men" style={{ top: `${rod.y}%`, left: `${rod.l}%`, width: `${rod.r - rod.l}%` }}>
+        {rod.men.map(([x, team], k) => <img key={k} className="hb-bilac-fig" src={asset(`/assets/bilac/man-${team}.png`)} alt="" draggable={false} style={{ left: `${x * 100}%`, height: `${rod.h}cqw` }}/>)}</span>)}</span>
+    <img className="hb-bilac-ball b1" src={asset('/assets/bilac/sym-special-v2.png')} alt="" draggable={false}/>
+    <img className="hb-bilac-ball b2" src={asset('/assets/bilac/sym-fc-v2.png')} alt="" draggable={false}/>
+    <img className="hb-bilac-logo" src={asset('/assets/bilac/logo-title-v2.webp')} alt="" draggable={false}/>
+    <span className="hb-bilac-tag">QUẨY BI LẮC · RINH ĐỘC ĐẮC</span>
+    <span className="hb-bilac-foot"><span className="hb-bilac-cta">VÀO NGAY</span><small>Săn Jackpot FC</small></span>
+    <span className="hb-bilac-shine" aria-hidden="true"/>
   </button>;
 }
 

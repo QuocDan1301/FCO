@@ -1,0 +1,329 @@
+{
+ "source": "quabxhbilac11.12.xlsx",
+ "ranks": [
+  {
+   "rank": 1,
+   "packs": [
+    {
+     "id": "blt-itm-123-13",
+     "season": "eternal",
+     "min": 123,
+     "lv": [
+      13,
+      13
+     ],
+     "excel": "Gói ITM 123+ ( +13)"
+    },
+    {
+     "id": "blt-dr-125-12-13",
+     "season": "dr",
+     "min": 125,
+     "lv": [
+      12,
+      13
+     ],
+     "excel": "Gói DR 125+ (12~13)"
+    },
+    {
+     "id": "blt-uc-122-13",
+     "season": "uc",
+     "min": 122,
+     "lv": [
+      13,
+      13
+     ],
+     "excel": "Gói UC 122+ (+13)"
+    }
+   ],
+   "bp": 10000000000000
+  },
+  {
+   "rank": 2,
+   "packs": [
+    {
+     "id": "blt-itm-122-13",
+     "season": "eternal",
+     "min": 122,
+     "lv": [
+      13,
+      13
+     ],
+     "excel": "Gói ITM 122+ ( +13)"
+    },
+    {
+     "id": "blt-dr-124-12-13",
+     "season": "dr",
+     "min": 124,
+     "lv": [
+      12,
+      13
+     ],
+     "excel": "Gói DR 124+ (12~13)"
+    },
+    {
+     "id": "blt-uc-121-13",
+     "season": "uc",
+     "min": 121,
+     "lv": [
+      13,
+      13
+     ],
+     "excel": "Gói UC 121+ (+13)"
+    }
+   ],
+   "bp": 9000000000000
+  },
+  {
+   "rank": 3,
+   "packs": [
+    {
+     "id": "blt-itm-121-13",
+     "season": "eternal",
+     "min": 121,
+     "lv": [
+      13,
+      13
+     ],
+     "excel": "Gói ITM 121+ ( +13)"
+    },
+    {
+     "id": "blt-dr-123-12-13",
+     "season": "dr",
+     "min": 123,
+     "lv": [
+      12,
+      13
+     ],
+     "excel": "Gói DR 123+ (12~13)"
+    },
+    {
+     "id": "blt-uc-120-13",
+     "season": "uc",
+     "min": 120,
+     "lv": [
+      13,
+      13
+     ],
+     "excel": "Gói UC 120+ (+13)"
+    }
+   ],
+   "bp": 8000000000000
+  },
+  {
+   "rank": 4,
+   "packs": [
+    {
+     "id": "blt-itm-120-13",
+     "season": "eternal",
+     "min": 120,
+     "lv": [
+      13,
+      13
+     ],
+     "excel": "Gói ITM 120+ ( +13)"
+    },
+    {
+     "id": "blt-dr-122-12-13",
+     "season": "dr",
+     "min": 122,
+     "lv": [
+      12,
+      13
+     ],
+     "excel": "Gói DR 122+ (12~13)"
+    },
+    {
+     "id": "blt-uc-119-13",
+     "season": "uc",
+     "min": 119,
+     "lv": [
+      13,
+      13
+     ],
+     "excel": "Gói UC 119+ (+13)"
+    }
+   ],
+   "bp": 7000000000000
+  },
+  {
+   "rank": 5,
+   "packs": [
+    {
+     "id": "blt-itm-119-13",
+     "season": "eternal",
+     "min": 119,
+     "lv": [
+      13,
+      13
+     ],
+     "excel": "Gói ITM 119+ ( +13)"
+    },
+    {
+     "id": "blt-dr-121-12-13",
+     "season": "dr",
+     "min": 121,
+     "lv": [
+      12,
+      13
+     ],
+     "excel": "Gói DR 121+ (12~13)"
+    },
+    {
+     "id": "blt-uc-118-13",
+     "season": "uc",
+     "min": 118,
+     "lv": [
+      13,
+      13
+     ],
+     "excel": "Gói UC 118+ (+13)"
+    }
+   ],
+   "bp": 6000000000000
+  },
+  {
+   "rank": 6,
+   "packs": [
+    {
+     "id": "blt-itm-all-13",
+     "season": "eternal",
+     "min": null,
+     "lv": [
+      13,
+      13
+     ],
+     "excel": "Gói ITM All ( +13)"
+    },
+    {
+     "id": "blt-dr-all-12-13",
+     "season": "dr",
+     "min": null,
+     "lv": [
+      12,
+      13
+     ],
+     "excel": "Gói DR All (12~13)"
+    },
+    {
+     "id": "blt-uc-all-13",
+     "season": "uc",
+     "min": null,
+     "lv": [
+      13,
+      13
+     ],
+     "excel": "Gói UC All (+13)"
+    }
+   ],
+   "bp": 5000000000000
+  },
+  {
+   "rank": 7,
+   "packs": [
+    {
+     "id": "blt-itm-123-11",
+     "season": "eternal",
+     "min": 123,
+     "lv": [
+      11,
+      11
+     ],
+     "excel": "Gói ITM 123+ ( +11)"
+    },
+    {
+     "id": "blt-dr-125-10-11",
+     "season": "dr",
+     "min": 125,
+     "lv": [
+      10,
+      11
+     ],
+     "excel": "Gói DR 125+ (10~11)"
+    },
+    {
+     "id": "blt-uc-122-11",
+     "season": "uc",
+     "min": 122,
+     "lv": [
+      11,
+      11
+     ],
+     "excel": "Gói UC 122+ (+11)"
+    }
+   ],
+   "bp": 4000000000000
+  },
+  {
+   "rank": 8,
+   "packs": [
+    {
+     "id": "blt-itm-122-11",
+     "season": "eternal",
+     "min": 122,
+     "lv": [
+      11,
+      11
+     ],
+     "excel": "Gói ITM 122+ ( +11)"
+    },
+    {
+     "id": "blt-dr-124-10-11",
+     "season": "dr",
+     "min": 124,
+     "lv": [
+      10,
+      11
+     ],
+     "excel": "Gói DR 124+ (10~11)"
+    },
+    {
+     "id": "blt-uc-121-11",
+     "season": "uc",
+     "min": 121,
+     "lv": [
+      11,
+      11
+     ],
+     "excel": "Gói UC 121+ (+11)"
+    }
+   ],
+   "bp": 3000000000000
+  },
+  {
+   "rank": 9,
+   "packs": [
+    {
+     "id": "blt-itm-121-11",
+     "season": "eternal",
+     "min": 121,
+     "lv": [
+      11,
+      11
+     ],
+     "excel": "Gói ITM 121+ ( +11)"
+    },
+    {
+     "id": "blt-dr-123-10-11",
+     "season": "dr",
+     "min": 123,
+     "lv": [
+      10,
+      11
+     ],
+     "excel": "Gói DR 123+ (10~11)"
+    },
+    {
+     "id": "blt-uc-120-11",
+     "season": "uc",
+     "min": 120,
+     "lv": [
+      11,
+      11
+     ],
+     "excel": "Gói UC 120+ (+11)"
+    }
+   ],
+   "bp": 2000000000000
+  }
+ ]
+}

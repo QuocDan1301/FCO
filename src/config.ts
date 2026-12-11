@@ -30,7 +30,9 @@ export const EVENT_NCSS_ENABLED = false;
 // Sự kiện Bi Lắc (src/BilacPage.tsx, supabase/migrations/202611070005_fco_bilac.sql): nút "Sự kiện" trên thanh dưới.
 // Tạm ẩn từ 2026-11-13 để chuẩn bị sự kiện Vòng Quanh Thế Giới. Bật lại = đặt true rồi build; điểm, quà mốc, dữ liệu người chơi
 // và hàm máy chủ vẫn giữ nguyên.
-export const EVENT_BILAC_ENABLED = false;
+// 2026-12-11 MỞ LẠI thay Đường chuyền siêu sao (người dùng: "Ẩn sự kiện đường chuyền siêu sao, thay bằng sự kiện bi lắc đã có sẵn"):
+// cần chạy 202612110002_fco_bilac_reopen.sql (trả quyền fco_bilac_play). Nằm trong bảng chọn của nút "Sự kiện" + băng chuyền trang chủ.
+export const EVENT_BILAC_ENABLED = true;
 // Sự kiện Vòng Quanh Thế Giới (src/VqtgPage.tsx, supabase/migrations/202611130004_fco_vqtg.sql): nút "Sự kiện" trên thanh dưới,
 // thay chỗ Bi Lắc từ 2026-11-13. Cần chạy migration trước khi build bật cờ này.
 // 2026-11-21 ẨN để chuẩn bị sự kiện tuần mới; máy chủ cũng khoá chơi / nhận quà (202611210001_fco_vqtg_hide.sql).
@@ -46,8 +48,9 @@ export const EVENT_CTP_ENABLED = false;
 // Sự kiện Đường chuyền siêu sao (src/DcssPage.tsx): MỞ cho người chơi từ 2026-12-04 (thay Cờ tỷ phú trên nút "Sự kiện" ở thanh dưới).
 // Máy chủ mở riêng: update public.fco_dcss_state set open = true where id = 1; (đóng thì chỉ admin có mã 2 lớp chơi được, điểm không lên BXH).
 // EVENT_DCSS_PREVIEW: nút xem trước ở bản chạy thử (npm run dev) — không còn tác dụng khi EVENT_DCSS_ENABLED = true.
-export const EVENT_DCSS_ENABLED = true;
-export const EVENT_DCSS_PREVIEW = !!import.meta.env?.DEV;
+// 2026-12-11 ẨN (thay bằng Bi Lắc), kể cả nút xem trước ở bản chạy thử. Máy chủ đã khoá chơi sau 23h59 10/12 (202612100026).
+export const EVENT_DCSS_ENABLED = false;
+export const EVENT_DCSS_PREVIEW = false;
 // Sự kiện G.O.A.T (src/GoatPage.tsx, 2026-12-09 ĐANG DỰNG): chạy SONG SONG với Đường chuyền siêu sao (nút "G.O.A.T" riêng ở thanh dưới, không thay nút "Sự kiện").
 // false = người chơi chưa thấy; bản chạy thử (npm run dev) vẫn có nút xem trước (EVENT_GOAT_PREVIEW).
 // Người dùng 2026-12-10 "sao vẫn chưa hiện sự kiện" → mở cho người chơi (máy chủ: update public.fco_goat_state set open = true where id = 1).

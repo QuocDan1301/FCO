@@ -83,7 +83,14 @@ export type AdminStats = { summary: StatsSummary; days: StatsDay[]; players: Sta
 export type BilacReward = EventReward | { fc: number; jackpot: 'special' | 'mini' } | { jackpot: 'special' | 'mini' };
 export type BilacSymbol = 'club' | 'fc' | 'special' | 'bp' | 'card';
 export type BilacRow = { id: string; symbol: BilacSymbol | null; kind: 'triple' | 'pair' | 'mixed'; points: number; rewards: BilacReward[] };
-export type BilacConfig = { symbols: { id: BilacSymbol; label: string }[]; rows: BilacRow[]; milestones: BilacMilestone[]; round: number; prices: { count: number; price: number }[] };
+export type BilacConfig = { symbols: { id: BilacSymbol; label: string }[]; rows: BilacRow[]; milestones: BilacMilestone[]; round: number; prices: { count: number; price: number }[]; shop?: BilacShopItem[] };
+// Ô Shop quà tích lũy đặc biệt (202612110003_fco_bilac_shop.sql): unlock = tổng điểm mở khoá, claimed = HLV đã đổi (mỗi ô 1 lần).
+export type BilacShopItem = { id: number; unlock: number; rewards: BilacReward[]; claimed: boolean };
+// Đua top Bi Lắc (202612110005_fco_bilac_race.sql): top 10 theo điểm Bi Lắc kiếm trong đợt; endsAt = mốc chốt (ms); quà theo hạng (người dùng gửi sau).
+export type BilacRaceRow = { rank: number; name: string; points: number; mine: boolean; effect?: NameEffect | null; club?: string | null };
+// Đua top 2 đợt (202612110007_fco_bilac_race_rounds.sql): mỗi đợt bảng riêng, quà hạng dùng chung.
+export type BilacRaceRound = { round: number; startsAt: number; endsAt: number; ended: boolean; top: BilacRaceRow[]; me: { points: number; rank: number | null }; rewards: { rank: number; rewards: BilacReward[]; note?: string }[] };
+export type BilacRace = { rounds: BilacRaceRound[] };
 export type BilacMilestone = { points: number; options: BilacReward[][]; once: boolean };
 export type BilacPlay = { balls: BilacSymbol[]; row: string; points: number; reward: BilacReward };
 export type BilacResult = { plays: BilacPlay[]; paid: number; points: number; jackpot: ServerJackpot; wallet: Wallet; save?: ServerRecord | null; miniFeed?: VqtgMiniWin[] };
@@ -249,6 +256,11 @@ const MESSAGES: Record<string, string> = {
   FCO_MILESTONE_CLAIMED: 'Bạn đã nhận quà mốc này rồi.',
   FCO_MILESTONE_LOCKED: 'Chưa đủ điểm để nhận quà mốc này.',
   FCO_MILESTONE_CHOICE: 'Hãy chọn một phần quà.',
+  // Shop quà tích lũy đặc biệt Bi Lắc (202612110003_fco_bilac_shop.sql).
+  FCO_BILAC_SHOP_UNKNOWN: 'Quà này không còn trong shop.',
+  FCO_BILAC_SHOP_LOCKED: 'Chưa đủ điểm để mở khóa quà này.',
+  FCO_BILAC_SHOP_CLAIMED: 'Bạn đã đổi quà này rồi (mỗi quà 1 lần).',
+  FCO_BILAC_SHOP_NO_TURNS: 'Hết lượt chọn quà ở mốc vòng — tích thêm điểm để có lượt mới.',
   FCO_ADMIN_ONLY: 'Chỉ admin mới dùng được chức năng này.',
   FCO_ADMIN_MFA: 'Cần nhập mã xác thực 2 lớp (Google Authenticator) trước khi dùng quyền admin. Đóng rồi mở lại trang Quản trị để nhập mã.',
   FCO_USER_NOT_FOUND: 'Không tìm thấy tài khoản này.',
