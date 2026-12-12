@@ -41,7 +41,7 @@ const roster = players.filter(p => p.tier === 'naruto' && !isCustomCard(p.id));
     assert.deepEqual([p.id, p.name, p.ovr, p.pos, p.wage, p.nation, p.flag, p.club], [Number(id), name, Number(rating), pos, Number(wage), nation, flag, club]);
     assert.ok(p.cardFace && existsSync(`public${p.cardFace}`), name);
     assert.equal(cardSwapOf(p), null, `thẻ NARUTO ${name} giữ nguyên ảnh`);
-    assert.equal(hasSystemSale({ playerId: p.id }), false, `hệ thống không bán ${name}`);
+    assert.equal(hasSystemSale({ playerId: p.id }), true, `hệ thống bán ${name} (mở lại 2026-12-12)`);
     assert.equal(ovr({ playerId: p.id, level: 13 }), p.ovr + 27, name);
     const prices = Array.from({ length: 13 }, (_, j) => marketQuote({ playerId: p.id, level: j + 1 }).price);
     assert.ok(prices.every(v => v !== null && v > 0), name);
@@ -60,7 +60,9 @@ const roster = players.filter(p => p.tier === 'naruto' && !isCustomCard(p.id));
   const tiers = readFileSync('supabase/migrations/202611250001_fco_season_naruto.sql', 'utf8') + readFileSync('supabase/migrations/202611250002_fco_season_naruto_more.sql', 'utf8')
     + readFileSync('supabase/migrations/202611250005_fco_naruto_real_madrid.sql', 'utf8');
   const ns = /values \('NARUTO', (\d+), (\d+)\)/.exec(readFileSync('supabase/migrations/202611250005_fco_naruto_real_madrid.sql', 'utf8'))!;
-  assert.deepEqual([Number(ns[1]), Number(ns[2])], [roster[0].id, roster.at(-1)!.id], 'khoảng id hệ thống không bán phủ đủ mùa NARUTO');
+  assert.deepEqual([Number(ns[1]), Number(ns[2])], [roster[0].id, roster.at(-1)!.id], 'khoảng id chặn cũ phủ đủ mùa NARUTO');
+  // 2026-12-12 (người dùng: "Mở mùa Naruto hệ thống bán"): migration mới xoá dòng chặn đó trên máy chủ.
+  assert.match(readFileSync('supabase/migrations/202612120003_fco_naruto_system_sale.sql', 'utf8'), /delete from public\.fco_mkt_no_system where label = 'NARUTO';/);
   for (const p of roster) assert.match(tiers, new RegExp(`\\(${p.id},'naruto'\\)`), p.name);
 });
 

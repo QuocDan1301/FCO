@@ -44,10 +44,10 @@ test('Migration CSA vàng thêm: hàm đặt CSA, trigger xoá khi tụt cấp, 
   assert.match(sql, /grant execute on function public\.fco_inv_gold\(text, text, text\) to authenticated/);
 });
 
-test('Ô CSA vàng +7 (NARUTO, MY…): máy chủ (bản mới nhất 202612060003) khớp tên mùa của game cho mọi mùa trong GOLD_EXTRA_TIERS / GOLD_EL5_TIERS', async () => {
+test('Ô CSA vàng +7 (NARUTO, MY, DB…): máy chủ (bản mới nhất 202612120004) khớp tên mùa của game cho mọi mùa trong GOLD_EXTRA_TIERS / GOLD_EL5_TIERS', async () => {
   const { seasons } = await import('../src/game.ts');
   const { GOLD_EXTRA_TIERS, GOLD_EL5_TIERS } = await import('../src/gold-traits.ts');
-  const sql = readFileSync('supabase/migrations/202612060003_fco_gold_my.sql', 'utf8');
+  const sql = readFileSync('supabase/migrations/202612120004_fco_gold_db.sql', 'utf8');
   const list = /k = '7' and \(lv < 7 or coalesce\(season, ''\) not in \(([^)]*)\)\)/.exec(sql)![1].split(',').map(s => s.trim().replace(/'/g, ''));
   assert.deepEqual([...list].sort(), GOLD_EXTRA_TIERS.map(t => seasons[t]).sort());
   const list5 = /k = '5' and \(lv < 5 or coalesce\(season, ''\) not in \(([^)]*)\)\)/.exec(sql)![1].split(',').map(s => s.trim().replace(/'/g, ''));

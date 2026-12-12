@@ -149,7 +149,8 @@ export const isTradeLocked = (card: Pick<Card, 'playerId'>) => isCustomCard(card
 // 2026-11-25: NARUTO cũng không có hệ thống bán (migration 202611250003_fco_naruto_no_system_sale.sql).
 // 2026-11-26: TKL cũng không có hệ thống bán (migration 202611260002_fco_tkl_no_system_sale.sql).
 // 2026-12-04: ML (G. Bale) cũng không có hệ thống bán (migration 202612040015_fco_ml_no_system_sale.sql).
-export const NO_SYSTEM_SALE_TIERS: ReadonlySet<string> = new Set(['el', 'tsubasa', 'naruto', 'tkl', 'ml', 'my', 'db']);
+// 2026-12-12: MỞ LẠI hệ thống bán mùa NARUTO (migration 202612120003_fco_naruto_system_sale.sql xoá dòng chặn 'NARUTO').
+export const NO_SYSTEM_SALE_TIERS: ReadonlySet<string> = new Set(['el', 'tsubasa', 'tkl', 'ml', 'my', 'db']);
 // 2026-12-09: riêng 2 thẻ ICON TM L. Messi (4834) / Cristiano Ronaldo (4835) cũng không có hệ thống bán, các thẻ ITM khác vẫn bán (migration 202612090004_fco_itm_messi_ronaldo_no_system_sale.sql).
 export const NO_SYSTEM_SALE_IDS: ReadonlySet<number> = new Set([4834, 4835]);
 export const NO_SYSTEM_SALE = 'Hệ thống không bán thẻ này: chỉ mua được từ người chơi khác (đặt mua trên TTCN).';

@@ -7,7 +7,7 @@ import { SEASON_IDS } from '../src/admin/pack-rules.ts';
 import { EXCLUSIVE_SEASONS, seasonFullName } from '../src/season-names.ts';
 import { NO_SYSTEM_SALE_TIERS } from '../src/market.ts';
 import { getTeamLogo } from '../src/teamLogos.ts';
-import { GOLD_GK_TRAITS, goldTraitOf } from '../src/gold-traits.ts';
+import { GOLD_GK_TRAITS, goldSlotOpen, goldSlotsFor, goldTraitOf } from '../src/gold-traits.ts';
 import { extraOf } from '../src/player-extra.ts';
 import { physicalOf } from '../src/physical.ts';
 
@@ -107,4 +107,14 @@ test('DB hệ thống không bán: 202612100027_fco_db_no_system_sale.sql đặt
   assert.ok(sql.includes("insert into public.fco_mkt_no_system (label, first_id, last_id) values ('DB', 4785, 4833)"));
   const ids = players.filter(p => p.tier === 'db').map(p => p.id);
   assert.ok(ids.length > 0 && Math.min(...ids) === 4785 && Math.max(...ids) === 4833, 'khoảng id phủ đủ thẻ DB');
+});
+// Người dùng 2026-12-12: "Thêm csa vàng tự chọn cho mức thẻ +5 và +7 cho mùa DB" → 3 ô +5 / +7 / +11 như MY (202612120004_fco_gold_db.sql).
+test('DB: ô CSA vàng tự chọn +5 và +7 (ngoài ô +11 chung), mở theo cấp thẻ, máy chủ có DB ở cả ô 5 và ô 7', () => {
+  assert.deepEqual(goldSlotsFor('db'), ['5', '7', '11']);
+  assert.deepEqual(goldSlotsFor('my'), ['5', '7', '11'], 'MY giữ nguyên');
+  assert.deepEqual([4, 5, 6, 7, 11].map(lv => (['5', '7', '11'] as const).filter(s => goldSlotOpen('db', lv, s))), [[], ['5'], ['5'], ['5', '7'], ['5', '7', '11']]);
+  const sql = readFileSync('supabase/migrations/202612120004_fco_gold_db.sql', 'utf8');
+  assert.match(sql, /k = '7' and \(lv < 7 or coalesce\(season, ''\) not in \([^)]*'DB'\)\)/);
+  assert.match(sql, /k = '5' and \(lv < 5 or coalesce\(season, ''\) not in \('EL', 'MY', 'DB'\)\)/);
+  assert.equal(seasons.db, 'DB', 'tên mùa máy chủ so khớp');
 });

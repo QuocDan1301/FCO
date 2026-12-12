@@ -4,7 +4,7 @@ import { goldChoicesFor, goldSlotOpen, goldSlotsFor, goldTraitDesc, goldTraitIco
 import type { GoldSlot } from './gold-traits';
 import type { Card, Player } from './game';
 
-// CSA vàng thêm trong chi tiết thẻ (người dùng 2026-11-16): ô +11 cho mọi thẻ, thêm ô +7 cho ICON TM / INFINITE PRIME / PRIME / EL / NARUTO / MY, ô +5 cho EL / MY.
+// CSA vàng thêm trong chi tiết thẻ (người dùng 2026-11-16): ô +11 cho mọi thẻ, thêm ô +7 cho ICON TM / INFINITE PRIME / PRIME / EL / NARUTO / MY / DB, ô +5 cho EL / MY / DB.
 // GK chỉ chọn CSA của GK. Đổi miễn phí bất cứ lúc nào; thẻ tụt dưới mốc thì mất CSA của ô đó.
 export default function GoldExtraPicker({ card, player, onChoose }: { card: Card; player: Player; onChoose: (slot: GoldSlot, trait: string | null) => Promise<void> | void }) {
   const [open, setOpen] = useState<GoldSlot | null>(null);

@@ -24,8 +24,9 @@ export function goldTraitOf(playerId: number): GoldTrait | null {
 // (máy chủ xoá — migration 202611160006). Lưu trên thẻ: card.gold = { "5"?: mã, "7"?: mã, "11"?: mã }.
 export const GOLD_GK_TRAITS = ['57', '60', '68'] as const;
 // NARUTO thêm 2026-11-25 (máy chủ: 202611250006_fco_gold_extra_naruto.sql). MY thêm ô +7 và +5 như EL 2026-12-06 (máy chủ: 202612060003_fco_gold_my.sql).
-export const GOLD_EXTRA_TIERS = ['eternal', 'prime', 'prm', 'el', 'naruto', 'my'] as const;
-export const GOLD_EL5_TIERS = ['el', 'my'] as const;
+// DB thêm ô +5 và +7 tự chọn 2026-12-12 (máy chủ: 202612120004_fco_gold_db.sql).
+export const GOLD_EXTRA_TIERS = ['eternal', 'prime', 'prm', 'el', 'naruto', 'my', 'db'] as const;
+export const GOLD_EL5_TIERS = ['el', 'my', 'db'] as const;
 export type GoldSlot = '5' | '7' | '11';
 export const GOLD_SLOTS: GoldSlot[] = ['5', '7', '11'];
 const isGkTrait = (id: string) => (GOLD_GK_TRAITS as readonly string[]).includes(id);
