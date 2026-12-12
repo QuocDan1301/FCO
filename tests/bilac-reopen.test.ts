@@ -116,3 +116,19 @@ test('Bi Lắc: Giải Đặc Biệt 1 lần / ngày, Giải Phụ 2 lần / 24 
   assert.match(sql, /grant execute on function public\.fco_bilac_play\(integer, text\) to authenticated;/);
   assert.match(readFileSync('src/BilacPage.tsx', 'utf8'), /Giải Đặc Biệt \(mỗi ngày 1 lần\)/);
 });
+// Người dùng 2026-12-12: "Thêm cơ chế chọn nhanh các mốc quà" → 202612120002_fco_bilac_ms_quick.sql (như Cờ tỷ phú / Đường chuyền siêu sao).
+test('Bi Lắc: chọn nhanh quà mốc — nhiều lượt một lần, tối đa 100, dùng chung bộ đếm lượt với nhận từng lượt', () => {
+  const sql = readFileSync('supabase/migrations/202612120002_fco_bilac_ms_quick.sql', 'utf8');
+  assert.match(sql, /create or replace function public\.fco_bilac_claim_many\(p_index integer, p_choices integer\[\]\)/);
+  assert.match(sql, /if n < 1 or n > 100 or exists/);
+  assert.match(sql, /if done \+ n > reached then raise exception 'FCO_MILESTONE_CLAIMED'/, 'không đủ lượt cho cả lô thì không nhận lượt nào');
+  assert.match(sql, /then done \+ n else coalesce\(w\.bilac_claimed\[i\], 0\) end/);
+  assert.match(sql, /grant execute on function public\.fco_bilac_claim_many\(integer, integer\[\]\) to authenticated;/);
+  assert.match(readFileSync('src/wallet.ts', 'utf8'), /call<[^>]*>\('fco_bilac_claim_many', \{ p_index: index, p_choices: choices \}\)/);
+  assert.match(readFileSync('src/App.tsx', 'utf8'), /many\?\.length \? await claimBilacMany\(index, many\) : await claimBilac\(index, choice\)/);
+  const page = readFileSync('src/BilacPage.tsx', 'utf8');
+  assert.match(page, /quickMode = left >= BL_MS_QUICK_MIN/);
+  assert.match(page, /Nhận nhanh \{total \|\| ''\} lượt/);
+  assert.match(page, /claim\(i, null, Array<number>\(Math\.min\(available\(i\), BL_MS_QUICK_MAX\)\)\.fill\(0\)\)/, 'mốc 1 phần quà: bấm một lần nhận hết lượt còn');
+  assert.match(page, /export const BL_MS_QUICK_MIN = 2, BL_MS_QUICK_MAX = 100;/, 'tối đa 100 lượt như máy chủ');
+});

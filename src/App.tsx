@@ -36,7 +36,7 @@ import { claimableGrind } from './grind-missions';
 import type { GrindPeriod, GrindState } from './grind-missions';
 import { applyAdminGifts, applyGiftRewards, giftRewardText, prepareGiftCode } from './gift-codes';
 import { viewLineup, adminGuardSummary, playDcss, dcssDraft, dcssMilestone, fetchDcssConfig, fetchGoatConfig, fetchGoatHistory, fetchMycard, spinGoat, spinGoatMany, fetchDcssTop, fetchDcssHistory, drawDcssTactic, pickDcssTactic, quickDcssTactic, claimDcssWheel, spinDcssWheel, chooseDcss } from './wallet';
-import { LOGIN_FOR_FC, pvpAccess, setClubLogo, fetchMyPlaySeconds, fetchTopupRace, fetchRanked, finishRanked, abandonRanked, playRanked, buyStpPackage, claimStpMission, fetchStpMissions, fetchGrind, claimGrind, fetchStpToday, penaltyKick, penaltyStart, penaltyKeepStart, penaltySave, setNameEffect as setNameEffectOnServer, fetchRenameInfo, renameCoach, ackMyGifts, applyWallet, claimBilac, buyBilacShop, fetchBilacRace, claimDailyFc, claimMissionFc, fetchBilacConfig, fetchVqtgConfig, playCtp, ctpMissionAccept, ctpMissionClaim, fetchCtpConfig, claimCtp, fetchCtpPending, pickCtp, ctpDraft, fetchCtpTop, fetchVqtgTop, fetchTopViewed, fetchPlus8Board, fetchPlus8History, fetchRankRound, playVqtg, claimVqtg, claimVqtgMany, fetchJackpot, fetchLeaderboard, fetchMyGifts, fetchServerNow, fetchWallet, heartbeat, playBilac, playEventFc, redeemGiftHash, reportSquadRank, reportUpgradeRank, spendFc, buyMembership } from './wallet';
+import { LOGIN_FOR_FC, pvpAccess, setClubLogo, fetchMyPlaySeconds, fetchTopupRace, fetchRanked, finishRanked, abandonRanked, playRanked, buyStpPackage, claimStpMission, fetchStpMissions, fetchGrind, claimGrind, fetchStpToday, penaltyKick, penaltyStart, penaltyKeepStart, penaltySave, setNameEffect as setNameEffectOnServer, fetchRenameInfo, renameCoach, ackMyGifts, applyWallet, claimBilac, claimBilacMany, buyBilacShop, fetchBilacRace, claimDailyFc, claimMissionFc, fetchBilacConfig, fetchVqtgConfig, playCtp, ctpMissionAccept, ctpMissionClaim, fetchCtpConfig, claimCtp, fetchCtpPending, pickCtp, ctpDraft, fetchCtpTop, fetchVqtgTop, fetchTopViewed, fetchPlus8Board, fetchPlus8History, fetchRankRound, playVqtg, claimVqtg, claimVqtgMany, fetchJackpot, fetchLeaderboard, fetchMyGifts, fetchServerNow, fetchWallet, heartbeat, playBilac, playEventFc, redeemGiftHash, reportSquadRank, reportUpgradeRank, spendFc, buyMembership } from './wallet';
 import { ADMIN_MFA_EVENT, adminHasAal2 } from './admin-mfa';
 import { openAdminPage } from './admin-page';
 import type { GuardSummary } from './wallet-state';
@@ -1628,10 +1628,11 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       return commit(applyWallet(granted.state, result.wallet)) ? { rewards: result.rewards, shop: result.shop } : null;
     } catch (e) { notify((e as Error).message); return null; }
   };
-  const claimBilacMilestone = async (index: number, choice: number | null) => {
+  const claimBilacMilestone = async (index: number, choice: number | null, many?: number[]) => {
     if (!online) { notify(LOGIN_FOR_FC); return null; }
     try {
-      const result = await claimBilac(index, choice);
+      // many: chọn nhanh nhiều lượt của mốc (fco_bilac_claim_many), quà máy chủ đã gộp sẵn.
+      const result = many?.length ? await claimBilacMany(index, many) : await claimBilac(index, choice);
       if (result.save) { noteWallet(result.wallet); adoptRecord(result.save); return commit(applyWallet(latest.current, result.wallet)) ? result.rewards : null; }
       const granted = grantBilac(latest.current, result.rewards, 'Bi Lắc · Quà mốc điểm', result.rewards.map(bilacRewardText).join(' + '));
       noteWallet(result.wallet);

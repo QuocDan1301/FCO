@@ -176,6 +176,18 @@
 .bl-pick-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;width:100%}
 .bl-pick-item{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:12px;padding:12px;border-radius:12px;background:#0b1a2c;border:1px solid #1f3c55}
 .bl-pick-item .primary-button:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}
+/* Chọn nhanh quà mốc (2026-12-12): −/+/Tất cả dưới mỗi phần quà, phần quà đã đặt lượt viền vàng, nút Nhận nhanh ở đáy hộp. */
+.bl-pick-item.is-on{border-color:#ffd166;box-shadow:0 0 0 1px #ffd166,0 0 14px #ffd16655}
+.bl-pick-qty{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.bl-pick-qty>button{min-width:32px;height:32px;padding:0 8px;border:1px solid #3d6283;border-radius:8px;background:#12304d;color:#fff;font:inherit;font-weight:900;cursor:pointer}
+.bl-pick-qty>button:hover:not(:disabled){background:#1b4670}
+.bl-pick-qty>button:disabled{opacity:.4;cursor:not-allowed}
+.bl-pick-qty>button.is-all{padding:0 10px;font-size:12px;background:#5a3f10;border-color:#c99a3a;color:#ffe29a}
+.bl-pick-qty>b{min-width:30px;text-align:center;font-size:18px;color:#ffd166}
+.bl-pick-foot{display:flex;justify-content:center;margin-top:16px}
+.bl-pick-foot .primary-button{min-width:200px}
+.bl-pick-foot .primary-button:disabled{filter:grayscale(1);opacity:.55;cursor:not-allowed}
+.bl-pick-note{margin:-4px 0 10px;color:#ffd166;font-size:13px}
 @media (max-width:900px){.bl-ms-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.bl-ms-pick:last-child:nth-child(3n + 1){grid-column:auto}}
 @media (max-width:1200px) and (orientation:landscape) and (max-height:500px){.bl-ms-score{flex-direction:column;gap:4px;text-align:center}}
 

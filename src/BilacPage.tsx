@@ -17,13 +17,15 @@ import { RODS } from './bilac-rods';
 type Props = {
   fc: number; bilac: BilacState | null; loadConfig: () => Promise<BilacConfig>; loadJackpot: () => Promise<ServerJackpot>;
   loadRace: () => Promise<BilacRace>; // Đua top (202612110005_fco_bilac_race.sql)
-  onPlay: (count: number, mode: 'fc' | 'free') => Promise<BilacResult | null>; onClaim: (index: number, choice: number | null) => Promise<BilacReward[] | null>;
+  onPlay: (count: number, mode: 'fc' | 'free') => Promise<BilacResult | null>; onClaim: (index: number, choice: number | null, many?: number[]) => Promise<BilacReward[] | null>;
   onShop: (item: number) => Promise<{ rewards: BilacReward[]; shop: BilacShopItem[] } | null>; // Shop quà tích lũy đặc biệt
   onRefresh: () => Promise<void>; // tải lại ví (FC + điểm Bi Lắc) từ máy chủ
 };
 const EFFECTS_KEY = 'fco-bilac-effects';
 const POCKET_X: Record<BilacSymbol, number> = { club: 38.8, fc: 44.4, special: 50, bp: 55.6, card: 61.2 }; // % ngang của 5 ô đích (dọc mép xa của sân trong ảnh bàn)
 const ORDER: BilacSymbol[] = ['club', 'fc', 'special', 'bp', 'card'];
+// Chọn nhanh quà mốc: từ 2 lượt trở lên, tối đa 100 lượt mỗi lần gọi (giới hạn của fco_bilac_claim_many).
+export const BL_MS_QUICK_MIN = 2, BL_MS_QUICK_MAX = 100;
 
 export function SymbolIcon({ symbol, size = 'md' }: { symbol: BilacSymbol | '?'; size?: 'sm' | 'md' }) {
   // 5 ô dùng ảnh nút tròn public/assets/bilac/sym-<ô>-v2.png (bộ icon nâu viền bạc người dùng gửi 2026-12-11; CLB, FC, Special, BP, Thẻ); ô bất kỳ vẫn là dấu '?'.
@@ -152,6 +154,8 @@ export default function BilacPage({ fc, bilac, loadConfig, loadJackpot, loadRace
   const [hitReward, setHitReward] = useState<BilacReward | null>(null); // quà vừa trúng: ô đó trong Danh sách quà sáng lên
   const [result, setResult] = useState<{ title: string; items: ResultItem[]; note: string; single?: BilacPlay } | null>(null);
   const [picking, setPicking] = useState<number | null>(null); // mốc đang mở hộp chọn quà
+  const [quick, setQuick] = useState<number[]>([]); // Chọn nhanh: số lượt đặt cho từng phần quà của mốc đang mở
+  useEffect(() => setQuick([]), [picking]);
   const [shopConfirm, setShopConfirm] = useState<BilacShopItem | null>(null); // ô shop đang hỏi xác nhận đổi
   const [refreshing, setRefreshing] = useState(false);
   const refresh = () => { if (refreshing) return; setRefreshing(true); onRefresh().finally(() => setRefreshing(false)); };
@@ -221,10 +225,11 @@ export default function BilacPage({ fc, bilac, loadConfig, loadJackpot, loadRace
         note: `+${money(outcome.points)} điểm${jackpotWin ? ` · Trúng ${bilacRewardText(jackpotWin)}!` : ''}`, single: outcome.plays.length === 1 ? first : undefined });
     } finally { setBusy(false); }
   };
-  const claim = async (index: number, choice: number | null) => {
+  // many: chọn nhanh nhiều lượt của mốc (mỗi phần tử = phần quà của 1 lượt), máy chủ gộp quà và trả một lần.
+  const claim = async (index: number, choice: number | null, many?: number[]) => {
     if (busy) return;
     setBusy(true);
-    try { const rewards = await onClaim(index, choice); if (rewards) { setPicking(null); setResult({ title: `Quà tích lũy · Mốc ${money(config?.milestones[index]?.points ?? 0)} điểm`, items: rewards.map(reward => ({ reward, points: null })), note: '' }); } }
+    try { const rewards = await onClaim(index, choice, many); if (rewards) { setPicking(null); setResult({ title: `Quà tích lũy · Mốc ${money(config?.milestones[index]?.points ?? 0)} điểm${many && many.length > 1 ? ` · nhận nhanh ${many.length} lượt` : ''}`, items: rewards.map(reward => ({ reward, points: null })), note: '' }); } }
     finally { setBusy(false); }
   };
 
@@ -316,9 +321,9 @@ export default function BilacPage({ fc, bilac, loadConfig, loadJackpot, loadRace
       {/* Đầu mục theo ảnh mẫu người dùng 2026-12-11: tiêu đề là ảnh ms-title.webp, thanh điểm trái cam / phải vàng nhạt. */}
       <p className="bl-ms-sub">Chỉ cần tích lũy đủ điểm bạn sẽ nhận được những phần quà tương ứng</p>
       <div className="bl-ms-score"><b>Tổng điểm hiện có: {money(points)}</b><span><span>Số vòng tích lũy: <em>{money(round.done)}</em></span><span>Số điểm cần để hoàn thành vòng tiếp theo: <em>{money(round.next)}</em></span></span></div>
-      <div className="bl-ms-top">{singles.map(([m, i]) => <button key={i} type="button" className={`bl-ms-single ${msState(i)}`} disabled={busy || available(i) < 1} onClick={() => void claim(i, null)}>
+      <div className="bl-ms-top">{singles.map(([m, i]) => <button key={i} type="button" className={`bl-ms-single ${msState(i)}`} disabled={busy || available(i) < 1} onClick={() => void (available(i) >= BL_MS_QUICK_MIN ? claim(i, null, Array<number>(Math.min(available(i), BL_MS_QUICK_MAX)).fill(0)) : claim(i, null))}>
         {bundle(m.options[0])}
-        <span className="bl-ms-label"><b>{money(m.points)} điểm</b>{m.once && <small>Nhận 1 lần duy nhất</small>}{available(i) > 0 && <small>Bấm để nhận</small>}</span>
+        <span className="bl-ms-label"><b>{money(m.points)} điểm</b>{m.once && <small>Nhận 1 lần duy nhất</small>}{available(i) > 0 && <small>Bấm để nhận{available(i) >= BL_MS_QUICK_MIN ? ` ×${Math.min(available(i), BL_MS_QUICK_MAX)}` : ''}</small>}</span>
       </button>)}</div>
       <div className="bl-ms-grid">{multis.map(([m, i]) => <div key={i} className={`bl-ms-pick ${msState(i)}`}>
         <div className="bl-ms-options">{m.options.map((rewards, o) => <span key={o}>{bundle(rewards)}</span>)}</div>
@@ -364,11 +369,32 @@ export default function BilacPage({ fc, bilac, loadConfig, loadJackpot, loadRace
       <div className="bl-pick" onClick={e => e.stopPropagation()}>
         <button type="button" className="icon-button" aria-label="Đóng" onClick={() => setPicking(null)}><X/></button>
         <h3>Mốc {money(milestones[picking].points)} điểm</h3>
-        <p>Chọn 1 trong {milestones[picking].options.length} phần quà · Số lần có thể chọn: {available(picking)}</p>
-        <div className="bl-pick-list">{milestones[picking].options.map((rewards, o) => <div key={o} className="bl-pick-item">
-          <div className="bl-pick-rewards">{rewards.map((r, k) => <RewardTile key={k} reward={r}/>)}</div>
-          <button type="button" className="primary-button" disabled={busy || available(picking) < 1} onClick={() => void claim(picking, o)}>Chọn</button>
-        </div>)}</div>
+        {(() => {
+          // Chọn nhanh (người dùng 2026-12-12, như Cờ tỷ phú / Đường chuyền siêu sao): còn từ 2 lượt thì mỗi phần quà có −/+/Tất cả để đặt số lượt,
+          // bấm "Nhận nhanh N lượt" nhận một lần (tối đa 100 lượt mỗi lần, 202612120002_fco_bilac_ms_quick.sql). Còn 1 lượt: bấm Chọn như cũ.
+          const opts = milestones[picking].options, left = available(picking), quickMode = left >= BL_MS_QUICK_MIN, cap = Math.min(left, BL_MS_QUICK_MAX);
+          const counts = opts.map((_, o) => quick[o] ?? 0), total = counts.reduce((n, c) => n + c, 0);
+          const bump = (o: number, delta: number) => { const others = total - counts[o]; setQuick(counts.map((c, k) => k === o ? Math.max(0, Math.min(c + delta, cap - others)) : c)); };
+          return <>
+            {quickMode
+              ? <p><b>Chọn nhanh</b> · còn <b>{left}</b> lượt · đã chọn <b>{total}</b>{left > BL_MS_QUICK_MAX ? ` (tối đa ${BL_MS_QUICK_MAX} lượt mỗi lần)` : ''}. Đặt số lượt cho từng phần quà rồi bấm Nhận nhanh.</p>
+              : <p>Chọn 1 trong {opts.length} phần quà · Số lần có thể chọn: {left}</p>}
+            {picking === roundIdx && shop.length > 0 && <p className="bl-pick-note">Lượt nhận ở mốc này cũng là lượt đổi Shop quà tích lũy đặc biệt.</p>}
+            <div className="bl-pick-list">{opts.map((rewards, o) => <div key={o} className={`bl-pick-item${quickMode && counts[o] > 0 ? ' is-on' : ''}`}>
+              <div className="bl-pick-rewards">{rewards.map((r, k) => <RewardTile key={k} reward={r}/>)}</div>
+              {quickMode
+                ? <div className="bl-pick-qty" role="group" aria-label={`Số lượt chọn quà ${o + 1}`}>
+                    <button type="button" disabled={busy || !counts[o]} onClick={() => bump(o, -1)} aria-label="Bớt 1">−</button>
+                    <b>{counts[o]}</b>
+                    <button type="button" disabled={busy || total >= cap} onClick={() => bump(o, 1)} aria-label="Thêm 1">+</button>
+                    <button type="button" className="is-all" disabled={busy} onClick={() => setQuick(opts.map((_, k) => k === o ? cap : 0))}>Tất cả</button>
+                  </div>
+                : <button type="button" className="primary-button" disabled={busy || left < 1} onClick={() => void claim(picking, o)}>Chọn</button>}
+            </div>)}</div>
+            {quickMode && <div className="bl-pick-foot"><button type="button" className="primary-button" disabled={busy || !total}
+              onClick={() => void claim(picking, null, counts.flatMap((n, o) => Array.from({ length: n }, () => o)))}>Nhận nhanh {total || ''} lượt</button></div>}
+          </>;
+        })()}
       </div>
     </div>}
     {result && <div className="bl-result" role="dialog" aria-modal="true" aria-label={result.title} onClick={() => setResult(null)}>

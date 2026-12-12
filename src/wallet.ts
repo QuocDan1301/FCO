@@ -253,6 +253,8 @@ export const fetchBilacConfig = () => call<BilacConfig>('fco_bilac_config');
 export const fetchBilacRace = () => call<BilacRace>('fco_bilac_race_top');
 export const playBilac = (count: number, mode: 'fc' | 'free') => call<BilacResult>('fco_bilac_play', { p_count: count, p_mode: mode });
 export const claimBilac = (index: number, choice: number | null) => call<{ rewards: BilacReward[]; wallet: Wallet; save?: ServerRecord | null }>('fco_bilac_claim', { p_index: index, p_choice: choice });
+// Chọn nhanh quà mốc (202612120002_fco_bilac_ms_quick.sql): nhiều lượt của một mốc trong một lần, mỗi phần tử = phần quà của 1 lượt (tối đa 100).
+export const claimBilacMany = (index: number, choices: number[]) => call<{ rewards: BilacReward[]; count: number; wallet: Wallet; save?: ServerRecord | null }>('fco_bilac_claim_many', { p_index: index, p_choices: choices });
 // Shop quà tích lũy đặc biệt (202612110003_fco_bilac_shop.sql): đổi 1 ô = trừ 1 lượt chọn quà của mốc vòng (1.250 điểm).
 export const buyBilacShop = (item: number) => call<{ rewards: BilacReward[]; wallet: Wallet; save?: ServerRecord | null; shop: BilacShopItem[] }>('fco_bilac_shop_buy', { p_item: item });
 export const fetchVqtgConfig = () => call<VqtgConfig>('fco_vqtg_config');
