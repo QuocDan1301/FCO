@@ -22,7 +22,7 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
+for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f < '202612120001').sort()) {  // 202612120001 đổi lại tỉ lệ đội máy (fco-ranked-bot-harder.pglite.mjs)
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');
