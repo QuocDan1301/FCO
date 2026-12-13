@@ -47,6 +47,25 @@ CARDS = [
     # Quả bóng vàng, chữ ký): bỏ nền đen như Nani. Bản đầu cắt mất thân (mặt sát dải đỏ đáy thẻ) → người dùng: "bị che hết phần thân" → lấy cả
     # chiều cao ảnh (chữ ký đè ngực giữ nguyên như poster), thu nhỏ + đẩy lên để thấy từ bóng tới ngực.
     dict(id=4841, slug='mycard-ronaldo-ip', src='ronaldo-ip.png', season='prime', base=378, flagcard=361, crop=(265, 0, 1780, 2048), width=170, cx=163, bottom=226),
+    # 2026-12-13: P. Evra (id 4842, mùa EL, LB, OVR 133, Pháp, CSA vàng Chuyên gia đeo bám) — poster cùng kiểu Nani (huy hiệu MU + chữ ký vàng):
+    # nền = thẻ Pháp L. Blanc 4142 (cờ FR), chữ LB + ô lương 35 lấy từ J. Zanetti 4141 (LB, OVR 133).
+    dict(id=4842, slug='mycard-evra', src='evra.png', season='el', base=4142, pos=4141, wage=4141, width=146, cx=158, bottom=207, bfade=14),
+    # 2026-12-13: Cristiano Ronaldo IP LB (id 4843, OVR 136, CSA vàng Bậc thầy chạy chỗ) — ảnh áo Real đã tách nền sẵn (PNG trong suốt, thân cụt ở đáy):
+    # alpha=True dùng thẳng kênh trong suốt (không u2net). Nền = thẻ IP P. Maldini 339 (chữ LB, lương 37), cờ Figo 361.
+    dict(id=4843, slug='mycard-ronaldo-ip-lb', src='ronaldo-ip-lb.png', season='prime', base=339, flagcard=361, alpha=True, width=176, cx=160, bottom=228),
+    # 2026-12-13: Tí (id 4844, mùa MY, RB, OVR 136, Việt Nam, CSA vàng Chuyên gia đeo bám) — ảnh selfie gương có nền (cửa gỗ, tường):
+    # cut='person' tách người bằng u2net như Faker; dark bù vai áo đen bị lẹm, erase bỏ móc treo tường dính cạnh má;
+    # darks bù thân điện thoại đen giữa ngón trỏ và ngón giữa (u2net cắt mất, người dùng báo 2026-12-13).
+    dict(id=4844, slug='mycard-ti', src='ti.png', season='my', pos='RB', wage='36', flag='VN', cut='person', dark=(780, 560, 60), erase=((140, 590, 240, 800), (140, 690, 254, 800)), darks=((265, 640, 470, 1020, 70),), face=(60, 280, 920)),   # ô rộng để thấy cả hai vai (ô 740 cụt vai, người dùng báo)
+    # 2026-12-13: Văn Nghĩa (id 4845, mùa MY, ST, OVR 136, Việt Nam, CSA vàng Sát thủ băng cắt) — ảnh ngồi ghế đã tách nền sẵn (PNG trong suốt).
+    dict(id=4845, slug='mycard-van-nghia', src='van-nghia.png', season='my', pos='ST', wage='36', flag='VN', face=(60, 70, 760)),
+    # 2026-12-13: M. Özil (id 4846, mùa MY, CAM, OVR 136, Đức, CSA vàng Ảo thuật gia) — ảnh nhỏ 400×276 chụp sau lưng (áo Real số 10), nền khán đài: cut='person'.
+    dict(id=4846, slug='mycard-ozil', src='ozil.png', season='my', pos='CAM', wage='36', flag='DE', cut='person', face=(95, 4, 262)),
+    # 2026-12-13: Mai Chí Nguyên (id 4847, mùa MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm, team color AC Milan) — ảnh chân dung áo Milan đã tách nền sẵn.
+    dict(id=4847, slug='mycard-mai-chi-nguyen', src='mai-chi-nguyen.png', season='my', pos='CM', wage='36', flag='VN', face=(-110, 10, 1400), lfade=90, rfade=90),   # vai chạm 2 mép ảnh gốc → mờ 2 mép
+    # 2026-12-13: Bao Bao RW (id 4848, mùa MY, RW, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc — người dùng 'tự chọn') — thẻ thứ hai cùng tên Bao Bao 4837,
+    # ảnh khác (đã tách nền sẵn, tay trái chạm mép ảnh → lfade).
+    dict(id=4848, slug='mycard-bao-bao-rw', src='baobao-rw.png', season='my', pos='RW', wage='36', flag='VN', face=(-133, 80, 1050), lfade=40),
 ]
 MY_SRC, MY_FLAGS = r'D:/FCOvv-tmp/my/src', r'D:/FCOvv-tmp/ch/flags'
 NARUTO_SRC = r'D:/FCOvv-tmp/naruto/src'   # frame.png + card-4346.png (thẻ mẫu Yamal) như import-naruto.py
@@ -82,6 +101,16 @@ def cutout(path, keep_glow=True):
     rgb = np.where(a[..., None] < 1, np.clip(rgb / np.maximum(a[..., None], 1e-3), 0, 255), rgb)
     im = Image.fromarray(np.dstack([rgb, a * 255]).astype(np.uint8), 'RGBA')
     ys, xs = np.where(a > .05)
+    x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
+    side = max(x1 - x0, y1 - y0); cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+    sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
+    sq.paste(im.crop((cx - side // 2, cy - side // 2, cx - side // 2 + side, cy - side // 2 + side)), (0, 0))
+    return sq
+
+
+def alpha_square(im):
+    """Ảnh đã tách nền (PNG trong suốt): cắt ô vuông quanh vùng có hình, như cutout trả về."""
+    a = np.asarray(im)[..., 3]; ys, xs = np.where(a > 12)
     x0, x1, y0, y1 = xs.min(), xs.max() + 1, ys.min(), ys.max() + 1
     side = max(x1 - x0, y1 - y0); cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
     sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
@@ -131,6 +160,9 @@ def build(c, art):
     layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
     layer.alpha_composite(p, (c['cx'] - t // 2, c['bottom'] - t))
     por = np.asarray(layer).astype(np.float32)
+    if c.get('bfade'):   # ảnh cụt ngang ở đáy (thân chạm mép poster, vd. Evra): mờ dần bfade px cuối thay vì đường cắt thẳng
+        f = c['bfade']; g = np.ones(H, np.float32); g[c['bottom'] - f:c['bottom']] = np.linspace(1, 0, f) ** 1.5
+        por[..., 3] *= g[:, None]
     # Vùng ảnh = vùng người của khung trống ∪ dải giữa x 98–205 (ảnh huy hiệu rộng hơn người), trừ ô cấp; bên phải vẫn sau gai vàng khung.
     zz = np.maximum(cv2.GaussianBlur(cv2.erode(blank[..., 3], np.ones((3, 3), np.uint8)), (0, 0), 1.5) / 255, soft_rect(98, 45, 205, 209, 1.5))
     zz *= 1 - soft_rect(50, 170, 106, 208, 1.0)
@@ -202,12 +234,14 @@ def my_face(c):
     """Ô vuông chân dung từ ảnh đã tách nền (cut='white': tách nền trắng ở đây); co mép alpha 2 px (viền màu nền sót).
     Ô vượt ra ngoài ảnh (vd. y âm) thì phần thừa trong suốt."""
     path = os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])
-    im = cut_white(path, c['body']) if c.get('cut') == 'white' else Image.open(path).convert('RGBA')
+    im = cut_white(path, c['body']) if c.get('cut') == 'white' else cut_person(path, c.get('dark'), c.get('erase', ()), c.get('darks', ())) if c.get('cut') == 'person' else Image.open(path).convert('RGBA')
     a = np.asarray(im).copy()
     al = cv2.erode(a[..., 3], np.ones((5, 5), np.uint8))
     a[..., 3] = cv2.GaussianBlur(al, (0, 0), 1.0)
     if c.get('lfade'):   # ảnh bị cắt ở mép trái (thân chạm khung ảnh): mờ dần lfade px đầu để dời sang phải không lộ đường cắt thẳng
         n = c['lfade']; a[:, :n, 3] = (a[:, :n, 3] * np.linspace(0, 1, n)[None, :]).astype(np.uint8)
+    if c.get('rfade'):   # như lfade, mép phải ảnh gốc
+        n = c['rfade']; a[:, -n:, 3] = (a[:, -n:, 3] * np.linspace(1, 0, n)[None, :]).astype(np.uint8)
     x0, y0, side = c['face']
     sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
     sq.alpha_composite(Image.fromarray(a, 'RGBA').crop((x0, y0, x0 + side, y0 + side)))
@@ -240,7 +274,7 @@ def build_my(c, face):
     return card, over
 
 
-def cut_person(path):
+def cut_person(path, dark=None, erase=(), darks=()):
     """Ảnh chụp có nền rối (sân khấu): u2net_human_seg, lấy mảng người liền lớn nhất, đóng + lấp lỗ (áo tối bị u2net để mờ), mép mềm."""
     img = np.ascontiguousarray(np.asarray(Image.open(path).convert('RGB'))[..., ::-1]); h, w = img.shape[:2]
     net = cv2.dnn.readNetFromONNX(U2NET)
@@ -250,6 +284,13 @@ def cut_person(path):
     o = (o - o.min()) / (o.max() - o.min() + 1e-6)
     seg = cv2.resize(o, (w, h), interpolation=cv2.INTER_CUBIC)
     b = (seg > .45).astype(np.uint8)
+    if dark:   # áo tối u2net cắt lẹm: bù điểm rất tối (max rgb < thr) trong vùng y ≥ y0, x ≥ x0 — dark = (y0, x0, thr)
+        reg = np.zeros((h, w), np.uint8); reg[dark[0]:, dark[1]:] = 1
+        b = b | ((img.max(2) < dark[2]).astype(np.uint8) * reg)
+    for x0, y0, x1, y1, thr in darks:   # như dark nhưng theo khung chữ nhật (x0, y0, x1, y1, thr), vd. điện thoại đen giữa các ngón tay
+        reg = np.zeros((h, w), np.uint8); reg[y0:y1, x0:x1] = 1
+        b = b | ((img.max(2) < thr).astype(np.uint8) * reg)
+    for x0, y0, x1, y1 in erase: b[y0:y1, x0:x1] = 0   # vật dính sát người (vd. móc treo tường cạnh má)
     b = cv2.morphologyEx(b, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
     n, parts, stats, _ = cv2.connectedComponentsWithStats(b, connectivity=8)
     b = (parts == 1 + np.argmax(stats[1:, 4])).astype(np.uint8)
@@ -339,8 +380,11 @@ def build_ip(c):
     out[..., :3] = out[..., :3] * (1 - old) + blank[..., :3] * old
     fm = rect(96, 256, 128, 279, 1.0)[..., None]
     out[..., :3] = out[..., :3] * (1 - fm) + load(faces[c['flagcard']])[..., :3] * fm
-    src = Image.open(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])).convert('RGBA').crop(c['crop'])
-    tmp = r'D:/FCOvv-tmp/ip-crop.png'; src.save(tmp); art = cutout(tmp, keep_glow=False); os.remove(tmp)
+    src = Image.open(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])).convert('RGBA')
+    if c.get('crop'): src = src.crop(c['crop'])
+    if c.get('alpha'): art = alpha_square(src)   # ảnh đã tách nền sẵn
+    else:
+        tmp = r'D:/FCOvv-tmp/ip-crop.png'; src.save(tmp); art = cutout(tmp, keep_glow=False); os.remove(tmp)
     t = c['width']; pimg = art.resize((t, t), Image.Resampling.LANCZOS)
     layer = Image.new('RGBA', (W3, H3), (0, 0, 0, 0)); layer.alpha_composite(pimg, (c['cx'] - t // 2, c['bottom'] - t))
     por = np.asarray(layer).astype(np.float32)

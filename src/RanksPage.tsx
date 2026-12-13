@@ -1,31 +1,28 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ovrStyle } from './ovr-color';
 import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import type { ReactNode } from 'react';
-import { Crown, Gift, Medal, RefreshCw, Shirt, Swords, Target, Trophy, X } from 'lucide-react';
-import { getPlayer, money, players } from './game';
-import { seasonShort } from './badges';
+import { Gift, Medal, RefreshCw, Shirt, Swords, Target, Trophy, X } from 'lucide-react';
+import { money } from './game';
 import type { Leaderboard, RankRound } from './wallet-state';
 import { marketNow } from './market';
 import { roundLeft } from './rank-round';
 import './ranks.css';
 import { nameEffectClass } from './name-effects';
 import { clubLogoUrl } from './club-logo';
-import { faceOf } from './portraits';
 import { tierById } from './ranked';
 import type { RankedState } from './ranked';
 import LineupViewer from './LineupViewer';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 
-// Bảng xếp hạng HLV (supabase/migrations/202611080001_fco_ranks.sql): top 10 kỷ lục đập thẻ OVR cao nhất, giá trị đội hình đang dùng,
+// Bảng xếp hạng HLV (supabase/migrations/202611080001_fco_ranks.sql): top 10 giá trị đội hình đang dùng,
 // Penalty và GLXH (điểm xếp hạng giả lập, fco_ranked_state). Game gửi số lên ở App.tsx (đập thành công / Giá trị ĐH đổi); trang này chỉ đọc.
 // loadRanked: BXH GLXH (fco_ranked_state) — bảng thứ tư, top 10 theo điểm xếp hạng.
+// Bảng "Đập thẻ OVR cao nhất" đã chuyển sang trang BXH ĐẬP THẺ (src/UpgradeRanksPage.tsx, người dùng 2026-12-13).
 // viewLineup: bấm một HLV để xem đội hình đang dùng của họ (fco_view_lineup).
 // loadRound: vòng đua BXH GLXH + Penalty (hộp quà Top 1–3, đếm ngược, mỗi tuần 2 đợt T2–T4 / T5–CN — migration 202611140017, 202611240004).
 type Props = { load: () => Promise<Leaderboard>; loadRanked?: () => Promise<RankedState>; loadRound?: () => Promise<RankRound>; online: boolean; levelBadge: (level: number) => string; viewLineup?: (board: LineupBoardId, rank: number) => Promise<PublicLineupView | null> };
 
 const PLACE = ['gold', 'silver', 'bronze'];
-const known = new Set(players.map(p => p.id));
 
 type RoundBoard = 'ranked' | 'penalty';
 const BOARD_NAME: Record<RoundBoard, string> = { ranked: 'GLXH', penalty: 'Penalty' };
@@ -67,21 +64,6 @@ export default function RanksPage({ load, loadRanked, loadRound, online, levelBa
   const ten = (filled: ReactNode[]) => [...filled, ...Array.from({ length: Math.max(0, 10 - filled.length) }, (_, k) =>
     <li key={`empty-${k}`} className="rk-row is-empty"><span className="rk-rank">{filled.length + k + 1}</span><span className="rk-none">{loading && !data ? 'Đang tải…' : 'Chưa có'}</span></li>)];
 
-  const ovrRows = (data?.ovr ?? []).map((r, i) => {
-    const p = r.playerId && known.has(r.playerId) ? getPlayer({ playerId: r.playerId }) : undefined;
-    return <li key={i} className={`rk-row ${PLACE[i] ?? ''} ${r.mine ? 'is-mine' : ''}${link}`} {...open('ovr', i + 1, r.name)}>
-      <span className="rk-rank">{i + 1}</span>
-      <span className="rk-coach">{clubLogoUrl(r.club) && <img className="rk-club" src={clubLogoUrl(r.club)!} alt=""/>}<span className={nameEffectClass(r.effect).trim() || undefined}>{r.name}</span>{r.mine && <em>Bạn</em>}</span>
-      <span className="rk-card">
-        {/* Miniface (người dùng 2026-12-10): chân dung không nền như trên sân (miniface người xem chọn → chân dung tự gán); thẻ chưa có chân dung
-            thì vẫn cắt phần mặt từ ảnh thẻ như cũ (ảnh gốc in sẵn ô cấp +1, cấp thật hiện ở huy hiệu bên cạnh). */}
-        {p?.cardFace && (f => <span className={`squad-face rk-face${f.portrait ? ' is-portrait' : ''}`}><img src={f.src} alt="" loading="lazy"/></span>)(faceOf(p))}
-        <span className="rk-player">{p && <b className={`squad-season season-tag-${p.tier}`}>{seasonShort(p.tier)}</b>}{p?.name ?? '—'}</span>
-        {r.level ? <img className="rk-level" src={levelBadge(r.level)} alt={`+${r.level}`}/> : null}
-      </span>
-      <strong className="rk-value" style={ovrStyle(r.ovr)}>{r.ovr}<small>OVR</small></strong>
-    </li>;
-  });
   const squadRows = (data?.squad ?? []).map((r, i) => <li key={i} className={`rk-row rk-row-squad ${PLACE[i] ?? ''} ${r.mine ? 'is-mine' : ''}${link}`} {...open('squad', i + 1, r.name)}>
     <span className="rk-rank">{i + 1}</span>
     <span className="rk-coach">{clubLogoUrl(r.club) && <img className="rk-club" src={clubLogoUrl(r.club)!} alt=""/>}<span className={nameEffectClass(r.effect).trim() || undefined}>{r.name}</span>{r.mine && <em>Bạn</em>}</span>
@@ -105,13 +87,7 @@ export default function RanksPage({ load, loadRanked, loadRound, online, levelBa
       <button type="button" className="rk-refresh" onClick={refresh} disabled={loading || !online}><RefreshCw aria-hidden="true" className={loading ? 'is-spin' : ''}/>Làm mới</button>
     </header>
     {!online ? <p className="rk-note">Hãy đăng nhập để xem bảng xếp hạng.</p> : error ? <p className="rk-note is-error" role="alert">{error}</p> : null}
-    <div className="rk-boards">
-      <article className="rk-board" aria-label="Top 10 đập thẻ OVR cao nhất">
-        <h2><Crown aria-hidden="true"/>Đập thẻ OVR cao nhất</h2>
-        <p className="rk-sub">Kỷ lục OVR khi đập thẻ thành công{viewLineup ? ' · bấm HLV để xem đội hình' : ''}</p>
-        <ol className="rk-list">{ten(ovrRows)}</ol>
-        <p className="rk-me">{me?.ovr ? <>Hạng của bạn: <b>#{me.ovrRank}</b> · {me.ovr} OVR</> : 'Bạn chưa có kỷ lục — đập thẻ thành công để lên bảng.'}</p>
-      </article>
+    <div className="rk-boards rk-boards-even">
       <article className="rk-board" aria-label="Top 10 giá trị đội hình">
         <h2><Shirt aria-hidden="true"/>Giá trị đội hình cao nhất</h2>
         <p className="rk-sub">Tổng giá 11 cầu thủ đá chính</p>

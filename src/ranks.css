@@ -96,3 +96,7 @@
 .rk-prize-last li span{color:#ffd35a;font-weight:800}
 .rk-prize-last li small{margin-left:auto;color:#a99c80}
 .rk-prize-last li.is-mine b{color:#7cf0a6}
+/* 2026-12-13: bảng Đập thẻ OVR chuyển sang trang BXH ĐẬP THẺ — trang BXH còn 3 bảng cột đều; trang BXH ĐẬP THẺ 2 bảng có thẻ, cột đều. */
+.rk-boards.rk-boards-even{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
+.rk-boards.rk-boards-upgrade{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rk-board-special h2{color:#f0b6ff}

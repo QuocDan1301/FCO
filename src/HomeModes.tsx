@@ -3,7 +3,8 @@
 import './plus8.css';
 
 // onPlus8: nút sự kiện HOT "Đập 8 liền tay" (BXH đập +8, src/Plus8Page.tsx) đứng đầu menu.
-type Props = { onRanked: () => void; onPenalty: () => void; onUpgrade: () => void; onRanks: () => void; onPlus8?: () => void };
+// onUpgradeRanks: trang BXH ĐẬP THẺ (src/UpgradeRanksPage.tsx, 2026-12-13) — bảng đập thẻ OVR + bảng thẻ đặc biệt.
+type Props = { onRanked: () => void; onPenalty: () => void; onUpgrade: () => void; onRanks: () => void; onUpgradeRanks?: () => void; onPlus8?: () => void };
 
 const stroke = { fill: 'none', stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
 
@@ -27,18 +28,24 @@ const UpgradeIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...stroke
   <path d="M7 3.5h10l1.5 2.5v13.5l-6.5 2-6.5-2V6z"/><path d="M12 16.5V8.5m-3.2 3.2L12 8.5l3.2 3.2"/>
   <path d="M20.5 2.5v2.4M19.3 3.7h2.4" strokeWidth="1.3"/>
 </svg>;
+// BXH Đập thẻ: búa đập + vương miện nhỏ.
+const UpgradeRanksIcon = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
+  <path d="M5.5 9.5l5-5 3 3-5 5z"/><path d="M9.8 11.2l8.7 8.7a1.4 1.4 0 0 0 2-2l-8.7-8.7"/>
+  <path d="M3 21h8M15.5 3.2l1.4 1.6 1.6-2 1.6 2 1.4-1.6V7h-6z" strokeWidth="1.3"/>
+</svg>;
 
 // Sự kiện Đập 8: lá bài +8 với tia sét.
 const Plus8Icon = () => <svg viewBox="0 0 24 24" aria-hidden="true" {...stroke}>
   <path d="M6 3.5h12v17H6z"/><path d="M13 6.5l-3.6 6h3.2l-1.6 5.2 4.4-6.6h-3.2z" fill="currentColor" strokeWidth="1"/>
 </svg>;
 
-export default function HomeModes({ onRanked, onPenalty, onUpgrade, onRanks, onPlus8 }: Props) {
+export default function HomeModes({ onRanked, onPenalty, onUpgrade, onRanks, onUpgradeRanks, onPlus8 }: Props) {
   const modes = [
     { id: 'ranked', label: 'GLXH', hint: 'Đấu xếp hạng giả lập', icon: <RankedIcon/>, onClick: onRanked },
     { id: 'penalty', label: 'Penalty', hint: 'Sút phạt đền', icon: <PenaltyIcon/>, onClick: onPenalty },
     { id: 'upgrade', label: 'Nâng cấp thẻ', hint: 'Đập thẻ thử vận may', icon: <UpgradeIcon/>, onClick: onUpgrade },
     { id: 'ranks', label: 'BXH', hint: 'Bảng xếp hạng HLV', icon: <RanksIcon/>, onClick: onRanks },
+    ...(onUpgradeRanks ? [{ id: 'upgrade-ranks', label: 'BXH Đập thẻ', hint: 'Kỷ lục đập thẻ OVR cao nhất', icon: <UpgradeRanksIcon/>, onClick: onUpgradeRanks }] : []),
   ];
   return <nav className="hero-modes" aria-label="Chế độ chơi">
     {onPlus8 && <button type="button" className="hero-hot" onClick={onPlus8} aria-label="Sự kiện hot · Đập 8 liền tay · Nhận ngay quà chất">

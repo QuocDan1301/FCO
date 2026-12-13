@@ -10,6 +10,7 @@ import UpgradeProtection from './UpgradeProtection';
 import './upgrade-bridge.css';
 import './daily-gift.css';
 import RanksPage from './RanksPage';
+import UpgradeRanksPage from './UpgradeRanksPage';
 import Plus8Page from './Plus8Page';
 import PenaltyPage from './PenaltyPage';
 import PlayerDetail from './PlayerDetail';
@@ -36,7 +37,7 @@ import { claimableGrind } from './grind-missions';
 import type { GrindPeriod, GrindState } from './grind-missions';
 import { applyAdminGifts, applyGiftRewards, giftRewardText, prepareGiftCode } from './gift-codes';
 import { viewLineup, adminGuardSummary, playDcss, dcssDraft, dcssMilestone, fetchDcssConfig, fetchGoatConfig, fetchGoatHistory, fetchMycard, spinGoat, spinGoatMany, fetchDcssTop, fetchDcssHistory, drawDcssTactic, pickDcssTactic, quickDcssTactic, claimDcssWheel, spinDcssWheel, chooseDcss } from './wallet';
-import { LOGIN_FOR_FC, pvpAccess, setClubLogo, fetchMyPlaySeconds, fetchTopupRace, fetchRanked, finishRanked, abandonRanked, playRanked, buyStpPackage, claimStpMission, fetchStpMissions, fetchGrind, claimGrind, fetchStpToday, penaltyKick, penaltyStart, penaltyKeepStart, penaltySave, setNameEffect as setNameEffectOnServer, fetchRenameInfo, renameCoach, ackMyGifts, applyWallet, claimBilac, claimBilacMany, buyBilacShop, fetchBilacRace, claimDailyFc, claimMissionFc, fetchBilacConfig, fetchVqtgConfig, playCtp, ctpMissionAccept, ctpMissionClaim, fetchCtpConfig, claimCtp, fetchCtpPending, pickCtp, ctpDraft, fetchCtpTop, fetchVqtgTop, fetchTopViewed, fetchPlus8Board, fetchPlus8History, fetchRankRound, playVqtg, claimVqtg, claimVqtgMany, fetchJackpot, fetchLeaderboard, fetchMyGifts, fetchServerNow, fetchWallet, heartbeat, playBilac, playEventFc, redeemGiftHash, reportSquadRank, reportUpgradeRank, spendFc, buyMembership } from './wallet';
+import { LOGIN_FOR_FC, pvpAccess, setClubLogo, fetchMyPlaySeconds, fetchTopupRace, fetchRanked, finishRanked, abandonRanked, playRanked, buyStpPackage, claimStpMission, fetchStpMissions, fetchGrind, claimGrind, fetchStpToday, penaltyKick, penaltyStart, penaltyKeepStart, penaltySave, setNameEffect as setNameEffectOnServer, fetchRenameInfo, renameCoach, ackMyGifts, applyWallet, claimBilac, claimBilacMany, buyBilacShop, fetchBilacRace, claimDailyFc, claimMissionFc, fetchBilacConfig, fetchVqtgConfig, playCtp, ctpMissionAccept, ctpMissionClaim, fetchCtpConfig, claimCtp, fetchCtpPending, pickCtp, ctpDraft, fetchCtpTop, fetchVqtgTop, fetchTopViewed, fetchPlus8Board, fetchPlus8History, fetchRankRound, playVqtg, claimVqtg, claimVqtgMany, fetchJackpot, fetchLeaderboard, fetchCustomLeaderboard, fetchMyGifts, fetchServerNow, fetchWallet, heartbeat, playBilac, playEventFc, redeemGiftHash, reportSquadRank, reportUpgradeRank, spendFc, buyMembership } from './wallet';
 import { ADMIN_MFA_EVENT, adminHasAal2 } from './admin-mfa';
 import { openAdminPage } from './admin-page';
 import type { GuardSummary } from './wallet-state';
@@ -166,7 +167,7 @@ function CardSortSelect({ id, value, onChange }: { id: string; value: CardSort; 
 // Lịch sử lưu từ trước khi bỏ tiền xu vẫn ghi "xu": hiển thị theo đơn vị duy nhất BP.
 const historyDetail = (entry: Entry) => (entry.type === 'upgrade' ? entry.detail.replace(/ · Tỷ lệ [0-9.,]+%/g, '') : entry.detail).replace(/(^|[\s(])xu(?=$|[\s·.,)])/g, '$1BP').replace(/(\d{1,3}(?:[.,]\d{3})+|\d{7,})(?=\s*BP)/g, value => money(Number(value.replace(/[.,]/g, ''))));
 
-type View = 'packs' | 'upgrade' | 'collection' | 'lineup' | 'inventory' | 'history' | 'market' | 'shop' | 'event' | 'bilac' | 'vqtg' | 'ctp' | 'dcss' | 'goat' | 'mycard' | 'ranks' | 'penalty' | 'ranked' | 'plus8' | 'locker' | 'missions' | 'pvp';
+type View = 'packs' | 'upgrade' | 'collection' | 'lineup' | 'inventory' | 'history' | 'market' | 'shop' | 'event' | 'bilac' | 'vqtg' | 'ctp' | 'dcss' | 'goat' | 'mycard' | 'ranks' | 'upgrade-ranks' | 'penalty' | 'ranked' | 'plus8' | 'locker' | 'missions' | 'pvp';
 type Animation = { id: string; kind: 'pack'; cards: Card[]; pack: Pack; quick: boolean } | { id: string; kind: 'upgrade'; card: Card; success: boolean; before: number; droppedLevel: number | null; restoredLevel: number | null; shielded?: boolean };
 const preview = (id: number): Card => ({ uid: `preview-${id}`, playerId: id, level: 1, received: 0 });
 let audioContext: AudioContext | undefined;
@@ -1688,7 +1689,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
           // Bi Lắc thay Đường chuyền siêu sao trên băng chuyền (2026-12-11).
           ...(EVENT_BILAC_ENABLED ? [{ key: 'bilac', node: <BilacHomeBanner onOpen={() => switchView('bilac')}/> }] : []),
           ...(EVENT_DCSS_ENABLED ? [{ key: 'dcss', node: <DcssHomeBanner onOpen={() => switchView('dcss')}/> }] : []),
-          ...(topupRace?.stage ? [{ key: 'topup', node: <TopupRaceBanner race={topupRace} onOpen={() => setTopupOpen(true)}/> }] : [])]}/><div className="hero-content"><motion.div initial={save.reduced ? false : { opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .5 }} className="hero-modes-wrap"><HomeModes onRanked={() => switchView('ranked')} onPenalty={() => switchView('penalty')} onUpgrade={() => switchView('upgrade')} onRanks={() => switchView('ranks')} onPlus8={() => switchView('plus8')}/></motion.div>
+          ...(topupRace?.stage ? [{ key: 'topup', node: <TopupRaceBanner race={topupRace} onOpen={() => setTopupOpen(true)}/> }] : [])]}/><div className="hero-content"><motion.div initial={save.reduced ? false : { opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: .5 }} className="hero-modes-wrap"><HomeModes onRanked={() => switchView('ranked')} onPenalty={() => switchView('penalty')} onUpgrade={() => switchView('upgrade')} onUpgradeRanks={() => switchView('upgrade-ranks')} onRanks={() => switchView('ranks')} onPlus8={() => switchView('plus8')}/></motion.div>
           {/* 3 thẻ đại diện trang chủ: mùa DB (người dùng 2026-12-09: "messi, ronaldo và r9") — giữa L. Messi 4817, trái Cristiano Ronaldo 4830, phải Ronaldo (R9) 4805; vị trí trái / giữa / phải mình tự xếp. */}
           <div className="hero-cards"><div className="hero-orbit"/><div className="hero-card-back back-left"><PlayerCard card={preview(4830)}/></div><div className="hero-card-back back-right"><PlayerCard card={preview(4805)}/></div><motion.div className="hero-card-front" initial={save.reduced ? false : { opacity: 0, y: 40, rotateY: -25 }} animate={{ opacity: 1, y: 0, rotateY: -8 }} transition={{ duration: 1, delay: .15 }}><PlayerCard card={preview(4817)}/></motion.div><div className="card-pedestal"/></div>
         </div></section>
@@ -1754,6 +1755,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       {view === 'missions' && <section className="workspace missions-page" aria-label="Trung tâm nhiệm vụ"><StpMissions key={missionsTab} initialTab={missionsTab} localUpgrade={online && invMode === 'local'} state={missions} grind={grind} onClaimGrind={claimGrindMission} error={missionsError} stp={save.stp ?? 0} onClaim={claimMission} onClose={() => switchView('packs')}/></section>}
       {view === 'plus8' && <Plus8Page loadRound={online ? fetchRankRound : undefined} load={online ? fetchPlus8Board : undefined} loadHistory={online ? fetchPlus8History : undefined} online={online} onUpgrade={() => switchView('upgrade')}/>}
       {view === 'ranks' && <RanksPage load={fetchLeaderboard} loadRanked={fetchRanked} loadRound={online ? fetchRankRound : undefined} online={online} levelBadge={levelBadge} viewLineup={viewLineup}/>}
+          {view === 'upgrade-ranks' && <UpgradeRanksPage load={fetchLeaderboard} loadSpecial={fetchCustomLeaderboard} online={online} levelBadge={levelBadge} viewLineup={viewLineup}/>}
       {view === 'ranked' && <RankedPage save={save} online={online} load={fetchRanked} play={playRanked} finish={finishRanked} abandon={abandonRanked} onLineup={() => switchView('lineup')} onMatchChange={setRankedMatchActive} viewLineup={viewLineup} levelBadge={levelBadge}/>}
       {view === 'penalty' && <PenaltyPage online={online} reduced={!!save.reduced} onStart={penaltyStart} onKick={penaltyKick} onKeepStart={penaltyKeepStart} onSave={penaltySave} onPvp={pvpAllowed ? () => switchView('pvp') : undefined}/>}
       {view === 'pvp' && <PenaltyPvp online={online} reduced={!!save.reduced} onBack={() => switchView('penalty')} onRefresh={refreshWallet}/>}

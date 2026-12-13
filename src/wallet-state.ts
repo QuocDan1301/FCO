@@ -50,6 +50,8 @@ export type RankRound = { round: number; endsAt: number; prizes: number[]; last:
 export type Plus8Board = { top: Plus8Row[]; me: { count: number; rank: number | null } };
 // Lịch sử đập +8 của một HLV (fco_plus8_history, 202611140012): counted = được tính điểm (mỗi mùa 3 cầu thủ đạt sớm nhất).
 export type Plus8History = { name: string; mine: boolean; club?: string | null; items: { pid: number; at: number; counted: boolean }[] };
+// BXH thẻ đặc biệt (fco_custom_leaderboard, 202612130011): kỷ lục OVR đập thành công thẻ riêng sự kiện Tạo thẻ; me = null khi chưa có kỷ lục.
+export type CustomLeaderboard = { top: LeaderboardOvr[]; me: { ovr: number; rank: number } | null };
 export type Leaderboard = { ovr: LeaderboardOvr[]; squad: LeaderboardSquad[]; penalty?: LeaderboardPenalty[]; me: { ovr: number | null; ovrRank: number | null; squad: number | null; squadRank: number | null; penalty?: number | null; penaltyRank?: number | null } };
 export type EventPlayResult = { hits: { level: number; jar: number }[]; paid: number; jarFc: number; jackpotWins: { kind: 'special' | 'mini'; amount: number; time: number }[]; jackpot: ServerJackpot; wallet: Wallet };
 // Quà admin tặng (supabase/migrations/202611090002_fco_admin_gifts.sql); claimed chỉ có ở danh sách của admin.

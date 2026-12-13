@@ -18,8 +18,9 @@ test('BXH 2 đợt mỗi tuần: mốc 23:59 Thứ 4 / Chủ nhật xen kẽ, ti
 });
 
 // Người dùng 2026-12-10: ảnh cầu thủ ở BXH Đập thẻ OVR cao nhất đổi sang miniface (faceOf: miniface chọn → chân dung tự gán → ảnh thẻ).
+// 2026-12-13: bảng chuyển sang trang BXH ĐẬP THẺ (src/UpgradeRanksPage.tsx).
 test('BXH Đập thẻ OVR: ảnh cầu thủ là miniface, có luật hiện ảnh không nền', () => {
-  const src = readFileSync('src/RanksPage.tsx', 'utf8'), css = readFileSync('src/ranks.css', 'utf8');
+  const src = readFileSync('src/UpgradeRanksPage.tsx', 'utf8'), css = readFileSync('src/ranks.css', 'utf8');
   assert.match(src, /import \{ faceOf \} from '\.\/portraits';/);
   assert.match(src, /rk-face\$\{f\.portrait \? ' is-portrait' : ''\}`\}><img src=\{f\.src\}/);
   assert.doesNotMatch(src, /rk-face"><img src=\{p\.cardFace\}/);

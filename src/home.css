@@ -114,6 +114,8 @@
 /* Menu chế độ chơi ở trang chủ (thay phần giới thiệu): biểu tượng nét trắng + chữ lớn xếp dọc. */
 .hero-modes-wrap{display:flex;align-items:center;min-width:0;min-height:0}
 .hero-modes{position:relative;top:-40px;left:-20px;scale:1.2;transform-origin:left center;display:flex;flex-direction:column;gap:12px;width:100%;max-width:500px}
+/* 2026-12-13: thêm mục BXH ĐẬP THẺ (6 dòng) — menu căn giữa dọc nên bị đẩy lên nửa dòng (≈49px) chạm hộp nhắc giờ chơi; hạ lại cho dòng đầu đứng chỗ cũ. */
+.hero-modes:has(>.hero-mode.is-upgrade-ranks){top:9px}
 .hero-mode{position:relative;display:flex;align-items:center;gap:20px;width:100%;padding:12px 22px 12px 16px;border:0;border-radius:12px;background:transparent;color:#f4f6f8;opacity:.78;text-align:left;cursor:pointer;transition:background .2s,transform .2s,opacity .2s}
 .hero-mode::before{content:'';position:absolute;left:0;top:18%;bottom:18%;width:3px;border-radius:2px;background:var(--gold,#d9ba76);opacity:0;transition:opacity .2s}
 .hero-mode:hover,.hero-mode:focus-visible{background:linear-gradient(90deg,#ffffff1c,#ffffff00 85%);opacity:1;transform:translateX(4px);outline:none}

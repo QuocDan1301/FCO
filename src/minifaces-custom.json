@@ -818,6 +818,41 @@
    "person": "Cristiano Ronaldo|Bồ Đào Nha",
    "label": "Thẻ riêng",
    "card": 4841
+  },
+  "mycard-evra": {
+   "person": "P. Evra|Pháp",
+   "label": "Thẻ riêng",
+   "card": 4842
+  },
+  "mycard-ronaldo-ip-lb": {
+   "person": "Cristiano Ronaldo|Bồ Đào Nha",
+   "label": "Thẻ riêng",
+   "card": 4843
+  },
+  "mycard-ti": {
+   "person": "Tí|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4844
+  },
+  "mycard-van-nghia": {
+   "person": "Văn Nghĩa|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4845
+  },
+  "mycard-ozil": {
+   "person": "M. Özil|Đức",
+   "label": "Thẻ riêng",
+   "card": 4846
+  },
+  "mycard-mai-chi-nguyen": {
+   "person": "Mai Chí Nguyên|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4847
+  },
+  "mycard-bao-bao-rw": {
+   "person": "Bao Bao|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4848
   }
  }
 }
