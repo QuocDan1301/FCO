@@ -7,7 +7,7 @@
 // 2026-12-10: 4840 Quỷ Vương Faker (NARUTO, ST, OVR 132) — migration 202612100031_fco_custom_card_faker.sql.
 // 2026-12-10: 4841 Cristiano Ronaldo (IP, ST, OVR 136, thông tin theo thẻ EL 4085) — migration 202612100032_fco_custom_card_ronaldo_ip.sql.
 // 2026-12-13: 4842 P. Evra (mùa EL, LB, OVR 133, CSA vàng Chuyên gia đeo bám) — migration 202612130003_fco_custom_card_evra.sql.
-// 2026-12-13: 4843 Cristiano Ronaldo IP (LB, OVR 136, CSA vàng Bậc thầy chạy chỗ) — migration 202612130004_fco_custom_card_ronaldo_ip_lb.sql.
+// 2026-12-13: 4843 Cristiano Ronaldo IP (ST — ban đầu LB, sửa cùng ngày; OVR 136, CSA vàng Bậc thầy chạy chỗ) — migration 202612130004_fco_custom_card_ronaldo_ip_lb.sql.
 // 2026-12-13: 4844 Tí (mùa MY, RB, OVR 136, CSA vàng Chuyên gia đeo bám) — migration 202612130005_fco_custom_card_ti.sql.
 // 2026-12-13: 4845 Văn Nghĩa (mùa MY, ST, OVR 136, CSA vàng Sát thủ băng cắt) — migration 202612130007_fco_custom_card_van_nghia.sql.
 // 2026-12-13: 4846 M. Özil (mùa MY, CAM, OVR 136, CSA vàng Ảo thuật gia) — migration 202612130008_fco_custom_card_ozil.sql.

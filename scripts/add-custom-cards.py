@@ -50,9 +50,9 @@ CARDS = [
     # 2026-12-13: P. Evra (id 4842, mùa EL, LB, OVR 133, Pháp, CSA vàng Chuyên gia đeo bám) — poster cùng kiểu Nani (huy hiệu MU + chữ ký vàng):
     # nền = thẻ Pháp L. Blanc 4142 (cờ FR), chữ LB + ô lương 35 lấy từ J. Zanetti 4141 (LB, OVR 133).
     dict(id=4842, slug='mycard-evra', src='evra.png', season='el', base=4142, pos=4141, wage=4141, width=146, cx=158, bottom=207, bfade=14),
-    # 2026-12-13: Cristiano Ronaldo IP LB (id 4843, OVR 136, CSA vàng Bậc thầy chạy chỗ) — ảnh áo Real đã tách nền sẵn (PNG trong suốt, thân cụt ở đáy):
+    # 2026-12-13: Cristiano Ronaldo IP ST (id 4843, ban đầu LB — người dùng sửa thành ST cùng ngày; chữ ST chép từ thẻ van Basten IP 378 qua `pos`; OVR 136, CSA vàng Bậc thầy chạy chỗ) — ảnh áo Real đã tách nền sẵn (PNG trong suốt, thân cụt ở đáy):
     # alpha=True dùng thẳng kênh trong suốt (không u2net). Nền = thẻ IP P. Maldini 339 (chữ LB, lương 37), cờ Figo 361.
-    dict(id=4843, slug='mycard-ronaldo-ip-lb', src='ronaldo-ip-lb.png', season='prime', base=339, flagcard=361, alpha=True, width=176, cx=160, bottom=228),
+    dict(id=4843, slug='mycard-ronaldo-ip-lb', src='ronaldo-ip-lb.png', season='prime', base=339, pos=378, flagcard=361, alpha=True, width=176, cx=160, bottom=228),
     # 2026-12-13: Tí (id 4844, mùa MY, RB, OVR 136, Việt Nam, CSA vàng Chuyên gia đeo bám) — ảnh selfie gương có nền (cửa gỗ, tường):
     # cut='person' tách người bằng u2net như Faker; dark bù vai áo đen bị lẹm, erase bỏ móc treo tường dính cạnh má;
     # darks bù thân điện thoại đen giữa ngón trỏ và ngón giữa (u2net cắt mất, người dùng báo 2026-12-13).
@@ -380,6 +380,9 @@ def build_ip(c):
     out[..., :3] = out[..., :3] * (1 - old) + blank[..., :3] * old
     fm = rect(96, 256, 128, 279, 1.0)[..., None]
     out[..., :3] = out[..., :3] * (1 - fm) + load(faces[c['flagcard']])[..., :3] * fm
+    if c.get('pos'):   # chữ vị trí in sẵn trên thẻ nền khác vị trí cần → chép vùng chữ từ thẻ IP `pos` (cùng khung, chữ ở x 71–92, y 107–122)
+        pm = rect(64, 102, 100, 127, 1.0)[..., None]
+        out[..., :3] = out[..., :3] * (1 - pm) + load(faces[c['pos']])[..., :3] * pm
     src = Image.open(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])).convert('RGBA')
     if c.get('crop'): src = src.crop(c['crop'])
     if c.get('alpha'): art = alpha_square(src)   # ảnh đã tách nền sẵn

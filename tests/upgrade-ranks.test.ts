@@ -29,3 +29,14 @@ test('BXH thẻ đặc biệt (máy chủ): chỉ thẻ riêng, ghi trong fco_in
   assert.match(sql, /revoke all on function public\.fco_custom_rank_record\(uuid, integer, integer\) from public, anon, authenticated/);
   assert.match(sql, /grant execute on function public\.fco_custom_leaderboard\(\) to authenticated/);
 });
+
+// 0011 lỗi trên máy chủ thật (fco_inv_upgrade khác repo) → 0012 thay: ghi qua trigger fco_ranks_skip_custom, không vá fco_inv_upgrade.
+test('BXH thẻ đặc biệt bản thay 202612130012: móc trigger, chỉ tài khoản có kho máy chủ, vá xem đội hình không huỷ migration', () => {
+  const sql = readFileSync('supabase/migrations/202612130012_fco_special_upgrade_board_v2.sql', 'utf8');
+  assert.match(sql, /create or replace function public\.fco_ranks_skip_custom\(\)/);
+  assert.match(sql, /public\.fco_inv_server_owned\(new\.user_id\)/);
+  assert.match(sql, /perform public\.fco_custom_rank_record\(new\.user_id, new\.best_player, new\.best_level\);/);
+  assert.doesNotMatch(sql, /execute replace\(def, anchor/);
+  assert.match(sql, /raise warning 'fco_view_lineup khác bản mong đợi/);
+  assert.match(sql, /as "đã móc trigger"/);
+});

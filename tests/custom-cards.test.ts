@@ -185,9 +185,10 @@ test('thẻ riêng P. Evra 4842: mùa EL, LB, OVR 133, Pháp, CSA vàng Chuyên 
   assert.ok(sql.includes("(4842, 'P. Evra · EL')") && sql.includes("(4842,'el')") && sql.includes("('MYCARD-4842', 4842, 4842)"));
 });
 
-test('thẻ riêng Cristiano Ronaldo IP LB 4843: mùa IP, LB, OVR 136, CSA vàng Bậc thầy chạy chỗ; quốc tịch / CLB / hồ sơ như 4841; vị trí OVR / tên / huy hiệu như thẻ nền 339; không bán, BP 0', () => {
+test('thẻ riêng Cristiano Ronaldo IP 4843: mùa IP, ST (ban đầu LB), OVR 136, CSA vàng Bậc thầy chạy chỗ; quốc tịch / CLB / hồ sơ như 4841; vị trí OVR / tên / huy hiệu như thẻ nền 339; không bán, BP 0', () => {
   const p = players.find(x => x.id === 4843)!, ip = players.find(x => x.id === 4841)!;
-  assert.equal(p.tier, 'prime'); assert.equal(p.pos, 'LB'); assert.equal(ovr({ playerId: 4843, level: 1 }), 136);
+  assert.equal(p.tier, 'prime'); assert.equal(p.pos, 'ST'); assert.equal(ovr({ playerId: 4843, level: 1 }), 136);
+  assert.match(readFileSync('scripts/add-custom-cards.py', 'utf8'), /dict\(id=4843, [^\n]*base=339, pos=378,/);   // chữ ST in trên thẻ chép từ van Basten IP 378
   for (const k of ['name', 'nation', 'flag', 'club', 'teamLogo'] as const) assert.equal(p[k], ip[k], k);
   assert.equal(goldTraitOf(4843)?.name, 'Bậc thầy chạy chỗ');
   assert.equal(extraOf(4843)?.birth, extraOf(4841)?.birth); assert.deepEqual(physicalOf(4843), physicalOf(4841));
