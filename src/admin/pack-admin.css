@@ -332,3 +332,13 @@
 .pa-mycard-ticket input:not([inputmode]){flex:1 1 140px;min-width:0}
 .pa-mycard-ticket.is-used{border-style:solid;border-color:#2ecc7166;background:#2ecc710f}
 .pa-mycard-ticket.is-used small{flex:1;color:#7ff0ad}
+/* Form gọn (2026-12-13): ô ít dùng gom vào mục Nâng cao, tóm tắt giá trị tự điền ở dòng tiêu đề. */
+.pa-advanced{display:flex;flex-direction:column;gap:12px;padding:10px 12px;border:1px solid #2c3644;border-radius:6px;background:#0f141c}
+.pa-advanced[open]{padding-bottom:14px}
+.pa-advanced>summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;cursor:pointer;list-style:none}
+.pa-advanced>summary::-webkit-details-marker{display:none}
+.pa-advanced>summary::before{content:'▸';color:var(--gold)}
+.pa-advanced[open]>summary::before{content:'▾'}
+.pa-advanced>summary b{font-size:13px;color:var(--gold)}
+.pa-advanced>summary small{font-size:11px;color:var(--muted)}
+.pa-advanced>summary code{padding:0 4px;border-radius:3px;background:#1a2230;color:#f0f1f3}

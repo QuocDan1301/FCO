@@ -17747,6 +17747,93 @@
       "back": "/assets/custom/blt-uc-120-11-back.webp",
       "published": true,
       "eventOnly": true
+    },
+    {
+      "id": "dragon-ball-7-8",
+      "name": "Gói DB All (7~8)",
+      "short": "DRAGON",
+      "title": "DRAGON BALL",
+      "seasons": [
+        "db"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        7,
+        8
+      ],
+      "price": 307000000000,
+      "description": "Gói chỉ định DB: mở gói nhận ngẫu nhiên 1 trong tất cả cầu thủ, mọi cầu thủ cùng tỷ lệ, thẻ +7 đến +8.",
+      "range": "142–153",
+      "back": "/assets/custom/dragon-ball-7-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "infinite-prime-8-2",
+      "name": "Gói IP All +8",
+      "short": "INFINITE",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 543000000000,
+      "description": "Gói chỉ định IP: mở gói nhận ngẫu nhiên 1 trong tất cả cầu thủ, mọi cầu thủ cùng tỷ lệ, thẻ +8.",
+      "range": "139–151",
+      "back": "/assets/custom/infinite-prime-8-2-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "uc-11",
+      "name": "Gói UC All +11",
+      "short": "UC",
+      "title": "UC",
+      "seasons": [
+        "uc"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 32200000000,
+      "description": "Gói chỉ định UC: mở gói nhận ngẫu nhiên 1 trong tất cả cầu thủ, mọi cầu thủ cùng tỷ lệ, thẻ +11.",
+      "range": "138–147",
+      "back": "/assets/custom/uc-11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "continental-heroes-13",
+      "name": "CONTINENTAL HEROES +13",
+      "short": "CONTINENTAL",
+      "title": "CONTINENTAL HEROES",
+      "seasons": [
+        "ch"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 12200000000,
+      "description": "Gói CH, thẻ +13.",
+      "range": "138–148",
+      "back": "/assets/custom/continental-heroes-13-back.webp",
+      "published": true,
+      "eventOnly": true
     }
   ]
 }
