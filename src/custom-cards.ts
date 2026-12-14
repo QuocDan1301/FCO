@@ -7,11 +7,15 @@
 // 2026-12-10: 4840 Quỷ Vương Faker (NARUTO, ST, OVR 132) — migration 202612100031_fco_custom_card_faker.sql.
 // 2026-12-10: 4841 Cristiano Ronaldo (IP, ST, OVR 136, thông tin theo thẻ EL 4085) — migration 202612100032_fco_custom_card_ronaldo_ip.sql.
 // 2026-12-13: 4842 P. Evra (mùa EL, LB, OVR 133, CSA vàng Chuyên gia đeo bám) — migration 202612130003_fco_custom_card_evra.sql.
-// 2026-12-13: 4843 Cristiano Ronaldo IP (ST — ban đầu LB, sửa cùng ngày; OVR 136, CSA vàng Bậc thầy chạy chỗ) — migration 202612130004_fco_custom_card_ronaldo_ip_lb.sql.
+// 2026-12-13: 4843 Cristiano Ronaldo IP (LW — ban đầu LB, sửa ST cùng ngày, LW 2026-12-14; OVR 136, CSA vàng Bậc thầy chạy chỗ) — migration 202612130004_fco_custom_card_ronaldo_ip_lb.sql.
 // 2026-12-13: 4844 Tí (mùa MY, RB, OVR 136, CSA vàng Chuyên gia đeo bám) — migration 202612130005_fco_custom_card_ti.sql.
 // 2026-12-13: 4845 Văn Nghĩa (mùa MY, ST, OVR 136, CSA vàng Sát thủ băng cắt) — migration 202612130007_fco_custom_card_van_nghia.sql.
 // 2026-12-13: 4846 M. Özil (mùa MY, CAM, OVR 136, CSA vàng Ảo thuật gia) — migration 202612130008_fco_custom_card_ozil.sql.
 // 2026-12-13: 4847 Mai Chí Nguyên (mùa MY, CM, OVR 136, CSA vàng Dứt điểm 1 chạm) — migration 202612130009_fco_custom_card_mai_chi_nguyen.sql.
 // 2026-12-13: 4848 Bao Bao (mùa MY, RW, OVR 136, CSA vàng Siêu Bứt Tốc; thẻ thứ hai cùng tên 4837) — migration 202612130010_fco_custom_card_bao_bao_rw.sql.
-export const CUSTOM_CARD_IDS: ReadonlySet<number> = new Set([4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848]);
+// 2026-12-14: 4849 Dâu (mùa MY, RW, OVR 136, CSA vàng Bậc thầy chạy chỗ; mèo) — migration 202612140002_fco_custom_card_dau.sql.
+// 2026-12-14: 4850 MinhLve (mùa DB, GK, OVR 136, CSA vàng GK Bắt bài Sút xa; thẻ riêng đầu tiên mùa DB) — migration 202612140004_fco_custom_card_minhlve.sql.
+// 2026-12-14: 4851 I. Provedel (mùa IP, GK, OVR 136, CSA vàng GK Bắt bài Sút xa; thẻ nền Buffon IP 327) — migration 202612140005_fco_custom_card_provedel.sql.
+// 2026-12-14: 4852 Bao Bao (mùa MY, LW, OVR 136, CSA vàng Siêu Bứt Tốc như 4848; thẻ thứ ba cùng tên sau 4837 CF, 4848 RW) — migration 202612140006_fco_custom_card_bao_bao_lw.sql.
+export const CUSTOM_CARD_IDS: ReadonlySet<number> = new Set([4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852]);
 export const isCustomCard = (playerId: number) => CUSTOM_CARD_IDS.has(playerId);

@@ -44,10 +44,10 @@ test('Migration CSA vàng thêm: hàm đặt CSA, trigger xoá khi tụt cấp, 
   assert.match(sql, /grant execute on function public\.fco_inv_gold\(text, text, text\) to authenticated/);
 });
 
-test('Ô CSA vàng +7 (NARUTO, MY, DB…): máy chủ (bản mới nhất 202612120004) khớp tên mùa của game cho mọi mùa trong GOLD_EXTRA_TIERS / GOLD_EL5_TIERS', async () => {
+test('Ô CSA vàng +7 (NARUTO, MY, DB, 26TY…): máy chủ (bản mới nhất 202612140003) khớp tên mùa của game cho mọi mùa trong GOLD_EXTRA_TIERS / GOLD_EL5_TIERS', async () => {
   const { seasons } = await import('../src/game.ts');
   const { GOLD_EXTRA_TIERS, GOLD_EL5_TIERS } = await import('../src/gold-traits.ts');
-  const sql = readFileSync('supabase/migrations/202612120004_fco_gold_db.sql', 'utf8');
+  const sql = readFileSync('supabase/migrations/202612140003_fco_gold_ty26.sql', 'utf8');
   const list = /k = '7' and \(lv < 7 or coalesce\(season, ''\) not in \(([^)]*)\)\)/.exec(sql)![1].split(',').map(s => s.trim().replace(/'/g, ''));
   assert.deepEqual([...list].sort(), GOLD_EXTRA_TIERS.map(t => seasons[t]).sort());
   const list5 = /k = '5' and \(lv < 5 or coalesce\(season, ''\) not in \(([^)]*)\)\)/.exec(sql)![1].split(',').map(s => s.trim().replace(/'/g, ''));
@@ -79,4 +79,18 @@ test('Mùa MY: 3 ô CSA vàng +5 / +7 / +11 như EL (người dùng 2026-12-06)'
   assert.deepEqual(goldExtras(card, my.tier, my.pos), [free[0], free[1], free[2]]);
   assert.deepEqual(goldExtras({ ...card, level: 6 }, my.tier, my.pos), [free[0]]);
   assert.deepEqual(dropClosedGold({ ...card, level: 6 }, my.tier).gold, { '5': free[0] });
+});
+
+test('Mùa 26TY: ô CSA vàng tự chọn +7 (người dùng 2026-12-14), không có ô +5; tụt dưới +7 thì mất', () => {
+  assert.deepEqual(goldSlotsFor('ty26'), ['7', '11']);
+  assert.equal(goldSlotOpen('ty26', 6, '7'), false); assert.equal(goldSlotOpen('ty26', 7, '7'), true); assert.equal(goldSlotOpen('ty26', 13, '5'), false);
+  const p = pick(x => x.tier === 'ty26' && x.pos !== 'GK'), gk = pick(x => x.tier === 'ty26' && x.pos === 'GK');
+  const native = goldTraitId(p.id), free = goldChoicesFor(p.pos).filter(id => id !== native);
+  const card = { uid: 'x', playerId: p.id, level: 7, received: 0, gold: { '7': free[0] } };
+  assert.deepEqual(goldExtras(card, p.tier, p.pos), [free[0]]);
+  assert.equal(dropClosedGold({ ...card, level: 6 }, p.tier).gold, undefined);
+  assert.deepEqual(goldExtras({ uid: 'y', playerId: gk.id, level: 7, received: 0, gold: { '7': free[0] } }, gk.tier, gk.pos), [], 'GK 26TY chỉ CSA thủ môn');
+  const sql = readFileSync('supabase/migrations/202612140003_fco_gold_ty26.sql', 'utf8');
+  assert.match(sql, /k = '7' and \(lv < 7 or coalesce\(season, ''\) not in \([^)]*'26TY'\)\)/);
+  assert.match(sql, /k = '5' and \(lv < 5 or coalesce\(season, ''\) not in \('EL', 'MY', 'DB'\)\)/);
 });

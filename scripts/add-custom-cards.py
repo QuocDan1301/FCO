@@ -52,7 +52,9 @@ CARDS = [
     dict(id=4842, slug='mycard-evra', src='evra.png', season='el', base=4142, pos=4141, wage=4141, width=146, cx=158, bottom=207, bfade=14),
     # 2026-12-13: Cristiano Ronaldo IP ST (id 4843, ban đầu LB — người dùng sửa thành ST cùng ngày; chữ ST chép từ thẻ van Basten IP 378 qua `pos`; OVR 136, CSA vàng Bậc thầy chạy chỗ) — ảnh áo Real đã tách nền sẵn (PNG trong suốt, thân cụt ở đáy):
     # alpha=True dùng thẳng kênh trong suốt (không u2net). Nền = thẻ IP P. Maldini 339 (chữ LB, lương 37), cờ Figo 361.
-    dict(id=4843, slug='mycard-ronaldo-ip-lb', src='ronaldo-ip-lb.png', season='prime', base=339, pos=378, flagcard=361, alpha=True, width=176, cx=160, bottom=228),
+    # 2026-12-14: người dùng đổi sang LW (chữ chép từ Ronaldinho IP 382) + phóng to miniface (mini = ô vuông x, y, cạnh trên ảnh gốc: đầu + vai);
+    # rev='-v2': bản ST đã lên bản chạy thật → đổi tên cả ảnh thẻ, lớp ip-over lẫn miniface (cache).
+    dict(id=4843, slug='mycard-ronaldo-ip-lb', src='ronaldo-ip-lb.png', season='prime', base=339, pos=382, flagcard=361, alpha=True, width=176, cx=160, bottom=228, mini=(850, 40, 720), rev='-v2'),
     # 2026-12-13: Tí (id 4844, mùa MY, RB, OVR 136, Việt Nam, CSA vàng Chuyên gia đeo bám) — ảnh selfie gương có nền (cửa gỗ, tường):
     # cut='person' tách người bằng u2net như Faker; dark bù vai áo đen bị lẹm, erase bỏ móc treo tường dính cạnh má;
     # darks bù thân điện thoại đen giữa ngón trỏ và ngón giữa (u2net cắt mất, người dùng báo 2026-12-13).
@@ -66,8 +68,21 @@ CARDS = [
     # 2026-12-13: Bao Bao RW (id 4848, mùa MY, RW, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc — người dùng 'tự chọn') — thẻ thứ hai cùng tên Bao Bao 4837,
     # ảnh khác (đã tách nền sẵn, tay trái chạm mép ảnh → lfade).
     dict(id=4848, slug='mycard-bao-bao-rw', src='baobao-rw.png', season='my', pos='RW', wage='36', flag='VN', face=(-133, 80, 1050), lfade=40),
+    # 2026-12-14: Dâu (id 4849, mùa MY, RW, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ) — mèo xám trắng đeo vòng dâu tây, ảnh đã tách nền sẵn
+    # (tai trái chạm mép trái, thân chạm mép phải ảnh gốc → lfade / rfade).
+    dict(id=4849, slug='mycard-dau', src='dau.png', season='my', pos='RW', wage='36', flag='VN', face=(-60, 300, 980), lfade=30, rfade=40),
+    # 2026-12-14: MinhLve (id 4850, mùa DB, GK, OVR 136, CSA vàng GK Bắt bài Sút xa) — thẻ riêng ĐẦU TIÊN mùa DB: build_db dùng lại build_card / miniface
+    # của scripts/import-db.py (khung rồng, ảnh co vừa ART_BOX). Ảnh vẽ tay (khối trắng lè lưỡi) đã tách nền nhưng còn vụn trắng rải quanh → clean.
+    # Quốc tịch Việt Nam + lương 36 (bảng lương DB/MY ở OVR 136): mình tự chọn, người dùng không nói.
+    dict(id=4850, slug='mycard-minhlve', src='minhlve.png', season='db', pos='GK', wage='36', flag='VN', clean=True),
+    # 2026-12-14: Ivan Provedel (id 4851, mùa IP, GK, OVR 136, Ý, CSA vàng GK Bắt bài Sút xa) — ảnh toàn thân áo thủ môn Inter đã tách nền sẵn:
+    # cắt nửa trên (crop) cho vừa ô chân dung. Nền = thẻ IP G. Buffon 327 (GK, OVR 136, lương 33, cờ Ý in sẵn) nên không cần pos / cờ thẻ khác.
+    dict(id=4851, slug='mycard-provedel', src='provedel.png', season='prime', base=327, flagcard=327, alpha=True, crop=(300, 0, 960, 660), width=178, cx=162, bottom=228, rfade=26, mini=(35, 0, 292), mini_src='provedel-mini.png', mini_bgdark=(150, 48)),   # tay chỉ tràn ra cánh khung → cắt ở cẳng tay + mờ mép phải; miniface: ảnh cận mặt người dùng gửi sau (nền tối → u2net)
+    # 2026-12-14: Bao Bao (id 4852, mùa MY, LW, OVR 136) — thẻ thứ ba cùng tên (4837 CF, 4848 RW), ảnh mới đã tách nền sẵn, không chạm mép trái/phải.
+    dict(id=4852, slug='mycard-bao-bao-lw', src='baobao-lw.png', season='my', pos='LW', wage='36', flag='VN', face=(95, 5, 720)),
 ]
 MY_SRC, MY_FLAGS = r'D:/FCOvv-tmp/my/src', r'D:/FCOvv-tmp/ch/flags'
+DB_SRC = r'D:/FCOvv-tmp/db/src'   # frame.png + logo.png như import-db.py
 NARUTO_SRC = r'D:/FCOvv-tmp/naruto/src'   # frame.png + card-4346.png (thẻ mẫu Yamal) như import-naruto.py
 
 
@@ -204,6 +219,42 @@ def my_layout():
         try: exec(compile(src, path, 'exec'), _my)
         finally: sys.argv = argv
     return _my
+
+
+_db = {}
+def db_layout():
+    """Hàm dựng thẻ DB: chạy phần đầu scripts/import-db.py (import + trim) và phần "Thẻ cầu thủ" (tới "# Xem thử"), bỏ phần ghi ảnh gói / hầm / huy hiệu."""
+    if not _db:
+        path = os.path.join(ROOT, 'scripts', 'import-db.py')
+        text = open(path, encoding='utf-8').read()
+        head = text.split('\n\n# Ảnh gói')[0]
+        cards = text[text.index('# ===== Thẻ cầu thủ'):text.index('\n# Xem thử')]
+        argv = sys.argv
+        sys.argv = [path, DB_SRC]
+        _db['__file__'] = path
+        try: exec(compile(head + '\n\n' + cards, path, 'exec'), _db)
+        finally: sys.argv = argv
+    return _db
+
+
+def db_art(c):
+    """Ảnh thẻ riêng DB (PNG đã tách nền): clean = chỉ giữ mảng hình liền lớn nhất (bỏ vụn trắng sót quanh hình), rồi cắt sát."""
+    im = Image.open(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])).convert('RGBA')
+    if c.get('clean'):
+        a = np.asarray(im).copy()
+        n, lab, st, _ = cv2.connectedComponentsWithStats((a[..., 3] > 40).astype(np.uint8), 8)
+        big = (lab == 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA]))).astype(np.uint8)
+        keep = cv2.GaussianBlur(cv2.dilate(big, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1.0)
+        a[..., 3] = (a[..., 3] * keep).astype(np.uint8)
+        im = Image.fromarray(a, 'RGBA')
+    return db_layout()['trim'](im)
+
+
+def build_db(c):
+    L = db_layout(); art = db_art(c)
+    L['load_art'] = lambda pid: art.copy()   # build_card / miniface đọc ảnh qua load_art → trỏ sang ảnh thẻ riêng
+    row = dict(id=str(c['id']), name=c['slug'], pos=c['pos'], wage=c['wage'], flag=c['flag'])
+    return L['build_card'](row), L['miniface'](row)
 
 
 def cut_white(path, body):
@@ -389,6 +440,8 @@ def build_ip(c):
     else:
         tmp = r'D:/FCOvv-tmp/ip-crop.png'; src.save(tmp); art = cutout(tmp, keep_glow=False); os.remove(tmp)
     t = c['width']; pimg = art.resize((t, t), Image.Resampling.LANCZOS)
+    if c.get('rfade'):   # ảnh cắt ngang người ở mép phải (crop): mờ dần rfade px cuối để không lộ đường cắt thẳng
+        pa_ = np.asarray(pimg).copy(); n = c['rfade']; pa_[:, -n:, 3] = (pa_[:, -n:, 3] * np.linspace(1, 0, n)[None, :]).astype(np.uint8); pimg = Image.fromarray(pa_, 'RGBA')
     layer = Image.new('RGBA', (W3, H3), (0, 0, 0, 0)); layer.alpha_composite(pimg, (c['cx'] - t // 2, c['bottom'] - t))
     por = np.asarray(layer).astype(np.float32)
     fade = np.clip((c['bottom'] - np.arange(H3)) / 18, 0, 1)[:, None]
@@ -405,7 +458,19 @@ for c in CARDS:
     if ONLY and c['id'] not in ONLY: continue
     if c['season'] == 'prime':
         cardimg, ov, art = build_ip(c)
-        mini = art.resize((160, 160), Image.Resampling.LANCZOS)
+        if c.get('mini'):   # miniface cắt sát đầu + vai từ ảnh gốc (x, y, cạnh); mini_src: ảnh riêng cho miniface (có nền → tách người bằng u2net)
+            x0, y0, sd = c['mini']
+            if c.get('mini_src'): msrc = cut_person(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['mini_src']))
+            if c.get('mini_bgdark'):   # nền tối kẹp giữa tay và thân (u2net lấp lỗ giữ lại): bỏ điểm rất tối (max rgb < thr) từ y0 trở xuống — áo sáng màu
+                y0b, thr = c['mini_bgdark']; ma = np.asarray(msrc).copy(); dk = (ma[..., :3].max(axis=2) < thr).astype(np.uint8); dk[:y0b] = 0
+                dk = cv2.morphologyEx(dk, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+                n_, lab = cv2.connectedComponents(dk, connectivity=8); edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+                dk = np.isin(lab, list(edge)).astype(np.uint8)   # chỉ mảng tối chạm mép ảnh (nền), giữ chữ / logo đen trên áo
+                ma[..., 3] = (ma[..., 3] * (1 - cv2.GaussianBlur(dk.astype(np.float32), (0, 0), 1.0))).astype(np.uint8); msrc = Image.fromarray(ma, 'RGBA')
+            else: msrc = Image.open(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])).convert('RGBA')
+            sq = Image.new('RGBA', (sd, sd), (0, 0, 0, 0)); sq.alpha_composite(msrc.crop((x0, y0, x0 + sd, y0 + sd)))
+            mini = sq.resize((160, 160), Image.Resampling.LANCZOS)
+        else: mini = art.resize((160, 160), Image.Resampling.LANCZOS)
         if len(sys.argv) > 2 and sys.argv[1] == '--preview':
             d = sys.argv[2]; os.makedirs(d, exist_ok=True)
             ref = Image.open(A('prime-van-basten-v2-card.webp')).convert('RGBA')
@@ -413,8 +478,22 @@ for c in CARDS:
             sheet.alpha_composite(cardimg, (0, 0)); sheet.alpha_composite(ov, (298, 0)); sheet.alpha_composite(ref, (596, 0)); sheet.alpha_composite(mini, (894, 60))
             sheet.resize((sheet.width * 2, sheet.height * 2), Image.Resampling.LANCZOS).save(os.path.join(d, f"{c['slug']}.png"))
             continue
-        cardimg.save(A(f"prime-{c['id']}-card.webp"), quality=92, method=6)
-        ov.save(A('ip-over', f"{c['id']}.webp"), quality=90, method=6)
+        rv = c.get('rev', '')   # rev: hậu tố tên file khi sửa ảnh đã lên bản chạy thật (cache)
+        cardimg.save(A(f"prime-{c['id']}-card{rv}.webp"), quality=92, method=6)
+        ov.save(A('ip-over', f"{c['id']}{rv}.webp"), quality=90, method=6)
+        mini.save(A('portraits', 'custom', f"{c['slug']}{rv}.webp"), quality=90, method=6)
+        print(c['id'], c['slug'], 'ok')
+        continue
+    if c['season'] == 'db':
+        cardimg, mini = build_db(c)
+        if len(sys.argv) > 2 and sys.argv[1] == '--preview':
+            d = sys.argv[2]; os.makedirs(d, exist_ok=True)
+            ref = Image.open(A('db-4826-card.webp')).convert('RGBA')
+            sheet = Image.new('RGBA', (cardimg.width * 2 + 260, cardimg.height), (60, 60, 60, 255))
+            sheet.alpha_composite(cardimg, (0, 0)); sheet.alpha_composite(ref, (cardimg.width + 10, 0)); sheet.alpha_composite(mini, (cardimg.width * 2 + 15, 60))
+            sheet.save(os.path.join(d, f"{c['slug']}.png"))
+            continue
+        cardimg.save(A(f"db-{c['id']}-card.webp"), quality=90, method=6)
         mini.save(A('portraits', 'custom', f"{c['slug']}.webp"), quality=90, method=6)
         print(c['id'], c['slug'], 'ok')
         continue

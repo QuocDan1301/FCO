@@ -827,7 +827,8 @@
   "mycard-ronaldo-ip-lb": {
    "person": "Cristiano Ronaldo|Bồ Đào Nha",
    "label": "Thẻ riêng",
-   "card": 4843
+   "card": 4843,
+   "file": "mycard-ronaldo-ip-lb-v2"
   },
   "mycard-ti": {
    "person": "Tí|Việt Nam",
@@ -853,6 +854,26 @@
    "person": "Bao Bao|Việt Nam",
    "label": "Thẻ riêng",
    "card": 4848
+  },
+  "mycard-dau": {
+   "person": "Dâu|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4849
+  },
+  "mycard-minhlve": {
+   "person": "MinhLve|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4850
+  },
+  "mycard-provedel": {
+   "person": "I. Provedel|Ý",
+   "label": "Thẻ riêng",
+   "card": 4851
+  },
+  "mycard-bao-bao-lw": {
+   "person": "Bao Bao|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4852
   }
  }
 }

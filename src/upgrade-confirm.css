@@ -419,7 +419,8 @@
    1) Tia năng lượng dồn tới tận lúc lộ kết quả (người dùng 2026-11-17: bỏ khoảng nín thở tắt tia / làm tối).
    2) Lộ kết quả: chớp sáng toàn màn (lên: trắng → màu mức thẻ; rớt: đỏ) bật tức thì rồi tắt nhanh, khung hình giật mạnh
       (lên: phóng vụt rồi bật về; rớt: lắc ngang dữ dội), thẻ lên bung to hơn. */
-.uc-flash{position:absolute;inset:0;z-index:6;pointer-events:none;animation:uc-flash .75s cubic-bezier(.1,.6,.3,1) both}
+/* Màn loá trắng ở vài máy (người dùng 2026-12-14): máy bật Giảm chuyển động (Windows tắt hiệu ứng, Android Xoá hoạt ảnh, iPhone Giảm chuyển động) thì .uc-screen * animation:none → lớp chớp đứng mãi ở độ đậm gốc (1). Gốc trong suốt, chỉ hoạt cảnh mới làm loé. */
+.uc-flash{position:absolute;inset:0;z-index:6;pointer-events:none;opacity:0;animation:uc-flash .75s cubic-bezier(.1,.6,.3,1) both}
 .uc-flash.up{background:radial-gradient(circle at 50% 42%,#fff 0,var(--sheen-hi) 28%,var(--sheen-mid) 62%,transparent 100%)}
 /* Rớt (người dùng 2026-11-18: 'vài màn hình bị lóa đỏ'): không phủ đỏ sáng lên thẻ / cả màn — chỉ một nhịp tối viền, giữa trong suốt, ngắn. */
 .uc-flash.down{background:radial-gradient(ellipse 60% 55% at 50% 45%,#0000 0,#0000 42%,#2a060699 74%,#0d0203d9 100%);animation:uc-flash-down .45s ease-out both}

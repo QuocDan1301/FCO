@@ -236,6 +236,8 @@ const CARD_ANIM: Partial<Record<string, { frame: string; over: string }>> = {
   // Mùa MY (2026-12-06, scripts/import-my.py): khung thẻ động từ khungtheMY.mp4 (cánh đập, ngọc lấp lánh) + lớp riêng my-over/<id>.webp.
   my: { frame: asset('/assets/my-frame-anim.webp'), over: '/assets/my-over/' },
 };
+// Lớp riêng đã sửa sau khi lên bản chạy thật: tên file thêm hậu tố để người chơi không dính ảnh cũ trong cache (4843: LW + miniface to, 2026-12-14).
+const OVER_REV: Partial<Record<number, string>> = { 4843: '-v2' };
 const ITM_ANIM_ON = typeof navigator !== 'undefined';
 function PlayerCard({ card, className = '', compact = false, bonus = 0 }: { card: Card; className?: string; compact?: boolean; bonus?: number }) {
   const player = getPlayer(card), shownOvr = ovr(card) + bonus;
@@ -244,7 +246,7 @@ function PlayerCard({ card, className = '', compact = false, bonus = 0 }: { card
   const face = useCardFace(player);
   // Thẻ đã đổi miniface: lớp riêng được ghép lại với miniface mới (useItmOver) nên vẫn chạy khung động; ghép xong mới bật.
   const anim = CARD_ANIM[player.tier];
-  const itmOver = useItmOver(player, anim ? asset(`${anim.over}${player.id}.webp`) : '', ITM_ANIM_ON && !!anim && !!player.cardFace);
+  const itmOver = useItmOver(player, anim ? asset(`${anim.over}${player.id}${OVER_REV[player.id] ?? ''}.webp`) : '', ITM_ANIM_ON && !!anim && !!player.cardFace);
   const itmAnim = !!itmOver;
   const [itmLoaded, setItmLoaded] = useState(0);   // bit 1 = khung động, bit 2 = lớp riêng của thẻ
   useEffect(() => { setItmLoaded(v => v & 1); }, [itmOver]);

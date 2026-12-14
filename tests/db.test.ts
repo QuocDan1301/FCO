@@ -10,6 +10,10 @@ import { getTeamLogo } from '../src/teamLogos.ts';
 import { GOLD_GK_TRAITS, goldSlotOpen, goldSlotsFor, goldTraitOf } from '../src/gold-traits.ts';
 import { extraOf } from '../src/player-extra.ts';
 import { physicalOf } from '../src/physical.ts';
+import { isCustomCard } from '../src/custom-cards.ts';
+
+// Thẻ mùa DB ra từ gói (49 thẻ 4785–4833); thẻ riêng sự kiện Tạo thẻ mang tier db (MinhLve 4850, 2026-12-14) có test riêng ở custom-cards.test.ts.
+const dbSeason = () => players.filter(p => p.tier === 'db' && !isCustomCard(p.id));
 
 // Mùa DB (DRAGON BALL, mùa độc quyền TFC VIP, 2026-12-09): tài nguyên từ scripts/import-db.py; người dùng gửi cầu thủ sau.
 const base = defaultPacks.find(p => p.id === 'db')!;
@@ -34,10 +38,10 @@ test('Mùa DB: đứng sau MY trong TIERS, tên mùa, độc quyền TFC VIP, g�
 });
 
 test('Mùa DB: 49 thẻ id 4785–4833 dựng từ khung rồng + ảnh người dùng gửi, giá, migration, miniface', () => {
-  const db = players.filter(p => p.tier === 'db');
+  const db = dbSeason();
   assert.equal(db.length, 49);
   assert.deepEqual([db[0].id, db.at(-1)!.id], [4785, 4833]);
-  assert.equal(Math.max(...players.filter(p => p.tier === 'db').map(p => p.id)), 4833, 'thẻ DB cuối 4833 (4834–4835 là ICON TM Messi / C. Ronaldo, id kế 4836)');
+  assert.equal(Math.max(...dbSeason().map(p => p.id)), 4833, 'thẻ DB cuối 4833 (4834–4835 là ICON TM Messi / C. Ronaldo, id kế 4836)');
   assert.equal(new Set(db.map(p => p.name)).size, 49, 'mỗi cầu thủ một thẻ');
   for (const p of db) {
     assert.ok(existsSync(`public${p.cardFace!.replace(/^\/FCO/, '')}`), p.cardFace);
@@ -58,7 +62,7 @@ test('Mùa DB: 49 thẻ id 4785–4833 dựng từ khung rồng + ảnh người
 
 test('Mọi thẻ DB có chỉ số ẩn vàng (gold-manual.json, có thẻ MY thì đúng CSA thẻ MY, GK chỉ CSA thủ môn) và có thông tin cầu thủ (người dùng 2026-12-09)', () => {
   const manual = JSON.parse(readFileSync('scripts/data/gold-manual.json', 'utf8')) as { cards: Record<string, string>; why: Record<string, string> };
-  const roster = players.filter(p => p.tier === 'db');
+  const roster = dbSeason();
   assert.equal(roster.length, 49);
   for (const p of roster) {
     const g = goldTraitOf(p.id);
@@ -105,7 +109,7 @@ test('Huy hiệu DB trước tên thẻ nằm trọn trong ô tên (không bị 
 test('DB hệ thống không bán: 202612100027_fco_db_no_system_sale.sql đặt lại dòng chặn DB 4785–4833, khớp mọi thẻ db trong game', () => {
   const sql = readFileSync('supabase/migrations/202612100027_fco_db_no_system_sale.sql', 'utf8');
   assert.ok(sql.includes("insert into public.fco_mkt_no_system (label, first_id, last_id) values ('DB', 4785, 4833)"));
-  const ids = players.filter(p => p.tier === 'db').map(p => p.id);
+  const ids = dbSeason().map(p => p.id);
   assert.ok(ids.length > 0 && Math.min(...ids) === 4785 && Math.max(...ids) === 4833, 'khoảng id phủ đủ thẻ DB');
 });
 // Người dùng 2026-12-12: "Thêm csa vàng tự chọn cho mức thẻ +5 và +7 cho mùa DB" → 3 ô +5 / +7 / +11 như MY (202612120004_fco_gold_db.sql).
