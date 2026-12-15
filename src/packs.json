@@ -17779,6 +17779,27 @@
       "range": "130–137",
       "back": "/assets/custom/eternal-legends-2-back.webp",
       "published": true
+    },
+    {
+      "id": "phoenix-rising",
+      "name": "PHOENIX RISING",
+      "short": "PHOENIX",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 445000000,
+      "description": "Gói PXR.",
+      "range": "133–139",
+      "back": "/assets/custom/phoenix-rising-back.webp",
+      "published": true,
+      "eventOnly": true
     }
   ]
 }

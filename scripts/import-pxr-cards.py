@@ -41,7 +41,8 @@ LEVEL_BOX = (141, 470, 191, 503)          # ô cấp (HTML)
 FACE = 300                                # chân dung
 FACE_CX, FACE_BOTTOM, FACE_RIGHT, FACE_LEFT = 292, 512, 392, 132
 FACE_FADE = 34
-BADGE_H = 25                              # huy hiệu mùa trước tên (HTML ::before; seasons/pxr.webp 76×60)
+NAME_LIFT = 7                             # nâng dòng tên + huy hiệu (HTML) lên 7 px so với tâm chữ in gốc (người dùng 2026-12-15 "nâng huy hiệu và tên lên 1 tí"); không đổi 'cut'
+BADGE_H = 32                              # huy hiệu mùa trước tên (HTML ::before; seasons/pxr.webp 76×60); 25 → 32 (người dùng 2026-12-15: "khung mùa bị nhỏ và hơi dồn xuống dưới")
 NAME_X0, NAME_X1, NAME_CY, NAME_CAP = 134, 386, 530, 18
 ROW_CY = 562
 FLAG_CX, FLAG_W, FLAG_H = 204, 38, 23
@@ -177,11 +178,11 @@ css = ['/* PXR (PHOENIX RISING, mùa độc quyền TFC VIP): tạo bởi script
        '.player-card.face-art.season-pxr>.face-art-img{filter:drop-shadow(0 0 6px #ff7a2a40)}',
        f'.season-pxr .face-art-ovr{{left:{px(COL_X - 50)};top:{py(OVR_CY - .4855 * OVR_PX)};width:{px(100)};font-size:{cqw(OVR_PX)};color:#ffd880;background:none;transform:none;text-align:center;letter-spacing:-.01em;line-height:1;text-shadow:0 0 .12em #1e0602,0 0 .3em #ff6a1a66}}',
        f'.season-pxr .face-art-level{{left:{px(LEVEL_BOX[0])};top:{py(LEVEL_BOX[1])};width:{px(LEVEL_BOX[2] - LEVEL_BOX[0])};height:{py(LEVEL_BOX[3] - LEVEL_BOX[1])};transform:none;object-fit:fill}}',
-       f'.season-pxr{{--name-size:{cqw(NAME_PX)};--name-color:#ffe2a6;--nx:{px(NAME_X0)};--nw:{px(NAME_X1 - NAME_X0)};--ny:{py(NAME_CY + .34 * NAME_PX)}}}',
+       f'.season-pxr{{--name-size:{cqw(NAME_PX)};--name-color:#ffe2a6;--nx:{px(NAME_X0)};--nw:{px(NAME_X1 - NAME_X0)};--ny:{py(NAME_CY - NAME_LIFT + .34 * NAME_PX)}}}',
        ".season-pxr .face-art-name{height:1.62em;text-align:center;text-shadow:0 0 .2em #1e0602,0 .04em .1em #000c;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-weight:700}",
        '.season-pxr .face-art-name.is-long{text-align:left}',
        # Huy hiệu mùa PXR (ảnh động seasons/pxr.webp, 76×60) trước tên; ô tên nới 1,62em như DB để đáy huy hiệu không bị cắt.
-       f'.season-pxr .face-art-name>b::before{{content:"";display:inline-block;width:{BADGE_H * 76 / 60 / NAME_PX:.3f}em;height:{BADGE_H / NAME_PX:.3f}em;margin-right:.24em;vertical-align:-.3em;background:url(/assets/seasons/pxr.webp) center/100% 100% no-repeat}}',
+       f'.season-pxr .face-art-name>b::before{{content:"";display:inline-block;width:{BADGE_H * 76 / 60 / NAME_PX:.3f}em;height:{BADGE_H / NAME_PX:.3f}em;margin-right:.24em;vertical-align:{.3555 - BADGE_H / NAME_PX / 2:.3f}em;background:url(/assets/seasons/pxr.webp) center/100% 100% no-repeat}}',
        '[data-tone=pxr]{--shop-tone:#e8452a;--shop-tone2:#3a0c08}',
        '.season-tag-pxr{color:#ffc24a}',
        '.reveal-pxr .reveal-panel{--led:#ffc24a;--led2:#2a0806;border-color:#e8452a66}',
@@ -192,7 +193,11 @@ css = ['/* PXR (PHOENIX RISING, mùa độc quyền TFC VIP): tạo bởi script
        '.reveal-pxr .reveal-card>.player-card.season-pxr{scale:.76;transform-origin:50% 18%}',
        '.secondary-player>.player-card.season-pxr{width:73%}',
        '.secondary-player:has(>.player-card.season-pxr){flex-basis:calc(var(--secondary-card-width) * .73)}',
-       '.secondary-player:has(>.player-card.season-pxr)>.player-card{width:100%}']
+       '.secondary-player:has(>.player-card.season-pxr)>.player-card{width:100%}',
+       # Số thứ tự sở hữu #n (người dùng 2026-12-15 "làm số thứ tự cho mùa PXR giống vậy"): chữ nghiêng in thẳng lên thẻ như EL / MY; giữa mép trên đã có
+       # phượng hoàng + đầu cầu thủ nên đặt ở góc trên trái lòng khung, trên chữ vị trí.
+       ".season-pxr .card-serial{position:absolute;left:31%;top:24.5%;z-index:4;transform:translateX(-50%);padding:0 .2em;background:none;color:#ffd880;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-style:italic;font-weight:800;font-size:5.2cqw;line-height:1.1;letter-spacing:.02em;text-shadow:0 0 .2em #1e0602,0 .04em .1em #000c;white-space:nowrap;pointer-events:auto}",
+       '.season-pxr .card-serial::after{content:"";position:absolute;left:-.25em;right:-.25em;bottom:-.06em;height:.08em;border-radius:1px;background:linear-gradient(90deg,transparent,currentColor 18% 82%,transparent);box-shadow:0 1px 0 #ffffff59;opacity:.85}']
 (ROOT / 'src/pxr-cards.css').write_text('\n'.join(css) + '\n', encoding='utf-8', newline='\n')
 
 lines = ["import type { Player } from './game';", "import { asset } from './asset';", '',

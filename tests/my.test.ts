@@ -132,7 +132,7 @@ test('Thẻ MY có số thứ tự sở hữu như EL (người dùng 2026-12-07
   assert.ok(sql.includes(`generate_series(${Math.min(...ids)}, ${Math.max(...ids)})`), 'dãy số phủ đúng mọi id MY');
   assert.equal(Math.max(...ids) - Math.min(...ids) + 1, ids.length, 'id MY liền nhau');
   assert.match(sql, /not public\.fco_is_sub\(s\.user_id\)/, 'acc phụ không đánh số bù');
-  assert.match(readFileSync('src/App.tsx', 'utf8'), /\(player\.tier === 'el' \|\| player\.tier === 'my'\) && Number\.isInteger\(card\.serial\) && <span className="card-serial"/);
+  assert.match(readFileSync('src/App.tsx', 'utf8'), /\(player\.tier === 'el' \|\| player\.tier === 'my' \|\| player\.tier === 'pxr'\) && Number\.isInteger\(card\.serial\) && <span className="card-serial"/);
   const rule = /\.season-my \.card-serial\{[^}]+\}/;
   const css = readFileSync('src/my-cards.css', 'utf8').match(rule)?.[0];
   assert.ok(css && css.includes('position:absolute'));

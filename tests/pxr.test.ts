@@ -122,3 +122,15 @@ test('PXR: khung Thông tin cầu thủ riêng pd-pxr (người dùng 2026-12-15
   assert.deepEqual(webpSize('public/assets/pd-pxr-frame.webp').slice(0, 2), [1536, 1206]);
   assert.ok(existsSync('scripts/data/pd-pxr-frame-src.png'));
 });
+
+test('PXR có số thứ tự sở hữu #n như EL / MY (người dùng 2026-12-15): máy chủ cấp cho 31 cầu thủ PXR, thẻ hiện "#n" chữ nghiêng', () => {
+  const sql = readFileSync('supabase/migrations/202612150010_fco_pxr_serial.sql', 'utf8');
+  const ids = players.filter(p => p.tier === 'pxr').map(p => p.id);
+  assert.ok(sql.includes(`generate_series(${Math.min(...ids)}, ${Math.max(...ids)})`), 'dãy số phủ đúng mọi id PXR');
+  assert.equal(Math.max(...ids) - Math.min(...ids) + 1, ids.length, 'id PXR liền nhau');
+  assert.match(sql, /not public\.fco_is_sub\(s\.user_id\)/, 'acc phụ không đánh số bù');
+  assert.match(readFileSync('src/App.tsx', 'utf8'), /player\.tier === 'pxr'\) && Number\.isInteger\(card\.serial\)/);
+  const css = readFileSync('src/pxr-cards.css', 'utf8').match(/\.season-pxr \.card-serial\{[^}]+\}/)?.[0];
+  assert.ok(css && css.includes('position:absolute') && css.includes('font-style:italic'));
+  assert.ok(readFileSync('scripts/import-pxr-cards.py', 'utf8').includes(css), 'import-pxr-cards.py ghi lại đúng luật này khi dựng lại thẻ');
+});

@@ -79,7 +79,12 @@ SEASONS = {
                ink=lambda r, g, b: (b < 70) & (g > 40) & (r > 100) & (r - b > 60)),  # chữ vàng + khối nổi nâu; b < 70 bỏ lưỡi rồng hồng sát chữ LL
     # PXR (PHOENIX RISING, 2026-12-15, ảnh gói 884×1190 từ scripts/import-pxr.py): cánh phượng thò ra hai bên khiên và đáy khiên nhọn nên card= là hộp TRONG viền khiên (tấm góc ▲OVR nằm gọn trong khung, không đè ngọc đỏ góc).
     'pxr': dict(art='pxr-back.png', card=(150, 300, 752, 990), badge=(185, 885, 292, 955), title=[(212, 312, 668, 412), (266, 414, 612, 508)], shadow=12,
-                ink=lambda r, g, b: (r > 150) & (g > 95) & (r - b > 70)),  # chữ vàng ánh cam, viền nâu đậm
+                ink=lambda r, g, b: (r > 150) & (g > 95) & (r - b > 70),  # chữ vàng ánh cam, viền nâu đậm
+                # Người dùng 2026-12-15 (gói phoenix-rising): "chữ phải nằm bên trong khung và áo cao lên tí".
+                # room = bề ngang tối đa của tiêu đề mới (tỉ lệ ảnh): lòng khiên giữa hai cánh chỉ ~50% ảnh, TITLE_MAX_WIDTH 82% tràn ra cánh.
+                # lift = (đa giác áo đấu trong ảnh gốc, dy): tách áo, vá nền chỗ cũ rồi dán áo cao lên dy px.
+                room=.5, lift=([(375, 545), (505, 545), (565, 562), (605, 588), (632, 650), (655, 720), (652, 756), (592, 764), (590, 988),
+                                (308, 988), (305, 764), (236, 754), (226, 715), (252, 645), (282, 585), (318, 562)], -24)),
     'ml': dict(art='ml-back.png', shadow=10, badge=(68, 956, 206, 1090), title=[(120, 122, 632, 222), (170, 224, 582, 326)], ink=lambda r, g, b: (r > 190) & (g > 160) & (b > 100)),
     'ty26': dict(art='ty26-back.png', badge=(58, 1042, 172, 1134), title=[(255, 203, 556, 294)], ink=lambda r, g, b: (r > 200) & (g > 180) & (b > 130)),
     'ts25': dict(art='ts25-back.png', badge=(52, 1005, 163, 1093), title=[(148, 122, 632, 172), (232, 190, 557, 270)], ink=lambda r, g, b: (r > 200) & (g > 180) & (b > 130)),
@@ -116,7 +121,7 @@ SEASONS = {
 KEEP_TITLES = {'stellar': '26 TOTS', 'origin': 'NUMBER 7', 'amb': 'FC AMBASSADOR', 'eternal': 'THE MOMENT', 'prime': 'INFINITE PRIME',
                'vietnam': 'VIET NAM', 'prm': 'PRIME', 'mdl': 'MEDALIST', 'uc': 'UC', 'wg': 'WG', 'ut': 'UT', 'cu': 'CU', 'gru': 'GRU', 'rtn': 'RTN', 'dc': 'DC', 'cc': 'CC', 'bld': 'BEST LEGENDS', 'wb': 'WONDERBOYS', 'spt': 'SPARTAN', 'bdo': 'BALLON D’OR', 'hw23': '23 HARD WORKER', 'ep24': '24 ENERGETIC PLAYER', 'ptg': 'PATH TO GLORY',
                'le': 'LEGEND OF EUROPA', 'hg': 'HOME GROWN', 'spl': 'SPOTLIGHT', 'ln': 'LEGENDARY NUMBERS', 'fa': 'FREE AGENT', 'lol': 'LEGEND OF THE LOAN',
-               'hr24': '24 HEROES', 'chelsea': 'AMBASSADOR CHELSEA FC', 'hr26': '26 HEROES', 'ld': 'LAST DANCE', 'ws': 'WINNING STREAK', 'el': 'ETERNAL LEGENDS', 'tsubasa': 'CAPTAIN TSUBASA', 'ch': 'CONTINENTAL HEROES', 'naruto': 'NARUTO SHIPPUDEN', 'dcb': 'DRAMATIC COMEBACKS', 'dr': 'DERBY RIVALS', 'ts25': '25 TEAM OF THE SEASON', 'ty26': '26 TEAM OF THE YEAR', 'ml': 'MYTHICAL LEGEND', 'my': 'MYTHIC MY', 'db': 'DRAGON BALL', 'tkl': 'THREE KINGDOMS LEGEND', 'cap': 'CAPTAIN CLASS', 'boe21': 'BEST OF EUROPE 21', 'btb': 'BACK TO BACK', 'ebs': 'EUROPEAN BEST STARS', 'juventus': 'AMBASSADOR JUVENTUS', 'jnm': 'JOURNEYMAN', 'hr25': '25 HEROES', 'up26': '26 UP', 'live': 'LIVE'}
+               'hr24': '24 HEROES', 'chelsea': 'AMBASSADOR CHELSEA FC', 'hr26': '26 HEROES', 'ld': 'LAST DANCE', 'ws': 'WINNING STREAK', 'el': 'ETERNAL LEGENDS', 'tsubasa': 'CAPTAIN TSUBASA', 'ch': 'CONTINENTAL HEROES', 'naruto': 'NARUTO SHIPPUDEN', 'dcb': 'DRAMATIC COMEBACKS', 'dr': 'DERBY RIVALS', 'ts25': '25 TEAM OF THE SEASON', 'ty26': '26 TEAM OF THE YEAR', 'ml': 'MYTHICAL LEGEND', 'my': 'MYTHIC MY', 'db': 'DRAGON BALL', 'tkl': 'THREE KINGDOMS LEGEND', 'cap': 'CAPTAIN CLASS', 'boe21': 'BEST OF EUROPE 21', 'btb': 'BACK TO BACK', 'ebs': 'EUROPEAN BEST STARS', 'juventus': 'AMBASSADOR JUVENTUS', 'jnm': 'JOURNEYMAN', 'hr25': '25 HEROES', 'up26': '26 UP', 'live': 'LIVE', 'pxr': 'PHOENIX RISING'}
 
 # Góc OVR theo khung thẻ (tỉ lệ trong hộp bao của thẻ, đo từ mẫu): mép chéo đi từ mép phải ở 57% chiều cao xuống 34% bề ngang ở đáy.
 PANEL_LINE = ((1.0, .569), (.338, .973))
@@ -263,7 +268,7 @@ TITLE_CAP = .0968
 TITLE_MAX_WIDTH = .82
 
 
-def draw_title(img, text, top, bottom, ink_box):
+def draw_title(img, text, top, bottom, ink_box, room_ratio=TITLE_MAX_WIDTH):
     """Tiêu đề mới ở giữa chỗ chữ gốc, cùng cỡ trên mọi khung (người dùng: "MULTI CLASS, TOP PRICE phải cùng cỡ chữ như thẻ BDO")."""
     ix0, iy0, ix1, iy1 = ink_box
     light = sum(mix(top, bottom, .5)) / 3 > 128
@@ -272,7 +277,7 @@ def draw_title(img, text, top, bottom, ink_box):
     # Chữ trắng / xám / đen (ít màu): tô phẳng, chỉ đổ bóng nhẹ như chữ gốc; chữ màu: dải sáng–đậm và viền tối mảnh.
     neutral = max(ink) - min(ink) < 40
     cap = img.width * TITLE_CAP
-    room = img.width * TITLE_MAX_WIDTH
+    room = img.width * room_ratio
     stroke = max(1, round(img.width / 462))
     outlined = light and not neutral
     for _ in range(4):
@@ -374,6 +379,21 @@ def top_price_corner(img, top_price, label_text='TOP PRICE', edge=.961, card=Non
     paint(img, label, (235, 237, 240), (bx0 + (edge - .003) * bw - label.width + 2, by0 + .868 * bh - cap_top))
 
 
+def lift_region(img, poly, dy):
+    """Dời hình trong đa giác poly (toạ độ ảnh gốc) lên / xuống dy px: vá nền chỗ cũ (inpaint), dán lại hình ở chỗ mới, mép mềm 2 px."""
+    rgba = np.asarray(img).copy()
+    mask = np.zeros(rgba.shape[:2], np.uint8)
+    cv2.fillPoly(mask, [np.array(poly, np.int32)], 255)
+    hole = cv2.dilate(mask, np.ones((7, 7), np.uint8))
+    rgb = np.ascontiguousarray(rgba[..., 2::-1])
+    base = cv2.inpaint(rgb, hole, 9, cv2.INPAINT_TELEA)
+    moved = np.roll(rgb, dy, axis=0)
+    alpha = cv2.GaussianBlur(np.roll(mask, dy, axis=0).astype(np.float32) / 255, (0, 0), 1.2)[..., None]
+    out = (moved * alpha + base * (1 - alpha)).astype(np.uint8)
+    rgba[..., :3] = out[..., ::-1]
+    return Image.fromarray(rgba)
+
+
 def compose(title, seasons, min_ovr=None, top_price=None, draft=None):
     first = seasons[0]
     cfg = SEASONS[first]
@@ -382,7 +402,7 @@ def compose(title, seasons, min_ovr=None, top_price=None, draft=None):
         original = np.asarray(img).copy()
         restore = cfg.get('restore', ())
         img, top, bottom, ink_box = erase_title(img, cfg['title'], cfg['ink'], cfg.get('shadow', 0), [box for box, _fg in restore])
-        draw_title(img, title, top, bottom, ink_box)
+        draw_title(img, title, top, bottom, ink_box, cfg.get('room', TITLE_MAX_WIDTH))
         # Hình nền đè lên chữ gốc (restore = [(hộp, điểm nào là hình)]): dán lại đúng các điểm đó từ ảnh gốc, nằm trên tiêu đề mới như ảnh gốc.
         if restore:
             out = np.asarray(img).copy()
@@ -391,6 +411,8 @@ def compose(title, seasons, min_ovr=None, top_price=None, draft=None):
                 keep = fg(*(sub[..., c].astype(int) for c in range(3)))
                 out[y0:y1, x0:x1][keep] = sub[keep]
             img = Image.fromarray(out)
+    if cfg.get('lift'):
+        img = lift_region(img, *cfg['lift'])
     stack_badges(img, first, seasons[1:])
     # Gói top price ghi số cầu thủ ở góc thay cho ▲OVR (OVR tối thiểu vẫn lọc cầu thủ nhưng không in).
     if draft is not None:

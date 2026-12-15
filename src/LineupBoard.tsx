@@ -89,6 +89,21 @@ export const PITCH_ART = <svg className="lu-pitch-art" viewBox="0 0 100 100" pre
 export const Face = ({ card, className, faces }: { card: Card; className: string; faces?: Faces }) => { const p = getPlayer(card), f = faceOf(p, faces); return <span className={`${className}${f.portrait ? ' is-portrait' : ''}`}><img src={f.src} alt="" loading="lazy" draggable={false}/></span>; };
 const colorName = (c: AppliedBuff) => colorNameOf(c);
 export const Wage = ({ card }: { card: Card }) => <span className="squad-wage"><b>{getPlayer(card).wage ?? 0}</b></span>;
+// Người dùng 2026-12-15: cầu thủ mùa IP (tier prime) vào sân thì có vệt sáng lấp lánh phía sau mặt (đốm sáng dưới chân, tia sáng, hạt bay lên).
+// Mùa EL (tier el) cùng ngày: "như vậy nhưng đẹp hơn" → bản vàng kim: vòng sáng lan dưới chân, cột sáng, sao 4 cánh lấp lánh.
+// Người dùng 2026-12-15: bật khung mùa trên sân (thẻ thay mặt) thì KHÔNG hiện vệt sáng — chỉ dùng ở chế độ mặt cầu thủ.
+// Người dùng 2026-12-15 (ảnh sân): "xóa các tia đi" → bỏ tia sáng toả tròn của cả IP lẫn EL.
+export const SeasonAura = ({ card }: { card: Card }) => {
+  const tier = getPlayer(card).tier;
+  if (tier === 'prime') return <span className="lu-aura" aria-hidden="true">{Array.from({ length: 9 }, (_, i) => <i key={i}/>)}</span>;
+  if (tier === 'el') return <span className="lu-aura is-el" aria-hidden="true"><b className="lu-aura-ring"/>{Array.from({ length: 12 }, (_, i) => <i key={i}/>)}</span>;
+  // Mùa MY (người dùng 2026-12-15 "đẹp hơn EL"): vòng phép xoay dưới chân, làn sáng xanh ngọc/hồng uốn lượn, sao + hạt sáng bay đung đưa.
+  if (tier === 'my') return <span className="lu-aura is-my" aria-hidden="true"><b className="lu-aura-rune"/><b className="lu-aura-rune2"/><b className="lu-aura-ring"/><b className="lu-aura-wisp"/><b className="lu-aura-wisp w2"/>{Array.from({ length: 14 }, (_, i) => <i key={i}/>)}</span>;
+  // Mùa PXR (người dùng 2026-12-15 "đẹp hơn MY"): phượng hoàng lửa — màn lửa bập bùng, vòng lửa xoay dưới chân, tàn lửa + sao vàng bay lên.
+  // Bỏ đôi cánh lửa vẽ bằng CSS (người dùng 2026-12-15 hỏi "cái này là cái gì"): chân dung PXR đã có sẵn cánh phượng, cánh CSS thành khối cam thô phía sau.
+  if (tier === 'pxr') return <span className="lu-aura is-pxr" aria-hidden="true"><b className="lu-aura-rune"/><b className="lu-aura-rune2"/><b className="lu-aura-ring"/>{Array.from({ length: 5 }, (_, i) => <b key={`f${i}`} className="lu-aura-flame"/>)}{Array.from({ length: 16 }, (_, i) => <i key={i}/>)}</span>;
+  return null;
+};
 
 // Màn Đội hình: chọn bộ A/B/C và sơ đồ, xếp 11 cầu thủ của đội hình riêng lên sân; bấm (hoặc kéo) hai ô để đổi chỗ.
 // Ảnh mini face HLV ở thanh thông tin dưới sân: người dùng sẽ gửi ảnh sau; điền đường dẫn ảnh (vd. asset('/assets/coach.webp')) vào đây, null = hình bóng mặc định.
@@ -305,7 +320,7 @@ export default function LineupBoard({ save, onUpdate, onDetail, onUpgrade, onLoc
               <span className="lu-token-top lu-token-card">{renderPitchCard(card, value - ovr(card))}</span>
               <span className="lu-token-name"><b className={`squad-season season-tag-${p!.tier}`}>{seasonShort(p!.tier)}</b>{p!.name}</span>
             </> : card ? <>
-              <span className="lu-token-top"><Wage card={card}/><Face card={card} className="lu-face"/><strong className={off ? 'is-off' : ''}>{value}</strong></span>
+              <span className="lu-token-top"><SeasonAura card={card}/><Wage card={card}/><Face card={card} className="lu-face"/><strong className={off ? 'is-off' : ''}>{value}</strong></span>
               <span className="lu-token-name"><b className={`squad-season season-tag-${p!.tier}`}>{seasonShort(p!.tier)}</b>{p!.name}</span>
             </> : <>
               <span className="lu-token-top"><span className="lu-face lu-face-empty">+</span></span>

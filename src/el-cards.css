@@ -18,7 +18,8 @@
 
 /* Số thứ tự sở hữu (card.serial): nhãn "#n" giữa mép trên thẻ EL; cỡ theo bề ngang thẻ (container query) nên đúng ở mọi kích thước thẻ. */
 .player-card.face-art.season-el{container-type:inline-size}
-.player-card.season-el .card-serial{position:absolute;left:50%;top:2.2%;z-index:4;transform:translateX(-50%);padding:.15em .55em;border-radius:999px;
-  background:linear-gradient(180deg,#2a2112,#120d06);box-shadow:0 0 0 1px #e9c98d,0 1px 3px #000a;color:#ffe9b0;font-weight:900;font-size:6.2cqi;line-height:1.1;
-  letter-spacing:.02em;white-space:nowrap;pointer-events:auto}
+/* Người dùng 2026-12-15 (ảnh "#21"): số thứ tự in thẳng lên thẻ — chữ nghiêng đậm màu nâu đỏ, không nền viên thuốc / viền. */
+.player-card.season-el .card-serial{position:absolute;left:50%;top:8.5%;z-index:4;transform:translateX(-50%);padding:0 .2em;background:none;color:#ffe9b0;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-style:italic;font-weight:800;font-size:6.2cqi;line-height:1.1;letter-spacing:.02em;text-shadow:0 1px 2px #000d,0 0 4px #000a;white-space:nowrap;pointer-events:auto}
+/* Gạch dưới số thứ tự (người dùng 2026-12-15 "Thêm gạch dưới"). */
+.player-card.season-el .card-serial::after{content:"";position:absolute;left:-.25em;right:-.25em;bottom:-.06em;height:.08em;border-radius:1px;background:linear-gradient(90deg,transparent,currentColor 18% 82%,transparent);box-shadow:0 1px 0 #ffffff59;opacity:.85}
 

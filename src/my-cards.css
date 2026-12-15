@@ -7,7 +7,9 @@
 .season-my{--name-size:6.26cqw;--name-color:#906651;--nx:14.24%;--nw:72.13%;--ny:68.55%}
 .season-my .face-art-name{text-align:center;text-shadow:none;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-weight:700}
 .season-my .face-art-name>b::before{content:"";display:inline-block;width:1.033em;height:0.898em;margin-right:.28em;vertical-align:-.16em;background:url(/assets/seasons/my.webp) center/100% 100% no-repeat}
-.season-my .card-serial{position:absolute;left:50%;top:10.5%;z-index:4;transform:translateX(-50%);padding:.15em .55em;border-radius:999px;background:linear-gradient(180deg,#4a2c1f,#22120c);box-shadow:0 0 0 1px #f0c9b0,0 1px 3px #0009;color:#ffe6d6;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-weight:700;font-size:5.2cqw;line-height:1.1;letter-spacing:.02em;white-space:nowrap;pointer-events:auto}
+/* Người dùng 2026-12-15 (ảnh "#21"): số thứ tự in thẳng lên thẻ — chữ nghiêng đậm màu nâu đỏ, không nền viên thuốc / viền. */
+.season-my .card-serial{position:absolute;left:50%;top:15.2%;z-index:4;transform:translateX(-50%);padding:0 .2em;background:none;color:#a04a48;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-style:italic;font-weight:800;font-size:5.6cqw;line-height:1.1;letter-spacing:.02em;text-shadow:0 1px 0 #ffffffa0;opacity:.92;white-space:nowrap;pointer-events:auto}
+.season-my .card-serial::after{content:"";position:absolute;left:-.25em;right:-.25em;bottom:-.06em;height:.08em;border-radius:1px;background:linear-gradient(90deg,transparent,currentColor 18% 82%,transparent);box-shadow:0 1px 0 #ffffff59;opacity:.85}
 [data-tone=my]{--shop-tone:#2bb7c4;--shop-tone2:#2a1420}
 .season-tag-my{color:#7fe6ef}
 .reveal-my .reveal-panel{--led:#7fe6ef;--led2:#1a0d14;border-color:#e8b9a866}

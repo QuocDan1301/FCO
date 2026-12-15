@@ -6,7 +6,7 @@ import { getPlayer, money, ovr } from './game';
 import { seasonShort } from './badges';
 import { playerPenalty, positionGroup, slotOvr } from './squad';
 import { teamColorName } from './teamColor';
-import { PITCH_ART, Face, Wage, depth, project } from './LineupBoard';
+import { PITCH_ART, Face, Wage, SeasonAura, depth, project } from './LineupBoard';
 import { publicLineupState } from './public-lineup';
 import { cleanFaces } from './portraits';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
@@ -59,7 +59,7 @@ export default function LineupViewer({ board, rank, name, load, levelBadge, onCl
             return <div key={i} className={`lu-token lv-token pos-${positionGroup(slot.role)} ${card ? '' : 'is-empty'}`} style={{ left: `${left}%`, top: `${top}%`, '--k': depth(slot.y) } as CSSProperties}
               aria-label={card ? `${slot.label}: ${p!.name}, OVR ${shown(i)}` : `${slot.label}: trống`}>
               {card ? <>
-                <span className="lu-token-top"><Wage card={card}/><Face card={card} className="lu-face" faces={faces}/><strong className={playerPenalty(p!, slot.role) ? 'is-off' : ''}>{shown(i)}</strong></span>
+                <span className="lu-token-top"><SeasonAura card={card}/><Wage card={card}/><Face card={card} className="lu-face" faces={faces}/><strong className={playerPenalty(p!, slot.role) ? 'is-off' : ''}>{shown(i)}</strong></span>
                 <span className="lu-token-name"><b className={`squad-season season-tag-${p!.tier}`}>{seasonShort(p!.tier)}</b>{p!.name}</span>
               </> : <>
                 <span className="lu-token-top"><span className="lu-face lu-face-empty"/></span>

@@ -3,6 +3,13 @@
 export type UpdateNote = { date: string; items: string[] };
 
 export const UPDATE_NOTES: readonly UpdateNote[] = [
+  { date: '15/12/2026', items: [
+    'Ra mắt mùa độc quyền mới: PHOENIX RISING',
+    'Thêm trạng thái khôi phục khi đập thẻ',
+    'Cập nhật quà sự kiện đập 8',
+    'Thêm vầng sáng cho miniface các mùa cao cấp',
+    'Fix 1 vài lỗi',
+  ] },
   { date: '10/12/2026', items: [
     'Ra mắt mùa thẻ mới - Dragon Ball',
     'Thay đổi intro, nền mang chủ đề Dragon Ball',
