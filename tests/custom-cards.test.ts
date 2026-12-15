@@ -17,7 +17,7 @@ import { playerClubs } from '../src/squad.ts';
 const MIGRATION = 'supabase/migrations/202612100023_fco_custom_card_nani.sql';
 
 test('thẻ riêng Nani 4836: mùa EL, RW, OVR 133, CSA vàng Siêu Bứt Tốc, ảnh thẻ + khung động + miniface riêng', () => {
-  assert.deepEqual([...CUSTOM_CARD_IDS], [4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4886, 4887, 4888, 4889]);
+  assert.deepEqual([...CUSTOM_CARD_IDS], [4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4886, 4887, 4888, 4889, 4890]);
   const p = players.find(x => x.id === 4836)!;
   assert.equal(p.name, 'Nani'); assert.equal(p.tier, 'el'); assert.equal(p.pos, 'RW'); assert.equal(p.nation, 'Bồ Đào Nha');
   assert.equal(ovr({ playerId: 4836, level: 1 }), 133);
@@ -422,4 +422,18 @@ test('thẻ riêng Nani LW 4889: mùa EL, LW, OVR 132, Bồ Đào Nha, CSA vàng
   for (let level = 1; level <= 13; level++) assert.equal(marketQuote({ playerId: 4889, level }).price, 0);
   const sql = readFileSync('supabase/migrations/202612150009_fco_custom_card_nani_lw.sql', 'utf8');
   assert.ok(sql.includes("(4889, 'Nani · EL LW')") && sql.includes("(4889,'el')") && sql.includes("('MYCARD-4889', 4889, 4889)"));
+});
+
+test('thẻ riêng Gullit 4890: mùa MY, ST, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm; không bán, BP 0', () => {
+  const p = players.find(x => x.id === 4890)!;
+  assert.equal(p.name, 'Gullit'); assert.equal(p.tier, 'my'); assert.equal(p.pos, 'ST'); assert.equal(p.flag, 'VN'); assert.equal(p.wage, 36);
+  assert.equal(ovr({ playerId: 4890, level: 1 }), 136);
+  assert.equal(goldTraitOf(4890)?.name, 'Dứt điểm 1 chạm');
+  assert.ok(extraOf(4890) && physicalOf(4890)?.height);
+  for (const f of ['my-4890-card.webp', 'my-over/4890.webp', 'portraits/custom/mycard-gullit.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
+  assert.equal(customDefaultOf(4890), 'mycard-gullit');
+  assert.ok(isCustomCard(4890) && isTradeLocked({ playerId: 4890 }) && !hasSystemSale({ playerId: 4890 }));
+  for (let level = 1; level <= 13; level++) assert.equal(marketQuote({ playerId: 4890, level }).price, 0);
+  const sql = readFileSync('supabase/migrations/202612150011_fco_custom_card_gullit.sql', 'utf8');
+  assert.ok(sql.includes("(4890, 'Gullit · MY')") && sql.includes("(4890,'my')") && sql.includes("('MYCARD-4890', 4890, 4890)"));
 });

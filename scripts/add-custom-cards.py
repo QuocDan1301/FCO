@@ -96,6 +96,9 @@ CARDS = [
     # 2026-12-15: Nani LW (id 4889, mùa EL, LW, OVR 132, CSA vàng Siêu Bứt Tốc) — thẻ thứ hai cùng tên 4836; poster áo MU đã tách nền sẵn (alpha):
     # nền + cờ Bồ Đào Nha của Eusébio 4089 như 4836, chữ LW + lương 35 của E. Hazard 4139.
     dict(id=4889, slug='mycard-nani-lw', src='nani-lw.png', season='el', base=4089, pos=4139, wage=4139, alpha=True, width=146, cx=158, bottom=207),
+    # 2026-12-15: Gullit (id 4890, mùa MY, ST, OVR 136, CSA vàng Dứt điểm 1 chạm) — ảnh chụp bé trai cười, nền quán (đèn, cây, ghế): cut='person' (u2net) gộp cả cây + ô dù bên phải → erase các khung quanh bé, lights bỏ mép ô dù kem chạm đỉnh tóc; tay trái vịn ghế chạm mép → lfade.
+    dict(id=4890, slug='mycard-gullit', src='gullit.png', season='my', pos='ST', wage='36', flag='VN', cut='person', face=(150, 290, 720), lfade=120,
+         erase=((700, 0, 960, 1280), (612, 0, 700, 615), (0, 0, 960, 318), (595, 1065, 700, 1280), (95, 640, 185, 760), (383, 360, 409, 392), (592, 345, 616, 381)), lights=((370, 318, 625, 402, 130),)),
 ]
 MY_SRC, MY_FLAGS = r'D:/FCOvv-tmp/my/src', r'D:/FCOvv-tmp/ch/flags'
 DB_SRC = r'D:/FCOvv-tmp/db/src'   # frame.png + logo.png như import-db.py
@@ -305,7 +308,7 @@ def my_face(c):
     """Ô vuông chân dung từ ảnh đã tách nền (cut='white': tách nền trắng ở đây); co mép alpha 2 px (viền màu nền sót).
     Ô vượt ra ngoài ảnh (vd. y âm) thì phần thừa trong suốt."""
     path = os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])
-    im = cut_white(path, c['body']) if c.get('cut') == 'white' else cut_person(path, c.get('dark'), c.get('erase', ()), c.get('darks', ())) if c.get('cut') == 'person' else Image.open(path).convert('RGBA')
+    im = cut_white(path, c['body']) if c.get('cut') == 'white' else cut_person(path, c.get('dark'), c.get('erase', ()), c.get('darks', ()), c.get('lights', ())) if c.get('cut') == 'person' else Image.open(path).convert('RGBA')
     a = np.asarray(im).copy()
     al = cv2.erode(a[..., 3], np.ones((5, 5), np.uint8))
     a[..., 3] = cv2.GaussianBlur(al, (0, 0), 1.0)
@@ -345,7 +348,7 @@ def build_my(c, face):
     return card, over
 
 
-def cut_person(path, dark=None, erase=(), darks=()):
+def cut_person(path, dark=None, erase=(), darks=(), lights=()):
     """Ảnh chụp có nền rối (sân khấu): u2net_human_seg, lấy mảng người liền lớn nhất, đóng + lấp lỗ (áo tối bị u2net để mờ), mép mềm."""
     img = np.ascontiguousarray(np.asarray(Image.open(path).convert('RGB'))[..., ::-1]); h, w = img.shape[:2]
     net = cv2.dnn.readNetFromONNX(U2NET)
@@ -362,6 +365,9 @@ def cut_person(path, dark=None, erase=(), darks=()):
         reg = np.zeros((h, w), np.uint8); reg[y0:y1, x0:x1] = 1
         b = b | ((img.max(2) < thr).astype(np.uint8) * reg)
     for x0, y0, x1, y1 in erase: b[y0:y1, x0:x1] = 0   # vật dính sát người (vd. móc treo tường cạnh má)
+    for x0, y0, x1, y1, thr in lights:   # bỏ điểm SÁNG (min rgb > thr) trong khung (x0, y0, x1, y1, thr), vd. ô dù kem chạm đỉnh tóc đen (Gullit 4890)
+        reg = np.zeros((h, w), np.uint8); reg[y0:y1, x0:x1] = 1
+        b = b * (1 - (img.min(2) > thr).astype(np.uint8) * reg)
     b = cv2.morphologyEx(b, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
     n, parts, stats, _ = cv2.connectedComponentsWithStats(b, connectivity=8)
     b = (parts == 1 + np.argmax(stats[1:, 4])).astype(np.uint8)

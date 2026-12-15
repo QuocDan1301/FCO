@@ -30,6 +30,7 @@ export const customPlayers: Player[] = [
   { id: 4886, name: "Văn Trọng", ovr: 136, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4886-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   { id: 4887, name: "Dwang", ovr: 136, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4887-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   { id: 4888, name: "Wduck", ovr: 136, pos: "CDM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4888-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  { id: 4890, name: "Gullit", ovr: 136, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4890-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4850 MinhLve (DB, GK, OVR 136, CSA vàng GK Bắt bài Sút xa, 2026-12-14) — thẻ riêng đầu tiên mùa DB (khung rồng, logo đội DB như mọi thẻ DB); quốc tịch Việt Nam + lương 36 do mình chọn.
   { id: 4850, name: "MinhLve", ovr: 136, pos: "GK", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "db", wage: 36, cardFace: asset("/assets/db-4850-card.webp"), teamLogo: asset("/assets/db-team.webp") },
   // 4851 Ivan Provedel IP (GK, OVR 136, Ý, CSA vàng GK Bắt bài Sút xa, 2026-12-14) — thẻ nền G. Buffon IP 327 (lương 33 in sẵn); CLB Inter theo áo trong ảnh (mình chọn);

@@ -23,5 +23,6 @@
 // 2026-12-15: 4887 Dwang (mùa MY, ST, OVR 136, CSA vàng Ảo thuật gia; selfie che mặt bằng điện thoại) — migration 202612150007_fco_custom_card_dwang.sql.
 // 2026-12-15: 4888 Wduck (mùa MY, CDM, OVR 136, CSA vàng Dứt điểm 1 chạm; ảnh cúi đầu tóc che mặt) — migration 202612150008_fco_custom_card_wduck.sql.
 // 2026-12-15: 4889 Nani LW (mùa EL, LW, OVR 132, CSA vàng Siêu Bứt Tốc; thẻ thứ hai cùng tên 4836, poster áo MU) — migration 202612150009_fco_custom_card_nani_lw.sql.
-export const CUSTOM_CARD_IDS: ReadonlySet<number> = new Set([4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4886, 4887, 4888, 4889]);
+// 2026-12-15: 4890 Gullit (mùa MY, ST, OVR 136, CSA vàng Dứt điểm 1 chạm; ảnh bé trai áo Hello) — migration 202612150011_fco_custom_card_gullit.sql.
+export const CUSTOM_CARD_IDS: ReadonlySet<number> = new Set([4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4886, 4887, 4888, 4889, 4890]);
 export const isCustomCard = (playerId: number) => CUSTOM_CARD_IDS.has(playerId);
