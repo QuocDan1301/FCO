@@ -4,7 +4,7 @@ import type { Player } from './game';
 // Người dùng 2026-11-25: thẻ mùa NARUTO thiếu thông tin nào (thể hình / chân, ngày sinh, sao kỹ thuật, danh tiếng, chỉ số ẩn thường, chân dung
 // không nền) thì lấy từ MÙA MỚI NHẤT của chính cầu thủ đó: thẻ cùng tên + quốc tịch có dữ liệu đó, không tính các thẻ trong chính những mùa này.
 // Mùa mới cần như vậy thì thêm vào FILL_FROM_LATEST.
-export const FILL_FROM_LATEST: ReadonlySet<string> = new Set(['naruto', 'dcb', 'tkl', 'dr', 'ts25', 'ty26', 'ml', 'my', 'db']);
+export const FILL_FROM_LATEST: ReadonlySet<string> = new Set(['naruto', 'dcb', 'tkl', 'dr', 'ts25', 'ty26', 'ml', 'my', 'db', 'pxr']);
 // Thẻ lẻ cũng lấy như vậy (thẻ bổ sung 2026-11-30 không có dữ liệu fifaaddict riêng; người dùng 2026-12-10: J. Mascherano mùa EL chưa có
 // thông tin): 4461 J. Mascherano EL, 4463 N. Vlašić 24EP (cùng người với thẻ mùa khác). KHÔNG thêm 4460 João Mário CH: thẻ João Mário
 // FA (3195) mang dữ liệu người sinh 2000 — có thể là cầu thủ trùng tên khác. Các thẻ này vẫn nằm trong danh sách nguồn của mùa mình.

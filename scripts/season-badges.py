@@ -28,14 +28,15 @@ TIER_CELLS = {
 # Mùa bảng chưa có: cắt từ ảnh gói (ảnh, hộp x0 y0 x1 y1). NARUTO: huy hiệu người dùng gửi riêng, xem FILE_BADGES. EL: huy hiệu người dùng gửi 2026-11-25 (FILE_BADGES). Ô 2.17 "UP" khác huy hiệu 26UP in trên thẻ nên không dùng.
 PACK_CROPS = {'tsubasa': ('tsubasa-back', (206, 2063, 406, 2213)), 'ch': ('ch-back', (205, 2068, 420, 2240)), 'up26': ('up26-back', (136, 2094, 358, 2278)), 'live': ('live-back', (259, 2032, 461, 2202))}
 # Huy hiệu người dùng gửi thành file riêng (đã cắt sát, scripts/import-naruto.py).
-FILE_BADGES = {'naruto': os.path.join(ROOT, 'scripts', 'data', 'naruto-badge.png'), 'el': os.path.join(ROOT, 'scripts', 'data', 'el-badge.png'), 'tkl': os.path.join(ROOT, 'scripts', 'data', 'tkl-badge.png'), 'dr': os.path.join(ROOT, 'scripts', 'data', 'dr-badge-large.png'), 'ts25': os.path.join(ROOT, 'scripts', 'data', 'ts25-badge.png'), 'ty26': os.path.join(ROOT, 'scripts', 'data', 'ty26-badge.png'), 'ml': os.path.join(ROOT, 'scripts', 'data', 'ml-badge.png'), 'my': os.path.join(ROOT, 'scripts', 'data', 'my-badge.png'), 'db': os.path.join(ROOT, 'scripts', 'data', 'db-badge.png')}
+FILE_BADGES = {'naruto': os.path.join(ROOT, 'scripts', 'data', 'naruto-badge.png'), 'el': os.path.join(ROOT, 'scripts', 'data', 'el-badge.png'), 'tkl': os.path.join(ROOT, 'scripts', 'data', 'tkl-badge.png'), 'dr': os.path.join(ROOT, 'scripts', 'data', 'dr-badge-large.png'), 'ts25': os.path.join(ROOT, 'scripts', 'data', 'ts25-badge.png'), 'ty26': os.path.join(ROOT, 'scripts', 'data', 'ty26-badge.png'), 'ml': os.path.join(ROOT, 'scripts', 'data', 'ml-badge.png'), 'my': os.path.join(ROOT, 'scripts', 'data', 'my-badge.png'), 'db': os.path.join(ROOT, 'scripts', 'data', 'db-badge.png'), 'pxr': os.path.join(ROOT, 'scripts', 'data', 'pxr-badge.png')}
 # Đổi ảnh huy hiệu đã phát hành thì tăng số bản ở đây để tên file đổi (người chơi không dính cache ảnh cũ).
 # 2026-12-10 (người dùng: "có khung không đều" ở bảng Ý nghĩa các mùa thẻ): mọi huy hiệu ép về đúng tỉ lệ ô bảng 38×30 (lưu 76×60) — các mùa cắt từ
 # ảnh gói / file riêng trước đó mỗi ảnh một tỉ lệ (1,03 … 1,50) nên hiện to nhỏ khác nhau → đổi ảnh nên tăng bản các mùa đó.
 VERSIONS = {'el': 4, 'eternal': 2, 'prime': 2, 'tsubasa': 2, 'ch': 2, 'up26': 2, 'live': 2, 'naruto': 2, 'tkl': 2, 'ty26': 2, 'ml': 2, 'my': 2, 'db': 2}
 STD = (CELL_W * 2, CELL_H * 2)
 # Khung mùa ảnh động (WebP động dựng sẵn, chép nguyên file): ICON TM và INFINITE PRIME từ scripts/make-itm-badge.py (người dùng 2026-11-30), EL (2026-12-01).
-ANIMATED = {tier: os.path.join(ROOT, 'scripts', 'data', f'{tier}-badge-anim.webp') for tier in ('eternal', 'prime', 'el', 'my')}
+ANIMATED = {tier: os.path.join(ROOT, 'scripts', 'data', f'{tier}-badge-anim.webp') for tier in ('eternal', 'prime', 'el', 'my', 'pxr')}
+# PXR (PHOENIX RISING, 2026-12-15): khung mùa động từ outputs/Phoenix.webp người dùng gửi, dựng bởi scripts/import-pxr.py (không phải make-itm-badge.py).
 # Huy hiệu có góc bo trong suốt: giữ kênh alpha (DR, người dùng gửi 2026-11-30).
 KEEP_ALPHA = {'dr'}
 

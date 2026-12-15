@@ -77,6 +77,9 @@ SEASONS = {
                # Hàm rồng chồng lên đỉnh chữ LL: vá cả vùng miệng rồi dán lại điểm không phải trời xanh.
                restore=[((1245, 612, 1386, 697), lambda r, g, b: (b < r + 15) & ~((g > b + 25) & (r > 60) & (b < 90)))],  # bỏ điểm vàng / nâu của chữ cũ
                ink=lambda r, g, b: (b < 70) & (g > 40) & (r > 100) & (r - b > 60)),  # chữ vàng + khối nổi nâu; b < 70 bỏ lưỡi rồng hồng sát chữ LL
+    # PXR (PHOENIX RISING, 2026-12-15, ảnh gói 884×1190 từ scripts/import-pxr.py): cánh phượng thò ra hai bên khiên và đáy khiên nhọn nên card= là hộp TRONG viền khiên (tấm góc ▲OVR nằm gọn trong khung, không đè ngọc đỏ góc).
+    'pxr': dict(art='pxr-back.png', card=(150, 300, 752, 990), badge=(185, 885, 292, 955), title=[(212, 312, 668, 412), (266, 414, 612, 508)], shadow=12,
+                ink=lambda r, g, b: (r > 150) & (g > 95) & (r - b > 70)),  # chữ vàng ánh cam, viền nâu đậm
     'ml': dict(art='ml-back.png', shadow=10, badge=(68, 956, 206, 1090), title=[(120, 122, 632, 222), (170, 224, 582, 326)], ink=lambda r, g, b: (r > 190) & (g > 160) & (b > 100)),
     'ty26': dict(art='ty26-back.png', badge=(58, 1042, 172, 1134), title=[(255, 203, 556, 294)], ink=lambda r, g, b: (r > 200) & (g > 180) & (b > 130)),
     'ts25': dict(art='ts25-back.png', badge=(52, 1005, 163, 1093), title=[(148, 122, 632, 172), (232, 190, 557, 270)], ink=lambda r, g, b: (r > 200) & (g > 180) & (b > 130)),

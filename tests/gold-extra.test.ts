@@ -44,10 +44,13 @@ test('Migration CSA vàng thêm: hàm đặt CSA, trigger xoá khi tụt cấp, 
   assert.match(sql, /grant execute on function public\.fco_inv_gold\(text, text, text\) to authenticated/);
 });
 
-test('Ô CSA vàng +7 (NARUTO, MY, DB, 26TY…): máy chủ (bản mới nhất 202612140003) khớp tên mùa của game cho mọi mùa trong GOLD_EXTRA_TIERS / GOLD_EL5_TIERS', async () => {
+test('Ô CSA vàng +5 / +7 / +10 (NARUTO, MY, DB, 26TY, PXR…): máy chủ (bản mới nhất 202612150005) khớp tên mùa của game cho mọi mùa trong GOLD_EXTRA_TIERS / GOLD_EL5_TIERS / GOLD_10_TIERS', async () => {
   const { seasons } = await import('../src/game.ts');
-  const { GOLD_EXTRA_TIERS, GOLD_EL5_TIERS } = await import('../src/gold-traits.ts');
-  const sql = readFileSync('supabase/migrations/202612140003_fco_gold_ty26.sql', 'utf8');
+  const { GOLD_EXTRA_TIERS, GOLD_EL5_TIERS, GOLD_10_TIERS } = await import('../src/gold-traits.ts');
+  const sql = readFileSync('supabase/migrations/202612150005_fco_gold_pxr.sql', 'utf8');
+  const list10 = /k = '10' and \(lv < 10 or coalesce\(season, ''\) not in \(([^)]*)\)\)/.exec(sql)![1].split(',').map(s => s.trim().replace(/'/g, ''));
+  assert.deepEqual([...list10].sort(), GOLD_10_TIERS.map(t => seasons[t]).sort());
+  assert.match(sql, /foreach k in array array\['11', '10', '7', '5'\]/);
   const list = /k = '7' and \(lv < 7 or coalesce\(season, ''\) not in \(([^)]*)\)\)/.exec(sql)![1].split(',').map(s => s.trim().replace(/'/g, ''));
   assert.deepEqual([...list].sort(), GOLD_EXTRA_TIERS.map(t => seasons[t]).sort());
   const list5 = /k = '5' and \(lv < 5 or coalesce\(season, ''\) not in \(([^)]*)\)\)/.exec(sql)![1].split(',').map(s => s.trim().replace(/'/g, ''));
@@ -93,4 +96,30 @@ test('Mùa 26TY: ô CSA vàng tự chọn +7 (người dùng 2026-12-14), không
   const sql = readFileSync('supabase/migrations/202612140003_fco_gold_ty26.sql', 'utf8');
   assert.match(sql, /k = '7' and \(lv < 7 or coalesce\(season, ''\) not in \([^)]*'26TY'\)\)/);
   assert.match(sql, /k = '5' and \(lv < 5 or coalesce\(season, ''\) not in \('EL', 'MY', 'DB'\)\)/);
+});
+
+test('Mùa PXR: 4 ô CSA vàng tự chọn +5 / +7 / +10 / +11 (người dùng 2026-12-15), ô +10 chỉ PXR; tụt dưới mốc thì mất', () => {
+  assert.deepEqual(goldSlotsFor('pxr'), ['5', '7', '10', '11']);
+  for (const tier of ['el', 'my', 'db']) assert.deepEqual(goldSlotsFor(tier), ['5', '7', '11'], tier + ' không có ô +10');
+  assert.deepEqual(goldSlotsFor('ty26'), ['7', '11']);
+  assert.deepEqual([4, 5, 7, 9, 10, 11].map(lv => goldSlotsFor('pxr').filter(s => goldSlotOpen('pxr', lv, s))), [[], ['5'], ['5', '7'], ['5', '7'], ['5', '7', '10'], ['5', '7', '10', '11']]);
+  assert.equal(goldSlotOpen('my', 13, '10'), false, 'mùa khác không mở ô +10');
+  const p = pick(x => x.tier === 'pxr' && x.pos !== 'GK'), gk = pick(x => x.tier === 'pxr' && x.pos === 'GK');
+  const native = goldTraitId(p.id), free = goldChoicesFor(p.pos).filter(id => id !== native);
+  const card = { uid: 'p', playerId: p.id, level: 11, received: 0, gold: { '5': free[0], '7': free[1], '10': free[2], '11': free[3] } };
+  assert.deepEqual(goldExtras(card, p.tier, p.pos), free.slice(0, 4));
+  assert.equal(cardGoldTraits(card, p.tier, p.pos).length, (native ? 1 : 0) + 4);
+  assert.deepEqual(goldExtras({ ...card, level: 9 }, p.tier, p.pos), [free[0], free[1]]);
+  assert.deepEqual(dropClosedGold({ ...card, level: 10 }, p.tier).gold, { '5': free[0], '7': free[1], '10': free[2] });
+  assert.deepEqual(dropClosedGold({ ...card, level: 9 }, p.tier).gold, { '5': free[0], '7': free[1] });
+  const my = pick(x => x.tier === 'my' && x.pos !== 'GK');
+  assert.deepEqual(goldExtras({ ...card, playerId: my.id }, my.tier, my.pos).includes(free[2]), false, 'thẻ MY không dùng được ô +10');
+  const gkFree = goldChoicesFor('GK').filter(id => id !== goldTraitId(gk.id));
+  assert.deepEqual(goldExtras({ uid: 'g', playerId: gk.id, level: 10, received: 0, gold: { '10': free[0] } }, gk.tier, gk.pos), [], 'GK PXR chỉ CSA thủ môn');
+  assert.deepEqual(goldExtras({ uid: 'g', playerId: gk.id, level: 10, received: 0, gold: { '10': gkFree[0] } }, gk.tier, gk.pos), [gkFree[0]]);
+  const sql = readFileSync('supabase/migrations/202612150005_fco_gold_pxr.sql', 'utf8');
+  assert.match(sql, /k = '10' and \(lv < 10 or coalesce\(season, ''\) not in \('PXR'\)\)/);
+  assert.match(sql, /k = '7' and \(lv < 7 or coalesce\(season, ''\) not in \([^)]*'PXR'\)\)/);
+  assert.match(sql, /k = '5' and \(lv < 5 or coalesce\(season, ''\) not in \('EL', 'MY', 'DB', 'PXR'\)\)/);
+  assert.match(sql, /p_slot not in \(''5'', ''7'', ''10'', ''11''\)/);
 });

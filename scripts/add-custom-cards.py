@@ -54,7 +54,9 @@ CARDS = [
     # alpha=True dùng thẳng kênh trong suốt (không u2net). Nền = thẻ IP P. Maldini 339 (chữ LB, lương 37), cờ Figo 361.
     # 2026-12-14: người dùng đổi sang LW (chữ chép từ Ronaldinho IP 382) + phóng to miniface (mini = ô vuông x, y, cạnh trên ảnh gốc: đầu + vai);
     # rev='-v2': bản ST đã lên bản chạy thật → đổi tên cả ảnh thẻ, lớp ip-over lẫn miniface (cache).
-    dict(id=4843, slug='mycard-ronaldo-ip-lb', src='ronaldo-ip-lb.png', season='prime', base=339, pos=382, flagcard=361, alpha=True, width=176, cx=160, bottom=228, mini=(850, 40, 720), rev='-v2'),
+    dict(id=4843, slug='mycard-ronaldo-ip-lb', src='ronaldo-ip-lb.png', season='prime', base=339, pos=382, flagcard=361, alpha=True, width=176, cx=160, bottom=228, mini=(0, 0, 326), mini_src='cr7-real-mini.png', mini_bgdark=(120, 55, 200), mini_out='real-cristiano-ronaldo-3', rev='-v2'),
+    # 2026-12-14 (sau): miniface thay bằng ảnh cận mặt áo Real người dùng gửi (cr7-real-mini.png, nền xám → u2net), ghi ra real-cristiano-ronaldo-3.webp:
+    # vừa là lựa chọn 'Real Madrid' chung của C. Ronaldo vừa là miniface mặc định thẻ 4843 (minifaces-custom.json file) — ảnh v2 cũ đã lên bản chạy thật nên không ghi đè.
     # 2026-12-13: Tí (id 4844, mùa MY, RB, OVR 136, Việt Nam, CSA vàng Chuyên gia đeo bám) — ảnh selfie gương có nền (cửa gỗ, tường):
     # cut='person' tách người bằng u2net như Faker; dark bù vai áo đen bị lẹm, erase bỏ móc treo tường dính cạnh má;
     # darks bù thân điện thoại đen giữa ngón trỏ và ngón giữa (u2net cắt mất, người dùng báo 2026-12-13).
@@ -80,6 +82,20 @@ CARDS = [
     dict(id=4851, slug='mycard-provedel', src='provedel.png', season='prime', base=327, flagcard=327, alpha=True, crop=(300, 0, 960, 660), width=178, cx=162, bottom=228, rfade=26, mini=(35, 0, 292), mini_src='provedel-mini.png', mini_bgdark=(150, 48)),   # tay chỉ tràn ra cánh khung → cắt ở cẳng tay + mờ mép phải; miniface: ảnh cận mặt người dùng gửi sau (nền tối → u2net)
     # 2026-12-14: Bao Bao (id 4852, mùa MY, LW, OVR 136) — thẻ thứ ba cùng tên (4837 CF, 4848 RW), ảnh mới đã tách nền sẵn, không chạm mép trái/phải.
     dict(id=4852, slug='mycard-bao-bao-lw', src='baobao-lw.png', season='my', pos='LW', wage='36', flag='VN', face=(95, 5, 720)),
+    # 2026-12-14: Cristiano Ronalquang (id 4853, mùa MY, ST, OVR 136, CSA vàng Sát thủ băng cắt) — ảnh quay lưng áo Real 'QUANG 27', nền đen đặc (288×364, nhỏ) → cut='person' (u2net).
+    dict(id=4853, slug='mycard-ronalquang', src='ronalquang.png', season='my', pos='ST', wage='36', flag='VN', cut='person', face=(15, 18, 262)),
+    # 2026-12-15: Camera (id 4854, mùa EL, ST, OVR 136, CSA vàng Dứt điểm 1 chạm) — ảnh camera an ninh đã tách nền sẵn (alpha): nền + chữ ST + lương 37 của
+    # thẻ EL Eusébio 4089 (ST, OVR 136); không có thẻ EL Việt Nam nên dán cờ VN (flagpng) đè cờ Bồ Đào Nha.
+    dict(id=4854, slug='mycard-camera', src='camera.png', season='el', base=4089, pos=4089, wage=4089, alpha=True, flagpng='VN', width=140, cx=160, bottom=206),
+    # 2026-12-15: Văn Trọng (id 4886, mùa MY, ST, OVR 136, CSA vàng Sát thủ băng cắt) — ảnh áo trắng VUONG FOOTBALL số 7 đã tách nền sẵn (PNG trong suốt).
+    dict(id=4886, slug='mycard-van-trong', src='van-trong.png', season='my', pos='ST', wage='36', flag='VN', face=(110, 515, 680)),
+    # 2026-12-15: Dwang (id 4887, mùa MY, ST, OVR 136, CSA vàng Ảo thuật gia) — selfie che mặt bằng điện thoại, đã tách nền sẵn (PNG trong suốt); vai chạm 2 mép ảnh → lfade/rfade.
+    dict(id=4887, slug='mycard-dwang', src='dwang.png', season='my', pos='ST', wage='36', flag='VN', face=(-170, 120, 1250), lfade=60, rfade=60),
+    # 2026-12-15: Wduck (id 4888, mùa MY, CDM, OVR 136, CSA vàng Dứt điểm 1 chạm) — ảnh cúi đầu tóc che mặt, đã tách nền sẵn (PNG trong suốt); tóc chạm mép phải → rfade.
+    dict(id=4888, slug='mycard-wduck', src='wduck.png', season='my', pos='CDM', wage='36', flag='VN', face=(40, 270, 1000), lfade=320, rfade=40),
+    # 2026-12-15: Nani LW (id 4889, mùa EL, LW, OVR 132, CSA vàng Siêu Bứt Tốc) — thẻ thứ hai cùng tên 4836; poster áo MU đã tách nền sẵn (alpha):
+    # nền + cờ Bồ Đào Nha của Eusébio 4089 như 4836, chữ LW + lương 35 của E. Hazard 4139.
+    dict(id=4889, slug='mycard-nani-lw', src='nani-lw.png', season='el', base=4089, pos=4139, wage=4139, alpha=True, width=146, cx=158, bottom=207),
 ]
 MY_SRC, MY_FLAGS = r'D:/FCOvv-tmp/my/src', r'D:/FCOvv-tmp/ch/flags'
 DB_SRC = r'D:/FCOvv-tmp/db/src'   # frame.png + logo.png như import-db.py
@@ -183,6 +199,10 @@ def build(c, art):
     zz *= 1 - soft_rect(50, 170, 106, 208, 1.0)
     a = por[..., 3] / 255 * zz * (out[..., 3] / 255)
     out[..., :3] = out[..., :3] * (1 - a[..., None]) + por[..., :3] * a[..., None]
+    if c.get('flagpng'):   # quốc tịch không có thẻ EL nào (vd. Việt Nam): dán cờ PNG (MY_FLAGS/<mã>.png) vào ô cờ x 99–118, y 246–257 (5:3)
+        fl = Image.open(os.path.join(MY_FLAGS, c['flagpng'] + '.png')).convert('RGB'); fw, fh = fl.size; ch = round(fw * 3 / 5)
+        fl = fl.crop((0, (fh - ch) // 2, fw, (fh - ch) // 2 + ch)).resize((20, 12), Image.Resampling.LANCZOS)
+        out[246:258, 99:119, :3] = np.asarray(fl).astype(np.float32)
     return out, a
 
 
@@ -460,13 +480,15 @@ for c in CARDS:
         cardimg, ov, art = build_ip(c)
         if c.get('mini'):   # miniface cắt sát đầu + vai từ ảnh gốc (x, y, cạnh); mini_src: ảnh riêng cho miniface (có nền → tách người bằng u2net)
             x0, y0, sd = c['mini']
-            if c.get('mini_src'): msrc = cut_person(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['mini_src']))
-            if c.get('mini_bgdark'):   # nền tối kẹp giữa tay và thân (u2net lấp lỗ giữ lại): bỏ điểm rất tối (max rgb < thr) từ y0 trở xuống — áo sáng màu
-                y0b, thr = c['mini_bgdark']; ma = np.asarray(msrc).copy(); dk = (ma[..., :3].max(axis=2) < thr).astype(np.uint8); dk[:y0b] = 0
-                dk = cv2.morphologyEx(dk, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
-                n_, lab = cv2.connectedComponents(dk, connectivity=8); edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
-                dk = np.isin(lab, list(edge)).astype(np.uint8)   # chỉ mảng tối chạm mép ảnh (nền), giữ chữ / logo đen trên áo
-                ma[..., 3] = (ma[..., 3] * (1 - cv2.GaussianBlur(dk.astype(np.float32), (0, 0), 1.0))).astype(np.uint8); msrc = Image.fromarray(ma, 'RGBA')
+            if c.get('mini_src'):
+                msrc = cut_person(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['mini_src']))
+                if c.get('mini_bgdark'):   # nền tối kẹp giữa tay và thân (u2net lấp lỗ giữ lại): bỏ điểm rất tối (max rgb < thr) từ y0 trở xuống — áo sáng màu
+                    y0b, thr, *xr = c['mini_bgdark']; ma = np.asarray(msrc).copy(); dk = (ma[..., :3].max(axis=2) < thr).astype(np.uint8); dk[:y0b] = 0
+                    if xr: dk[:, :xr[0]] = 0   # (y0, thr, x0): chỉ xét từ x0 sang phải (giữ tóc tối sau gáy)
+                    dk = cv2.morphologyEx(dk, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+                    n_, lab = cv2.connectedComponents(dk, connectivity=8); edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
+                    dk = np.isin(lab, list(edge)).astype(np.uint8)   # chỉ mảng tối chạm mép ảnh (nền), giữ chữ / logo đen trên áo
+                    ma[..., 3] = (ma[..., 3] * (1 - cv2.GaussianBlur(dk.astype(np.float32), (0, 0), 1.0))).astype(np.uint8); msrc = Image.fromarray(ma, 'RGBA')
             else: msrc = Image.open(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])).convert('RGBA')
             sq = Image.new('RGBA', (sd, sd), (0, 0, 0, 0)); sq.alpha_composite(msrc.crop((x0, y0, x0 + sd, y0 + sd)))
             mini = sq.resize((160, 160), Image.Resampling.LANCZOS)
@@ -481,7 +503,7 @@ for c in CARDS:
         rv = c.get('rev', '')   # rev: hậu tố tên file khi sửa ảnh đã lên bản chạy thật (cache)
         cardimg.save(A(f"prime-{c['id']}-card{rv}.webp"), quality=92, method=6)
         ov.save(A('ip-over', f"{c['id']}{rv}.webp"), quality=90, method=6)
-        mini.save(A('portraits', 'custom', f"{c['slug']}{rv}.webp"), quality=90, method=6)
+        mini.save(A('portraits', 'custom', f"{c.get('mini_out') or c['slug'] + rv}.webp"), quality=90, method=6)   # mini_out: tên file miniface riêng (dùng chung làm lựa chọn của cầu thủ)
         print(c['id'], c['slug'], 'ok')
         continue
     if c['season'] == 'db':
@@ -528,7 +550,8 @@ for c in CARDS:
         mini.save(A('portraits', 'custom', f"{c['slug']}.webp"), quality=90, method=6)
         print(c['id'], c['slug'], 'ok')
         continue
-    art = cutout(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src']))
+    srcp = os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])
+    art = alpha_square(Image.open(srcp).convert('RGBA')) if c.get('alpha') else cutout(srcp)   # alpha: ảnh đã tách nền sẵn
     im, pa = build(c, art)
     cardimg = Image.fromarray(im.astype(np.uint8), 'RGBA')
     mini = art.resize((160, 160), Image.Resampling.LANCZOS)

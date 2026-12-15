@@ -25,7 +25,7 @@ export default function CloneSuspects() {
   const remove = () => void run(async () => { await adminAccountsDelete({ users: picked }); setPicked([]); setConfirming(false); });
   return <section className="pa-form pa-anomalies" aria-label="Nghi clone">
     <div className="pa-row"><h2 className="pa-gift-title">Nghi clone</h2><button type="button" className="secondary-button pa-gift-random" disabled={busy} onClick={() => void run(async () => {})}><RotateCcw size={15}/>Tải lại</button></div>
-    <p className="pa-gift-note">Tài khoản đăng nhập trên <b>cùng một thiết bị</b> (cùng trình duyệt) hoặc <b>cùng IP</b> (từ 3 tài khoản). Mỗi thiết bị chỉ một tài khoản nhận quà ngày, lượt Bi Lắc miễn phí và mỗi gift code. Người nhà dùng chung máy: bấm <b>Cho phép thiết bị</b> để bỏ giới hạn. Dữ liệu bắt đầu ghi từ bản cập nhật này.</p>
+    <p className="pa-gift-note">Tài khoản đăng nhập trên <b>cùng một thiết bị</b> (cùng trình duyệt) hoặc <b>cùng IP</b> (từ 3 tài khoản). Từ 15/12 đã bỏ giới hạn một thiết bị một tài khoản nhận quà (nút <b>Cho phép thiết bị</b> không còn tác dụng) — mục này chỉ để tham khảo. Dữ liệu bắt đầu ghi từ bản cập nhật này.</p>
     {error && <p className="pa-message is-error" role="alert">{error}</p>}
     {picked.length > 0 && <div className="pa-clone-bar" role="region" aria-label="Xoá tài khoản đã chọn">
       <span>Đã chọn {picked.length} tài khoản: {names.join(', ')}</span>

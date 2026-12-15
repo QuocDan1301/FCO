@@ -8,7 +8,8 @@ import type { PriceGroup } from '../src/group-price.ts';
 // Ghi giá chuẩn của mọi thẻ vào src/player-prices.json. Thêm cầu thủ mới thì thêm tên vào src/player-groups.json trước.
 const pricesPath = new URL('../src/player-prices.json', import.meta.url);
 const { groups } = JSON.parse(readFileSync(new URL('../src/player-groups.json', import.meta.url), 'utf8')) as { groups: Record<string, PriceGroup> };
-const missing = [...new Set(players.filter(p => !groups[p.name]).map(p => p.name))];
+// Thẻ riêng sự kiện Tạo thẻ không cần nhóm giá (luôn 0 BP, bên dưới).
+const missing = [...new Set(players.filter(p => !isCustomCard(p.id) && !groups[p.name]).map(p => p.name))];
 if (missing.length) throw new Error(`Chưa có nhóm giá: ${missing.join(', ')}`);
 
 const data = JSON.parse(readFileSync(pricesPath, 'utf8'));

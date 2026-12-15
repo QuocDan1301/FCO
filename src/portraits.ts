@@ -28,10 +28,11 @@ const url = (spid: string) => asset(isCustomMiniface(spid) ? `/assets/portraits/
 // và cùng CLB trên thẻ (nhãn Barça ↔ Barcelona, Real Madrid) thì dùng làm miniface mặc định; không có thì chân dung mùa mới nhất của cùng cầu thủ.
 const CUSTOM_LABEL_CLUB: Record<string, string> = { 'Barça': 'Barcelona', 'Real Madrid': 'Real Madrid' };
 // MY: ảnh người dùng gửi 2026-12-06 cho 8 thẻ chưa có chân dung (my-<tên>, nhãn MY) — chỉ theo nhãn mùa, không theo nhãn CLB.
-const CUSTOM_DEFAULT_TIERS: ReadonlySet<string> = new Set(['naruto', 'tkl', 'my', 'db', 'eternal']);   // TKL: miniface người dùng gửi 2026-11-26
+const CUSTOM_DEFAULT_TIERS: ReadonlySet<string> = new Set(['naruto', 'tkl', 'my', 'db', 'eternal', 'pxr']);   // TKL: miniface người dùng gửi 2026-11-26
 // ICON TM (2026-12-09, thẻ Messi / Cristiano Ronaldo ghép từ ảnh người dùng gửi, nhãn 'ICON TM'): như MY chỉ khớp nhãn mùa — thẻ ITM cũ có
 // chân dung riêng nên KHÔNG lấy miniface theo nhãn CLB (Real Madrid…).
-const LABEL_ONLY_TIERS: ReadonlySet<string> = new Set(['my', 'eternal']);
+// PXR (2026-12-15, miniface độc quyền pxr-<tên> nhãn 'PXR', scripts/import-pxr-faces.py): chỉ khớp nhãn mùa như MY.
+const LABEL_ONLY_TIERS: ReadonlySet<string> = new Set(['my', 'eternal', 'pxr']);
 let playerById: Map<number, Player> | null = null;
 export function customDefaultOf(playerId: number): string | undefined {
   if (cardCustom[playerId]) return cardCustom[playerId];

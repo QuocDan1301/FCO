@@ -1472,7 +1472,7 @@ export default function UpgradeConfirm({
           }}
           muted
           playsInline
-          preload={restore?.chance ? "auto" : "none"}
+          preload={restore?.chance || protection?.pct ? "auto" : "none"}
           disablePictureInPicture
           aria-hidden="true"
           tabIndex={-1}
@@ -1488,7 +1488,7 @@ export default function UpgradeConfirm({
           onEnded={(e) => { e.currentTarget.currentTime = restoreV.ketLoopFrom; void e.currentTarget.play().catch(() => {}); }}
           muted
           playsInline
-          preload={restore?.chance ? "auto" : "none"}
+          preload={restore?.chance || protection?.pct ? "auto" : "none"}
           disablePictureInPicture
           aria-hidden="true"
           tabIndex={-1}

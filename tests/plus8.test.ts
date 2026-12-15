@@ -23,22 +23,23 @@ test('BXH +8: chỉ ghi khi đập thành công lên đúng +8, mỗi mùa tối
   assert.match(sql, /if p_level = 8 then\s+insert into public\.fco_plus8/);
   assert.match(sql, /k <= 3/);
 });
-test('Quà Top 1–5 Đập 8 liền tay: gói EL · CU · UT · CC 114+ … 110+ (+8), riêng thẻ EL luôn +1', async () => {
+test('Quà Top 1–5 Đập 8 liền tay (2026-12-15): gói EL · NARUTO · TSUBASA · TKL All, Top 1 +7 … Top 5 +1, mọi mùa cùng cấp', async () => {
   const { packs, customPack, draw, fixedLevel, packOdds } = await import('../src/game.ts');
   const { catalogPack } = await import('../src/inventory-catalog.ts');
   const { existsSync } = await import('node:fs');
+  const want: Record<number, [number, number, string]> = { 1: [7, 7, ' (+7)'], 2: [6, 6, ' (+6)'], 3: [5, 5, ' (+5)'], 4: [4, 5, ' (+4~+5)'], 5: [1, 1, ''] };
   for (const top of [1, 2, 3, 4, 5]) {
     const pack = packs.find(p => p.id === `p8-${top}`);
     assert.ok(pack, `thiếu gói p8-${top}`);
-    assert.deepEqual([pack.seasons, pack.minOvr, pack.levels, pack.seasonLevels, pack.eventOnly], [['el', 'cu', 'ut', 'cc'], 115 - top, [8, 8], { el: 1 }, true]);
-    assert.equal(pack.name, `EL, CU, UT, CC ${115 - top}+ (+8)`);
+    const [lo, hi, tag] = want[top];
+    assert.deepEqual([pack.seasons, pack.minOvr, pack.levels, pack.seasonLevels, pack.eventOnly], [['el', 'naruto', 'tsubasa', 'tkl'], undefined, [lo, hi], undefined, true]);
+    assert.equal(pack.name, `EL, NARUTO, TSUBASA, TKL All${tag}`);
     assert.ok(existsSync(`public/assets/custom/p8-${top}-back.webp`));
-    const cat = catalogPack(pack);
-    assert.equal(cat.fixedLevels.length, cat.players.length);
-    cat.players.forEach((id, i) => assert.equal(cat.fixedLevels[i], players.find(p => p.id === id)?.tier === 'el' ? 1 : 0));
-    assert.ok(packOdds(pack).pool.some(r => r.player.tier === 'el'), 'gói có mọi cầu thủ EL');
+    assert.deepEqual(catalogPack(pack).fixedLevels, [], 'không còn cấp cố định riêng EL');
+    const tiers = new Set(packOdds(pack).pool.map(r => r.player.tier));
+    assert.deepEqual([...tiers].sort(), ['el', 'naruto', 'tkl', 'tsubasa']);
   }
-  // Gói không có seasonLevels: fixedLevels rỗng (máy chủ rút cấp như cũ).
+  // Luật seasonLevels (cấp cố định theo mùa, trước dùng cho EL +1 ở p8-*) vẫn còn cho gói khác; gói không có seasonLevels: fixedLevels rỗng.
   assert.deepEqual(catalogPack(packs.find(p => p.id === 'vqt-1')!).fixedLevels, []);
   // Rút thẻ: EL ra +1, mùa khác ra đúng levels của gói.
   const test = customPack({ id: 't', name: 't', short: 't', title: 't', seasons: ['el', 'cu'], minOvr: null, levels: [8, 8], seasonLevels: { el: 1 }, price: 0, description: '', range: '', back: null, published: true });

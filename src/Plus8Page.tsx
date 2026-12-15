@@ -21,7 +21,8 @@ const known = new Set(players.map(p => p.id));
 const when = (ms: number) => new Date(ms).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 const PLACE = ['gold', 'silver', 'bronze'];
-// Quà Top 1–5 (người dùng 2026-11-14): gói MULTI EL · CU · UT · CC 114+ … 110+ (+8) — p8-1 … p8-5 trong src/packs.json.
+// Quà Top 1–5 (người dùng 2026-11-14: EL · CU · UT · CC 114+ … 110+ (+8), EL luôn +1) → đổi 2026-12-15: gói MULTI EL · NARUTO · TSUBASA · TKL All,
+// Top 1 +7, Top 2 +6, Top 3 +5, Top 4 +4~+5, Top 5 +1 (mọi mùa cùng cấp, bỏ luật EL +1) — p8-1 … p8-5 trong src/packs.json, ảnh ghi đè p8-<hạng>-back.webp (pack-rules bắt buộc đúng tên).
 // Riêng thẻ EL trong gói luôn +1 (seasonLevels): ảnh / tên gói không ghi, chỉ nói ở thể lệ.
 export const PLUS8_PRIZES = [1, 2, 3, 4, 5].map(rank => ({ rank, pack: `p8-${rank}` }));
 
@@ -84,7 +85,7 @@ export default function Plus8Page({ loadRound, load, loadHistory, online, onUpgr
           <li><Zap aria-hidden="true"/><span>Mỗi mùa thẻ tính <b>tối đa 3 cầu thủ</b>, đập nhiều mùa khác nhau để leo hạng.</span></li>
           <li><Zap aria-hidden="true"/><span>Bằng điểm thì HLV đạt điểm đó trước xếp trên.</span></li>
           <li><CalendarDays aria-hidden="true"/><span>Mỗi tuần 2 đợt: <b>Thứ 2 – Thứ 4</b> (3 ngày) và <b>Thứ 5 – Chủ nhật</b> (4 ngày), hết lúc 23:59; hết đợt bảng reset.</span></li>
-          <li><Gift aria-hidden="true"/><span>Hết giờ đếm ngược: Top 1–5 tự nhận gói <b>EL, CU, UT, CC</b> (+8) theo hạng. Riêng cầu thủ <b>EL</b> trong gói luôn là thẻ <b>+1</b> và gồm mọi cầu thủ EL.</span></li>
+          <li><Gift aria-hidden="true"/><span>Hết giờ đếm ngược: Top 1–5 tự nhận gói <b>EL, NARUTO, TSUBASA, TKL All</b> theo hạng: Top 1 <b>+7</b>, Top 2 <b>+6</b>, Top 3 <b>+5</b>, Top 4 <b>+4~+5</b>, Top 5 <b>+1</b>.</span></li>
         </ul>
         <button type="button" className="p8-go" onClick={onUpgrade}><Zap aria-hidden="true"/>Đập thẻ ngay</button>
       </aside>

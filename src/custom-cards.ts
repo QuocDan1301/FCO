@@ -17,5 +17,11 @@
 // 2026-12-14: 4850 MinhLve (mùa DB, GK, OVR 136, CSA vàng GK Bắt bài Sút xa; thẻ riêng đầu tiên mùa DB) — migration 202612140004_fco_custom_card_minhlve.sql.
 // 2026-12-14: 4851 I. Provedel (mùa IP, GK, OVR 136, CSA vàng GK Bắt bài Sút xa; thẻ nền Buffon IP 327) — migration 202612140005_fco_custom_card_provedel.sql.
 // 2026-12-14: 4852 Bao Bao (mùa MY, LW, OVR 136, CSA vàng Siêu Bứt Tốc như 4848; thẻ thứ ba cùng tên sau 4837 CF, 4848 RW) — migration 202612140006_fco_custom_card_bao_bao_lw.sql.
-export const CUSTOM_CARD_IDS: ReadonlySet<number> = new Set([4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852]);
+// 2026-12-15: 4853 Cristiano Ronalquang (mùa MY, ST, OVR 136, CSA vàng Sát thủ băng cắt; ảnh quay lưng áo QUANG 27) — migration 202612150001_fco_custom_card_ronalquang.sql.
+// 2026-12-15: 4854 Camera (mùa EL, ST, OVR 136, CSA vàng Dứt điểm 1 chạm; ảnh camera an ninh, nền thẻ Eusébio EL 4089 + cờ VN dán đè) — migration 202612150003_fco_custom_card_camera.sql.
+// 2026-12-15: 4886 Văn Trọng (mùa MY, ST, OVR 136, CSA vàng Sát thủ băng cắt; ảnh áo VUONG FOOTBALL số 7) — migration 202612150006_fco_custom_card_van_trong.sql.
+// 2026-12-15: 4887 Dwang (mùa MY, ST, OVR 136, CSA vàng Ảo thuật gia; selfie che mặt bằng điện thoại) — migration 202612150007_fco_custom_card_dwang.sql.
+// 2026-12-15: 4888 Wduck (mùa MY, CDM, OVR 136, CSA vàng Dứt điểm 1 chạm; ảnh cúi đầu tóc che mặt) — migration 202612150008_fco_custom_card_wduck.sql.
+// 2026-12-15: 4889 Nani LW (mùa EL, LW, OVR 132, CSA vàng Siêu Bứt Tốc; thẻ thứ hai cùng tên 4836, poster áo MU) — migration 202612150009_fco_custom_card_nani_lw.sql.
+export const CUSTOM_CARD_IDS: ReadonlySet<number> = new Set([4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4886, 4887, 4888, 4889]);
 export const isCustomCard = (playerId: number) => CUSTOM_CARD_IDS.has(playerId);

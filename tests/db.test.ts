@@ -20,7 +20,7 @@ const base = defaultPacks.find(p => p.id === 'db')!;
 
 test('Mùa DB: đứng sau MY trong TIERS, tên mùa, độc quyền TFC VIP, gói ALL, ảnh gói / hầm / logo / huy hiệu mùa, khung thẻ trống giữ để dựng thẻ', () => {
   assert.equal(TIERS.indexOf('db'), TIERS.indexOf('my') + 1);
-  assert.equal(TIERS.at(-1), 'db');
+  assert.equal(TIERS.indexOf('pxr'), TIERS.indexOf('db') + 1, 'PXR (2026-12-15) đứng ngay sau DB');
   assert.ok((SEASON_IDS as readonly string[]).includes('db'));
   assert.equal(seasons.db, 'DB');
   assert.equal(seasonShort('db'), 'DB');

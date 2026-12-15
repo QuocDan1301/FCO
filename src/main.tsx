@@ -61,6 +61,7 @@ import './ty26-cards.css';
 import './ml-cards.css';
 import './my-cards.css';
 import './db-cards.css';
+import './pxr-cards.css';
 import './tkl-cards.css';
 import './card-names.css';
 import './market.css';

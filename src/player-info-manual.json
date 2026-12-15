@@ -801,6 +801,24 @@
     8,
     46
    ]
+  },
+  "4864": {
+   "name": "A. Robben",
+   "birth": "1984.1.23",
+   "height": 180,
+   "weight": 80,
+   "body": "TB",
+   "left": 5,
+   "right": 2,
+   "skill": 4,
+   "rep": "Legendary",
+   "traits": [
+    6,
+    13,
+    16,
+    17,
+    9
+   ]
   }
  }
 }

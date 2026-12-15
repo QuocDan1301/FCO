@@ -1,0 +1,37 @@
+import type { Player } from './game';
+import { asset } from './asset';
+
+// Mùa PXR (PHOENIX RISING, độc quyền TFC VIP): thứ tự theo scripts/data/pxr.csv (thứ tự người dùng gửi); tạo bởi scripts/import-pxr-cards.py, đừng sửa tay.
+export const pxrPlayers: Player[] = [
+  { id: 4855, name: "Cristiano Ronaldo", ovr: 139, pos: "ST", nation: "Bồ Đào Nha", flag: "PT", club: "Al Nassr", tier: "pxr", wage: 38, cardFace: asset("/assets/pxr-4855-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4856, name: "Ronaldo", ovr: 138, pos: "ST", nation: "Brazil", flag: "BR", club: "Tự do", tier: "pxr", wage: 37, cardFace: asset("/assets/pxr-4856-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4857, name: "L. Messi", ovr: 139, pos: "RW", nation: "Argentina", flag: "AR", club: "Inter Miami", tier: "pxr", wage: 38, cardFace: asset("/assets/pxr-4857-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4858, name: "M. Salah", ovr: 136, pos: "RW", nation: "Ai Cập", flag: "EG", club: "Trabzonspor", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-4858-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4859, name: "K. Benzema", ovr: 137, pos: "ST", nation: "Pháp", flag: "FR", club: "Al Ittihad", tier: "pxr", wage: 37, cardFace: asset("/assets/pxr-4859-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4860, name: "Z. Ibrahimović", ovr: 137, pos: "ST", nation: "Thụy Điển", flag: "SE", club: "Tự do", tier: "pxr", wage: 37, cardFace: asset("/assets/pxr-4860-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4861, name: "D. Drogba", ovr: 136, pos: "ST", nation: "Bờ Biển Ngà", flag: "CI", club: "Tự do", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-4861-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4862, name: "J. Vardy", ovr: 134, pos: "ST", nation: "Anh", flag: "EN", club: "Cremonese", tier: "pxr", wage: 34, cardFace: asset("/assets/pxr-4862-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4863, name: "D. Forlán", ovr: 135, pos: "ST", nation: "Uruguay", flag: "UY", club: "Tự do", tier: "pxr", wage: 35, cardFace: asset("/assets/pxr-4863-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4864, name: "A. Robben", ovr: 136, pos: "RW", nation: "Hà Lan", flag: "NL", club: "Tự do", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-4864-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4865, name: "Vini Jr.", ovr: 137, pos: "LW", nation: "Brazil", flag: "BR", club: "Madrid", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-4865-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4866, name: "K. De Bruyne", ovr: 136, pos: "CAM", nation: "Bỉ", flag: "BE", club: "Napoli", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-4866-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4867, name: "L. Modrić", ovr: 136, pos: "CM", nation: "Croatia", flag: "HR", club: "Milano", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-4867-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4868, name: "C. Eriksen", ovr: 133, pos: "CAM", nation: "Đan Mạch", flag: "DK", club: "Wolfsburg", tier: "pxr", wage: 34, cardFace: asset("/assets/pxr-4868-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4869, name: "S. Gerrard", ovr: 136, pos: "CM", nation: "Anh", flag: "EN", club: "Tự do", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-4869-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4870, name: "N. Kanté", ovr: 135, pos: "CDM", nation: "Pháp", flag: "FR", club: "Fenerbahçe", tier: "pxr", wage: 35, cardFace: asset("/assets/pxr-4870-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4871, name: "Santi Cazorla", ovr: 135, pos: "CM", nation: "Tây Ban Nha", flag: "ES", club: "Real Oviedo", tier: "pxr", wage: 35, cardFace: asset("/assets/pxr-4871-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4872, name: "M. Ødegaard", ovr: 136, pos: "CAM", nation: "Na Uy", flag: "NO", club: "Arsenal", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-4872-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4873, name: "G. Xhaka", ovr: 135, pos: "CM", nation: "Thụy Sĩ", flag: "CH", club: "Sunderland", tier: "pxr", wage: 35, cardFace: asset("/assets/pxr-4873-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4874, name: "R. Gullit", ovr: 137, pos: "CAM", nation: "Hà Lan", flag: "NL", club: "Tự do", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-4874-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4875, name: "V. van Dijk", ovr: 136, pos: "CB", nation: "Hà Lan", flag: "NL", club: "Liverpool", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-4875-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4876, name: "Sergio Ramos", ovr: 137, pos: "CB", nation: "Tây Ban Nha", flag: "ES", club: "Tự do", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-4876-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4877, name: "Thiago Silva", ovr: 136, pos: "CB", nation: "Brazil", flag: "BR", club: "Tự do", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-4877-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4878, name: "Pepe", ovr: 136, pos: "CB", nation: "Bồ Đào Nha", flag: "PT", club: "Tự do", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-4878-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4879, name: "L. Shaw", ovr: 133, pos: "LB", nation: "Anh", flag: "EN", club: "Manchester Đỏ", tier: "pxr", wage: 34, cardFace: asset("/assets/pxr-4879-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4880, name: "Carvajal", ovr: 135, pos: "RB", nation: "Tây Ban Nha", flag: "ES", club: "Madrid", tier: "pxr", wage: 35, cardFace: asset("/assets/pxr-4880-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4881, name: "A. Rüdiger", ovr: 134, pos: "CB", nation: "Đức", flag: "DE", club: "Madrid", tier: "pxr", wage: 34, cardFace: asset("/assets/pxr-4881-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4882, name: "T. Hernández", ovr: 133, pos: "LB", nation: "Pháp", flag: "FR", club: "Al Hilal", tier: "pxr", wage: 34, cardFace: asset("/assets/pxr-4882-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4883, name: "P. Čech", ovr: 134, pos: "GK", nation: "Séc", flag: "CZ", club: "Tự do", tier: "pxr", wage: 34, cardFace: asset("/assets/pxr-4883-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4884, name: "E. van der Sar", ovr: 135, pos: "GK", nation: "Hà Lan", flag: "NL", club: "Tự do", tier: "pxr", wage: 35, cardFace: asset("/assets/pxr-4884-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  { id: 4885, name: "E. Martínez", ovr: 135, pos: "GK", nation: "Argentina", flag: "AR", club: "Aston Villa", tier: "pxr", wage: 35, cardFace: asset("/assets/pxr-4885-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+];

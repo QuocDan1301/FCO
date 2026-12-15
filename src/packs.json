@@ -2001,66 +2001,6 @@
       "eventOnly": true
     },
     {
-      "id": "the-moment",
-      "name": "ITM All 122+",
-      "short": "ITM",
-      "title": "THE MOMENT",
-      "seasons": [
-        "eternal"
-      ],
-      "minOvr": 122,
-      "topPrice": null,
-      "levels": [
-        1,
-        1
-      ],
-      "price": 3000,
-      "description": "Gói TM.",
-      "range": "122–128",
-      "back": "/assets/custom/the-moment-back.webp",
-      "published": true
-    },
-    {
-      "id": "prime-2",
-      "name": "PRIME All",
-      "short": "PRIME",
-      "title": "PRIME",
-      "seasons": [
-        "prm"
-      ],
-      "minOvr": null,
-      "topPrice": null,
-      "levels": [
-        1,
-        1
-      ],
-      "price": 5000,
-      "description": "",
-      "range": "119–126",
-      "back": "/assets/custom/prime-2-back.webp",
-      "published": true
-    },
-    {
-      "id": "infinite-prime",
-      "name": "INFINITE PRIME All",
-      "short": "INFINITE",
-      "title": "INFINITE PRIME",
-      "seasons": [
-        "prime"
-      ],
-      "minOvr": null,
-      "topPrice": null,
-      "levels": [
-        1,
-        1
-      ],
-      "price": 10000,
-      "description": "Gói IP.",
-      "range": "124–136",
-      "back": "/assets/custom/infinite-prime-back.webp",
-      "published": true
-    },
-    {
       "id": "bl-116-mix",
       "name": "26UP, UC, SPT, WG 116+ (+2~+4)",
       "short": "MULTI",
@@ -5942,135 +5882,120 @@
     },
     {
       "id": "p8-1",
-      "name": "EL, CU, UT, CC 114+ (+8)",
+      "name": "EL, NARUTO, TSUBASA, TKL All (+7)",
       "short": "MULTI",
       "title": "MULTI CLASS",
       "seasons": [
         "el",
-        "cu",
-        "ut",
-        "cc"
+        "naruto",
+        "tsubasa",
+        "tkl"
       ],
-      "minOvr": 114,
+      "minOvr": null,
       "topPrice": null,
       "levels": [
-        8,
-        8
+        7,
+        7
       ],
-      "seasonLevels": {
-        "el": 1
-      },
-      "price": 129000000,
-      "description": "Gói hỗn hợp EL · CU · UT · CC, cầu thủ OVR từ 114, thẻ +8. Quà Top 1 sự kiện Đập 8 liền tay.",
-      "range": "127–137",
+      "price": 19100000000,
+      "description": "Gói hỗn hợp EL · NARUTO · TSUBASA · TKL, mọi cầu thủ, thẻ +7. Quà Top 1 sự kiện Đập 8 liền tay.",
+      "range": "127–148",
       "back": "/assets/custom/p8-1-back.webp",
       "published": true,
       "eventOnly": true
     },
     {
       "id": "p8-2",
-      "name": "EL, CU, UT, CC 113+ (+8)",
+      "name": "EL, NARUTO, TSUBASA, TKL All (+6)",
       "short": "MULTI",
       "title": "MULTI CLASS",
       "seasons": [
         "el",
-        "cu",
-        "ut",
-        "cc"
+        "naruto",
+        "tsubasa",
+        "tkl"
       ],
-      "minOvr": 113,
+      "minOvr": null,
       "topPrice": null,
       "levels": [
-        8,
-        8
+        6,
+        6
       ],
-      "seasonLevels": {
-        "el": 1
-      },
-      "price": 96300000,
-      "description": "Gói hỗn hợp EL · CU · UT · CC, cầu thủ OVR từ 113, thẻ +8. Quà Top 2 sự kiện Đập 8 liền tay.",
-      "range": "127–137",
+      "price": 5760000000,
+      "description": "Gói hỗn hợp EL · NARUTO · TSUBASA · TKL, mọi cầu thủ, thẻ +6. Quà Top 2 sự kiện Đập 8 liền tay.",
+      "range": "124–145",
       "back": "/assets/custom/p8-2-back.webp",
       "published": true,
       "eventOnly": true
     },
     {
       "id": "p8-3",
-      "name": "EL, CU, UT, CC 112+ (+8)",
+      "name": "EL, NARUTO, TSUBASA, TKL All (+5)",
       "short": "MULTI",
       "title": "MULTI CLASS",
       "seasons": [
         "el",
-        "cu",
-        "ut",
-        "cc"
+        "naruto",
+        "tsubasa",
+        "tkl"
       ],
-      "minOvr": 112,
+      "minOvr": null,
       "topPrice": null,
       "levels": [
-        8,
-        8
+        5,
+        5
       ],
-      "seasonLevels": {
-        "el": 1
-      },
-      "price": 73800000,
-      "description": "Gói hỗn hợp EL · CU · UT · CC, cầu thủ OVR từ 112, thẻ +8. Quà Top 3 sự kiện Đập 8 liền tay.",
-      "range": "127–137",
+      "price": 2600000000,
+      "description": "Gói hỗn hợp EL · NARUTO · TSUBASA · TKL, mọi cầu thủ, thẻ +5. Quà Top 3 sự kiện Đập 8 liền tay.",
+      "range": "122–143",
       "back": "/assets/custom/p8-3-back.webp",
       "published": true,
       "eventOnly": true
     },
     {
       "id": "p8-4",
-      "name": "EL, CU, UT, CC 111+ (+8)",
+      "name": "EL, NARUTO, TSUBASA, TKL All (+4~+5)",
       "short": "MULTI",
       "title": "MULTI CLASS",
       "seasons": [
         "el",
-        "cu",
-        "ut",
-        "cc"
+        "naruto",
+        "tsubasa",
+        "tkl"
       ],
-      "minOvr": 111,
+      "minOvr": null,
       "topPrice": null,
       "levels": [
-        8,
-        8
+        4,
+        5
       ],
-      "seasonLevels": {
-        "el": 1
-      },
-      "price": 57700000,
-      "description": "Gói hỗn hợp EL · CU · UT · CC, cầu thủ OVR từ 111, thẻ +8. Quà Top 4 sự kiện Đập 8 liền tay.",
-      "range": "126–137",
+      "price": 1410000000,
+      "description": "Gói hỗn hợp EL · NARUTO · TSUBASA · TKL, mọi cầu thủ, thẻ +4~+5. Quà Top 4 sự kiện Đập 8 liền tay.",
+      "range": "120–143",
       "back": "/assets/custom/p8-4-back.webp",
       "published": true,
       "eventOnly": true
     },
     {
       "id": "p8-5",
-      "name": "EL, CU, UT, CC 110+ (+8)",
+      "name": "EL, NARUTO, TSUBASA, TKL All",
       "short": "MULTI",
       "title": "MULTI CLASS",
       "seasons": [
         "el",
-        "cu",
-        "ut",
-        "cc"
+        "naruto",
+        "tsubasa",
+        "tkl"
       ],
-      "minOvr": 110,
+      "minOvr": null,
       "topPrice": null,
       "levels": [
-        8,
-        8
+        1,
+        1
       ],
-      "seasonLevels": {
-        "el": 1
-      },
-      "price": 45500000,
-      "description": "Gói hỗn hợp EL · CU · UT · CC, cầu thủ OVR từ 110, thẻ +8. Quà Top 5 sự kiện Đập 8 liền tay.",
-      "range": "125–137",
+      "price": 238000000,
+      "description": "Gói hỗn hợp EL · NARUTO · TSUBASA · TKL, mọi cầu thủ, thẻ +1. Quà Top 5 sự kiện Đập 8 liền tay.",
+      "range": "116–137",
       "back": "/assets/custom/p8-5-back.webp",
       "published": true,
       "eventOnly": true
@@ -17834,6 +17759,26 @@
       "back": "/assets/custom/continental-heroes-13-back.webp",
       "published": true,
       "eventOnly": true
+    },
+    {
+      "id": "eternal-legends-2",
+      "name": "Gói EL 130+",
+      "short": "ETERNAL",
+      "title": "ETERNAL LEGENDS",
+      "seasons": [
+        "el"
+      ],
+      "minOvr": 130,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 20000,
+      "description": "Gói EL, cầu thủ OVR từ 130.",
+      "range": "130–137",
+      "back": "/assets/custom/eternal-legends-2-back.webp",
+      "published": true
     }
   ]
 }
