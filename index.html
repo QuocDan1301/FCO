@@ -6,6 +6,49 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
+    <script id="stale-reload">
+      // Người dùng 2026-12-15 (bản chính kẹt ở "Đang tải dữ liệu trò chơi" ngay sau khi cập nhật): mỗi lần build, file mã game đổi tên và file cũ
+      // bị xoá, còn GitHub Pages cho trình duyệt giữ trang chính tới 10 phút → trang cũ gọi file mã đã xoá (404), mã game không chạy, màn tải đứng im.
+      // Đoạn onerror trên thẻ script cuối trang chỉ có ở bản dev: Vite build dời thẻ script lên <head> và bỏ thuộc tính đó.
+      // Ở đây bắt lỗi tải file mã / CSS trong assets (và vite:preloadError khi mở phần tải sau) → tải lại trang MỘT lần bằng địa chỉ mới (?v=…)
+      // để bỏ qua bản trang chính trình duyệt đang giữ; vẫn lỗi trong 60 giây thì hiện nút Thử lại như cũ (không lặp tải lại mãi).
+      (function () {
+        var KEY = "fco-stale-reload";
+        function fresh() {
+          try { var u = new URL(location.href); u.searchParams.set("v", Date.now().toString(36)); return u.href; } catch (e) { return location.href; }
+        }
+        window.__fcoFreshUrl = fresh;
+        try {
+          var here = new URL(location.href);
+          if (here.searchParams.has("v")) { here.searchParams.delete("v"); history.replaceState(history.state, "", here.pathname + here.search + here.hash); }
+        } catch (e) {}
+        function recover() {
+          var last = 0;
+          try { last = +sessionStorage.getItem(KEY) || 0; } catch (e) {}
+          if (Date.now() - last < 60000) return false;
+          try { sessionStorage.setItem(KEY, String(Date.now())); } catch (e) {}
+          location.replace(fresh());
+          return true;
+        }
+        function showRetry() {
+          var status = document.getElementById("boot-status"), loading = document.getElementById("boot-loading"), retry = document.getElementById("boot-retry"), startup = document.getElementById("startup");
+          if (!status || !retry) return;
+          status.textContent = "Không tải được game. Hãy kiểm tra kết nối rồi thử lại.";
+          if (loading) loading.hidden = true;
+          retry.hidden = false;
+          if (startup) startup.setAttribute("aria-busy", "false");
+        }
+        window.addEventListener("error", function (event) {
+          var el = event.target;
+          if (!el || el === window || !el.tagName) return;
+          var url = el.tagName === "SCRIPT" ? el.src : el.tagName === "LINK" ? el.href : "";
+          if (!url || url.indexOf("/assets/") < 0 || !/\.(?:js|css)(?:[?#]|$)/.test(url)) return;
+          if (recover()) return;
+          if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showRetry); else showRetry();
+        }, true);
+        window.addEventListener("vite:preloadError", function (event) { if (recover()) event.preventDefault(); });
+      })();
+    </script>
     <script id="screen-fit">
       // Mọi màn cảm ứng dùng đúng bố cục PC: dựng trang ở khung tối thiểu W×H (cỡ PC chuẩn) rồi thu nhỏ cho vừa màn thật.
       // Máy tính bỏ qua thẻ viewport nên không đổi. Điện thoại cầm dọc giữ khung thường để màn yêu cầu xoay ngang đọc được.
@@ -496,7 +539,7 @@
           class="boot-action"
           type="button"
           hidden
-          onclick="location.reload()"
+          onclick="location.replace(window.__fcoFreshUrl ? window.__fcoFreshUrl() : location.href)"
         >
           Thử lại
         </button>

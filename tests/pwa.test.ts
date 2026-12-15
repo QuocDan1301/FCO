@@ -27,3 +27,16 @@ test('trang chính khai báo manifest, bản mothe.html thì bỏ', () => {
   assert.match(readFileSync('index.html', 'utf8'), /<link rel="manifest" href="\/manifest\.webmanifest"/);
   assert.match(readFileSync('scripts/standalone.mjs', 'utf8'), /manifest\|apple-touch-icon/);
 });
+
+test('Trang chính cũ gọi file mã đã xoá sau khi cập nhật (người dùng 2026-12-15): tự tải lại 1 lần bằng địa chỉ mới, lỗi tiếp thì hiện Thử lại', () => {
+  const html = readFileSync('index.html', 'utf8');
+  const script = html.match(/<script id="stale-reload">([^]*?)<\/script>/)?.[1] ?? '';
+  assert.ok(html.indexOf('<script id="stale-reload">') < html.indexOf('</head>'), 'nằm trong <head>, đăng ký trước khi Vite chèn thẻ script mã game');
+  assert.match(script, /addEventListener\("error", [^]*?, true\)/, 'bắt lỗi tải file (pha capture)');
+  assert.match(script, /url\.indexOf\("\/assets\/"\) < 0/);
+  assert.match(script, /Date\.now\(\) - last < 60000\) return false/, 'không lặp tải lại mãi');
+  assert.match(script, /searchParams\.set\("v"/);
+  assert.match(script, /searchParams\.delete\("v"\)/, 'xoá ?v= khỏi địa chỉ sau khi tải lại');
+  assert.match(script, /vite:preloadError/);
+  assert.match(html, /id="boot-retry"[^>]*onclick="location\.replace\(window\.__fcoFreshUrl/);
+});
