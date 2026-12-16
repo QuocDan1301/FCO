@@ -86,7 +86,9 @@ CARDS = [
     dict(id=4853, slug='mycard-ronalquang', src='ronalquang.png', season='my', pos='ST', wage='36', flag='VN', cut='person', face=(15, 18, 262)),
     # 2026-12-15: Camera (id 4854, mùa EL, ST, OVR 136, CSA vàng Dứt điểm 1 chạm) — ảnh camera an ninh đã tách nền sẵn (alpha): nền + chữ ST + lương 37 của
     # thẻ EL Eusébio 4089 (ST, OVR 136); không có thẻ EL Việt Nam nên dán cờ VN (flagpng) đè cờ Bồ Đào Nha.
-    dict(id=4854, slug='mycard-camera', src='camera.png', season='el', base=4089, pos=4089, wage=4089, alpha=True, flagpng='VN', width=140, cx=160, bottom=206),
+    # 2026-12-16: người dùng đổi Camera sang CM (chữ CM chép từ L. Matthäus EL 4090: CM, OVR 136, lương 37), team color Barcelona (player-club-history.json);
+    # rev='-v2': ảnh ST đã lên bản chạy thật → đổi tên ảnh thẻ + lớp el-over (cache).
+    dict(id=4854, slug='mycard-camera', src='camera.png', season='el', base=4089, pos=4090, wage=4089, alpha=True, flagpng='VN', width=140, cx=160, bottom=206, rev='-v2'),
     # 2026-12-15: Văn Trọng (id 4886, mùa MY, ST, OVR 136, CSA vàng Sát thủ băng cắt) — ảnh áo trắng VUONG FOOTBALL số 7 đã tách nền sẵn (PNG trong suốt).
     dict(id=4886, slug='mycard-van-trong', src='van-trong.png', season='my', pos='ST', wage='36', flag='VN', face=(110, 515, 680)),
     # 2026-12-15: Dwang (id 4887, mùa MY, ST, OVR 136, CSA vàng Ảo thuật gia) — selfie che mặt bằng điện thoại, đã tách nền sẵn (PNG trong suốt); vai chạm 2 mép ảnh → lfade/rfade.
@@ -99,6 +101,32 @@ CARDS = [
     # 2026-12-15: Gullit (id 4890, mùa MY, ST, OVR 136, CSA vàng Dứt điểm 1 chạm) — ảnh chụp bé trai cười, nền quán (đèn, cây, ghế): cut='person' (u2net) gộp cả cây + ô dù bên phải → erase các khung quanh bé, lights bỏ mép ô dù kem chạm đỉnh tóc; tay trái vịn ghế chạm mép → lfade.
     dict(id=4890, slug='mycard-gullit', src='gullit.png', season='my', pos='ST', wage='36', flag='VN', cut='person', face=(150, 290, 720), lfade=120,
          erase=((700, 0, 960, 1280), (612, 0, 700, 615), (0, 0, 960, 318), (595, 1065, 700, 1280), (95, 640, 185, 760), (383, 360, 409, 392), (592, 345, 616, 381)), lights=((370, 318, 625, 402, 130),)),
+    # 2026-12-16: Bao Bao ST (id 4891, mùa MY, ST, OVR 136, CSA vàng Chuyên gia vô lê, team color Real qua lịch sử CLB "Madrid" chung tên Bao Bao)
+    # — thẻ thứ tư cùng tên; ảnh bé trai áo vàng cầm hoa đã tách nền sẵn (PNG trong suốt).
+    dict(id=4891, slug='mycard-bao-bao-st', src='baobao-st.png', season='my', pos='ST', wage='36', flag='VN', face=(125, 10, 780)),
+    # 2026-12-16: Bao Bao CAM (id 4892, mùa MY, CAM, OVR 136, CSA vàng Dứt điểm 1 chạm, team color Real qua lịch sử CLB "Madrid" chung tên Bao Bao) — thẻ thứ năm cùng tên;
+    # ảnh bé trai áo xanh Spider-Man hai tay giữ vương miện kim tuyến, đã tách nền sẵn (PNG trong suốt).
+    dict(id=4892, slug='mycard-bao-bao-cam', src='baobao-cam.png', season='my', pos='CAM', wage='36', flag='VN', face=(60, 40, 980), lfade=240, rfade=60),   # tay trái giơ cao đè chữ CAM / ô lương → mờ hẳn mép trái
+    # 2026-12-16: Sicon (id 4893, mùa EL, ST, OVR 136, CSA vàng Ảo thuật gia, Việt Nam tự chọn) — ảnh bé trai áo sọc nằm trên phao bơi đen, đã tách nền sẵn (PNG trong suốt):
+    # u2net coi phao là một phần người nên giữ phao làm nền ảnh: crop quanh bé + feather mờ 4 cạnh; nền / chữ ST / lương 37 của Eusébio 4089, cờ VN dán đè như Camera 4854.
+    dict(id=4893, slug='mycard-sicon', src='sicon.png', season='el', base=4089, pos=4089, wage=4089, alpha=True, flagpng='VN', crop=(300, 0, 1358, 1058), feather=.17, width=158, cx=160, bottom=210),
+    # 2026-12-16: Filippo Inzaghi (id 4894, mùa EL, ST, OVR 130, Ý, CSA vàng Sát thủ băng cắt) — ảnh áo xanh tuyển Ý nền tối có đốm sáng: cut='person'.
+    # Nền + cờ Ý của A. Pirlo 4111, chữ ST + lương 33 của Iván Zamorano 4163 (ST, OVR 130).
+    dict(id=4894, slug='mycard-inzaghi', src='inzaghi.png', season='el', base=4111, pos=4163, wage=4163, cut='person', width=150, cx=160, bottom=220, bfade=36),   # ảnh ngang: ô vuông dư 14 px trên/dưới → đáy áo thật ở ~206
+    # 2026-12-16: Vũ Mạnh Cường (id 4895, mùa MY, ST, OVR 130, Việt Nam tự chọn, CSA vàng Sát thủ băng cắt, lương 32 như Lúcio MY OVR 130) — ảnh cận mặt há miệng hét, đã tách nền sẵn (PNG trong suốt).
+    dict(id=4895, slug='mycard-vu-manh-cuong', src='vu-manh-cuong.png', season='my', pos='ST', wage='32', flag='VN', face=(30, -50, 1400), lfade=160, rfade=40, bfade=220),   # vai áo đen chạm mép trái + đáy ảnh gốc → mờ mép trái và đáy
+    # 2026-12-16: Nhót (id 4898, mùa MY, CB, OVR 136, Việt Nam tự chọn, CSA vàng Chặn đà tấn công) — ảnh nghiêng áo sơ mi tím, tay phải duỗi sang phải, đã tách nền sẵn;
+    # thân chạm mép trái ảnh → lfade, cánh tay cắt ở mép phải ô → rfade.
+    dict(id=4898, slug='mycard-nhot', src='nhot.png', season='my', pos='CB', wage='36', flag='VN', face=(60, 30, 940), lfade=120, rfade=40),
+    # 2026-12-16: N.Khai (id 4899, mùa MY, CDM, OVR 134, lương 35 như đa số thẻ MY OVR 134, Việt Nam tự chọn, CSA vàng Dứt điểm 1 chạm, team color Bayern qua player-club-history)
+    # — ảnh áo Bayern cầm quân vua cờ vua, đã tách nền sẵn (PNG trong suốt); vai chạm mép ô → lfade / rfade.
+    dict(id=4899, slug='mycard-n-khai', src='n-khai.png', season='my', pos='CDM', wage='35', flag='VN', face=(85, 20, 950), lfade=60, rfade=40),
+    # 2026-12-16: Tabi (id 4896, mùa IP, CM, OVR 130, Việt Nam tự chọn, CSA vàng Nhạc trưởng) — ảnh áo cam đã tách nền sẵn (PNG trong suốt).
+    # Nền + lương 33 của Park Ji Sung IP 351 (OVR 130), chữ CM + cờ VN của Đỗ Hùng Dũng IP 323; CSS .face-4896 chép .face-351.
+    dict(id=4896, slug='mycard-tabi', src='tabi.png', season='prime', base=351, pos=323, flagcard=323, alpha=True, crop=(60, 0, 1177, 1117), width=176, cx=162, bottom=228),
+    # 2026-12-16: duyzozo12 (id 4897, mùa EL, LW, OVR 130, Việt Nam tự chọn, CSA vàng Ảo thuật gia) — ảnh selfie gương đã tách nền sẵn (PNG trong suốt):
+    # nền Eusébio 4089 + cờ VN dán đè như Camera 4854, chữ LW + lương 33 của M. Reus 4162 (LW, OVR 130); crop đầu + vai, thân cụt ở đáy → bfade.
+    dict(id=4897, slug='mycard-duyzozo12', src='duyzozo12.png', season='el', base=4089, pos=4162, wage=4162, alpha=True, flagpng='VN', crop=(180, 0, 1327, 1147), width=160, cx=160, bottom=212, bfade=24),
 ]
 MY_SRC, MY_FLAGS = r'D:/FCOvv-tmp/my/src', r'D:/FCOvv-tmp/ch/flags'
 DB_SRC = r'D:/FCOvv-tmp/db/src'   # frame.png + logo.png như import-db.py
@@ -316,6 +344,8 @@ def my_face(c):
         n = c['lfade']; a[:, :n, 3] = (a[:, :n, 3] * np.linspace(0, 1, n)[None, :]).astype(np.uint8)
     if c.get('rfade'):   # như lfade, mép phải ảnh gốc
         n = c['rfade']; a[:, -n:, 3] = (a[:, -n:, 3] * np.linspace(1, 0, n)[None, :]).astype(np.uint8)
+    if c.get('bfade'):   # như lfade, đáy ảnh gốc (thân bị cắt ngang ở đáy ảnh, vd. Vũ Mạnh Cường)
+        n = c['bfade']; a[-n:, :, 3] = (a[-n:, :, 3] * np.linspace(1, 0, n)[:, None]).astype(np.uint8)
     x0, y0, side = c['face']
     sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
     sq.alpha_composite(Image.fromarray(a, 'RGBA').crop((x0, y0, x0 + side, y0 + side)))
@@ -557,7 +587,13 @@ for c in CARDS:
         print(c['id'], c['slug'], 'ok')
         continue
     srcp = os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])
-    art = alpha_square(Image.open(srcp).convert('RGBA')) if c.get('alpha') else cutout(srcp)   # alpha: ảnh đã tách nền sẵn
+    # cut='person': ảnh chụp nền tối có đốm sáng (vd. Inzaghi) — tách người bằng u2net (cut_person) thay cho cutout (cutout giữ cả đốm sáng nền).
+    src_im = cut_person(srcp) if c.get('cut') == 'person' else Image.open(srcp).convert('RGBA')
+    if c.get('crop'): src_im = src_im.crop(c['crop'])   # crop: chỉ lấy vùng (x0, y0, x1, y1) của ảnh gốc
+    art = alpha_square(src_im) if c.get('alpha') or c.get('cut') else cutout(srcp)   # alpha: ảnh đã tách nền sẵn
+    if c.get('feather'):   # ảnh giữ cả vật nền đặc (vd. phao bơi của Sicon): mờ dần 4 cạnh ô ảnh (tỉ lệ cạnh) thay vì bị vùng ảnh của khung cắt thẳng
+        n = art.size[0]; r = np.clip(np.minimum(np.arange(n), np.arange(n)[::-1]) / (c['feather'] * n), 0, 1) ** 1.5
+        aa = np.asarray(art).copy(); aa[..., 3] = (aa[..., 3] * np.minimum.outer(r, r)).astype(np.uint8); art = Image.fromarray(aa, 'RGBA')
     im, pa = build(c, art)
     cardimg = Image.fromarray(im.astype(np.uint8), 'RGBA')
     mini = art.resize((160, 160), Image.Resampling.LANCZOS)
@@ -569,8 +605,9 @@ for c in CARDS:
         sheet.resize((sheet.width * 3, sheet.height * 3), Image.Resampling.LANCZOS).save(os.path.join(d, f"{c['slug']}.png"))
         continue
     os.makedirs(A('el-over'), exist_ok=True)
-    cardimg.save(A(f"el-{c['id']}-card.webp"), lossless=True)
-    fx(c, pa).save(A(f"el-{c['id']}-fx.webp"), lossless=True)
-    over(im, pa).save(A('el-over', f"{c['id']}.webp"), quality=90, method=6)
+    rv = c.get('rev', '')   # rev: hậu tố tên file khi sửa ảnh đã lên bản chạy thật (cache; App.tsx OVER_REV cho lớp el-over)
+    cardimg.save(A(f"el-{c['id']}-card{rv}.webp"), lossless=True)
+    fx(c, pa).save(A(f"el-{c['id']}-fx{rv}.webp"), lossless=True)
+    over(im, pa).save(A('el-over', f"{c['id']}{rv}.webp"), quality=90, method=6)
     mini.save(A('portraits', 'custom', f"{c['slug']}.webp"), quality=90, method=6)
     print(c['id'], c['slug'], 'ok')

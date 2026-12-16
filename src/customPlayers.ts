@@ -31,11 +31,25 @@ export const customPlayers: Player[] = [
   { id: 4887, name: "Dwang", ovr: 136, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4887-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   { id: 4888, name: "Wduck", ovr: 136, pos: "CDM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4888-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   { id: 4890, name: "Gullit", ovr: 136, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4890-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4891 Bao Bao ST (MY, ST, OVR 136, Việt Nam, CSA vàng Chuyên gia vô lê, 2026-12-16) — thẻ thứ tư tên Bao Bao; team color Real nhờ lịch sử CLB "Bao Bao": ["Madrid"]
+  // dùng chung theo tên (player-club-history.json, như 4848); hồ sơ phụ chép Bao Bao 4837.
+  { id: 4891, name: "Bao Bao", ovr: 136, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4891-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4892 Bao Bao CAM (MY, CAM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm, 2026-12-16) — thẻ thứ năm tên Bao Bao; team color Real nhờ lịch sử CLB "Bao Bao": ["Madrid"]; hồ sơ phụ chép 4837.
+  { id: 4892, name: "Bao Bao", ovr: 136, pos: "CAM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4892-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4895 Vũ Mạnh Cường (MY, ST, OVR 130, Việt Nam tự chọn, CSA vàng Sát thủ băng cắt, 2026-12-16) — lương 32 như Lúcio MY OVR 130; hồ sơ phụ chép 4853 (CSA 51).
+  { id: 4895, name: "Vũ Mạnh Cường", ovr: 130, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 32, cardFace: asset("/assets/my-4895-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4898 Nhót (MY, CB, OVR 136, Việt Nam tự chọn, CSA vàng Chặn đà tấn công, 2026-12-16) — ảnh nghiêng áo sơ mi tím; hồ sơ phụ chép 4837 (đổi CSA).
+  { id: 4898, name: "Nhót", ovr: 136, pos: "CB", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4898-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4899 N.Khai (MY, CDM, OVR 134, lương 35, Việt Nam tự chọn, CSA vàng Dứt điểm 1 chạm, team color Bayern qua player-club-history.json, 2026-12-16) — ảnh áo Bayern cầm quân vua; hồ sơ phụ chép 4837 (CSA 66).
+  { id: 4899, name: "N.Khai", ovr: 134, pos: "CDM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 35, cardFace: asset("/assets/my-4899-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4850 MinhLve (DB, GK, OVR 136, CSA vàng GK Bắt bài Sút xa, 2026-12-14) — thẻ riêng đầu tiên mùa DB (khung rồng, logo đội DB như mọi thẻ DB); quốc tịch Việt Nam + lương 36 do mình chọn.
   { id: 4850, name: "MinhLve", ovr: 136, pos: "GK", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "db", wage: 36, cardFace: asset("/assets/db-4850-card.webp"), teamLogo: asset("/assets/db-team.webp") },
   // 4851 Ivan Provedel IP (GK, OVR 136, Ý, CSA vàng GK Bắt bài Sút xa, 2026-12-14) — thẻ nền G. Buffon IP 327 (lương 33 in sẵn); CLB Inter theo áo trong ảnh (mình chọn);
   // ngày sinh / chiều cao / chân / chỉ số ẩn thường chép thẻ LIVE I. Provedel 3924.
   { id: 4851, name: "I. Provedel", ovr: 136, pos: "GK", nation: "Ý", flag: "IT", club: "Inter", tier: "prime", wage: 33, cardFace: asset("/assets/prime-4851-card.webp"), teamLogo: asset("/assets/clubs/110.webp") },
+  // 4896 Tabi IP (CM, OVR 130, Việt Nam tự chọn, CSA vàng Nhạc trưởng, 2026-12-16) — thẻ nền Park Ji Sung IP 351 (lương 33 in sẵn), chữ CM + cờ VN của Đỗ Hùng Dũng IP 323;
+  // CLB = quốc gia như thẻ IP thường (club "Việt Nam", không teamLogo riêng); hồ sơ phụ chép 4837 (đổi CSA).
+  { id: 4896, name: "Tabi", ovr: 130, pos: "CM", nation: "Việt Nam", flag: "VN", club: "Việt Nam", tier: "prime", wage: 33, cardFace: asset("/assets/prime-4896-card.webp") },
   // 4838 Dieu Duong (MY, ST, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm) — ảnh 2 người (giữ cả hai), lương 36 như Bao Bao.
   { id: 4838, name: "Dieu Duong", ovr: 136, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4838-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   { id: 4837, name: "Bao Bao", ovr: 136, pos: "CF", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4837-card.webp"), teamLogo: asset("/assets/my-team.webp") },

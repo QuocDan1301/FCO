@@ -12,6 +12,7 @@ import './mycard.css';
 type Props = { name: string; load: () => Promise<MycardState> };
 
 const day = (ms: number) => new Date(ms).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
+const dayTime = (ms: number) => new Date(ms).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' });
 const usedText = (u: NonNullable<MycardUse>) => `Đã tạo thẻ${u.ovr ? ` OVR ${u.ovr}` : ''} · ${day(u.at)}`;
 
 export default function MyCardPage({ name, load }: Props) {
@@ -25,7 +26,9 @@ export default function MyCardPage({ name, load }: Props) {
   const fc = state?.fc ?? 0;
   const next = mycardNext(fc);
   const progress = mycardProgress(fc);
-  const period = state ? `Tính nạp từ ${day(state.startsAt)}${state.endsAt ? ` đến hết ${day(state.endsAt - 1)}` : ''}` : '';
+  // Admin bấm "Đã tạo thẻ" (vé thường) → máy chủ tính nạp lại từ lúc đó (resetAt, 202612160014): thanh về 0, mốc mới cho thẻ tiếp theo.
+  const reset = state?.resetAt && state.resetAt > state.startsAt ? state.resetAt : null;
+  const period = state ? `Tính nạp từ ${reset ? `lần tạo thẻ gần nhất (${dayTime(reset)})` : day(state.startsAt)}${state.endsAt ? ` đến hết ${day(state.endsAt - 1)}` : ''}` : '';
 
   return <section className="workspace mycard-page" aria-label="Sự kiện Tạo thẻ cầu thủ của bạn">
     <div className="mc-scroll">
@@ -45,7 +48,7 @@ export default function MyCardPage({ name, load }: Props) {
             <h2>Nạp tích luỹ nhận vé tạo thẻ</h2>
             <p>Nạp tích luỹ <b>{money(MYCARD_STEP_FC)} FC</b> nhận <b>1 vé tạo thẻ</b> bất kỳ mùa nào, OVR ở mức thẻ <b>+1</b> từ <b>{MYCARD_BASE_OVR}</b> trở xuống. Mỗi {money(MYCARD_STEP_FC)} FC tích luỹ thêm được tăng <b>2 OVR</b>, tối đa <b>{MYCARD_MAX_OVR}</b>.</p>
             <div className="mc-track" role="group" aria-label="Thanh nạp tích luỹ">
-              <div className="mc-track-head"><span>Đã nạp trong sự kiện</span><b>{state ? `${money(fc)} FC` : error ? '—' : 'Đang tải…'}</b></div>
+              <div className="mc-track-head"><span>{reset ? 'Đã nạp từ lần tạo thẻ trước' : 'Đã nạp trong sự kiện'}</span><b>{state ? `${money(fc)} FC` : error ? '—' : 'Đang tải…'}</b></div>
               <div className="mc-bar" role="progressbar" aria-valuemin={0} aria-valuemax={MYCARD_MILESTONES[MYCARD_MILESTONES.length - 1].fc} aria-valuenow={fc} aria-valuetext={`${money(fc)} FC`}>
                 <span className="mc-bar-fill" style={{ width: `${progress * 100}%` }}/>
                 {MYCARD_MILESTONES.map((m, i) => <span key={m.fc} className={`mc-mark${fc >= m.fc ? ' is-on' : ''}`} style={{ left: `${((i + 1) / MYCARD_MILESTONES.length) * 100}%` }}>
@@ -83,9 +86,11 @@ export default function MyCardPage({ name, load }: Props) {
 
         <aside className="mc-side">
           <h2 className="mc-side-title"><Ticket size={17} aria-hidden="true"/>Vé của bạn</h2>
-          <div className={`mc-ticket${state?.normalUsed ? ' is-used' : state?.maxOvr ? ' is-on' : ''}`}>
+          {/* Có vé mới (nạp đủ mốc sau lần tạo thẻ trước) thì hiện vé mới; lần tạo trước ghi kèm bên dưới. */}
+          <div className={`mc-ticket${state?.maxOvr ? ' is-on' : state?.normalUsed ? ' is-used' : ''}`}>
             <b>Vé tạo thẻ</b>
-            <span>{!state ? '…' : state.normalUsed ? usedText(state.normalUsed) : state.maxOvr ? `OVR tối đa ${state.maxOvr}` : `Chưa có · cần ${money(MYCARD_STEP_FC)} FC`}</span>
+            <span>{!state ? '…' : state.maxOvr ? `OVR tối đa ${state.maxOvr}` : state.normalUsed ? usedText(state.normalUsed) : `Chưa có · cần ${money(MYCARD_STEP_FC)} FC`}</span>
+            {state?.maxOvr && state.normalUsed ? <small>Lần trước: {usedText(state.normalUsed).toLowerCase()}</small> : null}
           </div>
           <div className={`mc-ticket is-gold${state?.universalUsed ? ' is-used' : state?.universal ? ' is-on' : ''}`}>
             <b><Crown size={14} aria-hidden="true"/>Vé vạn năng</b>

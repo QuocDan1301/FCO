@@ -37,3 +37,15 @@ test('tạo thẻ riêng: banner đầu băng chuyền, trang sự kiện đủ 
   assert.match(panel, /tab === 'mycard' \? <MycardAdmin\/>/);
   assert.match(readFileSync('src/standalone/quan-tri-main.tsx', 'utf8'), /'mycard'/);
 });
+test('tạo thẻ riêng: bấm Đã tạo thẻ (vé thường) thì thanh tích luỹ reset, nạp tiếp tính mốc mới; trả lại vé khôi phục (202612160014)', () => {
+  const sql = readFileSync('supabase/migrations/202612160014_fco_mycard_reset_on_use.sql', 'utf8');
+  assert.match(sql, /create table if not exists public\.fco_mycard_resets/);
+  assert.match(sql, /l\.created_at >= greatest\(e\.starts_at, coalesce\(r\.reset_at, e\.starts_at\)\)/);   // FC chỉ tính từ mốc reset
+  assert.match(sql, /if p_kind = 'normal' then\s+insert into public\.fco_mycard_resets[^;]*prev_reset_at = public\.fco_mycard_resets\.reset_at, reset_at = excluded\.reset_at;/);
+  assert.match(sql, /update public\.fco_mycard_resets set reset_at = old\.prev_reset_at/);   // trả lại vé: về mốc trước
+  assert.match(sql, /select user_id, used_at from public\.fco_mycard_uses where kind = 'normal'/);   // người đã dùng vé trước đó
+  // Có vé mới thì trang sự kiện + admin hiện vé mới trước "Đã tạo thẻ".
+  const page = readFileSync('src/MyCardPage.tsx', 'utf8'), admin = readFileSync('src/admin/MycardAdmin.tsx', 'utf8');
+  assert.match(page, /state\.maxOvr \? `OVR tối đa \$\{state\.maxOvr\}` : state\.normalUsed \? usedText/);
+  assert.match(admin, /if \(used && \(kind === 'universal' \|\| !has\)\)/);
+});

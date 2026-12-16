@@ -9,9 +9,10 @@ export const MYCARD_MILESTONES = Array.from({ length: (MYCARD_MAX_OVR - MYCARD_B
 export const MYCARD_GOAL_FC = MYCARD_MILESTONES[MYCARD_MILESTONES.length - 1].fc;
 
 export type MycardUse = { ovr: number | null; at: number } | null;
+// resetAt (202612160014): lúc admin bấm "Đã tạo thẻ" gần nhất — thanh tích luỹ tính nạp lại từ đó (null = chưa tạo thẻ nào).
 export type MycardState = {
   fc: number; maxOvr: number | null; tier: string; universal: boolean;
-  normalUsed: MycardUse; universalUsed: MycardUse; startsAt: number; endsAt: number | null;
+  normalUsed: MycardUse; universalUsed: MycardUse; startsAt: number; endsAt: number | null; resetAt?: number | null;
 };
 
 // Giống fco_mycard_max_ovr phía máy chủ.

@@ -333,6 +333,7 @@
 .pa-mycard-ticket input:not([inputmode]){flex:1 1 140px;min-width:0}
 .pa-mycard-ticket.is-used{border-style:solid;border-color:#2ecc7166;background:#2ecc710f}
 .pa-mycard-ticket.is-used small{flex:1;color:#7ff0ad}
+.pa-mycard-ticket>span small{color:#8f99aa;font-size:11px;font-weight:400}   /* lần tạo thẻ trước khi đã có vé mới */
 /* Form gọn (2026-12-13): ô ít dùng gom vào mục Nâng cao, tóm tắt giá trị tự điền ở dòng tiêu đề. */
 .pa-advanced{display:flex;flex-direction:column;gap:12px;padding:10px 12px;border:1px solid #2c3644;border-radius:6px;background:#0f141c}
 .pa-advanced[open]{padding-bottom:14px}

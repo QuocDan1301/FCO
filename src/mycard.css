@@ -48,6 +48,7 @@
 .mc-ticket.is-on{border-style:solid;border-color:#2ecc71aa;background:linear-gradient(120deg,#0f2a1ce6,#111a2ce6)}.mc-ticket.is-on span{color:#7ff0ad;font-weight:700}
 .mc-ticket.is-gold.is-on{border-color:var(--mc-gold);background:linear-gradient(120deg,#3a2a08e6,#111a2ce6)}.mc-ticket.is-gold.is-on span{color:var(--mc-gold)}
 .mc-ticket.is-used{border-style:solid;border-color:#ffffff26}.mc-ticket.is-used span{color:#aeb6c4}
+.mc-ticket small{font-size:11px;color:#8f99aa}   /* "Lần trước: đã tạo thẻ…" khi đã có vé mới (202612160014) */
 .mc-notes{margin-top:4px;padding:14px 16px;border:1px solid #ffb35c55;background:#2a1a0699}
 .mc-notes h2{color:#ffcf8a}
 .mc-notes ul{display:grid;gap:8px;margin:10px 0 0;padding-left:18px;color:#e6dccb;font-size:13px;line-height:1.55}.mc-notes b{color:#fff}

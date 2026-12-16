@@ -914,6 +914,51 @@
    "label": "Thẻ riêng",
    "card": 4890
   },
+  "mycard-bao-bao-st": {
+   "person": "Bao Bao|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4891
+  },
+  "mycard-bao-bao-cam": {
+   "person": "Bao Bao|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4892
+  },
+  "mycard-sicon": {
+   "person": "Sicon|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4893
+  },
+  "mycard-inzaghi": {
+   "person": "Filippo Inzaghi|Ý",
+   "label": "Thẻ riêng",
+   "card": 4894
+  },
+  "mycard-vu-manh-cuong": {
+   "person": "Vũ Mạnh Cường|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4895
+  },
+  "mycard-tabi": {
+   "person": "Tabi|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4896
+  },
+  "mycard-duyzozo12": {
+   "person": "duyzozo12|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4897
+  },
+  "mycard-nhot": {
+   "person": "Nhót|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4898
+  },
+  "mycard-n-khai": {
+   "person": "N.Khai|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4899
+  },
   "pxr-cristiano-ronaldo": {
    "person": "Cristiano Ronaldo|Bồ Đào Nha",
    "label": "PXR"

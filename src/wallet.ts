@@ -170,7 +170,7 @@ export const adminVerifyDelete = (hash: string) => call<VerifyAdminState>('fco_a
 export const adminVerifyRequired = (required: boolean) => call<VerifyAdminState>('fco_admin_verify_required', { p_required: required });
 // Sự kiện Tạo thẻ cầu thủ của bạn (202612100021).
 export const fetchMycard = () => call<MycardState>('fco_mycard_me');
-export type MycardAdminPlayer = { id: string; name: string; fc: number; maxOvr: number | null; tier: string; universal: boolean; normalUsed: MycardUse; universalUsed: MycardUse };
+export type MycardAdminPlayer = { id: string; name: string; fc: number; maxOvr: number | null; tier: string; universal: boolean; normalUsed: MycardUse; universalUsed: MycardUse; resetAt?: number | null };
 export type MycardAdminState = { startsAt: number; endsAt: number | null; players: MycardAdminPlayer[] };
 export const adminMycardList = () => call<MycardAdminState>('fco_admin_mycard_list');
 export const adminMycardUse = (user: string, kind: 'normal' | 'universal', used: boolean, ovr: number | null = null, note = '') =>

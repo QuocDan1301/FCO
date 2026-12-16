@@ -9,13 +9,13 @@
 .daily-claim { width: 100%; justify-content: center; }
 /* Ô nhập gift code dưới nút Nhận. */
 .gift-code { display: flex; flex-direction: column; gap: 8px; margin-top: 20px; padding-top: 16px; border-top: 1px solid #ffffff1a; }
-.gift-code label { font-size: 13px; font-weight: 700; color: #dfe6ee; }
-.gift-code-row { display: flex; gap: 8px; }
-.gift-code-row input { flex: 1; min-width: 0; min-height: 42px; padding: 0 12px; border: 1px solid #3a4554; border-radius: 6px; background: #0f141c; color: #f0f1f3; font: inherit; font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
+.gift-code label { font-size: 15px; font-weight: 700; color: #dfe6ee; }
+.gift-code-row { display: flex; gap: 10px; }
+.gift-code-row input { flex: 1; min-width: 0; min-height: 54px; padding: 0 16px; border: 1px solid #3a4554; border-radius: 8px; background: #0f141c; color: #f0f1f3; font: inherit; font-size: 18px; letter-spacing: .04em; text-transform: uppercase; }
 .gift-code-row input::placeholder { text-transform: none; letter-spacing: 0; color: #7d8a99; }
 .gift-code-row input:focus-visible { outline: 2px solid #12d86c; outline-offset: 1px; border-color: transparent; }
-.gift-code-row button { flex: none; min-height: 42px; padding: 0 18px; }
-.gift-code-message { margin: 0; font-size: 13px; }
+.gift-code-row button { flex: none; min-height: 54px; padding: 0 24px; font-size: 16px; }
+.gift-code-message { margin: 0; font-size: 14px; }
 .gift-code-message.is-ok { color: #3ddc7a; }
 .gift-code-message.is-error { color: #ff9aa2; }
 
