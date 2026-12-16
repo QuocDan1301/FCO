@@ -17,7 +17,7 @@ test('ICON TM Messi / Cristiano Ronaldo: thẻ, lớp khung động, vị trí t
   for (const [id, name, slug] of added) {
     const p = players.find(x => x.id === id)!;
     assert.equal(p.tier, 'eternal'); assert.equal(p.name, name); assert.equal(p.ovr, 128);   // người dùng 2026-12-09: +1 = 128
-    assert.ok(existsSync(`public/assets/itm-${slug}-card.webp`) && existsSync(`public/assets/itm-over/${id}.webp`), name);
+    assert.ok(existsSync(`public/assets/itm-faces/${id}.webp`) && existsSync(`public/assets/itm-over-v2/${id}.webp`), name);
     assert.match(names, new RegExp(`\.face-${id}\{--nx:`)); assert.match(badges, new RegExp(`\.face-${id}\{--ibx:`));
     assert.equal(customDefaultOf(id), `itm-${slug}`); assert.match(portraitOf(id)!, new RegExp(`portraits/custom/itm-${slug}\.webp$`));
     assert.ok(existsSync(`public/assets/portraits/custom/itm-${slug}.webp`));

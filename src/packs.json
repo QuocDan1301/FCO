@@ -17782,7 +17782,7 @@
     },
     {
       "id": "phoenix-rising",
-      "name": "PHOENIX RISING",
+      "name": "Gói PXR All",
       "short": "PHOENIX",
       "title": "PHOENIX RISING",
       "seasons": [
@@ -17798,6 +17798,27 @@
       "description": "Gói PXR.",
       "range": "133–139",
       "back": "/assets/custom/phoenix-rising-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "26-up-11-12",
+      "name": "26 UP (+11~+12)",
+      "short": "26",
+      "title": "26 UP",
+      "seasons": [
+        "up26"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        11,
+        12
+      ],
+      "price": 21300000000,
+      "description": "Gói 26UP, thẻ +11 đến +12.",
+      "range": "141–149",
+      "back": "/assets/custom/26-up-11-12-back.webp",
       "published": true,
       "eventOnly": true
     }

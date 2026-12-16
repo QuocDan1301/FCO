@@ -229,7 +229,8 @@ const MEGA_MENU = [
 // Mùa IP (tier 'prime', người dùng 2026-12-01: "Thêm ảnh động cho mùa IP tại khungtheIP.mp4", scripts/make-ip-card-anim.py): cùng cách,
 // khung ip-frame-anim.webp + lớp riêng ip-over/<id>.webp.
 const CARD_ANIM: Partial<Record<string, { frame: string; over: string }>> = {
-  eternal: { frame: asset('/assets/itm-frame-anim.webp'), over: '/assets/itm-over/' },
+  // 2026-12-15 ("Còn thẻ vẫn dùng khung cũ"): ảnh thẻ tĩnh dựng lại trên khung mới (itm-faces/<id>.webp), lớp riêng chỉ còn nét phần riêng (itm-over-v2/).
+  eternal: { frame: asset('/assets/itm-frame-anim-v2.webp'), over: '/assets/itm-over-v2/' },
   prime: { frame: asset('/assets/ip-frame-anim.webp'), over: '/assets/ip-over/' },
   // Mùa EL (người dùng 2026-12-01: "thay ảnh thẻ cầu thủ mùa EL bằng khungtheEL.mp4", scripts/make-el-card-anim.py).
   el: { frame: asset('/assets/el-frame-anim.webp'), over: '/assets/el-over/' },

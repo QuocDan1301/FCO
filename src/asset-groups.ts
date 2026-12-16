@@ -16,7 +16,7 @@ export function assetGroup(file: string): AssetGroup {
   if (file.startsWith('managers/')) return 'demand';
   // Khung thẻ ICON TM động: khung dùng chung + lớp riêng 134 thẻ (scripts/make-itm-card-anim.py) — tải khi thẻ hiện, như ảnh thẻ.
   // Mùa IP, EL, MY, PXR cũng vậy (ip-/el-/my-/pxr-over/, …-frame-anim.webp; scripts/make-ip-card-anim.py, make-el-card-anim.py, import-my.py).
-  if (/^(?:itm|ip|el|my|pxr)-over\//.test(file) || /^(?:itm|ip|el|my|pxr)-frame-anim\.webp$/.test(name)) return 'demand';
+  if (/^(?:itm|ip|el|my|pxr)-over(?:-v\d+)?\//.test(file) || /^(?:itm|ip|el|my|pxr)-frame-anim(?:-v\d+)?\.webp$/.test(name)) return 'demand';
   // Ảnh trang sự kiện (Cờ tỷ phú, Vòng quanh thế giới, Bi lắc), biểu tượng chỉ số ẩn, ảnh team color: tải dần sau khi vào game.
   if (/^(?:ctp|vqtg|bilac|traits|training-traits|team-color)\//.test(file)) return 'background';
   // Nền khung Thông tin cầu thủ mùa INFINITE PRIME (cẩm thạch, cánh, lụa): chỉ hiện khi mở thẻ IP, tải dần.

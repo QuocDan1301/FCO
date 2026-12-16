@@ -8,6 +8,10 @@ import priceData from '../src/player-prices.json';
 import { rngFor, seeded } from './pack-rng.ts';
 import { BRIDGE_CONFIG } from '../src/upgrade/config.ts';
 
+// Gói đầu tiên mở ngẫu nhiên được: danh sách gói đổi theo trang quản trị, gói chỉ định (choose — phải chọn cầu thủ) và phiếu giảm thuế
+// (voucher) không rút thẻ nên bỏ qua (2026-12-16: gói "MY tự chọn · Đồng hành 300" đứng đầu làm hỏng các test mở gói).
+const firstPack = packs.find(p => isPackAvailable(p) && !p.choose && !p.voucher)!;
+
 
 // Thẻ mẫu theo OVR: chọn cầu thủ có OVR tự tính ở cấp đó đúng bằng giá trị cần thử và không bị sửa tay trong Excel,
 // để test công thức năng lượng không phụ thuộc dữ liệu cầu thủ người dùng chỉnh.
@@ -215,13 +219,13 @@ test('Bản lưu cũ bỏ thẻ Khởi nguyên và giữ thẻ khác, BP, lịch
   assert.equal(validateSave({ ...saved, cards: [makeCard(9999)] }), false);
 });
 test('Mở 10 miễn phí, thêm đủ thẻ riêng biệt và không sửa trạng thái cũ', () => {
-  const before = initialSave(); const result = openPacks(before, packs[0], 10, () => .99);
+  const before = initialSave(); const result = openPacks(before, firstPack, 10, () => .99);
   assert.equal(result.state.balance, before.balance);
   assert.equal(result.state.cards.length, before.cards.length + 10);
   assert.equal(result.state.opened, 10); assert.equal(result.state.history.length, 1);
   assert.equal(new Set(result.cards.map(c => c.uid)).size, 10);
   assert.ok(result.cards.every(c => getPlayer(c).tier === 'eternal'));
-  assert.throws(() => openPacks(result.state, packs[0], result.state.unopened![packs[0].id] + 1), /Chỉ còn/);
+  assert.throws(() => openPacks(result.state, firstPack, result.state.unopened![firstPack.id] + 1), /Chỉ còn/);
   assert.throws(() => openPacks(before, (packs.find(p => p.id === 'origin') ?? defaultPacks.find(p => p.id === 'origin')!), -1));
 });
 // Phôi rất mạnh (OVR cao nhất ở +13): 5 viên luôn đủ 5 vạch ở mọi cấp.
@@ -459,11 +463,11 @@ test('Bản lưu hợp lệ; dữ liệu hỏng bị từ chối', () => {
 
 test('Chế độ thử mở gói/nâng cấp với 0 BP và không thay đổi số dư gốc', () => {
   const before = { ...initialSave(), balance: 0 };
-  const opened = openPacks(before, packs[0], 10, () => .99);
+  const opened = openPacks(before, firstPack, 10, () => .99);
   assert.equal(opened.state.balance, 0);
   assert.equal(opened.cards.length, 10);
   assert.doesNotMatch(opened.state.history[0].detail, /BP/);
-  assert.throws(() => openPacks(before, packs[0], -1, () => 0));
+  assert.throws(() => openPacks(before, firstPack, -1, () => 0));
   for (const outcome of [0, .99999]) {
     const result = upgrade(before, before.cards[0].uid, [before.cards[1].uid], () => outcome, true);
     assert.equal(result.state.balance, 0);
@@ -492,7 +496,7 @@ test('Mốc mở thẻ có nhịp chuẩn 9–12 giây, nhanh 3–5 giây (gồm
 test('Mở mọi số lượng 1–10 nhận đúng số thẻ và không trừ BP', () => {
   for (let count = 1; count <= 10; count++) {
     const before = initialSave();
-    const result = openPacks(before, packs[0], count, () => .99);
+    const result = openPacks(before, firstPack, count, () => .99);
     assert.equal(result.cards.length, count);
     assert.equal(result.state.cards.length, before.cards.length + count);
     assert.equal(result.state.opened, count);
@@ -501,7 +505,7 @@ test('Mở mọi số lượng 1–10 nhận đúng số thẻ và không trừ 
     assert.equal(before.cards.length, 2);
   }
   for (const count of [0, -1, 151, 2.5, NaN, Infinity]) {
-    assert.throws(() => openPacks(initialSave(), packs[0], count, () => 0));
+    assert.throws(() => openPacks(initialSave(), firstPack, count, () => 0));
   }
 });
 
@@ -532,10 +536,10 @@ test('Mở lựa chọn trong kho gộp mọi loại gói và giới hạn tổn
   assert.ok(validateSave(capped.state));
   assert.deepEqual(openable.map(pack => stocked.unopened[pack.id]), Array(openable.length).fill(80));
 
-  const single = openSelectedPacks({ ...stocked, unopened: { [packs[0].id]: MAX + 1 } }, [packs[0], packs[0]], () => 0);
+  const single = openSelectedPacks({ ...stocked, unopened: { [firstPack.id]: MAX + 1 } }, [firstPack, firstPack], () => 0);
   assert.equal(single.cards.length, MAX);
-  assert.equal(single.state.unopened?.[packs[0].id], 1);
-  const duplicate = openSelectedPacks(before, [packs[0], packs[0]], () => 0);
+  assert.equal(single.state.unopened?.[firstPack.id], 1);
+  const duplicate = openSelectedPacks(before, [firstPack, firstPack], () => 0);
   assert.equal(duplicate.cards.length, 15);
   assert.throws(() => openSelectedPacks(before, []));
   assert.throws(() => openSelectedPacks(all.state, builtIn, () => 0));
@@ -550,20 +554,20 @@ test('Mở lựa chọn trong kho gộp mọi loại gói và giới hạn tổn
 
 test('Kho gói trừ đúng lượng đã mở, chặn mở quá số còn lại và giữ bản cũ', () => {
   const start = initialSave();
-  const first = openPacks(start, packs[0], 10, () => 0);
-  assert.equal(first.state.unopened?.[packs[0].id], 5);
-  assert.equal(start.unopened?.[packs[0].id], 15);
-  assert.throws(() => openPacks(first.state, packs[0], 6, () => 0));
-  const last = openPacks(first.state, packs[0], 5, () => 0);
-  assert.equal(last.state.unopened?.[packs[0].id], 0);
+  const first = openPacks(start, firstPack, 10, () => 0);
+  assert.equal(first.state.unopened?.[firstPack.id], 5);
+  assert.equal(start.unopened?.[firstPack.id], 15);
+  assert.throws(() => openPacks(first.state, firstPack, 6, () => 0));
+  const last = openPacks(first.state, firstPack, 5, () => 0);
+  assert.equal(last.state.unopened?.[firstPack.id], 0);
   assert.equal(last.state.cards.length, start.cards.length + 15);
   assert.equal(last.state.unopened?.origin, 15);
-  assert.throws(() => openPacks(last.state, packs[0], 1, () => 0));
+  assert.throws(() => openPacks(last.state, firstPack, 1, () => 0));
   // Bản lưu chưa có kho (unopened) coi như kho trống.
   const legacy = { ...start }; delete legacy.unopened;
   assert.ok(validateSave(legacy));
-  assert.equal(getPackStock(legacy, packs[0]), 0);
-  assert.throws(() => openPacks(legacy, packs[0], 1, () => 0));
+  assert.equal(getPackStock(legacy, firstPack), 0);
+  assert.throws(() => openPacks(legacy, firstPack, 1, () => 0));
   assert.equal(validateSave({ ...start, unopened: { eternal: -1, stellar: 15, origin: 15 } }), false);
 });
 

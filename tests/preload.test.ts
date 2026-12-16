@@ -73,7 +73,7 @@ test('Chia nhóm tải: chỉ giao diện chặn vào game; ảnh thẻ và nh�
   for (const file of ['ctp/board.webp', 'vqtg/loop.webp', 'bilac/logo.webp', 'traits/1.png', 'training-traits/2.png', 'team-color/flag.png']) assert.equal(assetGroup(file), 'background', file);
   // Chân dung / mặt nạ / khung trống (hàng nghìn file): không được nằm trong phần tải trước khi vào game (2026-11-16 từng lên 6.821 file).
   // Khung thẻ động ITM / IP: tải khi thẻ hiện.
-  for (const file of ['itm-over/1.webp', 'itm-frame-anim.webp', 'ip-over/323.webp', 'ip-frame-anim.webp', 'el-over/4085.webp', 'el-frame-anim.webp', 'my-over/4711.webp', 'my-frame-anim.webp']) assert.equal(assetGroup(file), 'demand', file);
+  for (const file of ['itm-over/1.webp', 'itm-over-v2/1.webp', 'itm-frame-anim.webp', 'itm-frame-anim-v2.webp', 'ip-over/323.webp', 'ip-frame-anim.webp', 'el-over/4085.webp', 'el-frame-anim.webp', 'my-over/4711.webp', 'my-frame-anim.webp']) assert.equal(assetGroup(file), 'demand', file);
   for (const file of ['portraits/866158023.webp', 'portraits/masks/1001.webp', 'portraits/blank/prm.webp', 'portraits/custom/barca-messi.webp']) assert.equal(assetGroup(file), 'demand', file);
   assert.ok(backgroundRank('custom/a-back.webp') < backgroundRank('ut-tunnel.webp') && backgroundRank('ut-tunnel.webp') < backgroundRank('clubs/86.webp'));
   assert.equal(canLoadInBackground(), true);
