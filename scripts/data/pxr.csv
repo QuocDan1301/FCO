@@ -1,10 +1,10 @@
 name|ovr|pos|nation|flag|club|wage|spid|gold|how
 Cristiano Ronaldo|139|ST|Bồ Đào Nha|PT|Al Nassr|38|112020801|51|MY 138
-Ronaldo|138|ST|Brazil|BR|Tự do|37|112037576|52|MY 137
+Ronaldo|139|ST|Brazil|BR|Tự do|38|112037576|52|MY 137
 L. Messi|139|RW|Argentina|AR|Inter Miami|38|112158023|51|MY 138
 M. Salah|136|RW|Ai Cập|EG|Trabzonspor|36|878209331|52|MY 135
 K. Benzema|137|ST|Pháp|FR|Al Ittihad|37|848165153|51|MY 136
-Z. Ibrahimović|137|ST|Thụy Điển|SE|Tự do|37|112041236|50|MY 136
+Z. Ibrahimović|139|ST|Thụy Điển|SE|Tự do|38|112041236|50|MY 136
 D. Drogba|136|ST|Bờ Biển Ngà|CI|Tự do|36|112031432|51|MY 135
 J. Vardy|134|ST|Anh|EN|Cremonese|34|802208830|52|quy đổi 2 thẻ → MY≈133; CSA tự chọn
 D. Forlán|135|ST|Uruguay|UY|Tự do|35|112049072|52|quy đổi 6 thẻ → MY≈134
@@ -18,7 +18,7 @@ N. Kanté|135|CDM|Pháp|FR|Fenerbahçe|35|844215914|54|MY 134
 Santi Cazorla|135|CM|Tây Ban Nha|ES|Real Oviedo|35|848146562|59|quy đổi 1 thẻ → MY≈134; CSA tự chọn
 M. Ødegaard|136|CAM|Na Uy|NO|Arsenal|36|863222665|59|quy đổi 3 thẻ → MY≈135; CSA tự chọn
 G. Xhaka|135|CM|Thụy Sĩ|CH|Sunderland|35|866199503|59|quy đổi 7 thẻ → MY≈134
-R. Gullit|137|CAM|Hà Lan|NL|Tự do|36|861214100|51|MY 136
+R. Gullit|139|CAM|Hà Lan|NL|Tự do|38|861214100|51|MY 136
 V. van Dijk|136|CB|Hà Lan|NL|Liverpool|36|846203376|54|MY 135
 Sergio Ramos|137|CB|Tây Ban Nha|ES|Tự do|36|818155862|64|MY 136
 Thiago Silva|136|CB|Brazil|BR|Tự do|36|821164240|67|MY 135

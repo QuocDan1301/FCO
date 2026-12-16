@@ -64,15 +64,16 @@ test('Mùa PXR: 31 thẻ id 4855–4885 theo thứ tự người dùng gửi, OV
   assert.deepEqual([r[0].name, r[2].name, r[10].name, r[11].name, r[20].name, r[28].name, r[30].name], ['Cristiano Ronaldo', 'L. Messi', 'Vini Jr.', 'K. De Bruyne', 'V. van Dijk', 'P. Čech', 'E. Martínez']);
   assert.equal(new Set(r.map(p => p.name)).size, 31);
   assert.equal(Math.max(...r.map(p => p.ovr)), 139);
-  assert.deepEqual(r.filter(p => p.ovr === 139).map(p => p.name), ['Cristiano Ronaldo', 'L. Messi']);
+  // Người dùng 2026-12-16: nâng Ronaldo (4856), Z. Ibrahimović (4860), R. Gullit (4874) lên OVR 139 ở +1 (bỏ luật MY / DB + 1 cho 3 thẻ này).
+  assert.deepEqual(r.filter(p => p.ovr === 139).map(p => p.name), ['Cristiano Ronaldo', 'Ronaldo', 'L. Messi', 'Z. Ibrahimović', 'R. Gullit']);
   assert.deepEqual(r.filter(p => p.pos === 'GK').map(p => p.name), ['P. Čech', 'E. van der Sar', 'E. Martínez']);
   for (const p of r) {
     const sp = players.filter(x => (x.tier === 'my' || x.tier === 'db') && x.name === p.name && x.nation === p.nation);
-    if (sp.length) assert.equal(p.ovr, Math.max(...sp.map(x => x.ovr)) + 1, p.name);
+    if (sp.length && ![4856, 4860, 4874].includes(p.id)) assert.equal(p.ovr, Math.max(...sp.map(x => x.ovr)) + 1, p.name);
     // cùng tên + quốc tịch với thẻ mùa khác → ngày sinh / thể hình / chân dung lấy được qua FILL_FROM_LATEST
     assert.ok(players.some(x => x.tier !== 'pxr' && x.name === p.name && x.nation === p.nation), `${p.name}: không khớp thẻ nào`);
     assert.ok(existsSync(`public${p.cardFace!.replace(/^\/FCO/, '')}`), p.cardFace);
-    assert.ok(existsSync(`public/assets/pxr-over/${p.id}.webp`), `lớp khung động ${p.id}`);
+    assert.ok(existsSync(`public/assets/pxr-over/${p.id}${[4856, 4860, 4874].includes(p.id) ? '-v2' : ''}.webp`), `lớp khung động ${p.id}`); // -v2: vẽ lại lương 38 (2026-12-16, OVER_REV trong App.tsx)
     assert.equal(p.teamLogo!.replace(/^\/FCO/, ''), '/assets/pxr-team.webp');
   }
   assert.equal(base.range, `${Math.min(...r.map(p => p.ovr))}–139`);

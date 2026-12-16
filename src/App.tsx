@@ -240,7 +240,7 @@ const CARD_ANIM: Partial<Record<string, { frame: string; over: string }>> = {
   pxr: { frame: asset('/assets/pxr-frame-anim.webp'), over: '/assets/pxr-over/' },
 };
 // Lớp riêng đã sửa sau khi lên bản chạy thật: tên file thêm hậu tố để người chơi không dính ảnh cũ trong cache (4843: LW + miniface to, 2026-12-14).
-const OVER_REV: Partial<Record<number, string>> = { 4843: '-v2' };
+const OVER_REV: Partial<Record<number, string>> = { 4843: '-v2', 4856: '-v2', 4860: '-v2', 4874: '-v2' };
 const ITM_ANIM_ON = typeof navigator !== 'undefined';
 function PlayerCard({ card, className = '', compact = false, bonus = 0 }: { card: Card; className?: string; compact?: boolean; bonus?: number }) {
   const player = getPlayer(card), shownOvr = ovr(card) + bonus;

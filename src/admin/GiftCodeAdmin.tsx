@@ -14,8 +14,12 @@ type Props = { packs: { id: string; name: string }[] };
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // bỏ 0/O, 1/I dễ nhầm
 const randomCode = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => ALPHABET[b % ALPHABET.length]).join('');
+// BP nhập theo TỶ (người dùng 2026-12-16: code "3.000 BP" tưởng không vào vì số dư hiện theo B — gõ 3000 giờ là 3.000 tỷ BP).
+// Kiểu Việt Nam: dấu chấm phân cách nghìn (3.000 = ba nghìn tỷ), dấu phẩy là phần lẻ (0,5 = 500 triệu); quà lưu trên máy chủ vẫn là số BP thô.
+const BP_UNIT = 1_000_000_000;
+const bpOf = (amount: string) => { const n = Number(amount.replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) ? Math.round(n * BP_UNIT) : NaN; };
 const toReward = (row: Row): EventReward | null => {
-  const n = Number(row.amount);
+  const n = row.kind === 'bp' ? bpOf(row.amount) : Number(row.amount);
   if (!Number.isSafeInteger(n) || n <= 0) return null;
   return row.kind === 'pack' ? (row.pack ? { pack: row.pack, count: n } : null) : row.kind === 'fc' ? { fc: n } : { bp: n };
 };
@@ -71,9 +75,11 @@ export default function GiftCodeAdmin({ packs }: Props) {
       </div>
       <fieldset className="pa-field"><legend>Phần quà</legend>
         {rows.map((row, i) => <div key={i} className="pa-gift-reward">
-          <select aria-label="Loại quà" value={row.kind} onChange={e => setRow(i, { kind: e.target.value as Row['kind'], amount: e.target.value === 'pack' ? '1' : row.amount })}><option value="fc">FC</option><option value="bp">BP</option><option value="pack">Gói</option></select>
+          <select aria-label="Loại quà" value={row.kind} onChange={e => setRow(i, { kind: e.target.value as Row['kind'], amount: e.target.value === 'pack' ? '1' : e.target.value === 'bp' ? '' : row.amount })}><option value="fc">FC</option><option value="bp">BP</option><option value="pack">Gói</option></select>
           {row.kind === 'pack' && <select aria-label="Gói" value={row.pack} onChange={e => setRow(i, { pack: e.target.value })}><option value="">Chọn gói đang bán…</option>{packs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>}
-          <input aria-label={row.kind === 'pack' ? 'Số gói' : 'Số lượng'} inputMode="numeric" value={row.amount} onChange={e => setRow(i, { amount: e.target.value.replace(/\D/g, '') })}/>
+          <input aria-label={row.kind === 'pack' ? 'Số gói' : row.kind === 'bp' ? 'Số tỷ BP' : 'Số lượng'} inputMode={row.kind === 'bp' ? 'decimal' : 'numeric'} value={row.amount}
+            onChange={e => setRow(i, { amount: row.kind === 'bp' ? e.target.value.replace(/[^\d.,]/g, '').replace(/(,.*),/g, '$1') : e.target.value.replace(/\D/g, '') })}/>
+          {row.kind === 'bp' && <span className="pa-gift-unit">tỷ{row.amount && Number.isSafeInteger(bpOf(row.amount)) && bpOf(row.amount) > 0 ? <small> = {money(bpOf(row.amount))} BP</small> : null}</span>}
           {rows.length > 1 && <button type="button" className="icon-button" aria-label="Bỏ phần quà này" onClick={() => setRows(rows.filter((_, j) => j !== i))}><Trash2 size={15}/></button>}
         </div>)}
         {rows.length < 10 && <button type="button" className="pa-gift-add" onClick={() => setRows([...rows, { kind: 'bp', amount: '', pack: '' }])}><Plus size={14}/>Thêm phần quà</button>}

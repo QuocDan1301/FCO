@@ -25,6 +25,11 @@ PREVIEW = Path(sys.argv[sys.argv.index('--preview') + 1]) if '--preview' in sys.
 ONLY = {int(x) for x in sys.argv[sys.argv.index('--preview') + 2].split(',')} if PREVIEW and len(sys.argv) > sys.argv.index('--preview') + 2 and not sys.argv[sys.argv.index('--preview') + 2].startswith('--') else None
 # --faces <thư mục>: ảnh độc quyền người dùng gửi 2026-12-15 (<mã thẻ>.webp|png, cầu thủ + cánh phượng hoàng, nền trong suốt) in lên thẻ thay chân dung FC.
 FACES = Path(sys.argv[sys.argv.index('--faces') + 1]) if '--faces' in sys.argv else None
+# --only id,id…: chỉ ghi lại ảnh thẻ / lớp khung của các thẻ này (thẻ khác giữ file cũ); các file dữ liệu vẫn ghi đủ.
+ONLY_WRITE = {int(x) for x in sys.argv[sys.argv.index('--only') + 1].split(',')} if '--only' in sys.argv else None
+# Ảnh đã lên bản người chơi mà vẽ lại thì đổi tên (cache trình duyệt): hậu tố cho cả ảnh thẻ lẫn pxr-over (khớp OVER_REV trong src/App.tsx).
+# 2026-12-16: Ronaldo / Z. Ibrahimović / R. Gullit lên OVR 139, lương 38 (lương in trên ảnh).
+REV = {4856: '-v2', 4860: '-v2', 4874: '-v2'}
 ASSETS = ROOT / 'public/assets'
 ROWS = list(csv.DictReader((ROOT / 'scripts/data/pxr.csv').open(encoding='utf-8'), delimiter='|'))
 FIRST_ID = 4855
@@ -146,10 +151,12 @@ if PREVIEW:
 players, portraits = [], {}
 for i, row in enumerate(ROWS):
     pid = FIRST_ID + i
-    over, card = build(pid, row)
-    over.save(ASSETS / 'pxr-over' / f'{pid}.webp', quality=90, method=6)
-    path = f'/assets/pxr-{pid}-card.webp'
-    card.save(ASSETS / Path(path).name, quality=92, method=6)
+    rev = REV.get(pid, '')
+    path = f'/assets/pxr-{pid}-card{rev}.webp'
+    if ONLY_WRITE is None or pid in ONLY_WRITE:
+        over, card = build(pid, row)
+        over.save(ASSETS / 'pxr-over' / f'{pid}{rev}.webp', quality=90, method=6)
+        card.save(ASSETS / Path(path).name, quality=92, method=6)
     players.append(dict(id=pid, name=row['name'], ovr=int(row['ovr']), pos=row['pos'], nation=row['nation'], flag=row['flag'], club=row['club'],
                         tier='pxr', wage=int(row['wage']), cardFace=path, teamLogo='/assets/pxr-team.webp'))
     if row['spid'].isdigit(): portraits[pid] = row['spid']

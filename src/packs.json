@@ -17821,6 +17821,28 @@
       "back": "/assets/custom/26-up-11-12-back.webp",
       "published": true,
       "eventOnly": true
+    },
+    {
+      "id": "phoenix-rising-2",
+      "name": "Gói PXR Chỉ định 1",
+      "short": "PHOENIX",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 1,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 1270000000,
+      "description": "Gói chỉ định PXR: tự chọn 1 cầu thủ, mở gói nhận ngẫu nhiên 1 người trong danh sách.",
+      "range": "139–139",
+      "back": "/assets/custom/phoenix-rising-2-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
     }
   ]
 }
