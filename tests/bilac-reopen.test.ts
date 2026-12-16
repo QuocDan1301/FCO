@@ -114,7 +114,8 @@ test('Bi Lắc: Giải Đặc Biệt 1 lần / ngày, Giải Phụ 2 lần / 24 
   assert.match(sql, /exit when sc < 2 or \(sc = 3 and sp_ok\) or \(sc = 2 and mini_ok\);/);
   assert.match(sql, /if sp_ok and j\.pot >= 10000/, 'cơ hội thêm chỉ khi còn lượt');
   assert.match(sql, /grant execute on function public\.fco_bilac_play\(integer, text\) to authenticated;/);
-  assert.match(readFileSync('src/BilacPage.tsx', 'utf8'), /Giải Đặc Biệt \(mỗi ngày 1 lần\)/);
+  // Người dùng 2026-12-16: bỏ dòng nhắc giới hạn trên trang (luật trên máy chủ vẫn giữ).
+  assert.doesNotMatch(readFileSync('src/BilacPage.tsx', 'utf8'), /mỗi ngày 1 lần|tối đa 2 lần \/ 24 giờ/);
 });
 // Người dùng 2026-12-12: "Thêm cơ chế chọn nhanh các mốc quà" → 202612120002_fco_bilac_ms_quick.sql (như Cờ tỷ phú / Đường chuyền siêu sao).
 test('Bi Lắc: chọn nhanh quà mốc — nhiều lượt một lần, tối đa 100, dùng chung bộ đếm lượt với nhận từng lượt', () => {

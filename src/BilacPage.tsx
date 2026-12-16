@@ -289,7 +289,7 @@ export default function BilacPage({ fc, bilac, loadConfig, loadJackpot, loadRace
           const w = jackpot.feed.find(f => (f.kind === 'special') === (kind === 'special'));
           return w ? <p key={kind} className={w.mine ? 'mine' : ''}><Gift aria-hidden="true"/>
             <span>Chúc mừng {w.mine ? <b>bạn</b> : <>HLV <b>{w.name}</b></>} đã trúng {prize} {money(w.amount)} FC</span></p>
-            : <p key={kind} className="hint"><Gift aria-hidden="true"/><span>{kind === 'special' ? 'Đá trúng 3 ô Special để nhận cả quỹ Giải Đặc Biệt (mỗi ngày 1 lần).' : 'Đá trúng 2 ô Special để nhận Giải Phụ (tối đa 2 lần / 24 giờ).'}</span></p>;
+            : <p key={kind} className="hint"><Gift aria-hidden="true"/><span>{kind === 'special' ? 'Đá trúng 3 ô Special để nhận cả quỹ Giải Đặc Biệt.' : 'Đá trúng 2 ô Special để nhận Giải Phụ.'}</span></p>;
         })}</div>
         <div className="bl-stats">
           <span className="bl-stats-fc">FC: {money(fc)}
