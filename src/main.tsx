@@ -97,6 +97,35 @@ const retry = document.getElementById('boot-retry') as HTMLButtonElement;
 const completed = new Set<string>();
 let starting = false;
 
+// Toàn bộ giao diện nằm trong 1 file CSS (~1,2 MB, thẻ <link> Vite chèn vào index.html). Mạng chập hoặc mở đúng lúc đang đẩy bản mới thì file này có thể
+// lỗi trong khi JS vẫn chạy → trang hiện chữ trần, logo to (người dùng 2026-12-16: điện thoại Android toàn màn hình, rồi máy tính). Biến --fco-css
+// (cuối screen-lock.css, file nạp sau cùng) cho biết CSS đã vào; thiếu thì tải lại file CSS bỏ qua bộ nhớ đệm (?r=…), vẫn thiếu thì báo lỗi + nút Thử lại.
+const stylesOk = () => getComputedStyle(document.documentElement).getPropertyValue('--fco-css').trim() === '1';
+const wait = (ms: number) => new Promise<void>(resolve => window.setTimeout(resolve, ms));
+async function ensureStyles() {
+  for (let t = 0; t < 20 && !stylesOk(); t++) await wait(100);   // file gốc có thể còn đang tải
+  const links = [...document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"][href*="/assets/"]')];
+  for (let attempt = 1; attempt <= 3 && !stylesOk() && links.length; attempt++) {
+    status.textContent = `Đang tải lại giao diện (lần ${attempt})…`;
+    // Chỉ tải lại file lỗi (thẻ <link> chưa có sheet); không xác định được thì tải lại cả.
+    const broken = links.filter(l => !l.sheet);
+    await Promise.all((broken.length ? broken : links).map(old => new Promise<void>(resolve => {
+      const link = document.createElement('link');
+      const url = new URL(old.href);
+      url.searchParams.set('r', String(Date.now()));
+      link.rel = 'stylesheet';
+      if (old.crossOrigin !== null) link.crossOrigin = old.crossOrigin;
+      link.href = url.href;
+      const timer = window.setTimeout(() => { link.remove(); resolve(); }, 30000);
+      link.onload = () => { window.clearTimeout(timer); resolve(); };
+      link.onerror = () => { window.clearTimeout(timer); link.remove(); resolve(); };
+      old.after(link);
+    })));
+    if (!stylesOk()) await wait(1000 * attempt);
+  }
+  if (!stylesOk()) throw new Error('Không tải được giao diện game. Kiểm tra kết nối rồi bấm Thử lại.');
+}
+
 function ReadyGame() {
   React.useEffect(() => { startup.remove(); }, []);
   return <AccountApp />;
@@ -110,6 +139,7 @@ async function start() {
   startup.setAttribute('aria-busy', 'true');
   status.textContent = 'Đang tải game…';
   try {
+    await ensureStyles();
     // Bản độc lập đã tải toàn bộ ảnh, nhạc và dữ liệu trong chính tệp HTML.
     const urls = window.__FCO_STANDALONE__ ? [] : critical.map(file => asset('/assets/' + file));
     const failed = await preloadResources(urls, ({ loaded, total }) => {

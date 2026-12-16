@@ -10,3 +10,5 @@ html,body{overscroll-behavior:none}
 html{touch-action:pan-x pan-y}
 .main-content{overflow:hidden;overscroll-behavior:none}
 .main-content.view-packs,.main-content.view-market{overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}
+/* Dấu hiệu CSS đã nạp xong (main.tsx ensureStyles): file này nạp sau cùng nên có biến này là cả file CSS chính đã vào. */
+:root{--fco-css:1}
