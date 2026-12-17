@@ -10,10 +10,17 @@ export function packBadgeLevels(pack: Pack) {
   return max > 1 ? Array.from({ length: max - min + 1 }, (_, i) => min + i) : [];
 }
 
+// Bản thu nhỏ của ảnh gói (scripts/pack_thumb.py, 2026-12-17): ô quà chỉ 50–120 px mà ảnh gốc tới 1696 × 2528 px (~17 MB RAM mỗi ảnh khi
+// giải nén) — trang Bi Lắc hiện ~106 gói cùng lúc (~770 MB) làm Safari / Zalo trên iPhone hết bộ nhớ, văng trang.
+// /assets/<x>.webp|png → /assets/thumb/<x>.webp (đường dẫn mới nên không dính cache ảnh cũ). Thiếu bản nhỏ thì quay về ảnh gốc.
+export const packThumb = (url: string) => url.replace(/\/assets\/(?!thumb\/)([^?#]+)\.(?:webp|png)$/, '/assets/thumb/$1.webp');
+
 export default function PackImage({ pack, className = '' }: { pack: Pack; className?: string }) {
   const [min, max] = pack.levels ?? PACK_LEVELS;
+  const back = pack.back;
   return <span className={`pack-img ${className}`}>
-    {pack.back && <img className="pack-img-back" src={pack.back} alt=""/>}
+    {back && <img key={back} className="pack-img-back" src={packThumb(back)} decoding="async" alt=""
+      onError={event => { const img = event.currentTarget; if (!img.dataset.full) { img.dataset.full = '1'; img.src = back; } }}/>}
     {packBadgeLevels(pack).map(level => <img key={level} className="pack-level-badge" style={{ '--behind': max - level, '--stack': max - min } as CSSProperties} src={asset(`/assets/levels/lv-${level}.webp`)} alt=""/>)}
   </span>;
 }

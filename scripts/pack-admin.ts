@@ -74,7 +74,7 @@ export function packAdmin(): Plugin {
             // Dọn ảnh ghép thử của gói đã xoá / chưa lưu: thư mục custom chỉ chứa ảnh do trang quản trị tạo.
             const keep = new Set(packs.map((p: CustomPackData) => `${p.id}-back.webp`));
             const dir = path.join(root, CUSTOM_ART_DIR);
-            for (const file of await readdir(dir).catch(() => [] as string[])) if (/-back\.webp$/.test(file) && !keep.has(file)) await rm(path.join(dir, file));
+            for (const file of await readdir(dir).catch(() => [] as string[])) if (/-back\.webp$/.test(file) && !keep.has(file)) { await rm(path.join(dir, file)); await rm(path.join(root, 'public/assets/thumb/custom', file), { force: true }); }
             return send(200, { ok: true });
           }
           if (req.url === '/usage' && req.method === 'GET') {

@@ -6,6 +6,7 @@ Chạy (trang quản trị gọi): python scripts/compose-voucher.py --pct 50 --
 """
 import argparse
 import os
+import sys
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -44,6 +45,10 @@ def main():
     d.text((x + nw, top + asc_big - asc_small), pc, font=small, fill=(255, 255, 255, 255))
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     im.save(a.out, quality=92, method=6)
+    # Bản thu nhỏ cho ô quà sự kiện (scripts/pack_thumb.py).
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from pack_thumb import make_thumb
+    make_thumb(a.out)
     print('ok', a.out, im.size)
 
 

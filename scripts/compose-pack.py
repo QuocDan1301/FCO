@@ -20,6 +20,7 @@ gọi script này rồi lưu gói vào src/packs.json.
 Cần Pillow, numpy, opencv-python và font Bahnschrift (có sẵn trên Windows; đổi bằng biến môi trường PACK_FONT).
 """
 import argparse
+import sys
 import os
 
 import cv2
@@ -445,6 +446,10 @@ def main():
         img.save(out, 'WEBP', quality=92, method=6)
     else:
         img.save(out)
+    # Bản thu nhỏ cho ô quà sự kiện (scripts/pack_thumb.py — ảnh gốc quá lớn làm iPhone văng trang Bi Lắc).
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from pack_thumb import make_thumb
+    make_thumb(out)
     print(f'Đã ghép {out} ({img.width}×{img.height}) · khung {seasons[0]} · huy hiệu {" → ".join(seasons)} · {f"OVR ≥ {args.min_ovr}" if args.min_ovr is not None else "không giới hạn OVR"}{f" · top {args.top_price} giá cao nhất" if args.top_price is not None else ""}')
 
 
