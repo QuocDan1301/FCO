@@ -5,7 +5,7 @@ import { money } from './game';
 import { asset } from './asset';
 import { findPack } from './event';
 import PackImage from './PackImage';
-import { WHEEL_DAILY_CAP, WHEEL_MAX_SPIN, WHEEL_PRIZES, wheelLabel, wheelOdds, wheelSummary, wheelTurn } from './glxh-wheel';
+import { WHEEL_DAILY_CAP, WHEEL_MAX_SPIN, WHEEL_PRIZES, wheelSummary, wheelTurn } from './glxh-wheel';
 import type { WheelHistRow, WheelSpinResult, WheelState } from './glxh-wheel';
 import './glxh-wheel.css';
 
@@ -25,7 +25,6 @@ const BP_IMG = asset('/assets/glxh/bp-prize.webp');
 const COLORS = ['#1d4f91', '#6a3fb5', '#2a6fb8', '#a32c5b', '#0f766e', '#c2410c', '#b8860b', '#7c2d12'];
 const STEP = 360 / WHEEL_PRIZES.length;
 const DISC = `conic-gradient(${COLORS.map((c, i) => `${c} ${i * STEP}deg ${(i + 1) * STEP}deg`).join(', ')})`;
-const pct = (v: number) => `${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 1 }).format(v * 100)}%`;
 const segLabel = (i: number) => { const p = WHEEL_PRIZES[i]; return 'bp' in p ? `${money(p.bp / 1e9)}B` : (findPack(p.pack)?.name ?? p.pack).replace(/^Gói\s+/, ''); };
 
 const histTime = (at: string) => new Date(at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
@@ -87,7 +86,6 @@ export default function GlxhWheel({ state, spin, onState, onClose, history }: Pr
     timer.current = window.setTimeout(finish, reduce ? 700 : SPIN_MS);
   };
   const spins = state?.spins ?? 0, cap = state?.cap ?? WHEEL_DAILY_CAP, all = Math.min(spins, WHEEL_MAX_SPIN);
-  const odds = wheelOdds();
   return <div className="gw-backdrop" role="dialog" aria-modal="true" aria-labelledby="gw-title" onClick={e => { if (e.target === e.currentTarget && !busy) onClose(); }}>
     <div className="gw-panel">
       <header className="gw-head">
@@ -126,8 +124,7 @@ export default function GlxhWheel({ state, spin, onState, onClose, history }: Pr
             <h3>Bạn nhận được{won.rewards.length > 1 ? ` (${won.rewards.length} lượt)` : ''}</h3>
             <ul>{wheelSummary(won.rewards).map(r => <li key={r.key} className={`is-${r.kind}`}>{r.text}</li>)}</ul>
           </div>}
-          <h3 className="gw-odds-title">Tỉ lệ mỗi lượt</h3>
-          <ul className="gw-odds">{WHEEL_PRIZES.map((p, i) => <li key={i}><i style={{ background: COLORS[i] }}/><span>{wheelLabel(p)}</span><b>{pct(odds[i])}</b></li>)}</ul>
+          {/* Người dùng 2026-12-17: ẩn bảng "Tỉ lệ mỗi lượt" (tỉ lệ vẫn do máy chủ quyết, xem 202612170005_fco_glxh_wheel_odds.sql). */}
         </aside>
       </div>}
     </div>

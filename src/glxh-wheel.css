@@ -39,11 +39,6 @@
 .gw-won ul { margin: 0; padding-left: 18px; display: grid; gap: 2px; }
 .gw-won li { font-weight: 700; }
 .gw-won li.is-pack { color: #ffd76a; }
-.gw-odds-title { margin: 4px 0 0; font-size: .95rem; color: #9fb0c8; }
-.gw-odds { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.gw-odds li { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 8px; font-size: .92rem; }
-.gw-odds i { width: 14px; height: 14px; border-radius: 3px; }
-.gw-odds b { color: #fff; }
 
 /* Lịch sử đã nhận (nút ở đầu bảng, thay chỗ vòng quay khi mở). */
 .gw-head-actions { display: flex; align-items: center; gap: 8px; }

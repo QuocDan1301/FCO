@@ -120,3 +120,8 @@ test('Vòng quay GLXH (game): nút ở sảnh GLXH hiện số lượt, bảng q
   assert.match(wheel, /<img className="gw-bp" src=\{BP_IMG\}/);
   assert.ok(existsSync('public/assets/glxh/bp-prize.webp'));
 });
+
+test('Vòng quay GLXH (game): ẩn bảng tỉ lệ mỗi lượt (người dùng 2026-12-17)', () => {
+  const ui = readFileSync('src/GlxhWheel.tsx', 'utf8');
+  assert.doesNotMatch(ui, /wheelOdds|gw-odds|Tỉ lệ mỗi lượt<\/h3>/);
+});
