@@ -74,6 +74,31 @@ test('Giải đấu (máy chủ): quà qua sổ cái + chặn clone, trận gi�
   assert.match(sql, /Chạy SAU 202612070002_fco_penalty_fewer_deflects\.sql/);
 });
 
+// Người dùng 2026-12-17 (sau soát bảo mật: 1 người + 7 máy vẫn nhận 500 FC/ngày): cần ít nhất 4 người thật mới có quà.
+test('Giải đấu: dưới 4 người thật thì vô địch không nhận quà (202612170001), game báo trước', () => {
+  const mig = readFileSync('supabase/migrations/202612170001_fco_pk_cup_min_humans.sql', 'utf8');
+  const rules = JSON.parse(/fco_pk_cup_rules\(\)[\s\S]*?select '(\{[^']+\})'::jsonb/.exec(mig)![1]);
+  assert.equal(rules.minHumans, 4); assert.equal(rules.minHumans, CUP_RULES.minHumans);
+  assert.deepEqual(rules.sizes, [...CUP_RULES.sizes]); assert.equal(rules.prize, CUP_RULES.prize);
+  assert.equal(rules.prizePerDay, CUP_RULES.prizePerDay); assert.equal(rules.openMinutes, CUP_RULES.openMinutes);
+  assert.equal(rules.botGuess, 0.5); assert.equal(rules.firstKickSeconds, 30);
+  const pay = mig.slice(mig.indexOf('function public.fco_pk_cup_pay('));
+  assert.match(pay, /p\.user_id is not null and not public\.fco_is_sub\(p\.user_id\)\)\s*< coalesce\(\(rules->>'minHumans'\)::integer, 0\) then\s*note := 'few';/);
+  for (const note of ['bot', 'sub', 'few', 'away', 'daily', 'device', 'error']) {
+    assert.ok(pay.includes(`'${note}'`), note); assert.ok(PRIZE_NOTE[note as keyof typeof PRIZE_NOTE], note);
+  }
+  assert.match(pay, /fco_apply_fc\(c\.champion, amount, 'pk_cup'/);
+  assert.match(mig, /revoke all on function public\.fco_pk_cup_pay\(bigint\) from public, anon, authenticated;/);
+  // Phòng chờ báo trước khi chưa đủ người thật.
+  const room = render({ ...base, status: 'open', round: 0, code: 'K7M2QX', players: [P(0, 'An', { me: true })], active: true });
+  assert.match(room, /Cần ít nhất 4 người thật \(đang có 1\) thì vô địch mới nhận 500 FC/);
+  const full = render({ ...base, status: 'open', round: 0, code: 'K7M2QX', players: [0, 1, 2, 3].map(i => P(i, `N${i}`, { me: i === 0 })), active: true });
+  assert.doesNotMatch(full, /Cần ít nhất/);
+  assert.match(render(null), /ít nhất 4 người thật/);
+  const few = render({ ...base, status: 'done', round: 2, champion: 0, prizeNote: 'few', active: false });
+  assert.match(few, /Giải có dưới 4 người thật nên không có quà 500 FC/);
+});
+
 const api: CupApi = { current: async () => null, create: async () => base, join: async () => base, leave: async () => base, start: async () => base, state: async () => base };
 const render = (initial: PkCup | null) => renderToStaticMarkup(createElement(PenaltyCup, { api, initial, onPlay: () => {}, onBack: () => {} }));
 

@@ -12,6 +12,7 @@ import type { GrindState } from './grind-missions';
 import type { TopupRace } from './topup-race';
 import { normalizeTopupRace } from './topup-race';
 import type { RankedFinish, RankedMatch, RankedState } from './ranked';
+import type { WheelHistRow, WheelSpinResult, WheelState } from './glxh-wheel';
 import { LOGIN_FOR_FC, walletMessage } from './wallet-state';
 import { MAINTENANCE_CHANGED } from './maintenance-state';
 import type { MaintenanceState } from './maintenance-state';
@@ -296,6 +297,11 @@ export const fetchGoatConfig = () => call<GoatConfig>('fco_goat_config');
 export const spinGoat = () => call<GoatSpinResult>('fco_goat_spin');
 export const spinGoatMany = (count: number) => call<GoatSpinManyResult>('fco_goat_spin_many', { p_count: count });
 export const fetchGoatHistory = () => call<GoatHistRow[]>('fco_goat_history');
+// Vòng quay quà GLXH (202612170002_fco_glxh_wheel.sql): lượt còn lại / đã nhận hôm nay + quay 1 … 50 lượt (máy chủ chọn ô, cộng quà vào kho).
+export const fetchGlxhWheel = () => call<WheelState>('fco_glxh_wheel_state');
+export const spinGlxhWheel = (count: number) => call<WheelSpinResult>('fco_glxh_wheel_spin', { p_count: count });
+// Lịch sử đã nhận (202612170004_fco_glxh_wheel_history.sql): 100 lần quay gần nhất.
+export const fetchGlxhWheelHistory = () => call<WheelHistRow[]>('fco_glxh_wheel_history');
 // BXH ngày + BXH tổng (202612040019_fco_dcss_rank.sql); gọi cũng chốt ngày đã qua / tổng đã hết giờ và trao quà Top 10.
 export const fetchDcssTop = () => call<DcssTop>('fco_dcss_top');
 // Lịch sử nhận quà trong sự kiện (202612040020_fco_dcss_history.sql): 'shot' → 200 cú gần nhất, loại khác → 100 lần nhận gần nhất.

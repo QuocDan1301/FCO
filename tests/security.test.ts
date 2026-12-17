@@ -2,6 +2,20 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
+// Soát bảo mật 2026-12-17: tfcvip.com không có header chống nhúng (GitHub Pages) → mọi trang HTML tự chặn bị nhúng từ tên miền khác.
+test('Chặn nhúng trang (clickjacking): mọi trang HTML ẩn khi nằm trong khung khác tên miền, chạy trước mọi script khác', () => {
+  for (const f of ['index.html', 'nap.html', 'quan-ly-nap.html', 'quan-tri.html']) {
+    const html = readFileSync(f, 'utf8');
+    const i = html.indexOf('<script id="anti-frame">');
+    assert.ok(i > 0, f);
+    assert.equal(html.indexOf('<script'), i, `${f}: chặn nhúng phải là script đầu tiên`);
+    const code = html.slice(i, html.indexOf('</script>', i));
+    assert.match(code, /if \(window\.self === window\.top\) return;/, f);
+    assert.match(code, /window\.top\.location\.origin === window\.location\.origin\) return;/, `${f}: khung cùng tên miền (#fs-frame) vẫn chạy`);
+    assert.match(code, /style\.setProperty\("display", "none", "important"\)/, f);
+  }
+});
+
 // Vá bảo mật 202611140009: sự kiện ẩn không gọi được, BXH giá trị đội hình máy chủ tự tính, lượt xem chống gọi dồn, ví không nhận điểm tự khai.
 test('Vá bảo mật (202611140009): khoá API sự kiện ẩn, máy chủ tự tính giá trị đội hình, chống thổi phồng lượt xem', () => {
   const sql = readFileSync('supabase/migrations/202611140009_fco_security_fixes.sql', 'utf8');

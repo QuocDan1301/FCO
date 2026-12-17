@@ -17843,6 +17843,91 @@
       "published": true,
       "eventOnly": true,
       "choose": true
+    },
+    {
+      "id": "vqgl-el132",
+      "name": "EL 132+",
+      "short": "EL",
+      "title": "ETERNAL LEGENDS",
+      "seasons": [
+        "el"
+      ],
+      "minOvr": 132,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 598000000,
+      "description": "Gói EL, cầu thủ ETERNAL LEGENDS OVR từ 132. Quà Vòng quay GLXH.",
+      "range": "132–137",
+      "back": "/assets/custom/vqgl-el132-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "vqgl-my132",
+      "name": "MY 132+",
+      "short": "MYTHIC",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": 132,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 540000000,
+      "description": "Gói MY, cầu thủ MYTHIC OVR từ 132. Quà Vòng quay GLXH.",
+      "range": "132–138",
+      "back": "/assets/custom/vqgl-my132-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "vqgl-pxr-all",
+      "name": "Gói PXR All",
+      "short": "PHOENIX",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 445000000,
+      "description": "Gói PXR: 1 thẻ PHOENIX RISING bất kỳ. Quà Vòng quay GLXH.",
+      "range": "133–139",
+      "back": "/assets/custom/vqgl-pxr-all-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "vqgl-ip-all-8",
+      "name": "Gói IP All +8",
+      "short": "INFINITE",
+      "title": "INFINITE PRIME",
+      "seasons": [
+        "prime"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 543000000000,
+      "description": "Gói chỉ định IP: mở gói nhận ngẫu nhiên 1 trong tất cả cầu thủ, mọi cầu thủ cùng tỷ lệ, thẻ +8. Quà Vòng quay GLXH.",
+      "range": "139–151",
+      "back": "/assets/custom/vqgl-ip-all-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
     }
   ]
 }

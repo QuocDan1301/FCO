@@ -67,7 +67,7 @@ export default function PenaltyCup({ api, onPlay, onBack, onPrize, initial }: { 
         <li>Mỗi giải <b>{size} đội</b>, mỗi đội là một người chơi. Gửi <b>mã giải</b> cho bạn bè để mời; chủ giải bấm <b>Bắt đầu</b> lúc nào cũng được, <b>chỗ trống do máy đá</b>.</li>
         <li>Đá <b>loại trực tiếp</b> tới chung kết, mỗi trận theo luật Penalty đối kháng (5 quả mỗi bên, hoà thì luân lưu).</li>
         <li>Vắng mặt quá 45 giây thì <b>máy đá thay</b> bạn tới hết trận. Bấm "Rời trận" là thua.</li>
-        <li>Vô địch nhận <b>{CUP_RULES.prize} FC</b> (mỗi tài khoản {CUP_RULES.prizePerDay} lần/ngày; máy đá thay ở chung kết thì không nhận).</li>
+        <li>Vô địch nhận <b>{CUP_RULES.prize} FC</b> khi giải có <b>ít nhất {CUP_RULES.minHumans} người thật</b> (mỗi tài khoản {CUP_RULES.prizePerDay} lần/ngày; máy đá thay ở chung kết thì không nhận).</li>
       </ul>
     </div>
   </div>;
@@ -88,7 +88,8 @@ export default function PenaltyCup({ api, onPlay, onBack, onPrize, initial }: { 
       <div className="pvp-actions">
         {cup.isHost && <button type="button" className="primary-button" disabled={busy} onClick={() => {
           const bots = cup.size - cup.players.length;
-          if (bots > 0 && !confirm(`Còn ${bots} chỗ trống sẽ do máy đá. Bắt đầu giải?`)) return;
+          const few = cup.players.length < CUP_RULES.minHumans ? `\nGiải có dưới ${CUP_RULES.minHumans} người thật nên vô địch sẽ không nhận ${CUP_RULES.prize} FC.` : '';
+          if (bots > 0 && !confirm(`Còn ${bots} chỗ trống sẽ do máy đá.${few}\nBắt đầu giải?`)) return;
           void run(async () => setCup(await api.start(cup.id)));
         }}><Play size={16}/>Bắt đầu</button>}
         <button type="button" className="secondary-button" disabled={busy} onClick={() => {
@@ -97,6 +98,7 @@ export default function PenaltyCup({ api, onPlay, onBack, onPrize, initial }: { 
         }}>{cup.isHost ? 'Huỷ giải' : 'Rời giải'}</button>
       </div>
       {!cup.isHost && <p className="pvp-note">Chờ chủ giải bấm Bắt đầu. Giữ trang này mở, trận của bạn bắt đầu thì tự vào sân.</p>}
+      {cup.players.length < CUP_RULES.minHumans && <p className="pvp-note">Cần ít nhất {CUP_RULES.minHumans} người thật (đang có {cup.players.length}) thì vô địch mới nhận {CUP_RULES.prize} FC.</p>}
       <p className="pvp-note">Giải chưa bắt đầu sau {CUP_RULES.openMinutes} phút sẽ tự huỷ.</p>
       {err}
     </div>

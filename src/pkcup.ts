@@ -1,16 +1,17 @@
 // Giải đấu Penalty loại trực tiếp (người dùng 2026-12-07, migration 202612070003_fco_pk_cup.sql): kiểu dữ liệu, luật và phần tính thuần.
 // Ai cũng tạo giải 8 đội (từ 202612080001_fco_pk_cup_8.sql; trước đó 4 / 8 / 16 / 32), mời bằng mã; bắt đầu thì ô trống là máy. Mỗi trận theo luật Penalty đối kháng; vắng mặt thì máy đá thay.
 // Vô địch +500 FC (1 lần / ngày, acc phụ / máy đá thay ở chung kết / thiết bị đã nhận cho acc khác thì không nhận). Kết quả do máy chủ quyết.
+// Từ 202612170001_fco_pk_cup_min_humans.sql: giải dưới minHumans người thật (không tính máy, acc phụ) thì vô địch không nhận quà ('few').
 
 // Khớp fco_pk_cup_rules() trên máy chủ (tests/pkcup.test.ts kiểm tra).
-export const CUP_RULES = { sizes: [8], prize: 500, prizePerDay: 1, openMinutes: 60 } as const;
+export const CUP_RULES = { sizes: [8], prize: 500, prizePerDay: 1, minHumans: 4, openMinutes: 60 } as const;
 // Game hỏi trạng thái giải mỗi 2 giây khi đang chờ / đang đá (máy chủ chỉ ghi khi có trận cần chốt).
 export const CUP_POLL_MS = 2000;
 
 export type CupSize = typeof CUP_RULES.sizes[number];
 export type CupPlayer = { slot: number; name: string; club: string | null; bot: boolean; me: boolean; out: number | null };
 export type CupGame = { round: number; idx: number; a: number; b: number; score: [number, number] | null; winner: number | null; match: number | null; live: boolean };
-export type CupPrizeNote = 'bot' | 'sub' | 'away' | 'daily' | 'device' | 'error';
+export type CupPrizeNote = 'bot' | 'sub' | 'few' | 'away' | 'daily' | 'device' | 'error';
 export type PkCup = {
   id: number; code: string | null; size: number; status: 'open' | 'playing' | 'done' | 'cancelled'; round: number; rounds: number;
   isHost: boolean; host: string; now: number; createdAt: number;
@@ -52,6 +53,7 @@ export function bracket(cup: Pick<PkCup, 'size' | 'players' | 'games'>): Bracket
 export const PRIZE_NOTE: Record<CupPrizeNote, string> = {
   bot: 'Máy vô địch nên không có quà.',
   sub: 'Acc phụ không nhận quà giải đấu.',
+  few: `Giải có dưới ${CUP_RULES.minHumans} người thật nên không có quà ${CUP_RULES.prize} FC.`,
   away: 'Máy đá thay ở trận chung kết nên không nhận 500 FC.',
   daily: 'Hôm nay đã nhận quà giải đấu rồi (mỗi ngày 1 lần).',
   device: 'Thiết bị này đã nhận quà giải đấu hôm nay cho tài khoản khác.',

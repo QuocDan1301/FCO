@@ -36,7 +36,7 @@ import type { StpMissionId, StpMissionState } from './stp-missions';
 import { claimableGrind } from './grind-missions';
 import type { GrindPeriod, GrindState } from './grind-missions';
 import { applyAdminGifts, applyGiftRewards, giftRewardText, prepareGiftCode } from './gift-codes';
-import { viewLineup, adminGuardSummary, playDcss, dcssDraft, dcssMilestone, fetchDcssConfig, fetchGoatConfig, fetchGoatHistory, fetchMycard, spinGoat, spinGoatMany, fetchDcssTop, fetchDcssHistory, drawDcssTactic, pickDcssTactic, quickDcssTactic, claimDcssWheel, spinDcssWheel, chooseDcss } from './wallet';
+import { viewLineup, adminGuardSummary, playDcss, dcssDraft, dcssMilestone, fetchDcssConfig, fetchGoatConfig, fetchGoatHistory, fetchGlxhWheel, fetchGlxhWheelHistory, spinGlxhWheel, fetchMycard, spinGoat, spinGoatMany, fetchDcssTop, fetchDcssHistory, drawDcssTactic, pickDcssTactic, quickDcssTactic, claimDcssWheel, spinDcssWheel, chooseDcss } from './wallet';
 import { LOGIN_FOR_FC, pvpAccess, setClubLogo, fetchMyPlaySeconds, fetchTopupRace, fetchRanked, finishRanked, abandonRanked, playRanked, buyStpPackage, claimStpMission, fetchStpMissions, fetchGrind, claimGrind, fetchStpToday, penaltyKick, penaltyStart, penaltyKeepStart, penaltySave, setNameEffect as setNameEffectOnServer, fetchRenameInfo, renameCoach, ackMyGifts, applyWallet, claimBilac, claimBilacMany, buyBilacShop, fetchBilacRace, claimDailyFc, claimMissionFc, fetchBilacConfig, fetchVqtgConfig, playCtp, ctpMissionAccept, ctpMissionClaim, fetchCtpConfig, claimCtp, fetchCtpPending, pickCtp, ctpDraft, fetchCtpTop, fetchVqtgTop, fetchTopViewed, fetchPlus8Board, fetchPlus8History, fetchRankRound, playVqtg, claimVqtg, claimVqtgMany, fetchJackpot, fetchLeaderboard, fetchCustomLeaderboard, fetchMyGifts, fetchServerNow, fetchWallet, heartbeat, playBilac, playEventFc, redeemGiftHash, reportSquadRank, reportUpgradeRank, spendFc, buyMembership } from './wallet';
 import { ADMIN_MFA_EVENT, adminHasAal2 } from './admin-mfa';
 import { openAdminPage } from './admin-page';
@@ -76,6 +76,8 @@ import VqtgPage from './VqtgPage';
 import CtpPage from './CtpPage';
 import DcssPage from './DcssPage';
 import GoatPage, { type GoatSpinTurn } from './GoatPage';
+import type { WheelTurn } from './GlxhWheel';
+import { wheelSummary } from './glxh-wheel';
 import HomeEventBanners, { BilacHomeBanner, DcssHomeBanner, GoatHomeBanner, MyCardHomeBanner, SeasonGuideBanner } from './HomeEventBanners';
 import MyCardPage from './MyCardPage';
 import EventMenu, { type EventMenuItem } from './EventMenu';
@@ -1495,6 +1497,24 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       return { result, claim };
     } catch (e) { notify((e as Error).message); return null; }
   };
+  // Vòng quay quà GLXH (202612170002_fco_glxh_wheel.sql): máy chủ trừ lượt + cộng quà vào kho ngay khi quay; game nhận bản lưu khi vòng dừng
+  // (claim, GlxhWheel gọi — kể cả khi đóng bảng giữa chừng), như G.O.A.T. Kho chưa lên máy chủ thì tự cộng như các sự kiện khác.
+  const spinGlxhWheelTurn = async (count: number): Promise<WheelTurn | null> => {
+    if (!online) { notify(LOGIN_FOR_FC); return null; }
+    try {
+      const result = await spinGlxhWheel(count);
+      let claimed = false;
+      const claim = () => {
+        if (claimed) return;
+        claimed = true;
+        if (result.save) { adoptRecord(result.save); return; }
+        const granted = grantBilac(latest.current, result.rewards, `Vòng quay GLXH · quay ${count} lần`, wheelSummary(result.rewards).map(r => r.text).join(', '));
+        if (granted.missing.length) notify(`Gói ${granted.missing.join(', ')} không còn trong game nên chưa được thêm.`);
+        commit(granted.state);
+      };
+      return { result, claim };
+    } catch (e) { notify((e as Error).message); return null; }
+  };
   const playDcssTurns = async (count: number, opts: { coupon?: number | null; special?: boolean; chance?: boolean; luck?: string[] | null } = {}): Promise<DcssResult | null> => {
     if (!online) { notify(LOGIN_FOR_FC); return null; }
     try {
@@ -1761,7 +1781,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       {view === 'plus8' && <Plus8Page loadRound={online ? fetchRankRound : undefined} load={online ? fetchPlus8Board : undefined} loadHistory={online ? fetchPlus8History : undefined} online={online} onUpgrade={() => switchView('upgrade')}/>}
       {view === 'ranks' && <RanksPage load={fetchLeaderboard} loadRanked={fetchRanked} loadRound={online ? fetchRankRound : undefined} online={online} levelBadge={levelBadge} viewLineup={viewLineup}/>}
           {view === 'upgrade-ranks' && <UpgradeRanksPage load={fetchLeaderboard} loadSpecial={fetchCustomLeaderboard} online={online} levelBadge={levelBadge} viewLineup={viewLineup}/>}
-      {view === 'ranked' && <RankedPage save={save} online={online} load={fetchRanked} play={playRanked} finish={finishRanked} abandon={abandonRanked} onLineup={() => switchView('lineup')} onMatchChange={setRankedMatchActive} viewLineup={viewLineup} levelBadge={levelBadge}/>}
+      {view === 'ranked' && <RankedPage save={save} online={online} load={fetchRanked} play={playRanked} finish={finishRanked} abandon={abandonRanked} onLineup={() => switchView('lineup')} onMatchChange={setRankedMatchActive} viewLineup={viewLineup} levelBadge={levelBadge} wheel={{ load: fetchGlxhWheel, spin: spinGlxhWheelTurn, history: fetchGlxhWheelHistory }}/>}
       {view === 'penalty' && <PenaltyPage online={online} reduced={!!save.reduced} onStart={penaltyStart} onKick={penaltyKick} onKeepStart={penaltyKeepStart} onSave={penaltySave} onPvp={pvpAllowed ? () => switchView('pvp') : undefined}/>}
       {view === 'pvp' && <PenaltyPvp online={online} reduced={!!save.reduced} onBack={() => switchView('penalty')} onRefresh={refreshWallet}/>}
       {EVENT_BILAC_ENABLED && view === 'bilac' && <BilacPage fc={save.fc ?? 0} bilac={bilac} loadConfig={fetchBilacConfig} loadJackpot={fetchJackpot} loadRace={fetchBilacRace} onPlay={playBilacTurns} onClaim={claimBilacMilestone} onShop={buyBilacShopItem} onRefresh={refreshWallet}/>}

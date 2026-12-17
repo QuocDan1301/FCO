@@ -2,6 +2,19 @@
 <html lang="vi">
   <head>
     <meta charset="UTF-8" />
+    <script id="anti-frame">
+      // Chặn nhúng trang vào web khác (clickjacking — soát bảo mật 2026-12-17): web lạ nhúng game vào khung ẩn rồi dụ người chơi bấm
+      // (bán thẻ, mua gói…). GitHub Pages không gửi được header X-Frame-Options / CSP frame-ancestors nên chặn bằng mã: trang nằm trong khung
+      // KHÁC tên miền thì ẩn toàn bộ (rồi thử đưa người xem ra trang thật — Chrome thường chặn bước này, ẩn là đủ). Khung cùng tên miền
+      // (#fs-frame của chế độ toàn màn hình) vẫn chạy.
+      // Tắt mã (sandbox không cho chạy script) thì game cũng không dựng được nên không có gì để bấm.
+      (function () {
+        if (window.self === window.top) return;
+        try { if (window.top.location.origin === window.location.origin) return; } catch (e) {}
+        document.documentElement.style.setProperty("display", "none", "important");
+        try { window.top.location.replace(window.location.href); } catch (e) {}
+      })();
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="description" content="Trang nạp FC của TFC VIP" />

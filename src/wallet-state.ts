@@ -291,6 +291,7 @@ const MESSAGES: Record<string, string> = {
   FCO_INVENTORY_LOCAL: 'Kho thẻ chưa chuyển lên máy chủ.',
   FCO_NO_PACKS: 'Hãy chọn vật phẩm còn trong kho để mở.',
   FCO_BAD_COUNT: 'Số lượng không hợp lệ.',
+  FCO_WHEEL_NO_SPINS: 'Không đủ lượt quay. Thắng trận GLXH để nhận thêm lượt.',
   FCO_DCSS_NO_BOARD: 'Bạn chưa có Bảng chiến thuật nào để mở.',
   FCO_DCSS_NO_SPECIAL: 'Bạn không đủ lượt chơi đặc biệt.',
   FCO_DCSS_NO_COUPON: 'Bạn không còn thẻ giảm giá này.',

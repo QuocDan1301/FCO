@@ -696,13 +696,16 @@ export function initialSave(): Save {
 // Đổi quà trong bảng (migration Bi Lắc) thì cập nhật BILAC_PRIZE_PACKS; tests/game.test.ts đối chiếu với migration.
 // Gói quà BXH "Đập 8 liền tay" (p8-*) ngày 2026-11-14: người dùng tăng tỷ lệ ra cầu thủ OVR cao → luật riêng rankPrize (phạt giá nhẹ như
 // Shop, gần như không phạt OVR) thay cho eventPriceAlpha 2,0 + ovrDecay 0,82 của gói sự kiện.
-export const PACK_ODDS = { ovrDecay: .82, priceAlpha: .5, eventPriceAlpha: 2, levelDecay: .2, milestonePriceAlpha: 1.3, milestoneLevelDecay: .31, prizePriceAlpha: 2.5, prizeLevelDecay: .15, prizeGroupWeights: [1, .5, .25], rankPrizePriceAlpha: .5, rankPrizeOvrDecay: 1, vqtgMilestoneOvrDecay: .9, vqtgMilestonePriceAlpha: .9, goatOvrDecay: .84, goatPriceAlpha: 1.7, goatLevelDecay: .22 } as const;
+export const PACK_ODDS = { ovrDecay: .82, priceAlpha: .5, eventPriceAlpha: 2, levelDecay: .2, milestonePriceAlpha: 1.3, milestoneLevelDecay: .31, prizePriceAlpha: 2.5, prizeLevelDecay: .15, prizeGroupWeights: [1, .5, .25], rankPrizePriceAlpha: .5, rankPrizeOvrDecay: 1, vqtgMilestoneOvrDecay: .9, vqtgMilestonePriceAlpha: .9, goatOvrDecay: .84, goatPriceAlpha: 1.7, goatLevelDecay: .22, rankPrizeTierWeights: { tkl: .08 } as Readonly<Record<string, number>> } as const;
 export const BILAC_PRIZE_PACKS: ReadonlySet<string> = new Set(['eternal', 'event-4-top150', 'event-6-wb', 'event-7-109']);
 // vqm-* = quà mốc Shop Đổi Vé của Vòng Quanh Thế Giới, cùng luật gói mốc.
 export const isMilestonePack = (pack: Pick<Pack, 'id'>) => /^(blm|ms|vqm|ctpm|dcssm)-/.test(pack.id);
 // Gói quà ô của Vòng Quanh Thế Giới (vq-*), quà trên kệ Cờ tỷ phú (ctp-*) và quà trên bảng Đường chuyền siêu sao (dcss-*) cũng là danh sách quà sự kiện → cùng luật với bl-*.
 export const isBilacPrizePack = (pack: Pick<Pack, 'id'>) => !isMilestonePack(pack) && (/^(bl|vq|ctp|dcss)-/.test(pack.id) || BILAC_PRIZE_PACKS.has(pack.id));
 export const isRankPrizePack = (pack: Pick<Pack, 'id'>) => /^p8-/.test(pack.id);
+// Hệ số theo mùa của gói quà Đập 8 (p8-*). Người dùng 2026-12-17 "giảm tỉ lệ ra thẻ TKL trong gói đập 8": TKL (5 thẻ, rẻ nhất gói nên chiếm 40,3 %)
+// ×0,08 → còn ≈ 5 % (mức Claude tự chọn, mỗi thẻ TKL ≈ 1 % như TSUBASA). Đổi tỷ lệ → admin Đồng bộ dữ liệu.
+export const tierWeightsOf = (pack: Pick<Pack, 'id'>): Readonly<Record<string, number>> | null => isRankPrizePack(pack) ? PACK_ODDS.rankPrizeTierWeights : null;
 // Gói mốc Shop Đổi Vé VQTG (vqm-*), 2026-11-18 người dùng "tăng tỉ lệ mở cầu thủ OVR cao các gói mốc trong sự kiện VQTG": phạt OVR nhẹ hơn
 // (vqtgMilestoneOvrDecay) và phạt giá nhẹ hơn (vqtgMilestonePriceAlpha) so với gói mốc chung (0,82 / 1,3); cấp vẫn milestoneLevelDecay.
 // ctpm-* = quà mốc Cờ tỷ phú, cùng luật quà mốc VQTG.
@@ -729,10 +732,10 @@ export const packLevel = (pack: Pack) => { const [min, max] = pack.levels ?? PAC
 const basePrices: Record<string, (number | null)[]> = priceData.players;
 type PoolEntry = { player: Player; weight: number };
 // levelOf: cấp dùng để so OVR (mặc định +1). Gói quà BXH +8 so theo cấp thật lúc nhận (EL +1, mùa khác +8) để "ưu tiên OVR cao" công bằng giữa các mùa.
-function weightedPool(list: Player[], alpha: number = PACK_ODDS.priceAlpha, groupWeights: readonly number[] | null = null, decay: number = PACK_ODDS.ovrDecay, levelOf: (player: Player) => number = () => 1): PoolEntry[] {
+function weightedPool(list: Player[], alpha: number = PACK_ODDS.priceAlpha, groupWeights: readonly number[] | null = null, decay: number = PACK_ODDS.ovrDecay, levelOf: (player: Player) => number = () => 1, tierWeights: Readonly<Record<string, number>> | null = null): PoolEntry[] {
   const members = list.map(player => ({ player, value: ovr({ playerId: player.id, level: levelOf(player) }), price: basePrices[String(player.id)]?.[0] ?? 0 }));
   const floor = Math.min(...members.map(m => m.value)), cheapest = Math.min(...members.map(m => m.price).filter(price => price > 0));
-  return members.map(({ player, value, price }) => ({ player, weight: Math.pow(decay, value - floor) / Math.pow(price > 0 ? Math.max(1, price / cheapest) : 1, alpha) * (groupWeights ? groupWeights[priceGroupOf(player) - 1] ?? 1 : 1) }));
+  return members.map(({ player, value, price }) => ({ player, weight: Math.pow(decay, value - floor) / Math.pow(price > 0 ? Math.max(1, price / cheapest) : 1, alpha) * (groupWeights ? groupWeights[priceGroupOf(player) - 1] ?? 1 : 1) * (tierWeights?.[player.tier] ?? 1) }));
 }
 const pools = new Map<string, PoolEntry[]>();
 function cachedPool(key: string, build: () => PoolEntry[]) {
@@ -743,11 +746,11 @@ function cachedPool(key: string, build: () => PoolEntry[]) {
 const tierPool = (tier: Tier, alpha: number = PACK_ODDS.priceAlpha, groupWeights: readonly number[] | null = null, decay: number = PACK_ODDS.ovrDecay) => cachedPool(`${tier}|a${alpha}|g${groupWeights ?? ''}|d${decay}`, () => weightedPool(players.filter(p => p.tier === tier && !isCustomCard(p.id)), alpha, groupWeights, decay));
 // Gói hỗn hợp: gộp cầu thủ các mùa có OVR +1 ≥ minOvr rồi tính trọng số như một mùa (sàn OVR, giá rẻ nhất lấy trên cả nhóm gộp).
 // Gói top price: sau khi lọc mùa / OVR chỉ giữ topPrice cầu thủ giá +1 cao nhất (bằng giá thì OVR cao hơn trước; chưa có giá xếp cuối).
-const mixedPool = (pack: Pack) => cachedPool(`${pack.seasons}|${pack.minOvr ?? 0}|${pack.topPrice ?? ''}|u${pack.uniform ? 1 : 0}|a${priceAlphaOf(pack)}|g${groupWeightsOf(pack) ?? ''}|d${ovrDecayOf(pack)}|n${pack.names ?? ''}|l${isRankPrizePack(pack) ? `${JSON.stringify(pack.seasonLevels ?? {})}${(pack.levels ?? PACK_LEVELS)[1]}` : ''}`, () => {
+const mixedPool = (pack: Pack) => cachedPool(`${pack.seasons}|${pack.minOvr ?? 0}|${pack.topPrice ?? ''}|u${pack.uniform ? 1 : 0}|a${priceAlphaOf(pack)}|g${groupWeightsOf(pack) ?? ''}|d${ovrDecayOf(pack)}|n${pack.names ?? ''}|l${isRankPrizePack(pack) ? `${JSON.stringify(pack.seasonLevels ?? {})}${(pack.levels ?? PACK_LEVELS)[1]}` : ''}|t${pack.uniform ? '' : JSON.stringify(tierWeightsOf(pack) ?? {})}`, () => {
   // Thẻ riêng (custom-cards.ts) không bao giờ ra từ gói.
   const eligible = players.filter(p => !isCustomCard(p.id) && pack.seasons!.includes(p.tier) && (!pack.names || pack.names.includes(p.name)) && ovr({ playerId: p.id, level: 1 }) >= (pack.minOvr ?? 0));
   const price = (p: Player) => basePrices[String(p.id)]?.[0] ?? 0;
-  return weightedPool(pack.topPrice ? [...eligible].sort((a, b) => price(b) - price(a) || ovr({ playerId: b.id, level: 1 }) - ovr({ playerId: a.id, level: 1 }) || a.id - b.id).slice(0, pack.topPrice) : eligible, pack.uniform ? 0 : priceAlphaOf(pack), pack.uniform ? null : groupWeightsOf(pack), pack.uniform ? 1 : ovrDecayOf(pack), isRankPrizePack(pack) ? player => fixedLevel(pack, player) ?? (pack.levels ?? PACK_LEVELS)[1] : undefined);
+  return weightedPool(pack.topPrice ? [...eligible].sort((a, b) => price(b) - price(a) || ovr({ playerId: b.id, level: 1 }) - ovr({ playerId: a.id, level: 1 }) || a.id - b.id).slice(0, pack.topPrice) : eligible, pack.uniform ? 0 : priceAlphaOf(pack), pack.uniform ? null : groupWeightsOf(pack), pack.uniform ? 1 : ovrDecayOf(pack), isRankPrizePack(pack) ? player => fixedLevel(pack, player) ?? (pack.levels ?? PACK_LEVELS)[1] : undefined, pack.uniform ? null : tierWeightsOf(pack));
 });
 // Các mùa của gói kèm tỷ lệ mùa (0–1) và trọng số từng cầu thủ trong mùa. Gói một mùa lấy tỷ lệ mùa từ weights;
 // gói hỗn hợp lấy theo phần trọng số của mùa trong nhóm gộp (mùa không có ai đủ OVR thì bỏ), giữ thứ tự seasons.

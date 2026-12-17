@@ -92,6 +92,16 @@ test('Gói quà BXH +8 tăng tỷ lệ OVR (mức Nhẹ, 2026-11-14): phạt gi�
   for (const { player, chance } of packOdds(p8).pool) avg += chance * ovr({ playerId: player.id, level: fixedLevel(p8, player) ?? 8 });
   assert.ok(avg > 129.5, `OVR TB ${avg}`);
 });
+test('Gói quà Đập 8: giảm tỷ lệ thẻ TKL (2026-12-17) — TKL ×0,08 chỉ ở p8-*, còn khoảng 5 % mỗi gói', async () => {
+  const { packs, packOdds, PACK_ODDS, tierWeightsOf } = await import('../src/game.ts');
+  assert.equal(PACK_ODDS.rankPrizeTierWeights.tkl, .08);
+  assert.equal(tierWeightsOf(packs.find(p => p.id === 'vqt-1')!), null, 'gói khác không đổi');
+  for (const id of ['p8-1', 'p8-2', 'p8-3', 'p8-4', 'p8-5']) {
+    const pool = packOdds(packs.find(p => p.id === id)!).pool;
+    const tkl = pool.filter(r => r.player.tier === 'tkl').reduce((s, r) => s + r.chance, 0);
+    assert.ok(tkl > .03 && tkl < .07, `${id}: TKL ${tkl}`);
+  }
+});
 test('Vòng đua Đập 8 liền tay (202611140018): Top 1–5 nhận gói p8-1…p8-5 qua hàng chờ quà, bảng reset, tự bù chỉ từ đầu vòng', () => {
   const sql = readFileSync('supabase/migrations/202611140018_fco_plus8_rounds.sql', 'utf8');
   assert.match(sql, /perform public\.fco_rank_prize_pack\(r\.round, 'plus8', i, t\.user_id, t\.score, 'p8-' \|\| i\);/);

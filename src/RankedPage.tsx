@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ovrStyle } from './ovr-color';
 import type { CSSProperties } from 'react';
-import { CheckCircle2, LoaderCircle, Medal, RefreshCw, Repeat, Shield, Swords, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react';
+import { CheckCircle2, FerrisWheel, LoaderCircle, Medal, RefreshCw, Repeat, Shield, Swords, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react';
 import { getPlayer, players } from './game';
 import type { Save, Tier } from './game';
 import { seasonShort } from './badges';
@@ -23,6 +23,10 @@ import RankedIntro, { sheetsOf } from './RankedIntro';
 import { CrowdAudio, saveRankedMute, savedRankedMute } from './penalty-audio';
 import { fitScale } from './device';
 import { walletMessage } from './wallet-state';
+import GlxhWheel from './GlxhWheel';
+import type { WheelTurn } from './GlxhWheel';
+import { WHEEL_DAILY_CAP } from './glxh-wheel';
+import type { WheelHistRow, WheelState } from './glxh-wheel';
 
 // Xếp hạng giả lập: máy chủ ghép đối thủ + quyết định kết quả (fco_ranked_play), trang này diễn lại trận trên sân 2D:
 // đội mình ở dưới (chấm xanh, có tên), đối thủ ở trên (chấm đỏ, không tên). Không giới hạn số trận.
@@ -40,6 +44,8 @@ type Props = {
   // Bấm HLV trên BXH GLXH để xem đội hình đang dùng.
   viewLineup?: (board: LineupBoardId, rank: number) => Promise<PublicLineupView | null>;
   levelBadge?: (level: number) => string;
+  // Vòng quay quà GLXH (202612170002_fco_glxh_wheel.sql): mỗi trận thắng +1 lượt, tối đa 30 lượt / ngày (202612170006), cộng dồn.
+  wheel?: { load: () => Promise<WheelState>; spin: (count: number) => Promise<WheelTurn | null>; history?: () => Promise<WheelHistRow[]> };
 };
 const knownPlayers = new Set(players.map(p => p.id));
 
@@ -591,13 +597,19 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
   </div>;
 }
 
-export default function RankedPage({ save, online, load, play, finish, abandon, onLineup, onMatchChange, viewLineup, levelBadge }: Props) {
+export default function RankedPage({ save, online, load, play, finish, abandon, onLineup, onMatchChange, viewLineup, levelBadge, wheel }: Props) {
   const [viewing, setViewing] = useState<{ rank: number; name: string } | null>(null);
   const [state, setState] = useState<RankedState | null>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [match, setMatch] = useState<RankedMatch | null>(null);
   const [auto, setAutoState] = useState(savedRankedAuto);
+  // Lượt vòng quay: tải khi mở trang và mỗi lần hết trận (trận thắng vừa cộng lượt). App tạo lại object wheel mỗi lần dựng → giữ qua ref.
+  const [wheelState, setWheelState] = useState<WheelState | null>(null);
+  const [wheelOpen, setWheelOpen] = useState(false);
+  const wheelRef = useRef(wheel); wheelRef.current = wheel;
+  const loadWheel = useCallback(() => { if (online) wheelRef.current?.load().then(setWheelState).catch(() => {}); }, [online]);
+  useEffect(() => { if (!match) loadWheel(); }, [match, loadWheel]);
   const setAuto = useCallback((on: boolean) => { setAutoState(on); saveRankedAuto(on); }, []);
   const team = useMemo(() => rankedTeam(save), [save]);
   const names = useMemo(() => new Map(team.slots.map(s => [s.uid, s.name])), [team]);
@@ -676,6 +688,7 @@ export default function RankedPage({ save, online, load, play, finish, abandon, 
             : <><Swords size={20}/>Tìm trận</>}
         </button>
         <label className="rkd-auto"><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)}/><span><b>Tự đá liên tục (Auto)</b><small>Hết trận tự tìm trận mới sau {RANKED_AUTO_DELAY} giây, tới khi bạn tắt. Mỗi trận vẫn đá đủ thời gian thật; bỏ trận thì dừng.</small></span></label>
+        {wheel && <button type="button" className="rkd-wheel" onClick={() => { setWheelOpen(true); loadWheel(); }} disabled={!online}><FerrisWheel size={24}/><span>Vòng quay quà<small>Thắng 1 trận GLXH = 1 lượt · hôm nay {wheelState?.earnedToday ?? 0}/{wheelState?.cap ?? WHEEL_DAILY_CAP}</small></span><b>{wheelState?.spins ?? 0} lượt</b></button>}
       </article>
       <article className="rkd-card">
         <h2>Bảng xếp hạng</h2>
@@ -694,6 +707,7 @@ export default function RankedPage({ save, online, load, play, finish, abandon, 
         </ol>
       </article>
     </div>
+    {wheelOpen && wheel && <GlxhWheel state={wheelState} spin={wheel.spin} history={wheel.history} onState={setWheelState} onClose={() => setWheelOpen(false)}/>}
     {viewing && viewLineup && levelBadge && <LineupViewer board="ranked" rank={viewing.rank} name={viewing.name} load={viewLineup} levelBadge={levelBadge} onClose={() => setViewing(null)}/>}
     {introPhase === 'preview' && intro?.match && introSheets && !match && <RankedIntro key={intro.match.seed} match={intro.match} sheets={introSheets} onDone={enterMatch}/>}
     {match && <MatchView key={`${match.seed}`} match={match} names={names} info={info} finish={finish} abandon={abandon} onClose={close} auto={auto} onAuto={setAuto} onAgain={againRef}/>}
