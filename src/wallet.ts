@@ -22,7 +22,7 @@ import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 import type { KickDive, KickShot, PenaltyRun, PenaltyStart } from './penalty';
-import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacRace, BilacResult, BilacReward, BilacShopItem, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, GoatConfig, GoatSpinManyResult, GoatHistRow, GoatSpinResult, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, CustomLeaderboard, Leaderboard, LedgerRow, ServerJackpot, Wallet } from './wallet-state';
+import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacRace, BilacResult, BilacReward, BilacShopItem, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, GoatConfig, GoatSpinManyResult, GoatHistRow, GoatSpinResult, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, CustomLeaderboard, Leaderboard, LedgerRow, ServerJackpot, TcssDraftResult, TcssHistKind, TcssHistRow, TcssResult, TcssState, Wallet } from './wallet-state';
 import { checkForUpdate, requestReload } from './update-check';
 export * from './wallet-state';
 
@@ -131,6 +131,21 @@ export const playEventFc = (count: number, mode: 'fc' | 'free') => call<EventPla
 export const fetchMyPlaySeconds = () => call<number>('fco_my_play_seconds');
 export const fetchFcStats = () => call<FcStats>('fco_my_fc_stats');
 export const fetchJackpot = () => call<ServerJackpot>('fco_jackpot_state');
+// Tuyển chọn siêu sao (202612180005_fco_tcss.sql).
+export const tcssState = () => call<{ state: TcssState; jackpot: ServerJackpot } & Pick<TcssResult, 'auto' | 'save' | 'wallet'>>('fco_tcss_state');
+export const tcssMission = () => call<TcssResult>('fco_tcss_mission');
+export const tcssPlay = (count: number, opts: { free?: boolean; chance?: boolean; luck?: string[] | null } = {}) =>
+  call<TcssResult>('fco_tcss_play', { p_count: count, p_free: !!opts.free, p_chance: !!opts.chance, p_luck: opts.luck ?? null });
+export const tcssChoose = (set: number) => call<TcssResult>('fco_tcss_choose', { p_set: set });
+export const tcssClaim = (points: number, option = 0, times = 1) => call<TcssResult>('fco_tcss_claim', { p_points: points, p_option: option, p_times: times });
+// Chọn nhanh quà mốc: mỗi phần tử = phần quà của 1 lượt, 1–100 lượt (202612180008_fco_tcss_ms_quick.sql).
+export const tcssClaimMany = (points: number, choices: number[]) => call<TcssResult>('fco_tcss_claim_many', { p_points: points, p_choices: choices });
+export const tcssShop = (item: number) => call<TcssResult>('fco_tcss_shop', { p_item: item });
+export const tcssWheel = (count: number) => call<TcssResult>('fco_tcss_wheel', { p_count: count });
+// Bấm hộp mốc nhận lượt quay (202612180006_fco_tcss_wheel_claim.sql); goal 1..10, null = mọi mốc đã mở.
+export const tcssWheelClaim = (goal: number | null) => call<{ goals: number[]; state: TcssState }>('fco_tcss_wheel_claim', { p_goal: goal });
+export const tcssDraft = (ids: number[]) => call<TcssDraftResult>('fco_tcss_draft', { p_players: ids });
+export const tcssHistory = (kind: TcssHistKind) => call<TcssHistRow[]>('fco_tcss_history', { p_kind: kind });
 // gift = true: tặng FC (không tính vào Đã nạp / doanh thu), cần migration 202611090010. Nạp thường không gửi p_gift để vẫn chạy khi chưa có migration.
 export const adminCredit = (login: string, amount: number, note: string, gift = false) => call<{ login: string; fc: number }>('fco_admin_credit', { p_login: login, p_amount: amount, p_note: note, ...(gift ? { p_gift: true } : {}) });
 export const adminLedgerMarkGift = (id: number, gift: boolean) => call<{ id: number; reason: string }>('fco_admin_ledger_mark_gift', { p_id: id, p_gift: gift });

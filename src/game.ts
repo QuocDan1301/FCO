@@ -699,9 +699,11 @@ export function initialSave(): Save {
 export const PACK_ODDS = { ovrDecay: .82, priceAlpha: .5, eventPriceAlpha: 2, levelDecay: .2, milestonePriceAlpha: 1.3, milestoneLevelDecay: .31, prizePriceAlpha: 2.5, prizeLevelDecay: .15, prizeGroupWeights: [1, .5, .25], rankPrizePriceAlpha: .5, rankPrizeOvrDecay: 1, vqtgMilestoneOvrDecay: .9, vqtgMilestonePriceAlpha: .9, goatOvrDecay: .84, goatPriceAlpha: 1.7, goatLevelDecay: .22, rankPrizeTierWeights: { tkl: .08 } as Readonly<Record<string, number>> } as const;
 export const BILAC_PRIZE_PACKS: ReadonlySet<string> = new Set(['eternal', 'event-4-top150', 'event-6-wb', 'event-7-109']);
 // vqm-* = quà mốc Shop Đổi Vé của Vòng Quanh Thế Giới, cùng luật gói mốc.
-export const isMilestonePack = (pack: Pick<Pack, 'id'>) => /^(blm|ms|vqm|ctpm|dcssm)-/.test(pack.id);
+// tcm-* = quà mốc + Shop Tuyển chọn siêu sao (2026-12-18, scripts/tcss-packs.mts).
+export const isMilestonePack = (pack: Pick<Pack, 'id'>) => /^(blm|ms|vqm|ctpm|dcssm|tcm)-/.test(pack.id);
 // Gói quà ô của Vòng Quanh Thế Giới (vq-*), quà trên kệ Cờ tỷ phú (ctp-*) và quà trên bảng Đường chuyền siêu sao (dcss-*) cũng là danh sách quà sự kiện → cùng luật với bl-*.
-export const isBilacPrizePack = (pack: Pick<Pack, 'id'>) => !isMilestonePack(pack) && (/^(bl|vq|ctp|dcss)-/.test(pack.id) || BILAC_PRIZE_PACKS.has(pack.id));
+// tc-* = quà 6 bậc trên sân khấu + hộp quà Tuyển chọn siêu sao (2026-12-18).
+export const isBilacPrizePack = (pack: Pick<Pack, 'id'>) => !isMilestonePack(pack) && (/^(bl|vq|ctp|dcss|tc)-/.test(pack.id) || BILAC_PRIZE_PACKS.has(pack.id));
 export const isRankPrizePack = (pack: Pick<Pack, 'id'>) => /^p8-/.test(pack.id);
 // Hệ số theo mùa của gói quà Đập 8 (p8-*). Người dùng 2026-12-17 "giảm tỉ lệ ra thẻ TKL trong gói đập 8": TKL (5 thẻ, rẻ nhất gói nên chiếm 40,3 %)
 // ×0,08 → còn ≈ 5 % (mức Claude tự chọn, mỗi thẻ TKL ≈ 1 % như TSUBASA). Đổi tỷ lệ → admin Đồng bộ dữ liệu.

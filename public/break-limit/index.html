@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FCOvv • Break Limit</title>
+<style>body{background:radial-gradient(ellipse,#132337,#03070d);color:#cbecff;text-align:center;font:14px system-ui;margin:0;min-height:100vh}main{height:80vh;display:flex;align-content:center;align-items:center;justify-content:center;flex-wrap:wrap}break-limit{display:block;aspect-ratio:2/3;width:min(51vh,96vw)}.team break-limit{width:min(16vw,25vh)}button{color:inherit;background:#112034;border:1px solid #37516e;border-radius:8px;padding:10px;cursor:pointer}button.active{background:#8deaff;color:#06192c}p{letter-spacing:1px}</style>
+<main></main><button data-mode="full">Chi tiết</button> <button data-mode="team">11 thẻ</button> <button data-mode="hover">Rê chuột</button> <button data-mode="static">Ảnh tĩnh</button><p></p>
+<script type=module>
+import './frame.js'
+const main=document.querySelector('main')
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{
+ const m=b.dataset.mode;main.className=m
+ document.querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b))
+ main.innerHTML=('<break-limit mode="'+m+'"></break-limit>').repeat(m==='team'?11:1)
+}
+document.querySelector('[data-mode="'+(location.hash==='#team'?'team':'full')+'"]').click()
+new MutationObserver(()=>{document.querySelector('p').textContent='BREAK LIMIT   /   '+(main.firstChild.dataset.renderer==='webgl'?'WebGL':'Ảnh tĩnh')},).observe(main,{subtree:true,attributes:true,attributeFilter:['data-renderer']})
+</script>

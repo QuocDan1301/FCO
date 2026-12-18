@@ -10,3 +10,6 @@ dist/
 .env.local
 .env.*.local
 dist-nap
+
+# Ảnh / trang xuất ra ngoài game (BreakLimit-HD.webp 154 MB vượt giới hạn 100 MB của GitHub)
+outputs/

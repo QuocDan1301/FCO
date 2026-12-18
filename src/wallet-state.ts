@@ -37,6 +37,21 @@ export type CtpConfig = { open: boolean; round: number; milestones: CtpMilestone
 export type Wallet = { fc: number; stp?: number; dailyClaimed: boolean; checkin?: Checkin; bilac?: BilacState; vqtg?: VqtgState; ctp?: CtpState; membership?: Membership; event: { points: number; free: number; paid: number; missions: string[] }; admin: boolean; save?: ServerRecord | null; tier?: 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme'; tierUntil?: number | null; effect?: NameEffect | null; club?: string | null };
 export type ServerJackpotWin = { name: string; amount: number; kind: 'special' | 'mini'; time: number; mine: boolean };
 export type ServerJackpot = { pot: number; feed: ServerJackpotWin[] };
+// Tuyển chọn siêu sao (202612180005_fco_tcss.sql): mỗi lượt sút vào 1 bệ (ped) → ô quà slot (0..5; bệ đỏ = Giải đặc biệt / mini, slot −1), bóng thường / X2 / FREE.
+export type TcssPed = 'yellow' | 'green' | 'blue' | 'orange' | 'cyan' | 'pink' | 'red';
+export type TcssServerReward = { pack: string; count: number } | { bp: number } | { fc: number; jackpot?: 'special' | 'mini' } | { item: 'chance' | 'luck' | 'badge'; count: number };
+export type TcssShot = { ped: TcssPed; slot: number; ball: 'normal' | 'x2' | 'free'; points: number; reward: TcssServerReward; jackpot?: 'special' | 'mini' };
+export type TcssPending = { count: number; paid: number; free: boolean; luck: TcssPed[] | null; sets: TcssShot[][] };
+export type TcssState = { points: number; plays: number; paidPlays: number; free: number; cards: { chance: number; luck: number }; badges: number; draftOpened: number;
+  ms: Record<string, number>; shop: number[]; roundAvail: number; wheel: { earned: number; used: number; reached: number; claimed: number[] }; mission: { accepted: boolean; done: boolean };
+  pending: TcssPending | null; open: boolean };
+// Quà tích lũy mốc ≤ 80 điểm máy chủ tự nhận ngay sau lượt chơi / lúc mở trang (202612180007_fco_tcss_auto_claim.sql).
+export type TcssAuto = { points: number; times: number; rewards: TcssServerReward[] };
+export type TcssResult = { state: TcssState; wallet?: Wallet; save?: ServerRecord | null; jackpot?: ServerJackpot; plays?: TcssShot[]; points?: number; paid?: number;
+  pending?: TcssPending | null; rewards?: TcssServerReward[]; slots?: number[]; auto?: TcssAuto[] };
+export type TcssDraftResult = CtpDraftResult & { state: TcssState };
+export type TcssHistKind = 'got' | 'accum' | 'pick' | 'wheel';
+export type TcssHistRow = { at: number; data: Record<string, unknown> };
 // Bảng xếp hạng HLV (fco_leaderboard): top 10 kỷ lục đập thẻ OVR, top 10 giá trị đội hình, hạng của người xem.
 export type LeaderboardOvr = { name: string; ovr: number; playerId: number | null; level: number | null; mine: boolean; effect?: NameEffect | null; club?: string | null };
 export type LeaderboardSquad = { name: string; value: number; mine: boolean; effect?: NameEffect | null; club?: string | null };
@@ -79,7 +94,7 @@ export type FcStats = { topup: number; spent: number };
 export type AdminAccount = { id: string; login: string; name?: string | null; registered: number; lastSeen: number | null; online: boolean; playSeconds: number; topupFc: number; topupVnd: number; fc: number; bp: number; cards: number; packs: number; hasSave: boolean; locked: boolean; admin: boolean; paused: boolean; unconfirmed?: boolean; sub?: boolean };
 // online: số tài khoản đang online (migration 202611090014); chưa chạy migration thì không có.
 export type AdminAccountList = { total: number; matched: number; online?: number; accounts: AdminAccount[]; now: number };
-export const LEDGER_REASONS: Record<string, string> = { rename: 'Đổi tên HLV', admin: 'Admin nạp', admin_old: 'Admin nạp (trước reset)', daily: 'Quà ngày', shop: 'Mua gói', event: 'Chơi sự kiện', event_jar: 'Hũ sự kiện', jackpot: 'Jackpot', gift: 'Gift code', admin_gift: 'Admin tặng quà', admin_deduct: 'Admin trừ FC', reset: 'Admin reset tài khoản', topup_bonus: 'Khuyến mãi nạp', topup_milestone: 'Quà mốc nạp', dcss: 'Đường chuyền siêu sao', goat: 'G.O.A.T · quay ô', dcss_win: 'Thắng Đường chuyền siêu sao', pk_cup: 'Vô địch giải Penalty' };
+export const LEDGER_REASONS: Record<string, string> = { rename: 'Đổi tên HLV', admin: 'Admin nạp', admin_old: 'Admin nạp (trước reset)', daily: 'Quà ngày', shop: 'Mua gói', event: 'Chơi sự kiện', event_jar: 'Hũ sự kiện', jackpot: 'Jackpot', gift: 'Gift code', admin_gift: 'Admin tặng quà', admin_deduct: 'Admin trừ FC', reset: 'Admin reset tài khoản', topup_bonus: 'Khuyến mãi nạp', topup_milestone: 'Quà mốc nạp', dcss: 'Đường chuyền siêu sao', goat: 'G.O.A.T · quay ô', dcss_win: 'Thắng Đường chuyền siêu sao', tcss: 'Tuyển chọn siêu sao', tcss_win: 'Thắng Tuyển chọn siêu sao', pk_cup: 'Vô địch giải Penalty' };
 export type AdminStats = { summary: StatsSummary; days: StatsDay[]; players: StatsPlayer[]; now: number };
 // Bi Lắc (supabase/migrations/202611070005_fco_bilac.sql): quà {fc} / {bp} / {pack,count}; quà Giải Đặc Biệt / Phụ trả về {fc, jackpot}.
 export type BilacReward = EventReward | { fc: number; jackpot: 'special' | 'mini' } | { jackpot: 'special' | 'mini' };
@@ -309,6 +324,21 @@ const MESSAGES: Record<string, string> = {
   FCO_DCSS_DRAFT_PLAYER: 'Có cầu thủ không thuộc danh sách mùa & cấp thẻ áp dụng.',
   FCO_DCSS_DRAFT_PRICE: 'Có cầu thủ chưa có giá thị trường, hãy chọn người khác.',
   FCO_DCSS_DRAFT_CAP: 'Tổng giá trị nhóm cầu thủ vượt 10.000M BP (giá vừa thay đổi?). Hãy bớt cầu thủ đắt.',
+  FCO_TCSS_BAD_LUCK: 'Thẻ khí vận: chọn đúng 2 cầu thủ khác nhau để loại.',
+  FCO_TCSS_PENDING: 'Bạn còn 2 bộ quà Thẻ cơ hội chưa chọn — chọn 1 bộ rồi chơi tiếp.',
+  FCO_TCSS_NO_PENDING: 'Không có bộ quà nào đang chờ chọn.',
+  FCO_TCSS_NO_CARD: 'Bạn không đủ thẻ để dùng cho lượt chơi này.',
+  FCO_TCSS_NO_FREE: 'Bạn chưa có lượt miễn phí: nhận nhiệm vụ rồi thắng 1 trận GLXH (mỗi ngày 1 lượt).',
+  FCO_TCSS_BAD_MS: 'Quà mốc không hợp lệ. Hãy tải lại trang.',
+  FCO_TCSS_MS_NONE: 'Chưa đạt mốc này hoặc đã hết lượt chọn quà ở đây.',
+  FCO_TCSS_SHOP_LOCKED: 'Chưa đủ điểm để mở khoá quà này.',
+  FCO_TCSS_SHOP_CLAIMED: 'Bạn đã đổi quà này rồi.',
+  FCO_TCSS_NO_SPIN: 'Bạn chưa có lượt Vòng quay đặc biệt — bấm hộp quà ở mốc đã mở để nhận lượt (mỗi 5 lượt chơi bằng FC mở 1 mốc).',
+  FCO_TCSS_WHEEL_LOCKED: 'Mốc này chưa mở — chơi thêm lượt bằng FC để mở.',
+  FCO_TCSS_WHEEL_CLAIMED: 'Bạn đã nhận lượt quay ở mốc này rồi.',
+  FCO_TCSS_WHEEL_NONE: 'Không còn mốc nào để nhận lượt quay.',
+  FCO_TCSS_NO_BADGE: 'Bạn chưa có Huy Hiệu Tuyển Chọn Siêu Sao (quà Shop mốc 12.600 điểm).',
+  FCO_TCSS_DRAFT_CAP: 'Tổng giá trị nhóm cầu thủ vượt 7.000M BP (giá vừa thay đổi?). Hãy bớt cầu thủ đắt.',
   FCO_PACK_UNAVAILABLE: 'Gói này hiện không mở hoặc mua được.',
   FCO_PACK_EMPTY: 'Gói này chưa có cầu thủ.',
   FCO_NOT_CHOOSE_PACK: 'Gói này không phải gói chỉ định.',

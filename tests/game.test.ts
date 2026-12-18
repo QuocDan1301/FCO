@@ -136,9 +136,9 @@ test('Tỷ lệ gói: OVR cao hơn sàn và giá +1 đắt hơn thì hiếm hơn
     const rank = isRankPrizePack(pack), lvOf = (player: typeof pool[number]['player']) => rank ? fixedLevel(pack, player) ?? (pack.levels ?? PACK_LEVELS)[1] : 1;
     const rows = pool.map(({ player }) => ({ value: ovr({ playerId: player.id, level: lvOf(player) }), price: prices[String(player.id)]?.[0] ?? 0 }));
     const floor = Math.min(...rows.map(r => r.value)), cheapest = Math.min(...rows.map(r => r.price).filter(p => p > 0));
-    // Gói sự kiện / quà (eventOnly) phạt giá nặng hơn gói Shop; gói mốc (blm-*, ms-*) nhẹ hơn, gói trong Danh sách quà Bi Lắc nặng nhất.
+    // Gói sự kiện / quà (eventOnly) phạt giá nặng hơn gói Shop; gói mốc (blm-*, ms-*, tcm-* Tuyển chọn siêu sao) nhẹ hơn, gói trong Danh sách quà Bi Lắc nặng nhất.
     const alpha = priceAlphaOf(pack);
-    assert.equal(alpha, !pack.eventOnly ? PACK_ODDS.priceAlpha : rank ? PACK_ODDS.rankPrizePriceAlpha : /^goat-/.test(pack.id) ? PACK_ODDS.goatPriceAlpha : /^(vqm|ctpm|dcssm)-/.test(pack.id) ? PACK_ODDS.vqtgMilestonePriceAlpha : /^(blm|ms)-/.test(pack.id) ? PACK_ODDS.milestonePriceAlpha : isBilacPrizePack(pack) ? PACK_ODDS.prizePriceAlpha : PACK_ODDS.eventPriceAlpha, pack.id);
+    assert.equal(alpha, !pack.eventOnly ? PACK_ODDS.priceAlpha : rank ? PACK_ODDS.rankPrizePriceAlpha : /^goat-/.test(pack.id) ? PACK_ODDS.goatPriceAlpha : /^(vqm|ctpm|dcssm)-/.test(pack.id) ? PACK_ODDS.vqtgMilestonePriceAlpha : /^(blm|ms|tcm)-/.test(pack.id) ? PACK_ODDS.milestonePriceAlpha : isBilacPrizePack(pack) ? PACK_ODDS.prizePriceAlpha : PACK_ODDS.eventPriceAlpha, pack.id);
     // Gói trong Danh sách quà Bi Lắc nhân thêm trọng số theo nhóm giá (nhóm 1 ×1, nhóm 2 ×0,5, nhóm 3 ×0,25).
     // Gói quà Đập 8 (p8-*) nhân thêm hệ số theo mùa (rankPrizeTierWeights, TKL ×0,08).
     const group = (i: number) => (isBilacPrizePack(pack) ? PACK_ODDS.prizeGroupWeights[priceGroupOf(pool[i].player) - 1] : 1) * (rank ? PACK_ODDS.rankPrizeTierWeights[pool[i].player.tier] ?? 1 : 1);

@@ -1,0 +1,67 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Break the Limit</title>
+<style>body{background:radial-gradient(ellipse,#102439,#030811 70%);color:#b9eaff;text-align:center;font:14px system-ui;margin:0}canvas{height:82vh;max-width:96vw;object-fit:contain;display:block;margin:auto}button,label{background:#12314b;color:white;border:1px solid #386584;border-radius:8px;padding:9px;cursor:pointer}input[type=range]{width:min(80vw,440px);accent-color:cyan}p{margin:8px}</style>
+<canvas width=832 height=1248></canvas><div><button id=play>Tạm dừng</button> <button id=hit>Phá xích</button> <label>Nạp ảnh gốc<input id=file hidden type=file accept="image/*"></label> <button id=save>Lưu WebM</button></div><p><input type=range id=bar min=0 max=10 step=.001></p><output id=info></output>
+<script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),tau=Math.PI*2,S=Math.sin,C=Math.cos,ice='#83faff',white='#efffff'
+let t=0,run=true,last=0,art=null,rec
+function grad(x,y,X,Y,...colors){let a=g.createLinearGradient(x,y,X,Y);colors.forEach((z,i)=>a.addColorStop(i/(colors.length-1),z));return a}
+function line(p,color,w=2,fill){let a=new Path2D(p);if(fill){g.fillStyle=fill;g.fill(a)}g.lineWidth=w;g.strokeStyle=color;g.stroke(a)}
+function light(x,y,r,a=1){let h=g.createRadialGradient(x,y,0,x,y,r);h.addColorStop(0,'rgba(255,255,255,'+a+')');h.addColorStop(.16,'rgba(48,221,255,'+a*.9+')');h.addColorStop(.55,'rgba(0,125,255,'+a*.32+')');h.addColorStop(1,'#005eff00');g.fillStyle=h;g.fillRect(x-r,y-r,2*r,2*r)}
+function at(x,y,r,f){g.save();g.translate(x,y);g.rotate(r);f();g.restore()}
+function smooth(a,b){let v=Math.max(0,Math.min(1,(t-a)/(b-a)));return v*v*(3-2*v)}
+function bolt(x,y,X,Y,k){let p='M'+x+' '+y;for(let i=1;i<18;i++){let j=i/18,z=S(j*Math.PI)*12;p+=' L'+(x+(X-x)*j+z*S(i*89+k))+' '+(y+(Y-y)*j+z*C(i*17+k))}p+=' L'+X+' '+Y;line(p,'#008aff50',11);line(p,'#16cdff',4);line(p,white,1.6)}
+let shape='M416 146 L536 198 719 266 697 477 665 529 660 918 416 1060 172 918 167 529 135 477 113 266 296 198Z'
+let steel=grad(0,-24,0,23,'#fff','#849ab4','#26354b','#c9e3f7','#344460','#071120')
+let gem=grad(-24,-28,24,28,'#faffff','#36e7ff','#2374dd','#172e76','#6ffaff')
+function frame(){
+let metal=grad(80,150,720,940,'#536580','#e6faff','#293441','#899eb7','#0d1625','#a7bfd6','#25364c','#d1edff','#172739')
+line(shape,'#030712',49,'#020911');line(shape,metal,41);line(shape,'#091423',19);line(shape,'#78dcff',3)
+for(let s of [-1,1])at(416,0,0,()=>{g.scale(s,1);for(let [x,y,r] of [[161,206,-.8],[306,362,.34],[271,467,.34],[74,992,1]])at(x,y,r,()=>{line('M-24 55 L0 -69 23 31 0 64Z','#040c19',4,steel);line('M0 -66 L0 56','#d4eaff')})})
+}
+function chain(x,y,X,Y,n,sag,charge){
+for(let i=0;i<n;i++){let u=i/(n-1);at(x+(X-x)*u,y+(Y-y)*u+sag*S(Math.PI*u),Math.atan2(Y-y+sag*Math.PI*C(Math.PI*u),X-x),()=>{
+let p=new Path2D();p.roundRect(-22,i%2?-6:-11,44,i%2?12:22,6)
+for(let [col,w] of [['#010409',12],[steel,8],['#edfaff88',1]]){g.strokeStyle=col;g.lineWidth=w;g.stroke(p)}
+if(charge)light(0,0,27,charge*(.53+.43*S(i*1.2-t*17)))
+})}}
+function draw(){
+g.clearRect(0,0,832,1248)
+let u=t*tau/10,k=Math.floor(t*16),charge=smooth(2,3.95)-smooth(4,4.45),open=smooth(4,4.23)-smooth(8,9.65),power=smooth(4,4.6)-smooth(7,8.6),burst=smooth(4,4.48)-smooth(4.48,5.8),recoil=open*Math.exp(-Math.max(0,t-4.22)*3)*S((t-4.21)*16)
+if(art)g.drawImage(art,0,0);else frame()
+g.save();g.clip(new Path2D(shape));g.globalCompositeOperation='lighter'
+for(let s of [-1,1])at(416,0,0,()=>{g.scale(s,1)
+for(let i=0;i<12;i++){let y=310+i*49,x=206-(i%2)*28;at(x,y,0,()=>line('M0 -32L28 -16 28 16 0 32 -28 16 -28 -16Z','rgba(41,179,255,'+(.13+.1*S(u*3+i)+power*.26)+')',1.6))}
+light(205,617,260,.2+.25*power)
+})
+for(let i=0;i<64;i++){let x=120+((i*77+t*58)%580),y=1000-((i*131+t*80)%800);light(x,y,3+i%6,.55*S(Math.PI*(1000-y)/800)**2)}
+g.restore()
+for(let s of [-1,1])at(416,0,0,()=>{g.scale(s,1)
+let x=108-41*open+13*recoil,y=333-40*open+18*recoil
+chain(249,212,x,y,7,18+charge*S(95*t)*3,charge)
+chain(320,469,108+55*open-16*recoil,333+53*open+12*recoil,8,-4,charge)
+chain(46,984,103-24*open,1020+open*17,3,6,charge);chain(122+24*open,1026+recoil*14,169,1030,3,8,charge)
+if(!art){g.save();g.globalAlpha=.48+.16*S(u*5);bolt(0,998,198,893,k);bolt(198,893,274,644,k+3);bolt(0,260,72,289,k);g.restore()}if(power||charge){g.save();g.globalAlpha=Math.max(charge,power)*(.72+.27*S(41*t));bolt(0,260,230,265,k);bolt(230,265,223,614,k+3);bolt(223,614,205,865,k+7);bolt(205,865,0,998,k+11);g.restore()}
+for(let i=0;i<6;i++){
+let a=i*1.7+s+u*2,X=[286,339,315,295,214,270][i]+9*S(a)+burst*22,Y=[597,717,814,875,965,1004][i]+12*C(a)+burst*(i-3)*19
+at(X,Y,.38*S(a)+burst*s*1.6,()=>{g.scale(.78+.21*C(a),.91);light(0,0,58,.32+power*.4)
+let p='M-29 -23H-8C-19 -49 19 -49 8 -23H29V-7C9 -17 9 17 29 7V23H8C18 4 -18 4 -8 23H-29Z'
+at(3,5,0,()=>line(p,'#3268ab',3,'#102c68'));line(p,ice,2,gem);line('M-26 17L4 -17 24 -20','#a4ffff99',3)})
+}
+for(let i=0;i<16;i++){let a=i*43,r=burst*(32+i*5);at(108+r*C(a),333+r*S(a)+burst*31,a+t*burst,()=>{if(burst){g.globalAlpha=burst;line('M-3 -6L5 1 0 6Z',ice,1,steel)}})}
+})
+for(let i=0;i<5;i++)at(416,260,i*tau/5+charge*.26,()=>at(0,-(39+charge*23+burst*12),0,()=>line('M-22 -7L0 -29 22 -7 12 14 0 2 -12 14Z','#041321',3,steel)))
+for(let s of [-1,1])at(416,997,0,()=>{g.scale(s,1);for(let j=0;j<3;j++)at(42+j*23+power*10,j*15-17,.76,()=>line('M-16 35L0 -62 18 14 0 51Z','#061123',3,steel))})
+at(416,997,0,()=>{line('M0 -61L33 0 0 61 -33 0Z',ice,3,gem);line('M0 -55V55 M-29 0H29',white)})
+g.globalCompositeOperation='lighter'
+light(416,260,57+charge*80+burst*130,.8);light(416,997,70+power*87+9*S(u*6),.94)
+if(t>4&&t<4.76){let r=(t-4)*890;g.globalAlpha=1-(t-4)/.76;g.beginPath();g.arc(416,260,r,0,tau);g.strokeStyle=ice;g.lineWidth=4;g.stroke()}
+g.globalAlpha=1;g.globalCompositeOperation='source-over';bar.value=t;info.textContent=(art?'Ảnh gốc':'Khung dựng lại')+'  ·  '+t.toFixed(2)+' / 10 s'
+}
+function tick(now){if(run){t=(t+(now-last)/1000)%10;draw()}last=now;requestAnimationFrame(tick)}
+function toggle(v){run=v;play.textContent=v?'Tạm dừng':'Tiếp tục'}
+play.onclick=()=>toggle(!run);hit.onclick=()=>{t=3.2;toggle(true)};bar.oninput=()=>{toggle(false);t=+bar.value;draw()}
+file.onchange=()=>{let im=new Image();im.onload=()=>{art=document.createElement('canvas');art.width=832;art.height=1248;let a=art.getContext('2d');a.drawImage(im,0,0,832,1248);let b=a.getImageData(0,0,832,1248),d=b.data;for(let i=0;i<d.length;i+=4){let x=Math.abs(i/4%832-416),y=Math.floor(i/3328);if(Math.min(d[i],d[i+1],d[i+2])>241&&(x>265||y<190||y>1000))d[i+3]=0;if(x>277&&y>532&&y<931&&d[i+2]>d[i]+42)d[i+3]=0}a.putImageData(b,0,0);draw()};im.src=URL.createObjectURL(file.files[0])}
+save.onclick=()=>{let chunks=[];rec=new MediaRecorder(c.captureStream(60),{mimeType:'video/webm',videoBitsPerSecond:8000000});rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));a.download='BreakLimit.webm';a.click();save.disabled=false;save.textContent='Lưu WebM'};save.disabled=true;save.textContent='Đang ghi…';t=0;toggle(true);draw();rec.start();setTimeout(()=>rec.stop(),10000)}
+requestAnimationFrame(tick)
+</script>
+

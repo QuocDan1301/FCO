@@ -1,4 +1,10 @@
-@import "tailwindcss";
+/* Tailwind chỉ quét mã game (2026-12-18, "trang dev load lâu"): mặc định nó quét cả thư mục dự án không bị .gitignore — .backups, outputs, public (1 GB),
+   scripts… — mất ~10 s mỗi lần dev khởi động trên OneDrive và sinh thêm class thừa (.flex, .grid…) mà game không dùng. */
+@import "tailwindcss" source("../src");
+@source "../index.html";
+@source "../quan-tri.html";
+@source "../nap.html";
+@source "../quan-ly-nap.html";
 
 
 .icon-button.music-button{width:40px;height:40px;flex-shrink:0}.music-button[aria-pressed="true"]{color:var(--gold)}

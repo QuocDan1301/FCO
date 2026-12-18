@@ -16,6 +16,7 @@ export const PACK_GROUPS: ReadonlyArray<readonly [prefix: string, label: string]
   ['event', 'Nâng Cấp Siêu Sao · hũ quà'], ['ms', 'Nâng Cấp Siêu Sao · quà mốc'],
   ['stp', 'Star Point'], ['gr', 'Nhiệm vụ cày chay'], ['p8', 'Trang Đập +8'],
   ['goat', 'G.O.A.T · quà ô'], ['vqgl', 'Vòng quay GLXH'],
+  ['tc', 'Tuyển chọn siêu sao · quà lượt'], ['tcm', 'Tuyển chọn siêu sao · quà mốc'],
 ];
 const LABELS = new Map(PACK_GROUPS.map(([prefix, label]) => [prefix, label]));
 export const SHOP_GROUP = 'Bán trong Shop', VOUCHER_GROUP = 'Phiếu giảm thuế', OTHER_GROUP = 'Gói khác';

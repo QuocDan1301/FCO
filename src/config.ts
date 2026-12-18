@@ -32,7 +32,9 @@ export const EVENT_NCSS_ENABLED = false;
 // và hàm máy chủ vẫn giữ nguyên.
 // 2026-12-11 MỞ LẠI thay Đường chuyền siêu sao (người dùng: "Ẩn sự kiện đường chuyền siêu sao, thay bằng sự kiện bi lắc đã có sẵn"):
 // cần chạy 202612110002_fco_bilac_reopen.sql (trả quyền fco_bilac_play). Nằm trong bảng chọn của nút "Sự kiện" + băng chuyền trang chủ.
-export const EVENT_BILAC_ENABLED = true;
+// 2026-12-18 ẨN lại (người dùng: "ẩn sự kiện bi lắc rồi khởi tạo sự kiện tuyển chọn siêu sao"); máy chủ thu quyền fco_bilac_play:
+// 202612180004_fco_bilac_hide.sql. Mở lại = đặt true + chạy lại 202612110002_fco_bilac_reopen.sql.
+export const EVENT_BILAC_ENABLED = false;
 // Sự kiện Vòng Quanh Thế Giới (src/VqtgPage.tsx, supabase/migrations/202611130004_fco_vqtg.sql): nút "Sự kiện" trên thanh dưới,
 // thay chỗ Bi Lắc từ 2026-11-13. Cần chạy migration trước khi build bật cờ này.
 // 2026-11-21 ẨN để chuẩn bị sự kiện tuần mới; máy chủ cũng khoá chơi / nhận quà (202611210001_fco_vqtg_hide.sql).
@@ -58,3 +60,7 @@ export const EVENT_GOAT_ENABLED = true;
 export const EVENT_GOAT_PREVIEW = !!import.meta.env?.DEV;
 // Sự kiện "Tạo thẻ cầu thủ của bạn" (người dùng 2026-12-10; src/MyCardPage.tsx, migration 202612100021_fco_mycard.sql): banner trên băng chuyền trang chủ + menu Sự kiện.
 export const EVENT_MYCARD_ENABLED = true;
+// Sự kiện Tuyển chọn siêu sao (src/TcssPage.tsx, 2026-12-18 ĐANG DỰNG — mới có 4 ảnh nền public/assets/tcss/bg-1..4.webp): thay Bi Lắc trên nút "Sự kiện".
+// false = người chơi chưa thấy; bản chạy thử (npm run dev) có nút xem trước (EVENT_TCSS_PREVIEW).
+export const EVENT_TCSS_ENABLED = false;
+export const EVENT_TCSS_PREVIEW = !!import.meta.env?.DEV;

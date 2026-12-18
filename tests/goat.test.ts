@@ -16,7 +16,7 @@ test('sự kiện G.O.A.T: có nền, trang riêng, nút riêng chạy song song
   assert.match(app, /\{ id: 'goat' as View, name: 'G\.O\.A\.T', preview: !EVENT_GOAT_ENABLED, banner: <GoatHomeBanner/);
   assert.match(app, /view === 'goat' && <GoatPage preview=\{!EVENT_GOAT_ENABLED\}/);
   assert.match(app, /\(next === 'goat' && !\(EVENT_GOAT_ENABLED \|\| EVENT_GOAT_PREVIEW\)\)/, 'không mở thẳng trang khi sự kiện chưa bật');
-  assert.match(app, /view === 'dcss' \|\| view === 'goat';/, 'trang toàn màn hình như các sự kiện khác');
+  assert.match(app, /view === 'dcss' \|\| view === 'goat'( \|\| view === 'tcss')?;/, 'trang toàn màn hình như các sự kiện khác');   // 2026-12-18 thêm Tuyển chọn siêu sao
 });
 
 test('nền G.O.A.T đã xoá dấu sao góc dưới phải (scripts/make-goat-bg.py)', () => {

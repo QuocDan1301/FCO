@@ -17928,6 +17928,2191 @@
       "published": true,
       "eventOnly": true,
       "choose": true
+    },
+    {
+      "id": "tc-b3-1",
+      "name": "DCB chỉ định 50 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DRAMATIC COMEBACKS",
+      "seasons": [
+        "dcb"
+      ],
+      "minOvr": null,
+      "topPrice": 50,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 172000000,
+      "description": "Gói chỉ định DCB: tự chọn 1 trong 50 cầu thủ giá cao nhất, thẻ +10. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "131–138",
+      "back": "/assets/custom/tc-b3-1-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tc-b3-2",
+      "name": "DCB, No.7 114+ (+10)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "dcb",
+        "origin"
+      ],
+      "minOvr": 114,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 190000000,
+      "description": "Gói hỗn hợp DCB · NO.7, cầu thủ OVR từ 114, thẻ +10. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "133–138",
+      "back": "/assets/custom/tc-b3-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-b3-3",
+      "name": "DR chỉ định 30 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DERBY RIVALS",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": 30,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 2500000000,
+      "description": "Gói chỉ định DR: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +8. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "136–141",
+      "back": "/assets/custom/tc-b3-3-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tc-b4-1",
+      "name": "No.7 chỉ định 20 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "NUMBER 7",
+      "seasons": [
+        "origin"
+      ],
+      "minOvr": null,
+      "topPrice": 20,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 1140000000,
+      "description": "Gói chỉ định NO.7: tự chọn 1 trong 20 cầu thủ giá cao nhất, thẻ +10. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "135–138",
+      "back": "/assets/custom/tc-b4-1-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tc-b4-2",
+      "name": "GRU, CU, 24EP, UT Top Price 80 (+11)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "gru",
+        "cu",
+        "ep24",
+        "ut"
+      ],
+      "minOvr": null,
+      "topPrice": 80,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 1290000000,
+      "description": "Gói hỗn hợp GRU · CU · 24EP · UT, 80 cầu thủ giá cao nhất, thẻ +11. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "135–138",
+      "back": "/assets/custom/tc-b4-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-b4-3",
+      "name": "BDO, BLD, GRU, CU, 24EP 114+ (+11)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "bdo",
+        "bld",
+        "gru",
+        "cu",
+        "ep24"
+      ],
+      "minOvr": 114,
+      "topPrice": null,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 850000000,
+      "description": "Gói hỗn hợp BDO · BLD · GRU · CU · 24EP, cầu thủ OVR từ 114, thẻ +11. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "135–139",
+      "back": "/assets/custom/tc-b4-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-b5-1",
+      "name": "LE chỉ định 25 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "LEGEND OF EUROPA",
+      "seasons": [
+        "le"
+      ],
+      "minOvr": null,
+      "topPrice": 25,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 1620000000,
+      "description": "Gói chỉ định LE: tự chọn 1 trong 25 cầu thủ giá cao nhất, thẻ +10. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "136–138",
+      "back": "/assets/custom/tc-b5-1-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tc-b5-2",
+      "name": "LE, WB, BDO, BLD Top Price 100 (+10)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "le",
+        "wb",
+        "bdo",
+        "bld"
+      ],
+      "minOvr": null,
+      "topPrice": 100,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 999000000,
+      "description": "Gói hỗn hợp LE · WB · BDO · BLD, 100 cầu thủ giá cao nhất, thẻ +10. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "135–138",
+      "back": "/assets/custom/tc-b5-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-b5-3",
+      "name": "GRU, CU, 24EP, UT Top Price 125 (+11)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "gru",
+        "cu",
+        "ep24",
+        "ut"
+      ],
+      "minOvr": null,
+      "topPrice": 125,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 1070000000,
+      "description": "Gói hỗn hợp GRU · CU · 24EP · UT, 125 cầu thủ giá cao nhất, thẻ +11. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "135–138",
+      "back": "/assets/custom/tc-b5-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-b7-1",
+      "name": "WB chỉ định 20 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "WONDERBOYS",
+      "seasons": [
+        "wb"
+      ],
+      "minOvr": null,
+      "topPrice": 20,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 1110000000,
+      "description": "Gói chỉ định WB: tự chọn 1 trong 20 cầu thủ giá cao nhất, thẻ +10. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "135–138",
+      "back": "/assets/custom/tc-b7-1-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tc-b7-2",
+      "name": "BDO, BLD, GRU, CU, 24EP Top Price 175 (+11)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "bdo",
+        "bld",
+        "gru",
+        "cu",
+        "ep24"
+      ],
+      "minOvr": null,
+      "topPrice": 175,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 946000000,
+      "description": "Gói hỗn hợp BDO · BLD · GRU · CU · 24EP, 175 cầu thủ giá cao nhất, thẻ +11. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "135–139",
+      "back": "/assets/custom/tc-b7-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-b7-3",
+      "name": "BLD, GRU, CU Top Price 125 (+11)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "bld",
+        "gru",
+        "cu"
+      ],
+      "minOvr": null,
+      "topPrice": 125,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 886000000,
+      "description": "Gói hỗn hợp BLD · GRU · CU, 125 cầu thủ giá cao nhất, thẻ +11. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "134–139",
+      "back": "/assets/custom/tc-b7-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-b7-4",
+      "name": "DR, 26UP, UC 119+ (+7)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "dr",
+        "up26",
+        "uc"
+      ],
+      "minOvr": 119,
+      "topPrice": null,
+      "levels": [
+        7,
+        7
+      ],
+      "price": 142000000,
+      "description": "Gói hỗn hợp DR · 26UP · UC, cầu thủ OVR từ 119, thẻ +7. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "130–137",
+      "back": "/assets/custom/tc-b7-4-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-b8-1",
+      "name": "ICON TM All (+3)",
+      "short": "ICON TM",
+      "title": "THE MOMENT",
+      "seasons": [
+        "eternal"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        3,
+        3
+      ],
+      "price": 6760000,
+      "description": "Gói ICON TM, thẻ +3. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "119–130",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-b8-2",
+      "name": "No.7, LE, WB, BDO 112+ (+10)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "origin",
+        "le",
+        "wb",
+        "bdo"
+      ],
+      "minOvr": 112,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 177000000,
+      "description": "Gói hỗn hợp NO.7 · LE · WB · BDO, cầu thủ OVR từ 112, thẻ +10. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "131–138",
+      "back": "/assets/custom/tc-b8-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-b8-3",
+      "name": "BDO, BLD, GRU, CU Top Price 325 (+11)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "bdo",
+        "bld",
+        "gru",
+        "cu"
+      ],
+      "minOvr": null,
+      "topPrice": 325,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 274000000,
+      "description": "Gói hỗn hợp BDO · BLD · GRU · CU, 325 cầu thủ giá cao nhất, thẻ +11. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "132–139",
+      "back": "/assets/custom/tc-b8-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-b8-4",
+      "name": "DR, 26UP, UC 118+ (+7)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "dr",
+        "up26",
+        "uc"
+      ],
+      "minOvr": 118,
+      "topPrice": null,
+      "levels": [
+        7,
+        7
+      ],
+      "price": 129000000,
+      "description": "Gói hỗn hợp DR · 26UP · UC, cầu thủ OVR từ 118, thẻ +7. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "129–137",
+      "back": "/assets/custom/tc-b8-4-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-gift-1",
+      "name": "BLD, GRU, CU Top Price 350 (+10)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "bld",
+        "gru",
+        "cu"
+      ],
+      "minOvr": null,
+      "topPrice": 350,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 22900000,
+      "description": "Gói hỗn hợp BLD · GRU · CU, 350 cầu thủ giá cao nhất, thẻ +10. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "126–137",
+      "back": "/assets/custom/tc-gift-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-gift-2",
+      "name": "GRU, CU, 24EP, UT Top Price 300 (+10)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "gru",
+        "cu",
+        "ep24",
+        "ut"
+      ],
+      "minOvr": null,
+      "topPrice": 300,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 188000000,
+      "description": "Gói hỗn hợp GRU · CU · 24EP · UT, 300 cầu thủ giá cao nhất, thẻ +10. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "131–136",
+      "back": "/assets/custom/tc-gift-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-gift-3",
+      "name": "CC All (+13)",
+      "short": "CC",
+      "title": "CC",
+      "seasons": [
+        "cc"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 13300000,
+      "description": "Gói CC, thẻ +13. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "127–140",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-gift-4",
+      "name": "26UP, UC, SPT 118+ (+7)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "up26",
+        "uc",
+        "spt"
+      ],
+      "minOvr": 118,
+      "topPrice": null,
+      "levels": [
+        7,
+        7
+      ],
+      "price": 122000000,
+      "description": "Gói hỗn hợp 26UP · UC · SPT, cầu thủ OVR từ 118, thẻ +7. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "129–137",
+      "back": "/assets/custom/tc-gift-4-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-gift-5",
+      "name": "LE, WB, BDO, BLD 114+ (+10)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "le",
+        "wb",
+        "bdo",
+        "bld"
+      ],
+      "minOvr": 114,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 380000000,
+      "description": "Gói hỗn hợp LE · WB · BDO · BLD, cầu thủ OVR từ 114, thẻ +10. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "133–138",
+      "back": "/assets/custom/tc-gift-5-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-gift-6",
+      "name": "BDO, BLD, GRU, CU 112+ (+10)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "bdo",
+        "bld",
+        "gru",
+        "cu"
+      ],
+      "minOvr": 112,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 169000000,
+      "description": "Gói hỗn hợp BDO · BLD · GRU · CU, cầu thủ OVR từ 112, thẻ +10. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "131–137",
+      "back": "/assets/custom/tc-gift-6-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-gift-7",
+      "name": "LE, WB, BDO, BLD Top Price 350 (+10)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "le",
+        "wb",
+        "bdo",
+        "bld"
+      ],
+      "minOvr": null,
+      "topPrice": 350,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 166000000,
+      "description": "Gói hỗn hợp LE · WB · BDO · BLD, 350 cầu thủ giá cao nhất, thẻ +10. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "130–138",
+      "back": "/assets/custom/tc-gift-7-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-gift-8",
+      "name": "CU All (+10~+11)",
+      "short": "CU",
+      "title": "CU",
+      "seasons": [
+        "cu"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        10,
+        11
+      ],
+      "price": 20300000,
+      "description": "Gói CU, thẻ +10 đến +11. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "127–138",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tc-gift-9",
+      "name": "DR, 26UP, UC, SPT All (+7)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "dr",
+        "up26",
+        "uc",
+        "spt"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        7,
+        7
+      ],
+      "price": 30500000,
+      "description": "Gói hỗn hợp DR · 26UP · UC · SPT, thẻ +7. Quà sự kiện Tuyển chọn siêu sao.",
+      "range": "126–137",
+      "back": "/assets/custom/tc-gift-9-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1",
+      "name": "DR, 26UP, UC, SPT, PTG 115+ (+7)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "dr",
+        "up26",
+        "uc",
+        "spt",
+        "ptg"
+      ],
+      "minOvr": 115,
+      "topPrice": null,
+      "levels": [
+        7,
+        7
+      ],
+      "price": 35600000,
+      "description": "Gói hỗn hợp DR · 26UP · UC · SPT · PTG, cầu thủ OVR từ 115, thẻ +7. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "126–137",
+      "back": "/assets/custom/tcm-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-10",
+      "name": "BDO, BLD, GRU 113+ (+10)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "bdo",
+        "bld",
+        "gru"
+      ],
+      "minOvr": 113,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 351000000,
+      "description": "Gói hỗn hợp BDO · BLD · GRU, cầu thủ OVR từ 113, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "132–137",
+      "back": "/assets/custom/tcm-10-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-20",
+      "name": "BLD, GRU, CU Top Price 175 (+11)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "bld",
+        "gru",
+        "cu"
+      ],
+      "minOvr": null,
+      "topPrice": 175,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 754000000,
+      "description": "Gói hỗn hợp BLD · GRU · CU, 175 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "134–139",
+      "back": "/assets/custom/tcm-20-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-40",
+      "name": "HG, RTN, SPL Top Price 100 (+13)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "hg",
+        "rtn",
+        "spl"
+      ],
+      "minOvr": null,
+      "topPrice": 100,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 491000000,
+      "description": "Gói hỗn hợp HG · RTN · SPL, 100 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "133–138",
+      "back": "/assets/custom/tcm-40-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-60",
+      "name": "JVA All (+12)",
+      "short": "JVA",
+      "title": "AMBASSADOR JUVENTUS",
+      "seasons": [
+        "juventus"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 302000000,
+      "description": "Gói JVA, thẻ +12. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "132–138",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-80",
+      "name": "BLD, GRU, CU Top Price 125 (+11)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "bld",
+        "gru",
+        "cu"
+      ],
+      "minOvr": null,
+      "topPrice": 125,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 1050000000,
+      "description": "Gói hỗn hợp BLD · GRU · CU, 125 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "134–139",
+      "back": "/assets/custom/tcm-80-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-100-1",
+      "name": "BDO, BLD, GRU, CU, 24EP 114+ (+10~+11)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "bdo",
+        "bld",
+        "gru",
+        "cu",
+        "ep24"
+      ],
+      "minOvr": 114,
+      "topPrice": null,
+      "levels": [
+        10,
+        11
+      ],
+      "price": 601000000,
+      "description": "Gói hỗn hợp BDO · BLD · GRU · CU · 24EP, cầu thủ OVR từ 114, thẻ +10 đến +11. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "133–139",
+      "back": "/assets/custom/tcm-100-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-100-2",
+      "name": "No.7 All (+8~+10)",
+      "short": "NO.7",
+      "title": "NUMBER 7",
+      "seasons": [
+        "origin"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        8,
+        10
+      ],
+      "price": 341000000,
+      "description": "Gói NO.7, thẻ +8 đến +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "130–138",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-100-3",
+      "name": "CC, HG, RTN, SPL Top Price 200 (+13)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "cc",
+        "hg",
+        "rtn",
+        "spl"
+      ],
+      "minOvr": null,
+      "topPrice": 200,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 455000000,
+      "description": "Gói hỗn hợp CC · HG · RTN · SPL, 200 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "132–140",
+      "back": "/assets/custom/tcm-100-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-150-1",
+      "name": "CU, 24EP, UT 108+ (+12)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "cu",
+        "ep24",
+        "ut"
+      ],
+      "minOvr": 108,
+      "topPrice": null,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 200000000,
+      "description": "Gói hỗn hợp CU · 24EP · UT, cầu thủ OVR từ 108, thẻ +12. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "132–141",
+      "back": "/assets/custom/tcm-150-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-150-2",
+      "name": "BDO, BLD, GRU, CU Top Price 150 (+11)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "bdo",
+        "bld",
+        "gru",
+        "cu"
+      ],
+      "minOvr": null,
+      "topPrice": 150,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 1160000000,
+      "description": "Gói hỗn hợp BDO · BLD · GRU · CU, 150 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–139",
+      "back": "/assets/custom/tcm-150-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-150-3",
+      "name": "23HW, CC, HG 106+ (+13)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "hw23",
+        "cc",
+        "hg"
+      ],
+      "minOvr": 106,
+      "topPrice": null,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 234000000,
+      "description": "Gói hỗn hợp 23HW · CC · HG, cầu thủ OVR từ 106, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "133–140",
+      "back": "/assets/custom/tcm-150-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-200-1",
+      "name": "No.7 All (+9~+10)",
+      "short": "NO.7",
+      "title": "NUMBER 7",
+      "seasons": [
+        "origin"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        9,
+        10
+      ],
+      "price": 516000000,
+      "description": "Gói NO.7, thẻ +9 đến +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "132–138",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-200-2",
+      "name": "UC 122+ (+8)",
+      "short": "UC",
+      "title": "UC",
+      "seasons": [
+        "uc"
+      ],
+      "minOvr": 122,
+      "topPrice": null,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 4360000000,
+      "description": "Gói UC, cầu thủ OVR từ 122, thẻ +8. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "137–141",
+      "back": "/assets/custom/tcm-200-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-200-3",
+      "name": "BLD, GRU, CU Top Price 90 (+11)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "bld",
+        "gru",
+        "cu"
+      ],
+      "minOvr": null,
+      "topPrice": 90,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 1260000000,
+      "description": "Gói hỗn hợp BLD · GRU · CU, 90 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–139",
+      "back": "/assets/custom/tcm-200-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-250-1",
+      "name": "BDO, BLD, GRU, CU Top Price 100 (+11)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "bdo",
+        "bld",
+        "gru",
+        "cu"
+      ],
+      "minOvr": null,
+      "topPrice": 100,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 1380000000,
+      "description": "Gói hỗn hợp BDO · BLD · GRU · CU, 100 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–139",
+      "back": "/assets/custom/tcm-250-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-250-2",
+      "name": "JNM All (+13)",
+      "short": "JNM",
+      "title": "JOURNEYMAN",
+      "seasons": [
+        "jnm"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 968000000,
+      "description": "Gói JNM, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "134–141",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-250-3",
+      "name": "LE, WB, BDO, BLD Top Price 125 (+10)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "le",
+        "wb",
+        "bdo",
+        "bld"
+      ],
+      "minOvr": null,
+      "topPrice": 125,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 942000000,
+      "description": "Gói hỗn hợp LE · WB · BDO · BLD, 125 cầu thủ giá cao nhất, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "134–138",
+      "back": "/assets/custom/tcm-250-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-350-1",
+      "name": "SPL chỉ định 30 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "SPOTLIGHT",
+      "seasons": [
+        "spl"
+      ],
+      "minOvr": null,
+      "topPrice": 30,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 229000000,
+      "description": "Gói chỉ định SPL: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "131–135",
+      "back": "/assets/custom/tcm-350-1-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-350-2",
+      "name": "No.7, LE, WB 111+ (+10)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "origin",
+        "le",
+        "wb"
+      ],
+      "minOvr": 111,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 199000000,
+      "description": "Gói hỗn hợp NO.7 · LE · WB, cầu thủ OVR từ 111, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "130–138",
+      "back": "/assets/custom/tcm-350-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-350-3",
+      "name": "CU, 24EP 110+ (+12)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "cu",
+        "ep24"
+      ],
+      "minOvr": 110,
+      "topPrice": null,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 749000000,
+      "description": "Gói hỗn hợp CU · 24EP, cầu thủ OVR từ 110, thẻ +12. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "134–141",
+      "back": "/assets/custom/tcm-350-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-450-1",
+      "name": "BDO, BLD, GRU, CU, 24EP Top Price 80 (+11)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "bdo",
+        "bld",
+        "gru",
+        "cu",
+        "ep24"
+      ],
+      "minOvr": null,
+      "topPrice": 80,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 1680000000,
+      "description": "Gói hỗn hợp BDO · BLD · GRU · CU · 24EP, 80 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "136–139",
+      "back": "/assets/custom/tcm-450-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-450-2",
+      "name": "DCB, No.7, LE, WB Top Price 175 (+10)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "dcb",
+        "origin",
+        "le",
+        "wb"
+      ],
+      "minOvr": null,
+      "topPrice": 175,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 904000000,
+      "description": "Gói hỗn hợp DCB · NO.7 · LE · WB, 175 cầu thủ giá cao nhất, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "134–138",
+      "back": "/assets/custom/tcm-450-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-550-1",
+      "name": "CU 106+ (+12)",
+      "short": "CU",
+      "title": "CU",
+      "seasons": [
+        "cu"
+      ],
+      "minOvr": 106,
+      "topPrice": null,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 474000000,
+      "description": "Gói CU, cầu thủ OVR từ 106, thẻ +12. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "132–141",
+      "back": "/assets/custom/tcm-550-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-550-2",
+      "name": "SPL, LN, LOL, FA Top Price 200 (+13)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "spl",
+        "ln",
+        "lol",
+        "fa"
+      ],
+      "minOvr": null,
+      "topPrice": 200,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 179000000,
+      "description": "Gói hỗn hợp SPL · LN · LOL · FA, 200 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "130–136",
+      "back": "/assets/custom/tcm-550-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-550-3",
+      "name": "DCB, No.7 112+ (+9~+10)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "dcb",
+        "origin"
+      ],
+      "minOvr": 112,
+      "topPrice": null,
+      "levels": [
+        9,
+        10
+      ],
+      "price": 139000000,
+      "description": "Gói hỗn hợp DCB · NO.7, cầu thủ OVR từ 112, thẻ +9 đến +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "129–138",
+      "back": "/assets/custom/tcm-550-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-650-1",
+      "name": "23HW 109+ (+13)",
+      "short": "23HW",
+      "title": "23 HARD WORKER",
+      "seasons": [
+        "hw23"
+      ],
+      "minOvr": 109,
+      "topPrice": null,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 871000000,
+      "description": "Gói 23HW, cầu thủ OVR từ 109, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "136–139",
+      "back": "/assets/custom/tcm-650-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-650-2",
+      "name": "JVA All (+11~+13)",
+      "short": "JVA",
+      "title": "AMBASSADOR JUVENTUS",
+      "seasons": [
+        "juventus"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        11,
+        13
+      ],
+      "price": 200000000,
+      "description": "Gói JVA, thẻ +11 đến +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "129–141",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-650-3",
+      "name": "BDO, BLD, GRU, CU Top Price 70 (+11)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "bdo",
+        "bld",
+        "gru",
+        "cu"
+      ],
+      "minOvr": null,
+      "topPrice": 70,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 1710000000,
+      "description": "Gói hỗn hợp BDO · BLD · GRU · CU, 70 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "136–139",
+      "back": "/assets/custom/tcm-650-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-750-1",
+      "name": "DC 107+ (+13)",
+      "short": "DC",
+      "title": "DC",
+      "seasons": [
+        "dc"
+      ],
+      "minOvr": 107,
+      "topPrice": null,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 349000000,
+      "description": "Gói DC, cầu thủ OVR từ 107, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "134–141",
+      "back": "/assets/custom/tcm-750-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-750-2",
+      "name": "CU, UT, MDL 111+ (+12)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "cu",
+        "ut",
+        "mdl"
+      ],
+      "minOvr": 111,
+      "topPrice": null,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 1150000000,
+      "description": "Gói hỗn hợp CU · UT · MDL, cầu thủ OVR từ 111, thẻ +12. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–141",
+      "back": "/assets/custom/tcm-750-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-750-3",
+      "name": "DCB, No.7, LE, WB Top Price 150 (+10)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "dcb",
+        "origin",
+        "le",
+        "wb"
+      ],
+      "minOvr": null,
+      "topPrice": 150,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 1030000000,
+      "description": "Gói hỗn hợp DCB · NO.7 · LE · WB, 150 cầu thủ giá cao nhất, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–138",
+      "back": "/assets/custom/tcm-750-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-850-1",
+      "name": "CU, 24EP 111+ (+12)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "cu",
+        "ep24"
+      ],
+      "minOvr": 111,
+      "topPrice": null,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 1130000000,
+      "description": "Gói hỗn hợp CU · 24EP, cầu thủ OVR từ 111, thẻ +12. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–141",
+      "back": "/assets/custom/tcm-850-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-850-2",
+      "name": "BDO, BLD, GRU, CU Top Price 60 (+11)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "bdo",
+        "bld",
+        "gru",
+        "cu"
+      ],
+      "minOvr": null,
+      "topPrice": 60,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 1790000000,
+      "description": "Gói hỗn hợp BDO · BLD · GRU · CU, 60 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "136–139",
+      "back": "/assets/custom/tcm-850-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-850-3",
+      "name": "DR chỉ định 25 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DERBY RIVALS",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": 25,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 3660000000,
+      "description": "Gói chỉ định DR: tự chọn 1 trong 25 cầu thủ giá cao nhất, thẻ +8. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "137–141",
+      "back": "/assets/custom/tcm-850-3-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-950-1",
+      "name": "LN, SPL, FA, LOL 104+ (+13)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "ln",
+        "spl",
+        "fa",
+        "lol"
+      ],
+      "minOvr": 104,
+      "topPrice": null,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 127000000,
+      "description": "Gói hỗn hợp LN · SPL · FA · LOL, cầu thủ OVR từ 104, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "131–136",
+      "back": "/assets/custom/tcm-950-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-950-2",
+      "name": "DCB, No.7 112+ (+10)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "dcb",
+        "origin"
+      ],
+      "minOvr": 112,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 238000000,
+      "description": "Gói hỗn hợp DCB · NO.7, cầu thủ OVR từ 112, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "131–138",
+      "back": "/assets/custom/tcm-950-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-950-3",
+      "name": "UC chỉ định 30 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "UC",
+      "seasons": [
+        "uc"
+      ],
+      "minOvr": null,
+      "topPrice": 30,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 8060000000,
+      "description": "Gói chỉ định UC: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +8. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "139–141",
+      "back": "/assets/custom/tcm-950-3-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-1050-1",
+      "name": "CC 108+ (+13)",
+      "short": "CC",
+      "title": "CC",
+      "seasons": [
+        "cc"
+      ],
+      "minOvr": 108,
+      "topPrice": null,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 891000000,
+      "description": "Gói CC, cầu thủ OVR từ 108, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–140",
+      "back": "/assets/custom/tcm-1050-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1050-2",
+      "name": "LE chỉ định 50 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "LEGEND OF EUROPA",
+      "seasons": [
+        "le"
+      ],
+      "minOvr": null,
+      "topPrice": 50,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 1320000000,
+      "description": "Gói chỉ định LE: tự chọn 1 trong 50 cầu thủ giá cao nhất, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–138",
+      "back": "/assets/custom/tcm-1050-2-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-1050-3",
+      "name": "24EP chỉ định 30 (+12)",
+      "short": "CHỈ ĐỊNH",
+      "title": "24 ENERGETIC PLAYER",
+      "seasons": [
+        "ep24"
+      ],
+      "minOvr": null,
+      "topPrice": 30,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 2590000000,
+      "description": "Gói chỉ định 24EP: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +12. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "137–140",
+      "back": "/assets/custom/tcm-1050-3-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-1150-1",
+      "name": "UT chỉ định 20 (+12)",
+      "short": "CHỈ ĐỊNH",
+      "title": "UT",
+      "seasons": [
+        "ut"
+      ],
+      "minOvr": null,
+      "topPrice": 20,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 3160000000,
+      "description": "Gói chỉ định UT: tự chọn 1 trong 20 cầu thủ giá cao nhất, thẻ +12. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "137–139",
+      "back": "/assets/custom/tcm-1150-1-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-1150-2",
+      "name": "23HW, FCA, CC Top Price 90 (+13)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "hw23",
+        "amb",
+        "cc"
+      ],
+      "minOvr": null,
+      "topPrice": 90,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 1600000000,
+      "description": "Gói hỗn hợp 23HW · FCA · CC, 90 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "136–140",
+      "back": "/assets/custom/tcm-1150-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1150-3",
+      "name": "DCB, No.7, LE, WB Top Price 125 (+10)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "dcb",
+        "origin",
+        "le",
+        "wb"
+      ],
+      "minOvr": null,
+      "topPrice": 125,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 1240000000,
+      "description": "Gói hỗn hợp DCB · NO.7 · LE · WB, 125 cầu thủ giá cao nhất, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–138",
+      "back": "/assets/custom/tcm-1150-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1250-1",
+      "name": "CU 111+ (+12)",
+      "short": "CU",
+      "title": "CU",
+      "seasons": [
+        "cu"
+      ],
+      "minOvr": 111,
+      "topPrice": null,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 1210000000,
+      "description": "Gói CU, cầu thủ OVR từ 111, thẻ +12. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–141",
+      "back": "/assets/custom/tcm-1250-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1250-2",
+      "name": "JNM 109+ (+13)",
+      "short": "JNM",
+      "title": "JOURNEYMAN",
+      "seasons": [
+        "jnm"
+      ],
+      "minOvr": 109,
+      "topPrice": null,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 2080000000,
+      "description": "Gói JNM, cầu thủ OVR từ 109, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "136–141",
+      "back": "/assets/custom/tcm-1250-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1250-3",
+      "name": "DC, CC 108+ (+13)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "dc",
+        "cc"
+      ],
+      "minOvr": 108,
+      "topPrice": null,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 737000000,
+      "description": "Gói hỗn hợp DC · CC, cầu thủ OVR từ 108, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–141",
+      "back": "/assets/custom/tcm-1250-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1350-1",
+      "name": "CU, 24EP 112+ (+12)",
+      "short": "MULTI",
+      "title": "MULTI CLASS",
+      "seasons": [
+        "cu",
+        "ep24"
+      ],
+      "minOvr": 112,
+      "topPrice": null,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 1590000000,
+      "description": "Gói hỗn hợp CU · 24EP, cầu thủ OVR từ 112, thẻ +12. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "136–141",
+      "back": "/assets/custom/tcm-1350-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1350-2",
+      "name": "EBS chỉ định 25 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "EUROPEAN BEST STARS",
+      "seasons": [
+        "ebs"
+      ],
+      "minOvr": null,
+      "topPrice": 25,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 237000000,
+      "description": "Gói chỉ định EBS: tự chọn 1 trong 25 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "131–132",
+      "back": "/assets/custom/tcm-1350-2-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-1350-3",
+      "name": "DCB, No.7, LE, WB Top Price 100 (+10)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "dcb",
+        "origin",
+        "le",
+        "wb"
+      ],
+      "minOvr": null,
+      "topPrice": 100,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 1410000000,
+      "description": "Gói hỗn hợp DCB · NO.7 · LE · WB, 100 cầu thủ giá cao nhất, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–138",
+      "back": "/assets/custom/tcm-1350-3-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1500-1",
+      "name": "BTB, CAP, BOE21, EBS Top Price 70 (+13)",
+      "short": "TOP",
+      "title": "TOP PRICE",
+      "seasons": [
+        "btb",
+        "cap",
+        "boe21",
+        "ebs"
+      ],
+      "minOvr": null,
+      "topPrice": 70,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 306000000,
+      "description": "Gói hỗn hợp BTB · CAP · BOE21 · EBS, 70 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "132–133",
+      "back": "/assets/custom/tcm-1500-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1500-2",
+      "name": "CH chỉ định 30 (+9)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CONTINENTAL HEROES",
+      "seasons": [
+        "ch"
+      ],
+      "minOvr": null,
+      "topPrice": 30,
+      "levels": [
+        9,
+        9
+      ],
+      "price": 1440000000,
+      "description": "Gói chỉ định CH: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +9. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–138",
+      "back": "/assets/custom/tcm-1500-2-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-1500-3",
+      "name": "No.7 All (+10)",
+      "short": "NO.7",
+      "title": "NUMBER 7",
+      "seasons": [
+        "origin"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 888000000,
+      "description": "Gói NO.7, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "134–138",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1650-1",
+      "name": "JVA 109+ (+12~+13)",
+      "short": "JVA",
+      "title": "AMBASSADOR JUVENTUS",
+      "seasons": [
+        "juventus"
+      ],
+      "minOvr": 109,
+      "topPrice": null,
+      "levels": [
+        12,
+        13
+      ],
+      "price": 530000000,
+      "description": "Gói JVA, cầu thủ OVR từ 109, thẻ +12 đến +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "133–141",
+      "back": "/assets/custom/tcm-1650-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1650-2",
+      "name": "DCB 112+ (+10)",
+      "short": "DCB",
+      "title": "DRAMATIC COMEBACKS",
+      "seasons": [
+        "dcb"
+      ],
+      "minOvr": 112,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 201000000,
+      "description": "Gói DCB, cầu thủ OVR từ 112, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "131–138",
+      "back": "/assets/custom/tcm-1650-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1650-3",
+      "name": "LN All (+13)",
+      "short": "LN",
+      "title": "LEGENDARY NUMBERS",
+      "seasons": [
+        "ln"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 172000000,
+      "description": "Gói LN, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "129–136",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1800-1",
+      "name": "No.7 111+ (+10)",
+      "short": "NO.7",
+      "title": "NUMBER 7",
+      "seasons": [
+        "origin"
+      ],
+      "minOvr": 111,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 888000000,
+      "description": "Gói NO.7, cầu thủ OVR từ 111, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "134–138",
+      "back": "/assets/custom/tcm-1800-1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1800-2",
+      "name": "DCB 113+ (+10)",
+      "short": "DCB",
+      "title": "DRAMATIC COMEBACKS",
+      "seasons": [
+        "dcb"
+      ],
+      "minOvr": 113,
+      "topPrice": null,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 362000000,
+      "description": "Gói DCB, cầu thủ OVR từ 113, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "132–138",
+      "back": "/assets/custom/tcm-1800-2-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-1800-3",
+      "name": "CU chỉ định 100 (+12)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CU",
+      "seasons": [
+        "cu"
+      ],
+      "minOvr": null,
+      "topPrice": 100,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 2580000000,
+      "description": "Gói chỉ định CU: tự chọn 1 trong 100 cầu thủ giá cao nhất, thẻ +12. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "137–141",
+      "back": "/assets/custom/tcm-1800-3-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-1800-4",
+      "name": "JNM chỉ định 20 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "JOURNEYMAN",
+      "seasons": [
+        "jnm"
+      ],
+      "minOvr": null,
+      "topPrice": 20,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 2850000000,
+      "description": "Gói chỉ định JNM: tự chọn 1 trong 20 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "137–141",
+      "back": "/assets/custom/tcm-1800-4-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-s1",
+      "name": "ICON TM 122+ (+3)",
+      "short": "ICON TM",
+      "title": "THE MOMENT",
+      "seasons": [
+        "eternal"
+      ],
+      "minOvr": 122,
+      "topPrice": null,
+      "levels": [
+        3,
+        3
+      ],
+      "price": 33700000,
+      "description": "Gói ICON TM, cầu thủ OVR từ 122, thẻ +3. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "124–130",
+      "back": "/assets/custom/tcm-s1-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-s2",
+      "name": "DR chỉ định 20 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DERBY RIVALS",
+      "seasons": [
+        "dr"
+      ],
+      "minOvr": null,
+      "topPrice": 20,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 4400000000,
+      "description": "Gói chỉ định DR: tự chọn 1 trong 20 cầu thủ giá cao nhất, thẻ +8. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "137–141",
+      "back": "/assets/custom/tcm-s2-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-s4",
+      "name": "CU 114+ (+12)",
+      "short": "CU",
+      "title": "CU",
+      "seasons": [
+        "cu"
+      ],
+      "minOvr": 114,
+      "topPrice": null,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 3680000000,
+      "description": "Gói CU, cầu thủ OVR từ 114, thẻ +12. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "138–141",
+      "back": "/assets/custom/tcm-s4-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-s5",
+      "name": "JVA All (+13)",
+      "short": "JVA",
+      "title": "AMBASSADOR JUVENTUS",
+      "seasons": [
+        "juventus"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 989000000,
+      "description": "Gói JVA, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–141",
+      "back": null,
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-s6",
+      "name": "CC chỉ định 50 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CC",
+      "seasons": [
+        "cc"
+      ],
+      "minOvr": null,
+      "topPrice": 50,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 1790000000,
+      "description": "Gói chỉ định CC: tự chọn 1 trong 50 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "135–140",
+      "back": "/assets/custom/tcm-s6-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-s7",
+      "name": "DC chỉ định 50 (+13)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DC",
+      "seasons": [
+        "dc"
+      ],
+      "minOvr": null,
+      "topPrice": 50,
+      "levels": [
+        13,
+        13
+      ],
+      "price": 3270000000,
+      "description": "Gói chỉ định DC: tự chọn 1 trong 50 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "137–141",
+      "back": "/assets/custom/tcm-s7-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-s8",
+      "name": "CU chỉ định 70 (+12)",
+      "short": "CHỈ ĐỊNH",
+      "title": "CU",
+      "seasons": [
+        "cu"
+      ],
+      "minOvr": null,
+      "topPrice": 70,
+      "levels": [
+        12,
+        12
+      ],
+      "price": 3970000000,
+      "description": "Gói chỉ định CU: tự chọn 1 trong 70 cầu thủ giá cao nhất, thẻ +12. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "138–141",
+      "back": "/assets/custom/tcm-s8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-s9",
+      "name": "WB chỉ định 30 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "WONDERBOYS",
+      "seasons": [
+        "wb"
+      ],
+      "minOvr": null,
+      "topPrice": 30,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 2230000000,
+      "description": "Gói chỉ định WB: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "136–140",
+      "back": "/assets/custom/tcm-s9-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-s10",
+      "name": "LE chỉ định 30 (+11)",
+      "short": "CHỈ ĐỊNH",
+      "title": "LEGEND OF EUROPA",
+      "seasons": [
+        "le"
+      ],
+      "minOvr": null,
+      "topPrice": 30,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 3690000000,
+      "description": "Gói chỉ định LE: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "138–140",
+      "back": "/assets/custom/tcm-s10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tcm-s11",
+      "name": "No.7 116+ (+11)",
+      "short": "NO.7",
+      "title": "NUMBER 7",
+      "seasons": [
+        "origin"
+      ],
+      "minOvr": 116,
+      "topPrice": null,
+      "levels": [
+        11,
+        11
+      ],
+      "price": 2640000000,
+      "description": "Gói NO.7, cầu thủ OVR từ 116, thẻ +11. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "137–140",
+      "back": "/assets/custom/tcm-s11-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tcm-s12",
+      "name": "DCB chỉ định 30 (+10)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DRAMATIC COMEBACKS",
+      "seasons": [
+        "dcb"
+      ],
+      "minOvr": null,
+      "topPrice": 30,
+      "levels": [
+        10,
+        10
+      ],
+      "price": 960000000,
+      "description": "Gói chỉ định DCB: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +10. Quà mốc sự kiện Tuyển chọn siêu sao.",
+      "range": "134–138",
+      "back": "/assets/custom/tcm-s12-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
     }
   ]
 }

@@ -332,6 +332,11 @@ export default defineConfig(
           ],
           // Biên dịch sẵn module chính và gói thư viện khi khởi động để lần mở trang đầu không phải chờ.
           server: {
+            // Không theo dõi các thư mục lớn không thuộc mã game (2026-12-18): dist ~500 MB, .backups, outputs… nằm trong OneDrive,
+            // watcher phải duyệt hàng nghìn file mỗi lần dev khởi động. Không bỏ scripts/ (vite.config.ts import scripts/pack-admin.ts) và public/.
+            watch: {
+              ignored: ["**/dist/**", "**/dist-nap/**", "**/.backups/**", "**/outputs/**", "**/.taste-skill/**", "**/.serena/**"],
+            },
             warmup: {
               clientFiles: [
                 "./src/main.tsx",

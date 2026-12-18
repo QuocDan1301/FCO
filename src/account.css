@@ -99,3 +99,40 @@
 /* Điện thoại cầm ngang (màn thấp): thu gọn để thấy đủ ô nhập, nút Zalo và Đăng xuất; thiếu chỗ thì cuộn trong popup. */
 .account-verify{max-height:calc(100dvh - 16px);overflow:auto;box-sizing:border-box}
 @media(max-height:560px){.account-verify{gap:7px;padding:14px 18px;width:min(560px,calc(100% - 24px))}.account-verify-icon{display:none}.account-verify h2{font-size:17px}.account-verify>p{font-size:12.5px;line-height:1.45}.account-verify-field{gap:3px;font-size:12px}.account-verify-field input{min-height:40px;font-size:18px;padding:6px 12px}.account-verify .account-primary,.account-verify-zalo,.account-verify .account-guest{min-height:36px;margin-top:0;padding-top:4px;padding-bottom:4px}}
+
+/* Điện thoại / máy cảm ứng (người dùng 2026-12-18: "responsive giao diện đăng nhập"): trang chạy khung PC ~2060×830 rồi thu nhỏ còn ~0,4
+   (script screen-fit, --fit-inv = 1 / tỉ lệ) nên form đăng nhập chỉ còn chữ 5–6 px thật. Phóng cả màn tài khoản bằng zoom ≈ 0,72 × --fit-inv
+   (điện thoại ≈ ×1,6–1,9, chữ ~10 px thật; máy tính bảng / PC = 1 nên không đổi) và xếp gọn hai cột để khung Đăng nhập vừa một màn ngang.
+   Chỉ zoom phần bên trong khung cuộn (.account-layout, .terms-dialog): zoom cả lớp position:fixed làm trang nở rộng → screen-fit thu nhỏ thêm → vòng lặp. */
+@media (hover:none) and (pointer:coarse){
+  .account-screen .account-layout,body:has(.account-screen) .terms-dialog{zoom:clamp(1,calc(var(--fit-inv,1) * .72),1.9)}
+  body:has(.account-screen) .terms-dialog{max-height:100%}
+  .account-screen .account-layout{width:min(960px,calc(100% - 40px));min-height:100%;box-sizing:border-box;padding:12px 0 16px;grid-template-columns:minmax(0,1fr) minmax(0,440px);grid-template-rows:auto auto;align-content:center;gap:10px 48px}
+  .account-screen .account-brand{grid-column:1;min-height:36px;align-self:end}.account-screen .account-brand>span{display:none}.account-screen .account-zalo{margin-left:20px}
+  .account-screen .account-intro{grid-column:1;padding-top:6px;align-self:start}.account-screen .account-intro h1{font-size:26px;margin:0 0 12px}.account-screen .account-intro>p{margin:0 0 16px}
+  .account-screen .account-intro dl{margin:0 0 16px}.account-screen .account-intro dl>div+div{margin-top:10px}
+  .account-screen .account-panel{grid-column:2;grid-row:1/span 2;padding:12px 18px 14px}
+  .account-screen .account-tabs button{min-height:34px;padding:0 0 6px}
+  .account-panel h2{font-size:20px;margin:10px 0 2px}.account-panel>p{font-size:13px;line-height:1.45;margin:0 0 10px}
+  .account-panel fieldset{gap:9px}.account-panel label{gap:3px}.account-panel input{height:40px}.account-password>button{width:40px;height:40px}.account-panel fieldset>small{margin-top:-6px;line-height:1.35}
+  .account-screen .account-primary{min-height:40px;margin-top:2px;padding:6px 20px}.account-screen .account-guest{min-height:30px;margin-top:0}
+  .account-panel .account-notice,.account-panel .account-maintenance{margin:8px 0;padding:8px 12px;line-height:1.45}.account-error{margin-top:8px}
+  .account-terms-note{margin:6px 0 0;font-size:12px;line-height:1.4;text-align:center;color:var(--account-muted)}
+}
+/* Điện thoại cầm dọc / khung hẹp (không chạy screen-fit): giữ một cột như cũ. */
+@media (hover:none) and (pointer:coarse) and (max-width:800px){
+  .account-screen .account-layout{grid-template-columns:1fr;grid-template-rows:none}.account-screen .account-brand,.account-screen .account-intro,.account-screen .account-panel{grid-column:1;grid-row:auto}
+}
+/* Máy tính màn thấp (1280×720, 1366×768): bớt khoảng trống trên/dưới để thấy hết khung Đăng nhập không cần cuộn. */
+@media (hover:hover) and (max-height:800px){.account-layout{padding:16px 0 24px;gap:24px 80px}.account-intro{padding-top:8px}.account-panel{padding:22px 28px}.account-panel>p{margin-bottom:16px}.account-guest{margin-top:6px}}
+/* Điện thoại / máy cảm ứng (người dùng 2026-12-18: "responsive màn mật khẩu cấp 2"): bảng đã phóng tới ×1,28 (vừa khít chiều cao khung PC),
+   nhưng chữ phụ (mô tả, nhãn ô, Quên mật khẩu, Đăng xuất) vẫn chỉ ~5–7 px thật → tăng cỡ chữ/ô trong bảng, bớt khoảng trống trên để vẫn vừa một màn. */
+@media (hover:none) and (pointer:coarse){
+  .pin-panel{width:min(960px,100%)}
+  .pin-side{padding:30px 26px 22px 36px;gap:22px}.pin-side>strong{font-size:20px}.pin-shield{width:120px}
+  .pin-side-foot{font-size:15px;gap:12px}.pin-side-foot button{font-size:16px;padding:8px 0}
+  .pin-main{padding:52px 64px 34px 56px}.pin-main>h2{font-size:28px;margin-bottom:10px}.pin-sub{font-size:18px;line-height:1.5;max-width:460px}
+  .pin-entry{padding-top:24px}.pin-label{font-size:15px}.pin-squares{gap:8px}.pin-squares span{width:24px;height:24px}
+  .pin-tools{gap:6px}.pin-tools button{width:58px;height:40px}.pin-grid button{height:78px;font-size:34px}
+  .pin-msg{min-height:40px}.pin-msg p{font-size:16px}.pin-confirm{width:240px;height:48px;font-size:17px}
+}

@@ -65,6 +65,21 @@
 .rkd-wheel span { display: grid; flex: 1; font-weight: 800; }
 .rkd-wheel small { font-weight: 500; color: #c9d3e2; }
 .rkd-wheel b { padding: 3px 10px; border-radius: 999px; background: #ffd76a; color: #2a1d00; white-space: nowrap; }
+/* 2026-12-18 kiểm tra responsive: PC thấp (1366×768, 1280×720) nút này bị cắt / lọt dưới màn → cột khít lại, thừa thì cuộn trong cột. */
+.rkd-me { overflow-y: auto; scrollbar-width: none; }
+.rkd-me::-webkit-scrollbar { display: none; }
+.rkd-me > * { flex-shrink: 0; }
+@media (max-height: 860px) {
+  .rkd-me { gap: 7px; padding: 10px 14px; }
+  .rkd-me > .rkd-tier { height: 28px; font-size: 14px; }
+  .rkd-me .rkd-record > div { padding: 5px; }
+  .rkd-me .rkd-record dd { font-size: 18px; }
+  .rkd-me .rkd-team-box { gap: 4px; padding: 8px 10px; }
+  .rkd-me .rkd-find { min-height: 44px; font-size: 18px; }
+  .rkd-me .rkd-auto { margin-top: 0; padding: 7px 10px; }
+  .rkd-me .rkd-wheel { margin-top: 0; padding: 6px 12px; }
+}
+@media (max-height: 760px) { .rkd-me .rkd-auto small { display: none; } }
 
 @media (max-width: 900px) {
   .gw-body { grid-template-columns: 1fr; justify-items: center; }

@@ -122,3 +122,13 @@ export function DcssHomeBanner({ onOpen }: { onOpen: () => void }) {
     <span className="hb-dcss-shine" aria-hidden="true"/>
   </button>;
 }
+
+// Sự kiện Tuyển chọn siêu sao (2026-12-18, đang dựng): nền sân khấu 7 bệ màu (tcss/bg-1.webp), chữ tên sự kiện + nút VÀO NGAY như banner G.O.A.T.
+export function TcssHomeBanner({ onOpen }: { onOpen: () => void }) {
+  return <button type="button" className="hb-tcss" onClick={onOpen} aria-label="Sự kiện Tuyển chọn siêu sao · bấm để vào sự kiện">
+    <img className="hb-tcss-bg" src={asset('/assets/tcss/bg-1.webp')} alt="" draggable={false}/>
+    <span className="hb-tcss-title">TUYỂN CHỌN<br/>SIÊU SAO</span>
+    <span className="hb-tcss-foot"><span className="hb-tcss-cta">VÀO NGAY</span></span>
+    <span className="hb-dcss-shine" aria-hidden="true"/>
+  </button>;
+}

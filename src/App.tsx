@@ -70,7 +70,7 @@ import Progressive from './Progressive';
 import PackStage from './cinema/PackStage';
 import { GATE_CROSS, OPENING_CUES, OPENING_ENTRY, OPENING_RESULT, openingPhase } from './cinema/timeline';
 import { unlockCinemaAudio } from './cinema/audio';
-import { AGE_RATING, AUDIO_ENABLED, EVENT_BILAC_ENABLED, EVENT_CTP_ENABLED, EVENT_DCSS_ENABLED, EVENT_DCSS_PREVIEW, EVENT_GOAT_ENABLED, EVENT_GOAT_PREVIEW, EVENT_MYCARD_ENABLED, EVENT_NCSS_ENABLED, EVENT_VQTG_ENABLED, UNLIMITED_COINS, ZALO_GROUP } from './config';
+import { AGE_RATING, AUDIO_ENABLED, EVENT_BILAC_ENABLED, EVENT_CTP_ENABLED, EVENT_DCSS_ENABLED, EVENT_DCSS_PREVIEW, EVENT_GOAT_ENABLED, EVENT_GOAT_PREVIEW, EVENT_MYCARD_ENABLED, EVENT_NCSS_ENABLED, EVENT_TCSS_ENABLED, EVENT_TCSS_PREVIEW, EVENT_VQTG_ENABLED, UNLIMITED_COINS, ZALO_GROUP } from './config';
 import BilacPage from './BilacPage';
 import VqtgPage from './VqtgPage';
 import CtpPage from './CtpPage';
@@ -78,7 +78,8 @@ import DcssPage from './DcssPage';
 import GoatPage, { type GoatSpinTurn } from './GoatPage';
 import type { WheelTurn } from './GlxhWheel';
 import { wheelSummary } from './glxh-wheel';
-import HomeEventBanners, { BilacHomeBanner, DcssHomeBanner, GoatHomeBanner, MyCardHomeBanner, SeasonGuideBanner } from './HomeEventBanners';
+import HomeEventBanners, { BilacHomeBanner, DcssHomeBanner, GoatHomeBanner, MyCardHomeBanner, SeasonGuideBanner, TcssHomeBanner } from './HomeEventBanners';
+import TcssPage from './TcssPage';
 import MyCardPage from './MyCardPage';
 import EventMenu, { type EventMenuItem } from './EventMenu';
 import { UpdateNotes, UpdateNotesBanner } from './UpdateNotes';
@@ -169,7 +170,7 @@ function CardSortSelect({ id, value, onChange }: { id: string; value: CardSort; 
 // Lịch sử lưu từ trước khi bỏ tiền xu vẫn ghi "xu": hiển thị theo đơn vị duy nhất BP.
 const historyDetail = (entry: Entry) => (entry.type === 'upgrade' ? entry.detail.replace(/ · Tỷ lệ [0-9.,]+%/g, '') : entry.detail).replace(/(^|[\s(])xu(?=$|[\s·.,)])/g, '$1BP').replace(/(\d{1,3}(?:[.,]\d{3})+|\d{7,})(?=\s*BP)/g, value => money(Number(value.replace(/[.,]/g, ''))));
 
-type View = 'packs' | 'upgrade' | 'collection' | 'lineup' | 'inventory' | 'history' | 'market' | 'shop' | 'event' | 'bilac' | 'vqtg' | 'ctp' | 'dcss' | 'goat' | 'mycard' | 'ranks' | 'upgrade-ranks' | 'penalty' | 'ranked' | 'plus8' | 'locker' | 'missions' | 'pvp';
+type View = 'packs' | 'upgrade' | 'collection' | 'lineup' | 'inventory' | 'history' | 'market' | 'shop' | 'event' | 'bilac' | 'vqtg' | 'ctp' | 'dcss' | 'goat' | 'tcss' | 'mycard' | 'ranks' | 'upgrade-ranks' | 'penalty' | 'ranked' | 'plus8' | 'locker' | 'missions' | 'pvp';
 type Animation = { id: string; kind: 'pack'; cards: Card[]; pack: Pack; quick: boolean } | { id: string; kind: 'upgrade'; card: Card; success: boolean; before: number; droppedLevel: number | null; restoredLevel: number | null; shielded?: boolean };
 const preview = (id: number): Card => ({ uid: `preview-${id}`, playerId: id, level: 1, received: 0 });
 let audioContext: AudioContext | undefined;
@@ -437,7 +438,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   };
   // Vừa tải lại để lấy bản mới khi đang chuyển trang: mở thẳng trang người chơi muốn tới (update-check.ts).
   // Trang sự kiện đang ẩn (EVENT_*_ENABLED = false) thì mở về trang chủ, kể cả khi tải lại sau cập nhật đúng lúc đang ở trang đó.
-  const [view, setView] = useState<View>(() => { const next = takeNextView() as View | null; return (next === 'bilac' && !EVENT_BILAC_ENABLED) || (next === 'vqtg' && !EVENT_VQTG_ENABLED) || next === 'ctp' || (next === 'dcss' && !(EVENT_DCSS_ENABLED || EVENT_DCSS_PREVIEW)) || (next === 'goat' && !(EVENT_GOAT_ENABLED || EVENT_GOAT_PREVIEW)) || (next === 'mycard' && !EVENT_MYCARD_ENABLED) || (next === 'event' && !EVENT_NCSS_ENABLED) ? 'packs' : next ?? 'packs'; });
+  const [view, setView] = useState<View>(() => { const next = takeNextView() as View | null; return (next === 'bilac' && !EVENT_BILAC_ENABLED) || (next === 'vqtg' && !EVENT_VQTG_ENABLED) || next === 'ctp' || (next === 'dcss' && !(EVENT_DCSS_ENABLED || EVENT_DCSS_PREVIEW)) || (next === 'goat' && !(EVENT_GOAT_ENABLED || EVENT_GOAT_PREVIEW)) || (next === 'tcss' && !(EVENT_TCSS_ENABLED || EVENT_TCSS_PREVIEW)) || (next === 'mycard' && !EVENT_MYCARD_ENABLED) || (next === 'event' && !EVENT_NCSS_ENABLED) ? 'packs' : next ?? 'packs'; });
   const mainRef = useRef<HTMLElement>(null);
   const [selectedPack, setSelectedPack] = useState(packs[0]);
   const [readyPack, setReadyPack] = useState<Pack | null>(null);
@@ -1576,6 +1577,17 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     if (!online) { notify(LOGIN_FOR_FC); return null; }
     try { return (await claimDcssWheel(goal)).state; } catch (e) { notify((e as Error).message); return null; }
   };
+  // Tuyển chọn siêu sao (202612180005_fco_tcss.sql): mọi lệnh trả trạng thái sự kiện; lệnh có đổi ví / kho thì kèm wallet + save (kho máy chủ).
+  const runTcss = async <T extends { wallet?: Wallet; save?: ServerRecord | null }>(task: () => Promise<T>): Promise<T | null> => {
+    if (!online) { notify(LOGIN_FOR_FC); return null; }
+    try {
+      const out = await task();
+      if (!out.wallet) return out;
+      noteWallet(out.wallet);
+      if (out.save) adoptRecord(out.save);
+      return commit(applyWallet(latest.current, out.wallet)) ? out : null;
+    } catch (e) { notify((e as Error).message); return null; }
+  };
   const draftDcss = async (ids: number[]) => {
     if (!online) { notify(LOGIN_FOR_FC); return null; }
     try {
@@ -1684,15 +1696,17 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
   // Giao diện sự kiện (Nâng Cấp Siêu Sao, Bi Lắc, Vòng Quanh Thế Giới, Cờ tỷ phú): ẩn thanh trên và thanh dưới, chỉ còn trang sự kiện và một nút thoát (người dùng 2026-11-24).
   // Sự kiện chọn được ở nút "Sự kiện" (thanh dưới): mỗi sự kiện một banner trong bảng chọn. Sự kiện đang dựng chỉ có ở bản chạy thử (preview).
   const eventChoices: (EventMenuItem & { id: View })[] = [
+    // Tuyển chọn siêu sao thay Bi Lắc (người dùng 2026-12-18); đang dựng → chỉ bản chạy thử thấy (preview) tới khi bật EVENT_TCSS_ENABLED.
+    ...(EVENT_TCSS_ENABLED || EVENT_TCSS_PREVIEW ? [{ id: 'tcss' as View, name: 'Tuyển chọn siêu sao', preview: !EVENT_TCSS_ENABLED, banner: <TcssHomeBanner onOpen={() => { setEventMenuOpen(false); switchView('tcss'); }}/> }] : []),
     // Bi Lắc mở lại thay Đường chuyền siêu sao (người dùng 2026-12-11), chung nút "Sự kiện" với Tạo thẻ + G.O.A.T.
     ...(EVENT_BILAC_ENABLED ? [{ id: 'bilac' as View, name: 'Bi Lắc', preview: false, banner: <BilacHomeBanner onOpen={() => { setEventMenuOpen(false); switchView('bilac'); }}/> }] : []),
     ...(EVENT_DCSS_ENABLED || EVENT_DCSS_PREVIEW ? [{ id: 'dcss' as View, name: 'Đường chuyền siêu sao', preview: !EVENT_DCSS_ENABLED, banner: <DcssHomeBanner onOpen={() => { setEventMenuOpen(false); switchView('dcss'); }}/> }] : []),
     ...(EVENT_MYCARD_ENABLED ? [{ id: 'mycard' as View, name: 'Tạo thẻ cầu thủ của bạn', preview: false, banner: <MyCardHomeBanner onOpen={() => { setEventMenuOpen(false); switchView('mycard'); }}/> }] : []),
     ...(EVENT_GOAT_ENABLED || EVENT_GOAT_PREVIEW ? [{ id: 'goat' as View, name: 'G.O.A.T', preview: !EVENT_GOAT_ENABLED, banner: <GoatHomeBanner onOpen={() => { setEventMenuOpen(false); switchView('goat'); }}/> }] : []),
   ];
-  const eventFull = view === 'event' || view === 'bilac' || view === 'vqtg' || view === 'ctp' || view === 'dcss' || view === 'goat';
+  const eventFull = view === 'event' || view === 'bilac' || view === 'vqtg' || view === 'ctp' || view === 'dcss' || view === 'goat' || view === 'tcss';
   return <div className={`app min-h-screen antialiased ${save.reduced ? 'reduced-motion' : ''}${eventFull ? ' event-full' : ''}`}><UpdateBanner/>
-    {eventFull && view !== 'dcss' && view !== 'goat' && <button type="button" className="event-exit" onClick={() => switchView('packs')} aria-label="Thoát sự kiện, về trang chủ" title="Thoát · về trang chủ"><LogIn size={24}/></button>}
+    {eventFull && view !== 'dcss' && view !== 'goat' && view !== 'tcss' && <button type="button" className="event-exit" onClick={() => switchView('packs')} aria-label="Thoát sự kiện, về trang chủ" title="Thoát · về trang chủ"><LogIn size={24}/></button>}
     <header className="topbar"><button className={`avatar${paidTier(accountTier) ? avatarEffectClass(nameEffect) : ''}`} aria-label="Thông tin HLV" onClick={() => setProfileOpen(true)} title={coachName ? `Huấn luyện viên ${coachName}` : undefined}>{clubLogoUrl(clubLogo) ? <img className="avatar-club" src={clubLogoUrl(clubLogo)!} alt=""/> : coachName ? coachName.slice(0, 3).toUpperCase() : 'HLV'}</button><div className="topbar-id"><div className="topbar-id-row"><b className={`topbar-id-name${paidTier(accountTier) ? nameEffectClass(nameEffect) : ''}`}>{coachName || 'HLV'}</b><span className="topbar-id-level" title={playLevel === null ? 'Giờ chơi' : `Giờ chơi: ${playLevel} · ${Math.floor(playProgress * 100)}% tới cấp ${playLevel + 1}`} aria-label={`Giờ chơi: ${playLevel === null ? 'chưa có' : playLevel}`}><i className="topbar-id-level-fill" style={{ width: `${playProgress * 100}%` }} aria-hidden="true"/><b>{playLevel === null ? '—' : playLevel}</b></span><button type="button" className="topbar-id-search" onClick={() => setProfileOpen(true)} aria-label="Thông tin HLV" title="Thông tin HLV"><Search size={15}/></button></div><nav className={`topbar-bar${paidTier(accountTier) && avatarEffectClass(nameEffect) ? ` fx-bar fx-${nameEffect}` : ''}`} aria-label="Menu HLV"><button type="button" onClick={() => setProfileOpen(true)}>Đại diện thông tin đội</button><button type="button" className={view === 'packs' ? 'active' : undefined} onClick={() => switchView('packs')}>Club House</button><button type="button" className={view === 'collection' ? 'active' : undefined} onClick={() => switchView('collection')}>Quản lý cầu thủ</button><button type="button" className={view === 'lineup' ? 'active' : undefined} onClick={() => switchView('lineup')}>Quản lý đội hình</button><button type="button" onClick={() => setHelp(true)}>Hướng dẫn chơi</button></nav>
       {/* Menu xổ xuống khi trỏ vào thanh tím (người dùng 2026-11-24): hiện nhóm mục kiểu FC Online, chỉ để hiển thị, chức năng gắn sau. */}
       <div className="topbar-mega"><div className="topbar-mega-panel">
@@ -1709,6 +1723,8 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
           // G.O.A.T đứng đầu băng chuyền (người dùng 2026-12-10: "Thêm banner GOAT ngoài trang chủ"); cùng điều kiện với nút trong menu Sự kiện:
           // người chơi thấy khi EVENT_GOAT_ENABLED = true, bản chạy thử (npm run dev) thấy luôn để xem trước.
           // Tạo thẻ cầu thủ của bạn (người dùng 2026-12-10: "banner nằm trên băng chuyền banner ngoài trang chủ"): đứng đầu băng chuyền.
+          // Tuyển chọn siêu sao (2026-12-18, đang dựng): bản chạy thử thấy để xem trước, người chơi thấy khi EVENT_TCSS_ENABLED = true.
+          ...(EVENT_TCSS_ENABLED || EVENT_TCSS_PREVIEW ? [{ key: 'tcss', node: <TcssHomeBanner onOpen={() => switchView('tcss')}/> }] : []),
           ...(EVENT_MYCARD_ENABLED ? [{ key: 'mycard', node: <MyCardHomeBanner onOpen={() => switchView('mycard')}/> }] : []),
           ...(EVENT_GOAT_ENABLED || EVENT_GOAT_PREVIEW ? [{ key: 'goat', node: <GoatHomeBanner onOpen={() => switchView('goat')}/> }] : []),
           // Bi Lắc thay Đường chuyền siêu sao trên băng chuyền (2026-12-11).
@@ -1788,6 +1804,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       {EVENT_VQTG_ENABLED && view === 'vqtg' && <VqtgPage fc={save.fc ?? 0} vqtg={vqtg} loadConfig={fetchVqtgConfig} loadTop={fetchVqtgTop} loadJackpot={fetchJackpot} onPlay={playVqtgTurns} onClaim={claimVqtgMilestone} onRefresh={refreshWallet} onHistory={() => { setHistoryType('event'); switchView('history'); }}/>}
       {EVENT_CTP_ENABLED && view === 'ctp' && <CtpPage preview={!EVENT_CTP_ENABLED} fc={save.fc ?? 0} ctp={ctp} loadJackpot={fetchJackpot} onPlay={playCtpTurns} onMission={ctpMission} onRefresh={refreshWallet} loadConfig={fetchCtpConfig} onClaim={claimCtpMilestone} loadPending={fetchCtpPending} onPick={pickCtpTurn} onDraft={draftCtp} renderCard={card => <PlayerCard card={card} compact/>} loadTop={fetchCtpTop}/>}
       {EVENT_MYCARD_ENABLED && view === 'mycard' && <MyCardPage name={coachName ?? 'HLV'} load={fetchMycard}/>}
+      {(EVENT_TCSS_ENABLED || EVENT_TCSS_PREVIEW) && view === 'tcss' && <TcssPage preview={!EVENT_TCSS_ENABLED} name={coachName ?? 'HLV'} fc={save.fc ?? 0} run={runTcss} renderCard={card => <PlayerCard card={card}/>} onExit={() => switchView('packs')}/>}
       {(EVENT_GOAT_ENABLED || EVENT_GOAT_PREVIEW) && view === 'goat' && <GoatPage preview={!EVENT_GOAT_ENABLED} name={coachName ?? 'HLV'} fc={save.fc ?? 0} bp={save.balance} loadConfig={fetchGoatConfig} loadHistory={fetchGoatHistory} onSpin={spinGoatTurn} onExit={() => switchView('packs')}/>}
       {(EVENT_DCSS_ENABLED || EVENT_DCSS_PREVIEW) && view === 'dcss' && <DcssPage preview={!EVENT_DCSS_ENABLED} name={coachName ?? 'HLV'} fc={save.fc ?? 0} onRefresh={refreshWallet} loadConfig={fetchDcssConfig} loadTop={fetchDcssTop} onPlay={playDcssTurns} onDraw={drawDcss} onPick={pickDcss} onQuick={quickDcss} onWheelClaim={claimDcssWheelGoal} onWheelSpin={spinDcss} onChoose={chooseDcssSet} onDraft={draftDcss} onMilestone={milestoneDcss} loadJackpot={fetchJackpot} loadHistory={fetchDcssHistory} renderCard={card => <PlayerCard card={card}/>} onExit={() => switchView('packs')}/>}
       {EVENT_NCSS_ENABLED && view === 'event' && <EventPage save={save} free={UNLIMITED_COINS} onPlay={playEventTurns} onClaim={claimEventGift} onMission={claimEventMission} serverJackpot={online ? fetchJackpot : undefined}/>}

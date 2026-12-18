@@ -5,7 +5,8 @@ import { EVENT_BILAC_ENABLED, EVENT_DCSS_ENABLED, EVENT_DCSS_PREVIEW } from '../
 
 // Người dùng 2026-12-11: "Ẩn sự kiện đường chuyền siêu sao, thay bằng sự kiện bi lắc đã có sẵn".
 test('Bi Lắc thay Đường chuyền siêu sao: nút Sự kiện + băng chuyền trang chủ, logo không còn ngày cũ', () => {
-  assert.ok(EVENT_BILAC_ENABLED, 'Bi Lắc mở');
+  // 2026-12-18 Bi Lắc ẩn lại (thay bằng Tuyển chọn siêu sao, 202612180004_fco_bilac_hide.sql); phần nối dây bên dưới vẫn giữ để mở lại được.
+  assert.ok(!EVENT_BILAC_ENABLED, 'Bi Lắc đang ẩn');
   assert.ok(!EVENT_DCSS_ENABLED && !EVENT_DCSS_PREVIEW, 'Đường chuyền siêu sao ẩn, kể cả bản chạy thử');
   const app = readFileSync('src/App.tsx', 'utf8');
   assert.match(app, /\{ id: 'bilac' as View, name: 'Bi Lắc', preview: false, banner: <BilacHomeBanner onOpen=\{\(\) => \{ setEventMenuOpen\(false\); switchView\('bilac'\); \}\}\/> \}/);
