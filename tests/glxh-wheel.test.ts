@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { WHEEL_DAILY_CAP, WHEEL_MAX_SPIN, WHEEL_PRIZES, WHEEL_WEIGHTS, wheelCellAt, wheelLabel, wheelOdds, wheelSummary, wheelTurn } from '../src/glxh-wheel.ts';
+import { WHEEL_DAILY_CAP, WHEEL_MAX_SPIN, WHEEL_PRIZES, wheelCellAt, wheelLabel, wheelSummary, wheelTurn } from '../src/glxh-wheel.ts';
 import { findPack } from '../src/event.ts';
 import { packGroup } from '../src/admin/pack-groups.ts';
 import { walletMessage } from '../src/wallet-state.ts';
@@ -15,25 +15,35 @@ const oddsSql = readFileSync('supabase/migrations/202612170005_fco_glxh_wheel_od
 const rulesOf = (s: string) => JSON.parse(/fco_glxh_wheel_rules\(\)[\s\S]*?select '(\{[\s\S]+?\})'::jsonb/.exec(s)![1]);
 // Luật bản mới nhất: 202612170006_fco_glxh_wheel_cap30.sql (mỗi ngày tối đa 30 lượt).
 const capSql = readFileSync('supabase/migrations/202612170006_fco_glxh_wheel_cap30.sql', 'utf8');
-const rules = rulesOf(capSql);
+// Tỉ lệ bản mới nhất: 202612180001_fco_glxh_wheel_ip_1pct.sql (người dùng 2026-12-18: gói IP +8 còn 1%).
+const ipSql = readFileSync('supabase/migrations/202612180001_fco_glxh_wheel_ip_1pct.sql', 'utf8');
+const rules = rulesOf(ipSql);
+// Tỉ lệ chỉ ở máy chủ (202612170007_fco_glxh_wheel_hide_odds.sql): game không còn hằng số trọng số.
+const hideSql = readFileSync('supabase/migrations/202612170007_fco_glxh_wheel_hide_odds.sql', 'utf8');
+const weights: number[] = rules.weights;
 
 test('Vòng quay GLXH: quà + tỉ lệ đúng yêu cầu, game khớp fco_glxh_wheel_rules()', () => {
   assert.deepEqual(rules.prizes, WHEEL_PRIZES);
-  assert.deepEqual(rules.weights, WHEEL_WEIGHTS);
   assert.equal(rules.dailyCap, 30, 'mỗi ngày nhận tối đa 30 lượt (người dùng 2026-12-17, trước 50)');
   assert.equal(rules.maxSpin, 50, 'quay tối đa 50 lượt mỗi lần bấm (lượt cộng dồn)');
   assert.equal(rules.dailyCap, WHEEL_DAILY_CAP); assert.equal(rules.maxSpin, WHEEL_MAX_SPIN);
-  // Người dùng 2026-12-17 (lần 3): 100B 50, 150B 15, 1000B 2, EL 5, MY 5, PXR 1, 250B 10, IP 3 — tổng 91 nên là trọng số.
-  const want: [string, number][] = [['100B BP', 50], ['EL 132+', 5], ['150B BP', 15], ['MY 132+', 5], ['250B BP', 10], ['Gói PXR All', 1], ['1.000B BP', 2], ['Gói IP All +8', 3]];
-  assert.deepEqual(WHEEL_PRIZES.map((p, i) => [wheelLabel(p), WHEEL_WEIGHTS[i]]), want);
-  assert.equal(WHEEL_WEIGHTS.reduce((a, b) => a + b, 0), 91);
-  const odds = wheelOdds();
+  // Người dùng 2026-12-18: gói IP All +8 còn 1%; các ô khác giữ tỉ lệ với nhau như 202612170005 (50 · 5 · 15 · 5 · 10 · 1 · 2, nhân 9).
+  const want: [string, number][] = [['100B BP', 450], ['EL 132+', 45], ['150B BP', 135], ['MY 132+', 45], ['250B BP', 90], ['Gói PXR All', 9], ['1.000B BP', 18], ['Gói IP All +8', 8]];
+  assert.deepEqual(WHEEL_PRIZES.map((p, i) => [wheelLabel(p), weights[i]]), want);
+  assert.equal(weights.reduce((a, b) => a + b, 0), 800);
+  const odds = weights.map(w => w / 800);
   assert.ok(Math.abs(odds.reduce((a, b) => a + b, 0) - 1) < 1e-12);
-  assert.deepEqual(odds.map(o => Math.round(o * 1000) / 10), [54.9, 5.5, 16.5, 5.5, 11, 1.1, 2.2, 3.3], 'tỉ lệ thật = trọng số / 91');
+  assert.equal(odds[7], 0.01, 'gói IP All +8 đúng 1% mỗi lượt');
+  assert.deepEqual(odds.map(o => Math.round(o * 100000) / 1000), [56.25, 5.625, 16.875, 5.625, 11.25, 1.125, 2.25, 1], 'tỉ lệ thật = trọng số / 800');
+  const old = rulesOf(oddsSql).weights as number[];
+  assert.deepEqual(weights.slice(0, 7), old.slice(0, 7).map(w => w * 9), 'các ô khác giữ tỉ lệ với nhau như 0005');
+  assert.deepEqual(rulesOf(ipSql).prizes, rulesOf(capSql).prizes); assert.equal(rules.dailyCap, rulesOf(capSql).dailyCap);
+  assert.match(ipSql, /Chạy SAU 202612170007_fco_glxh_wheel_hide_odds\.sql/);
+  assert.match(ipSql, /revoke all on function public\.fco_glxh_wheel_rules\(\) from public, anon, authenticated;/);
   // 0005 chỉ đổi trọng số, quà giữ như 0003.
   assert.deepEqual(rulesOf(prizesSql).prizes, rules.prizes);
   // 0006 chỉ đổi dailyCap, tỉ lệ giữ như 0005.
-  assert.deepEqual(rulesOf(oddsSql).weights, rules.weights); assert.deepEqual(rulesOf(oddsSql).prizes, rules.prizes);
+  assert.deepEqual(rulesOf(oddsSql).weights, rulesOf(capSql).weights); assert.deepEqual(rulesOf(oddsSql).prizes, rules.prizes);
   assert.match(capSql, /Chạy SAU 202612170005_fco_glxh_wheel_odds\.sql/);
   assert.match(capSql, /revoke all on function public\.fco_glxh_wheel_rules\(\) from public, anon, authenticated;/);
   assert.match(oddsSql, /Chạy SAU 202612170004_fco_glxh_wheel_history\.sql/);
@@ -124,4 +134,11 @@ test('Vòng quay GLXH (game): nút ở sảnh GLXH hiện số lượt, bảng q
 test('Vòng quay GLXH (game): ẩn bảng tỉ lệ mỗi lượt (người dùng 2026-12-17)', () => {
   const ui = readFileSync('src/GlxhWheel.tsx', 'utf8');
   assert.doesNotMatch(ui, /wheelOdds|gw-odds|Tỉ lệ mỗi lượt<\/h3>/);
+  // Không giữ trọng số trong mã game, máy chủ không gửi trọng số (202612170007).
+  assert.doesNotMatch(readFileSync('src/glxh-wheel.ts', 'utf8'), /WHEEL_WEIGHTS|export const wheelOdds|\[50, 5, 15|\[450, 45/);
+  const state = hideSql.slice(hideSql.indexOf('function public.fco_glxh_wheel_state()'), hideSql.indexOf('commit;'));
+  assert.doesNotMatch(state, /weights/);
+  assert.match(state, /jsonb_build_object\('prizes', r->'prizes', 'maxSpin', r->'maxSpin'\)/);
+  assert.match(hideSql, /Chạy SAU 202612170006_fco_glxh_wheel_cap30\.sql/);
+  assert.match(hideSql, /grant execute on function public\.fco_glxh_wheel_state\(\) to authenticated;/);
 });

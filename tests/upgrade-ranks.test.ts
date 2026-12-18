@@ -6,11 +6,11 @@ import { readFileSync } from 'node:fs';
 // (202612130011_fco_special_upgrade_board.sql; chạy thật ở supabase/tests/fco-special-upgrade-board.pglite.mjs).
 test('BXH ĐẬP THẺ: trang riêng 2 bảng, trang BXH không còn bảng đập thẻ, menu trang chủ có mục mới', () => {
   const ranks = readFileSync('src/RanksPage.tsx', 'utf8');
-  assert.doesNotMatch(ranks, /aria-label="Top 10 đập thẻ OVR cao nhất"/);
-  assert.match(ranks, /Top 10 giá trị đội hình/);
+  assert.doesNotMatch(ranks, /aria-label="Top (10|30) đập thẻ OVR cao nhất"/);
+  assert.match(ranks, /Top 30 giá trị đội hình/);
   const page = readFileSync('src/UpgradeRanksPage.tsx', 'utf8');
-  assert.match(page, /aria-label="Top 10 đập thẻ OVR cao nhất"/);
-  assert.match(page, /aria-label="Top 10 thẻ đặc biệt OVR cao nhất"/);
+  assert.match(page, /aria-label="Top 30 đập thẻ OVR cao nhất"/);
+  assert.match(page, /aria-label="Top 30 thẻ đặc biệt OVR cao nhất"/);
   assert.match(page, /rows\(special\?\.top \?\? \[\], 'special'\)/);
   const home = readFileSync('src/HomeModes.tsx', 'utf8');
   assert.match(home, /id: 'upgrade-ranks', label: 'BXH Đập thẻ'/);

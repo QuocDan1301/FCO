@@ -1,4 +1,4 @@
-// Vòng quay quà GLXH (202612170002_fco_glxh_wheel.sql + quà 202612170003_fco_glxh_wheel_prizes.sql + lịch sử 0004 + tỉ lệ 202612170005_fco_glxh_wheel_odds.sql + 30 lượt/ngày 202612170006_fco_glxh_wheel_cap30.sql) trên PGlite, áp mọi migration tới 0006.
+// Vòng quay quà GLXH (202612170002_fco_glxh_wheel.sql + quà 202612170003_fco_glxh_wheel_prizes.sql + lịch sử 0004 + tỉ lệ 202612170005_fco_glxh_wheel_odds.sql + 30 lượt/ngày 202612170006_fco_glxh_wheel_cap30.sql + giấu tỉ lệ 202612170007_fco_glxh_wheel_hide_odds.sql + IP +8 còn 1% 202612180001_fco_glxh_wheel_ip_1pct.sql) trên PGlite, áp mọi migration tới 202612180001.
 // Chạy: node fco-glxh-wheel.pglite.mjs <thư mục dự án>  (từ thư mục có @electric-sql/pglite, ví dụ D:\FCOvv-tmp\pg)
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
@@ -24,13 +24,13 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f <= '202612170006_fco_glxh_wheel_cap30.sql').sort()) {
+for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f <= '202612180001_fco_glxh_wheel_ip_1pct.sql').sort()) {
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 160)); try { await db.exec('rollback'); } catch {} }
 }
-assert.ok(!errs.some(x => /^202611120002|^202612170002|^202612170003|^202612170004|^202612170005|^202612170006/.test(x)), 'migration GLXH / vòng quay lỗi: ' + errs.join(' | '));
+assert.ok(!errs.some(x => /^202611120002|^202612170002|^202612170003|^202612170004|^202612170005|^202612170006|^202612170007|^202612180001/.test(x)), 'migration GLXH / vòng quay lỗi: ' + errs.join(' | '));
 console.log('migrations áp xong, migration khác lỗi (bỏ qua):', errs.length);
 
 const one = async (sql, params) => Object.values((await db.query(sql, params)).rows[0])[0];
@@ -50,7 +50,9 @@ const state = k => rpc(k, 'select public.fco_glxh_wheel_state()');
 // 1. Chưa thắng: 0 lượt. Thua / hoà không có lượt, thắng +1.
 let s = await state('A');
 assert.deepEqual([s.spins, s.earnedToday, s.cap], [0, 0, 30]);
-assert.deepEqual(s.weights, [50, 5, 15, 5, 10, 1, 2, 3]);
+assert.equal(s.weights, undefined, 'máy chủ không gửi tỉ lệ cho game (202612170007)');
+assert.equal(s.prizes.length, 8); assert.equal(s.maxSpin, 50);
+assert.deepEqual((await one('select public.fco_glxh_wheel_rules()')).weights, [450, 45, 135, 45, 90, 9, 18, 8], 'tỉ lệ thật vẫn ở máy chủ (202612180001: IP +8 = 8/800 = 1%)');
 await match('A', 0, 1); await match('A', 2, 2);
 assert.equal((await state('A')).spins, 0, 'thua / hoà: không có lượt');
 await match('A', 3, 1); await match('A', 1, 0); await match('A', 2, 0);
@@ -140,8 +142,11 @@ await db.exec(readFileSync(`${dir}/202612170003_fco_glxh_wheel_prizes.sql`, 'utf
 await db.exec(readFileSync(`${dir}/202612170004_fco_glxh_wheel_history.sql`, 'utf8'));
 await db.exec(readFileSync(`${dir}/202612170005_fco_glxh_wheel_odds.sql`, 'utf8'));
 await db.exec(readFileSync(`${dir}/202612170006_fco_glxh_wheel_cap30.sql`, 'utf8'));
+await db.exec(readFileSync(`${dir}/202612170007_fco_glxh_wheel_hide_odds.sql`, 'utf8'));
+await db.exec(readFileSync(`${dir}/202612180001_fco_glxh_wheel_ip_1pct.sql`, 'utf8'));
 assert.equal((await state('A')).cap, 30, 'chạy lại theo thứ tự vẫn 30 lượt/ngày');
-assert.deepEqual((await state('A')).weights, [50, 5, 15, 5, 10, 1, 2, 3], 'chạy lại theo thứ tự vẫn ra tỉ lệ mới');
+assert.deepEqual((await one('select public.fco_glxh_wheel_rules()')).weights, [450, 45, 135, 45, 90, 9, 18, 8], 'chạy lại theo thứ tự vẫn ra tỉ lệ mới');
+assert.equal((await state('A')).weights, undefined, 'chạy lại vẫn không gửi tỉ lệ');
 assert.equal((await state('A')).spins, 20, 'chạy lại không mất lượt');
 assert.equal((await rpc('A', 'select public.fco_glxh_wheel_history()')).length, 2, 'chạy lại không mất lịch sử');
 console.log('PASSED: vòng quay quà GLXH');

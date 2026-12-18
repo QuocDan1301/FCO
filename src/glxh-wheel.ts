@@ -1,6 +1,6 @@
 // Vòng quay quà GLXH (người dùng 2026-12-17, migration 202612170002_fco_glxh_wheel.sql): mỗi trận GLXH thắng +1 lượt quay,
 // mỗi ngày nhận tối đa 30 lượt (202612170006_fco_glxh_wheel_cap30.sql, trước 50), lượt chưa quay cộng dồn. Máy chủ chọn ô + cộng quà; ở đây chỉ để vẽ vòng quay và hiện tỉ lệ.
-// PHẢI khớp fco_glxh_wheel_rules() bản mới nhất — 202612170006_fco_glxh_wheel_cap30.sql (tests/glxh-wheel.test.ts kiểm tra).
+// PHẢI khớp fco_glxh_wheel_rules() bản mới nhất — 202612180001_fco_glxh_wheel_ip_1pct.sql (IP +8 còn 1%; tests/glxh-wheel.test.ts kiểm tra).
 import { money } from './game';
 import { findPack } from './event';
 import type { ServerRecord } from './inventory-sync';
@@ -12,10 +12,8 @@ export const WHEEL_PRIZES: readonly WheelPrize[] = [
   { bp: 100 * B }, { pack: 'vqgl-el132', count: 1 }, { bp: 150 * B }, { pack: 'vqgl-my132', count: 1 },
   { bp: 250 * B }, { pack: 'vqgl-pxr-all', count: 1 }, { bp: 1000 * B }, { pack: 'vqgl-ip-all-8', count: 1 },
 ];
-// Trọng số (202612170005) — người dùng: 100B 50%, 150B 15%, 1000B 2%, EL 132+ 5%, MY 132+ 5%, PXR All 1%, 250B 10%, IP All +8 3%.
-// Tổng 91 (không phải 100) nên tỉ lệ thật = trọng số / 91 (100B ≈ 54,9%, 1000B ≈ 2,2%…); bảng tỉ lệ trong game hiện số thật này.
-// Trước đó: 202612170003 — 40 · 10 · 19 · 10 · 10 · 1 · 3 · 5 (tổng 98); 202612170002 — 100B 40 · 200B 19 · 1000B 5 · EL 10 · MY 10 · PXR 1 · 500B 10 · IP 5.
-export const WHEEL_WEIGHTS: readonly number[] = [50, 5, 15, 5, 10, 1, 2, 3];
+// Tỉ lệ từng ô CHỈ nằm trên máy chủ (fco_glxh_wheel_rules, 202612170005_fco_glxh_wheel_odds.sql): người dùng 2026-12-17 "ẩn tỉ lệ" —
+// game không hiện, không giữ trọng số trong mã gửi cho người chơi, máy chủ cũng không gửi (202612170007_fco_glxh_wheel_hide_odds.sql).
 export const WHEEL_DAILY_CAP = 30;
 // Quay tối đa mỗi lần bấm (máy chủ cũng chặn).
 export const WHEEL_MAX_SPIN = 50;
@@ -26,10 +24,6 @@ export type WheelSpinResult = { cells: number[]; rewards: WheelPrize[]; save?: S
 // Lịch sử đã nhận (202612170004_fco_glxh_wheel_history.sql): mỗi lần bấm quay 1 dòng, quà đúng lúc quay; 100 dòng gần nhất, mới nhất trước.
 export type WheelHistRow = { at: string; count: number; cells: number[]; rewards: WheelPrize[] };
 
-export const wheelOdds = (weights: readonly number[] = WHEEL_WEIGHTS) => {
-  const total = weights.reduce((s, w) => s + Math.max(w, 0), 0);
-  return weights.map(w => (total ? Math.max(w, 0) / total : 0));
-};
 export const wheelLabel = (prize: WheelPrize) => 'bp' in prize ? `${money(prize.bp / B)}B BP` : findPack(prize.pack)?.name ?? prize.pack;
 
 // Góc quay để ô `cell` dừng dưới kim (đỉnh vòng): quay thêm ít nhất `laps` vòng theo chiều kim đồng hồ từ góc hiện tại.

@@ -5,7 +5,7 @@ import { Gift, Medal, RefreshCw, Shirt, Swords, Target, Trophy, X } from 'lucide
 import { money } from './game';
 import type { Leaderboard, RankRound } from './wallet-state';
 import { marketNow } from './market';
-import { roundLeft } from './rank-round';
+import { RANK_TOP, RANK_VISIBLE, roundLeft } from './rank-round';
 import './ranks.css';
 import { nameEffectClass } from './name-effects';
 import { clubLogoUrl } from './club-logo';
@@ -14,9 +14,10 @@ import type { RankedState } from './ranked';
 import LineupViewer from './LineupViewer';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 
-// Bảng xếp hạng HLV (supabase/migrations/202611080001_fco_ranks.sql): top 10 giá trị đội hình đang dùng,
+// Bảng xếp hạng HLV (supabase/migrations/202611080001_fco_ranks.sql): top 30 giá trị đội hình đang dùng (202612180002, trước top 10),
 // Penalty và GLXH (điểm xếp hạng giả lập, fco_ranked_state). Game gửi số lên ở App.tsx (đập thành công / Giá trị ĐH đổi); trang này chỉ đọc.
-// loadRanked: BXH GLXH (fco_ranked_state) — bảng thứ tư, top 10 theo điểm xếp hạng.
+// loadRanked: BXH GLXH (fco_ranked_state) — top 30 theo điểm xếp hạng.
+// Mỗi bảng tối đa 30 HLV, khung chỉ cao 10 dòng, cuộn trong khung, ẩn thanh cuộn (người dùng 2026-12-18; ranks.css .rk-list).
 // Bảng "Đập thẻ OVR cao nhất" đã chuyển sang trang BXH ĐẬP THẺ (src/UpgradeRanksPage.tsx, người dùng 2026-12-13).
 // viewLineup: bấm một HLV để xem đội hình đang dùng của họ (fco_view_lineup).
 // loadRound: vòng đua BXH GLXH + Penalty (hộp quà Top 1–3, đếm ngược, mỗi tuần 2 đợt T2–T4 / T5–CN — migration 202611140017, 202611240004).
@@ -60,21 +61,21 @@ export default function RanksPage({ load, loadRanked, loadRound, online, levelBa
   const giftButton = (board: RoundBoard) => round ? <button type="button" className="rk-gift" onClick={() => setPrizeOf(board)} aria-label={`Quà Top 1–3 BXH ${BOARD_NAME[board]}`} title="Xem quà Top 1–3"><Gift aria-hidden="true"/></button> : null;
   useEffect(() => { refresh(); }, [refresh]);
 
-  // Luôn đủ 10 dòng để hai bảng cao bằng nhau; dòng chưa có người ghi "Chưa có".
-  const ten = (filled: ReactNode[]) => [...filled, ...Array.from({ length: Math.max(0, 10 - filled.length) }, (_, k) =>
+  // Luôn ít nhất 10 dòng (đầy khung) để các bảng cao bằng nhau; dòng chưa có người ghi "Chưa có". Hơn 10 người thì cuộn trong khung.
+  const ten = (filled: ReactNode[]) => [...filled, ...Array.from({ length: Math.max(0, RANK_VISIBLE - filled.length) }, (_, k) =>
     <li key={`empty-${k}`} className="rk-row is-empty"><span className="rk-rank">{filled.length + k + 1}</span><span className="rk-none">{loading && !data ? 'Đang tải…' : 'Chưa có'}</span></li>)];
 
-  const squadRows = (data?.squad ?? []).map((r, i) => <li key={i} className={`rk-row rk-row-squad ${PLACE[i] ?? ''} ${r.mine ? 'is-mine' : ''}${link}`} {...open('squad', i + 1, r.name)}>
+  const squadRows = (data?.squad ?? []).slice(0, RANK_TOP).map((r, i) => <li key={i} className={`rk-row rk-row-squad ${PLACE[i] ?? ''} ${r.mine ? 'is-mine' : ''}${link}`} {...open('squad', i + 1, r.name)}>
     <span className="rk-rank">{i + 1}</span>
     <span className="rk-coach">{clubLogoUrl(r.club) && <img className="rk-club" src={clubLogoUrl(r.club)!} alt=""/>}<span className={nameEffectClass(r.effect).trim() || undefined}>{r.name}</span>{r.mine && <em>Bạn</em>}</span>
     <strong className="rk-value">{money(r.value)}<small>BP</small></strong>
   </li>);
-  const penaltyRows = (data?.penalty ?? []).map((r, i) => <li key={i} className={`rk-row rk-row-squad ${PLACE[i] ?? ''} ${r.mine ? 'is-mine' : ''}${link}`} {...open('penalty', i + 1, r.name)}>
+  const penaltyRows = (data?.penalty ?? []).slice(0, RANK_TOP).map((r, i) => <li key={i} className={`rk-row rk-row-squad ${PLACE[i] ?? ''} ${r.mine ? 'is-mine' : ''}${link}`} {...open('penalty', i + 1, r.name)}>
     <span className="rk-rank">{i + 1}</span>
     <span className="rk-coach">{clubLogoUrl(r.club) && <img className="rk-club" src={clubLogoUrl(r.club)!} alt=""/>}<span className={nameEffectClass(r.effect).trim() || undefined}>{r.name}</span>{r.mine && <em>Bạn</em>}</span>
     <strong className="rk-value">{r.goals}<small>chuỗi</small></strong>
   </li>);
-  const rankedRows = (ranked?.top ?? []).slice(0, 10).map((r, i) => { const tier = tierById(r.tier); return <li key={i} className={`rk-row rk-row-squad rk-row-ranked ${PLACE[i] ?? ''} ${r.mine ? 'is-mine' : ''}${link}`} {...open('ranked', i + 1, r.name)}>
+  const rankedRows = (ranked?.top ?? []).slice(0, RANK_TOP).map((r, i) => { const tier = tierById(r.tier); return <li key={i} className={`rk-row rk-row-squad rk-row-ranked ${PLACE[i] ?? ''} ${r.mine ? 'is-mine' : ''}${link}`} {...open('ranked', i + 1, r.name)}>
     <span className="rk-rank">{i + 1}</span>
     <span className="rk-coach">{clubLogoUrl(r.club) && <img className="rk-club" src={clubLogoUrl(r.club)!} alt=""/>}<span className={nameEffectClass(r.effect as never).trim() || undefined}>{r.name}</span>{r.mine && <em>Bạn</em>}</span>
     <strong className="rk-value"><span>{r.points.toLocaleString('vi-VN')}<small>điểm</small></span><span className="rk-tier" style={{ color: tier.color }}><Medal aria-hidden="true"/>{tier.name}</span></strong>
@@ -88,19 +89,19 @@ export default function RanksPage({ load, loadRanked, loadRound, online, levelBa
     </header>
     {!online ? <p className="rk-note">Hãy đăng nhập để xem bảng xếp hạng.</p> : error ? <p className="rk-note is-error" role="alert">{error}</p> : null}
     <div className="rk-boards rk-boards-even">
-      <article className="rk-board" aria-label="Top 10 giá trị đội hình">
+      <article className="rk-board" aria-label="Top 30 giá trị đội hình">
         <h2><Shirt aria-hidden="true"/>Giá trị đội hình cao nhất</h2>
         <p className="rk-sub">Tổng giá 11 cầu thủ đá chính</p>
         <ol className="rk-list">{ten(squadRows)}</ol>
         <p className="rk-me">{me?.squad ? <>Hạng của bạn: <b>#{me.squadRank}</b> · {money(me.squad)} BP</> : 'Đội hình đang dùng chưa có giá trị — xếp cầu thủ ở màn Đội hình.'}</p>
       </article>
-      <article className="rk-board" aria-label="Top 10 Penalty">
+      <article className="rk-board" aria-label="Top 30 Penalty">
         <h2><Target aria-hidden="true"/>Penalty{giftButton('penalty')}</h2>
         <p className="rk-sub">Chuỗi dài nhất (sút vào hoặc bắt được)</p>
         <ol className="rk-list">{ten(penaltyRows)}</ol>
         <p className="rk-me">{me?.penalty ? <>Hạng của bạn: <b>#{me.penaltyRank}</b> · chuỗi {me.penalty}</> : 'Bạn chưa có kỷ lục — vào Penalty ở trang chủ để chơi.'}</p>
       </article>
-      {loadRanked && <article className="rk-board" aria-label="Top 10 GLXH">
+      {loadRanked && <article className="rk-board" aria-label="Top 30 GLXH">
         <h2><Swords aria-hidden="true"/>GLXH{giftButton('ranked')}</h2>
         <p className="rk-sub">Điểm xếp hạng giả lập</p>
         <ol className="rk-list">{ten(rankedRows)}</ol>
