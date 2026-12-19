@@ -58,7 +58,7 @@ export default function TcssGuide({ cost }: { cost: Cost }) {
       <li>{fmt(cost[50])} FC - 50 Lượt</li>
       <li>{fmt(cost[100])} FC - 100 Lượt</li>
     </ul>
-    <p>Cách nhận lượt chơi miễn phí: Các HLV cần hoàn thành <b>1 trận thắng Xếp hạng giả lập (GLXH)</b> để nhận 1 lượt chơi miễn phí (Mỗi ngày = 1 lượt).</p>
+    <p>Cách nhận lượt chơi miễn phí: Các HLV cần hoàn thành <b>1 trận thắng Xếp hạng giả lập (GLXH)</b> để nhận 10 lượt chơi miễn phí (Mỗi ngày 1 lần = 10 lượt).</p>
     <p className="tcss-guide-note">*Lưu ý:</p>
     <ul>
       <li>Phải ấn <b>Nhận nhiệm vụ</b> trước khi làm nhiệm vụ để hệ thống xác nhận cho bạn.</li>
@@ -71,8 +71,8 @@ export default function TcssGuide({ cost }: { cost: Cost }) {
       <li>Khi sút ra bóng X2 (màu tím): Các HLV sẽ được nhận gấp đôi phần quà nhận được.</li>
       <li>Khi sút ra bóng FREE (màu vàng): Các HLV sẽ nhận được 1 phần quà ngẫu nhiên và 1 lượt chơi miễn phí.</li>
       <li>Khi bóng sút trúng cầu thủ siêu phẩm (Vàng): Các HLV sẽ nhận được giải FC từ Ultimate Prize hoặc Mini Prize.</li>
-      <li><b>Thẻ cơ hội:</b> Cùng một lượt chơi (1/10/50/100 lượt) hiện 2 phần quà, chọn 1 bên quà mà các HLV mong muốn nhận nhất (Chọn 1 trong 2 lần chơi).</li>
-      <li><b>Thẻ khí vận:</b> Chọn 3 cầu thủ để loại bỏ quà nhận được ở lần chơi tiếp theo (Chỉ định 5/7 ô quà muốn nhận).</li>
+      <li><b>Thẻ cơ hội</b> (sở hữu tại mốc 250 điểm): Cùng một lượt chơi (1/10/50/100 lượt) hiện 2 phần quà, chọn 1 bên quà mà các HLV mong muốn nhận nhất (Chọn 1 trong 2 lần quay).</li>
+      <li><b>Thẻ khí vận</b> (sở hữu tại mốc 550 điểm): Chọn 2 cầu thủ để loại bỏ quà nhận được ở lần chơi tiếp theo. (Chỉ định 5/7 cầu thủ muốn nhận)</li>
     </ul>
     <p><b>Vòng quay đặc biệt:</b> Đây là tính năng để các HLV rinh thêm những phần quà ưu đãi cực hấp dẫn sau mỗi lượt sút của cầu thủ siêu sao.</p>
     <ul>

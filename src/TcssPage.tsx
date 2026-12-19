@@ -66,6 +66,27 @@ export const TCSS_COST = { first: 10, 1: 20, 10: 190, 50: 900, 100: 1800 } as co
 
 const fmt = (n: number) => n.toLocaleString('vi-VN');
 type PedId = (typeof TCSS_PEDESTALS)[number]['id'];
+// Hiệu ứng lượt chơi (người dùng 2026-12-19): bấm chơi → bóng bay vụt lên; có kết quả → nhiều tia sét đánh xuống bệ (màu) trúng, xong mới hiện bảng kết quả.
+// Tia sét là đường gấp khúc ngẫu nhiên (toạ độ px ảnh mẫu trong .tcss-ui) từ trên cao xuống tâm bệ; mỗi bệ trúng 3 tia + 1 nhánh rẽ.
+type Bolt = { points: string; branch: string; glow: string; delay: number };
+const FLY_MIN_MS = 480, STRIKE_MS = 1250;
+const sleep = (ms: number) => new Promise<void>(r => window.setTimeout(r, ms));
+function makeBolts(peds: PedId[]): Bolt[] {
+  const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+  return peds.flatMap((id, n) => {
+    const p = TCSS_PEDESTALS.find(q => q.id === id)!;
+    return [-1, 0, 1].map((side, k) => {
+      const x0 = p.x + side * 70 + rnd(-30, 30), y0 = -140, x1 = p.x + side * 22 + rnd(-8, 8), y1 = p.y - 8, steps = 9;
+      const pts: [number, number][] = Array.from({ length: steps + 1 }, (_, i) => {
+        const t = i / steps, jit = i === 0 || i === steps ? 0 : rnd(-26, 26);
+        return [x0 + (x1 - x0) * t + jit, y0 + (y1 - y0) * t];
+      });
+      const [bx, by] = pts[4], dir = side || (Math.random() < .5 ? -1 : 1);
+      const branch = [[bx, by], [bx + dir * rnd(24, 40), by + rnd(30, 45)], [bx + dir * rnd(45, 70), by + rnd(70, 95)], [bx + dir * rnd(60, 95), by + rnd(105, 135)]];
+      return { points: pts.map(q => q.join(',')).join(' '), branch: branch.map(q => q.join(',')).join(' '), glow: p.glow, delay: n * .06 + k * .14 };
+    });
+  });
+}
 const pedOf = (id: string) => TCSS_PEDESTALS.find(p => p.id === id) ?? TCSS_PEDESTALS[0];
 
 // Quà máy chủ ({pack,count} / {bp} / {fc} / {item,count}) → quà hiển thị (TcssPrize) + số lượng.
@@ -198,8 +219,10 @@ function TcssHistory({ live, demo }: { live: boolean; demo: boolean }) {
 
 // Chọn nhanh quà mốc: từ 2 lượt, tối đa 100 lượt mỗi lần (giới hạn của fco_tcss_claim_many).
 const MS_QUICK_MIN = 2, MS_QUICK_MAX = 100;
+// Dùng nhanh lượt miễn phí (người dùng 2026-12-19; máy chủ 202612190002_fco_tcss_free_quick.sql): từ 2 lượt, tối đa 100 lượt mỗi lần.
+const FREE_QUICK_MIN = 2, FREE_QUICK_MAX = 100;
 type Shown = { sub: string; at: number; shots?: TcssShot[]; rewards?: TcssServerReward[]; auto?: TcssAuto[] };
-type Panel = 'guide' | 'history' | 'pick' | 'wheel' | 'choose' | 'result' | 'ms' | 'none' | null;
+type Panel = 'guide' | 'history' | 'pick' | 'wheel' | 'choose' | 'result' | 'ms' | 'none' | 'free' | 'mission' | null;
 type Out = { state: TcssState; jackpot?: ServerJackpot; wallet?: Wallet; save?: ServerRecord | null };
 export type TcssRun = <T extends { wallet?: Wallet; save?: ServerRecord | null }>(task: () => Promise<T>) => Promise<T | null>;
 // fc: số FC đang có (ví), hiện ở ô dưới "Chơi bằng FC".
@@ -226,6 +249,12 @@ export default function TcssPage({ preview, name, fc = 0, run, renderCard, onExi
   const [msPick, setMsPick] = useState<number | null>(null);
   // Chọn nhanh: số lượt đặt cho từng phần quà của mốc đang mở (như Bi Lắc / Đường chuyền siêu sao).
   const [quick, setQuick] = useState<number[]>([]);
+  // Số lượt miễn phí định dùng nhanh.
+  const [freeQty, setFreeQty] = useState(0);
+  // Hiệu ứng lượt chơi: bóng đang bay / sét đang đánh xuống các bệ trúng.
+  const [fly, setFly] = useState(false);
+  const [strike, setStrike] = useState<{ at: number; peds: PedId[]; bolts: Bolt[] } | null>(null);
+  const animRef = useRef(false);
 
   // Trạng thái + quỹ Giải đặc biệt lúc mở trang; quỹ chung với các sự kiện khác nên cập nhật lại mỗi 15 giây.
   // run (App.runTcss) đổi mỗi lần App vẽ lại: giữ trong ref để load không chạy lại liên tục.
@@ -265,27 +294,44 @@ export default function TcssPage({ preview, name, fc = 0, run, renderCard, onExi
   const wheelOpen = st ? Array.from({ length: st.wheel.reached }, (_, i) => i + 1).filter(g => !st.wheel.claimed.includes(g)) : [];
   const wheelLeft = st ? Math.max(0, st.wheel.earned - st.wheel.used) + wheelOpen.length + (wheelOpen.includes(10) ? 1 : 0) : 0;
 
-  const play = async (count: 1 | 10 | 50 | 100, free = false) => {
+  // Bóng bay + sét: tắt khi TẮT HIỆU ỨNG hoặc máy giảm chuyển động; đang chạy hiệu ứng thì không nhận lượt mới.
+  const animOn = () => fx && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const strikeThen = async (shots: TcssShot[], t0: number) => {
+    if (!animOn() || !shots.length) return;
+    animRef.current = true;
+    try {
+      const wait = FLY_MIN_MS - (Date.now() - t0);
+      if (wait > 0) await sleep(wait);
+      const peds = [...new Set(shots.map(x => x.ped))].filter((id): id is PedId => TCSS_PEDESTALS.some(q => q.id === id));
+      setStrike({ at: Date.now(), peds, bolts: makeBolts(peds) });
+      await sleep(STRIKE_MS);
+    } finally { setStrike(null); setFly(false); animRef.current = false; }
+  };
+  const play = async (count: number, free = false) => {
+    if (animRef.current) return;
     if (st?.pending) { setPanel('choose'); return; }
     if (useStar && cards.chance < 1) { setWarn('Bạn không còn Thẻ cơ hội.'); return; }
     if (useHeart && cards.luck < 1) { setWarn('Bạn không còn Thẻ khí vận.'); return; }
     if (useHeart && skip.length !== 2) { setWarn('Thẻ khí vận: bấm vào 2 bệ muốn loại khỏi lượt chơi.'); return; }
+    const t0 = Date.now();
+    if (animOn()) setFly(true);
     const out = await act(() => tcssPlay(count, { free, chance: useStar, luck: useHeart ? skip : null }));
-    if (!out) return;
+    if (!out) { setFly(false); return; }
     if (out.state.cards.chance < 1) setUseStar(false);
     if (out.state.cards.luck < 1) { setUseHeart(false); setSkip([]); }
-    if (out.pending) { setPanel('choose'); return; }
-    if (out.plays) { setShown({ sub: `${count} lượt`, at: Date.now(), shots: out.plays, auto: out.auto }); setPanel('result'); }
+    if (out.pending) { setFly(false); setPanel('choose'); return; }
+    if (out.plays) { await strikeThen(out.plays, t0); setShown({ sub: `${count} lượt`, at: Date.now(), shots: out.plays, auto: out.auto }); setPanel('result'); }
+    setFly(false);
   };
   const choose = async (set: number) => {
+    if (animRef.current) return;
     const out = await act(() => tcssChoose(set));
-    if (out?.plays) { setShown({ sub: `Thẻ cơ hội · bộ ${set + 1}`, at: Date.now(), shots: out.plays, auto: out.auto }); setPanel('result'); }
+    if (out?.plays) { setPanel(null); await strikeThen(out.plays, 0); setShown({ sub: `Thẻ cơ hội · bộ ${set + 1}`, at: Date.now(), shots: out.plays, auto: out.auto }); setPanel('result'); }
   };
+  // Bấm NHẬN NHIỆM VỤ: nhận trên máy chủ rồi mở bảng "Nhiệm vụ hằng ngày" (ảnh mẫu người dùng 2026-12-19); đã nhận / đã xong thì chỉ mở bảng.
   const mission = async () => {
-    if (st?.mission.done) { setWarn('Đã nhận lượt miễn phí của nhiệm vụ hôm nay.'); return; }
-    if (st?.mission.accepted) { setWarn('Nhiệm vụ: thắng 1 trận Xếp hạng giả lập (GLXH) hôm nay để nhận 1 lượt miễn phí.'); return; }
-    const out = await act(() => tcssMission());
-    if (out) setWarn('Đã nhận nhiệm vụ: thắng 1 trận Xếp hạng giả lập (GLXH) hôm nay để nhận 1 lượt miễn phí.');
+    if (st && !st.mission.accepted && !st.mission.done && !(await act(() => tcssMission()))) return;
+    setPanel('mission');
   };
   const claim = async (points: number, option: number) => {
     const out = await act(() => tcssClaim(points, option));
@@ -344,14 +390,17 @@ export default function TcssPage({ preview, name, fc = 0, run, renderCard, onExi
           {/* Giải đặc biệt: cả quỹ chung; giải mini: 1/10 quỹ. */}
           <div className="tcss-jackpot" style={{ ...box(725, 23, 170, 49), backgroundImage: `url(${U('box-pill')})` }}><small>Giải đặc biệt</small><b>{fmt(pot)} FC</b></div>
           <div className="tcss-jackpot" style={{ ...box(907, 23, 170, 49), backgroundImage: `url(${U('box-pill')})` }}><small>Giải mini đặc biệt</small><b>{fmt(Math.floor(pot / 10))} FC</b></div>
-          <img className="tcss-title" src={U('title')} alt="Tuyển chọn siêu sao 18.12 - 23.12" draggable={false} style={box(1295, 0, 385)}/>
+          {/* Logo: bồng bềnh + vệt sáng lướt qua (vệt cắt theo hình logo bằng --mask) — hiệu ứng 2026-12-19. */}
+          <div className="tcss-title" style={{ ...box(1295, 0, 385), '--mask': `url(${U('title')})` } as CSSProperties}>
+            <img src={U('title')} alt="Tuyển chọn siêu sao 18.12 - 23.12" draggable={false}/>
+          </div>
           <button type="button" className="tcss-wheel" style={box(1709, 336, 112, 113)} aria-label={`Vòng quay đặc biệt · ${wheelLeft} lượt`} aria-haspopup="dialog"
             onClick={() => { setHits([]); setPanel('wheel'); }}>
             <img src={U('wheel')} alt="" draggable={false}/>{wheelLeft > 0 && <b className="tcss-wheel-n">{wheelLeft}</b>}
           </button>
           {/* Bệ + ô quà */}
           {TCSS_PEDESTALS.map(p => { const off = skip.includes(p.id);
-            return <div key={p.id} className={`tcss-ped tcss-ped-${p.id}${off ? ' is-skip' : ''}`} style={{ '--glow': p.glow } as CSSProperties}>
+            return <div key={p.id} className={`tcss-ped tcss-ped-${p.id}${off ? ' is-skip' : ''}${strike?.peds.includes(p.id) ? ' is-struck' : ''}`} style={{ '--glow': p.glow } as CSSProperties}>
               {/* 6 ô quà của bậc ứng với bệ (src/tcss-prizes.ts TCSS_TIERS, danh-sach-qua.md); thiếu quà thì ô trống "?". */}
               {p.id !== 'red' && CARD_SLOTS.map(([dx, dy], k) => { const r = TCSS_TIERS.find(t => t.ped === p.id)?.rewards[k];
                 return <span key={k} className={`tcss-slot${r ? ' has-prize' : ''}`} style={box(p.x + dx - 24, p.y + dy - 38, 48, 76)}>{r ? <TcssPrize r={r}/> : null}</span>; })}
@@ -367,7 +416,7 @@ export default function TcssPage({ preview, name, fc = 0, run, renderCard, onExi
           <div className="tcss-boost" style={box(245, 565, 318, 238)}>
             <h2 style={box(25, -20, 268, 33)}>Sử dụng cho lần tiếp theo</h2>
             {([['star', useStar, (v: boolean) => setUseStar(v), 'Thẻ cơ hội', cards.chance], ['heart', useHeart, (v: boolean) => { setUseHeart(v); if (!v) setSkip([]); }, 'Thẻ khí vận', cards.luck]] as const)
-              .map(([id, on, set, label, qty], k) => <div key={id} className="tcss-boost-item" style={box(32 + k * 142, 20, 111, 210)} role="radiogroup" aria-label={label}>
+              .map(([id, on, set, label, qty], k) => <div key={id} className={`tcss-boost-item is-${id}${on ? ' is-on' : ''}`} style={box(32 + k * 142, 20, 111, 210)} role="radiogroup" aria-label={label}>
                 <img src={U(`card-${id}`)} alt={label} draggable={false} tabIndex={0} aria-describedby={`tcss-tip-${id}`}/>
                 <span className="tcss-tip" id={`tcss-tip-${id}`} role="tooltip"><b>{BOOST_TIPS[id].title}</b>{BOOST_TIPS[id].lines.map((l, i) => <span key={i}>{l}</span>)}</span>
                 <span className="tcss-qty">SỐ LƯỢNG: {qty}</span>
@@ -376,7 +425,19 @@ export default function TcssPage({ preview, name, fc = 0, run, renderCard, onExi
               </div>)}
           </div>
           <img className="tcss-kicker" src={U('kicker')} alt="" draggable={false} style={box(614, 604, 172)}/>
-          <img className="tcss-ball" src={U('ball')} alt="" draggable={false} style={box(785, 742, 49, 48)}/>
+          <img className={`tcss-ball${fly ? ' is-fly' : ''}`} src={U('ball')} alt="" draggable={false} style={box(785, 742, 49, 48)}/>
+          {/* Sét đánh xuống bệ trúng (key đổi mỗi lần để chạy lại hoạt ảnh). */}
+          {strike && <svg key={strike.at} className="tcss-strike" style={box(0, 0, 1883, 907)} viewBox="0 0 1883 907" aria-hidden="true">
+            <defs><filter id="tcss-bolt-blur" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="5"/></filter></defs>
+            {strike.peds.map(id => { const p = TCSS_PEDESTALS.find(q => q.id === id)!;
+              return <ellipse key={id} className="tcss-strike-hit" cx={p.x} cy={p.y} rx="120" ry="46" fill={p.glow} filter="url(#tcss-bolt-blur)"/>; })}
+            {strike.bolts.map((b, k) => <g key={k} className="tcss-bolt" style={{ animationDelay: `${b.delay}s` }}>
+              <polyline points={b.points} stroke={b.glow} strokeWidth="16" opacity=".7" filter="url(#tcss-bolt-blur)"/>
+              <polyline points={b.branch} stroke={b.glow} strokeWidth="9" opacity=".6" filter="url(#tcss-bolt-blur)"/>
+              <polyline points={b.points} stroke="#fff" strokeWidth="4"/>
+              <polyline points={b.branch} stroke="#fff" strokeWidth="2.2"/>
+            </g>)}
+          </svg>}
           <button type="button" className="tcss-fx" style={box(1491, 593)} aria-pressed={!fx} onClick={() => setFx(v => !v)}>
             <img src={U('eye')} alt="" draggable={false}/><span>{fx ? 'TẮT HIỆU ỨNG' : 'BẬT HIỆU ỨNG'}</span>
           </button>
@@ -396,7 +457,12 @@ export default function TcssPage({ preview, name, fc = 0, run, renderCard, onExi
                 <img src={U(img)} alt="" draggable={false}/><b>{fmt(TCSS_COST[n])} FC</b></button>)}
             <button type="button" className={`tcss-mission${st?.mission.done ? ' is-done' : st?.mission.accepted ? ' is-on' : ''}`} style={{ ...box(410, 16, 204, 44), backgroundImage: `url(${U('btn-mission')})` }}
               disabled={busy} onClick={() => void mission()}>{st?.mission.done ? 'ĐÃ HOÀN THÀNH NHIỆM VỤ' : st?.mission.accepted ? 'ĐANG LÀM NHIỆM VỤ' : 'NHẬN NHIỆM VỤ'}</button>
-            <div className="tcss-stat" style={box(410, 66, 204, 45)}><small>LƯỢT MIỄN PHÍ ĐANG CÓ:</small><b>{fmt(freePlays)}</b></div>
+            {/* Từ 2 lượt miễn phí: bấm ô này mở hộp Dùng nhanh (chọn số lượt dùng một lần). */}
+            {freePlays >= FREE_QUICK_MIN
+              ? <button type="button" className="tcss-stat is-btn" style={box(410, 66, 204, 45)} disabled={busy}
+                  onClick={() => { setFreeQty(Math.min(freePlays, FREE_QUICK_MAX)); setPanel('free'); }} aria-label={`Dùng nhanh lượt miễn phí · đang có ${fmt(freePlays)} lượt`}>
+                  <small>LƯỢT MIỄN PHÍ ĐANG CÓ:</small><b>{fmt(freePlays)}</b><i className="tcss-stat-quick">DÙNG NHANH</i></button>
+              : <div className="tcss-stat" style={box(410, 66, 204, 45)}><small>LƯỢT MIỄN PHÍ ĐANG CÓ:</small><b>{fmt(freePlays)}</b></div>}
             <div className="tcss-stat tcss-stat-pts" style={box(410, 116, 204, 44)}><small>TỔNG ĐIỂM ĐANG CÓ:</small><b>{fmt(totalPoints)}</b></div>
           </div>
           {(warn || hint) && <p className="tcss-warn" style={box(1027, 634, 455)} role={warn ? 'alert' : 'status'}>{warn || hint}</p>}
@@ -453,6 +519,31 @@ export default function TcssPage({ preview, name, fc = 0, run, renderCard, onExi
         {quickMode && <div className="tcss-mspick-foot"><button type="button" className="tcss-mspick-go" disabled={busy || !total}
           onClick={() => void claimMany(msPick, counts.flatMap((n, o) => Array.from({ length: n }, () => o)))}>NHẬN NHANH{total ? ` ${total} LƯỢT` : ''}</button></div>}
       </TcssDialog>; })()}
+    {/* Dùng nhanh lượt miễn phí: −10 / − / + / +10 / Tất cả rồi bấm Dùng; Thẻ cơ hội / khí vận đang bật áp dụng cho lần này. */}
+    {panel === 'free' && (() => {
+      const cap = Math.min(freePlays, FREE_QUICK_MAX), n = Math.max(1, Math.min(freeQty, cap)), set = (v: number) => setFreeQty(Math.max(1, Math.min(v, cap)));
+      return <TcssDialog title="Dùng nhanh lượt miễn phí" cls="is-mspick is-freeq" onClose={() => setPanel(null)}>
+        <p className="tcss-mspick-left">Lượt miễn phí đang có: {fmt(freePlays)}</p>
+        <p className="tcss-mspick-note">Chọn số lượt muốn dùng một lần{freePlays > FREE_QUICK_MAX ? ` (tối đa ${FREE_QUICK_MAX} lượt mỗi lần)` : ''}.
+          {useStar || useHeart ? ` Đang bật ${[useStar && 'Thẻ cơ hội', useHeart && 'Thẻ khí vận'].filter(Boolean).join(' + ')}: áp dụng cho lần dùng này.` : ''}</p>
+        <div className="tcss-mspick-qty tcss-freeq-qty" role="group" aria-label="Số lượt miễn phí dùng">
+          <button type="button" disabled={busy || n <= 1} onClick={() => set(n - 10)} aria-label="Bớt 10">−10</button>
+          <button type="button" disabled={busy || n <= 1} onClick={() => set(n - 1)} aria-label="Bớt 1">−</button>
+          <b>{n}</b>
+          <button type="button" disabled={busy || n >= cap} onClick={() => set(n + 1)} aria-label="Thêm 1">+</button>
+          <button type="button" disabled={busy || n >= cap} onClick={() => set(n + 10)} aria-label="Thêm 10">+10</button>
+          <button type="button" className="is-all" disabled={busy || n >= cap} onClick={() => set(cap)}>Tất cả</button>
+        </div>
+        <div className="tcss-mspick-foot"><button type="button" className="tcss-mspick-go" disabled={busy || cap < 1}
+          onClick={() => { setPanel(null); void play(n, true); }}>DÙNG {n} LƯỢT MIỄN PHÍ</button></div>
+      </TcssDialog>; })()}
+    {/* Nhiệm vụ hằng ngày (ảnh mẫu người dùng 2026-12-19): game chỉ có GLXH nên điều kiện là thắng 1 trận Xếp hạng giả lập. */}
+    {panel === 'mission' && st && <TcssDialog title="Nhiệm vụ hằng ngày" cls="is-notice is-mission" onClose={() => setPanel(null)}>
+      <p className="tcss-mission-text">Hoàn thành nhiệm vụ bên dưới để nhận được 10 lượt chơi miễn phí. Nhiệm vụ này sẽ được làm mới mỗi ngày</p>
+      <p className="tcss-mission-task">Thắng 1 trận bất kỳ ở chế độ Xếp hạng giả lập (GLXH) ({st.mission.done ? 1 : 0}/1)</p>
+      <div className="tcss-notice-btns"><button type="button" className={`tcss-notice-ok tcss-mission-status${st.mission.done ? ' is-done' : ''}`} autoFocus onClick={() => setPanel(null)}>
+        TRẠNG THÁI: {st.mission.done ? 'ĐÃ HOÀN THÀNH' : 'CHƯA HOÀN THÀNH'}</button></div>
+    </TcssDialog>}
     {/* Bấm quà không còn lượt nhận (ảnh mẫu người dùng 2026-12-18). */}
     {panel === 'none' && <TcssDialog title="Thông báo" cls="is-notice" onClose={() => setPanel(null)}>
       <p className="tcss-notice-text">Bạn không có lượt chọn quà này.</p>

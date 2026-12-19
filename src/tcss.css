@@ -25,8 +25,9 @@
 .tcss-bar-exit svg{width:46%;height:46%}
 .tcss-bar-exit:is(:hover,:focus-visible){filter:brightness(1.12);outline:0}
 /* ===== Đầu trang theo ảnh mẫu (TcssPage .tcss-ui): --s = 1 px ảnh mẫu 1883 × 907 ===== */
+/* Người dùng 2026-12-19: "Đẩy tất cả xuống trừ nền xuống 30px" → top 85 → 115 (nền bg-1 đứng yên, mọi chi tiết sân khấu dời xuống 30). */
 .tcss-bar-note{padding:2px 10px;border:1px solid #f4d27a66;border-radius:999px;background:#120c04cc;color:#f1d58a;font-size:max(11px,calc(var(--bar) * .22));font-weight:700;white-space:nowrap}
-.tcss-ui{left:calc(var(--u) * 2);top:calc(var(--u) * 85);width:calc(var(--u) * 1898);height:calc(var(--u) * 914);--s:calc(var(--u) * 1.008);
+.tcss-ui{left:calc(var(--u) * 2);top:calc(var(--u) * 115);width:calc(var(--u) * 1898);height:calc(var(--u) * 914);--s:calc(var(--u) * 1.008);
   font-family:"Roboto Condensed","Arial Narrow",Roboto,Arial,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent}
 .tcss-ui>*,.tcss-ui .tcss-ped>*,.tcss-ui .tcss-boost>*,.tcss-ui .tcss-play>*{position:absolute;box-sizing:border-box}
 .tcss-ui img{display:block;user-select:none;-webkit-user-drag:none}
@@ -43,6 +44,7 @@
 .tcss-jackpot small{font-size:calc(var(--s) * 11);font-weight:700;color:#f6e7c4;text-transform:uppercase}
 .tcss-jackpot b{font-size:calc(var(--s) * 19);font-weight:900}
 .tcss-title{height:auto;filter:drop-shadow(0 calc(var(--s) * 6) calc(var(--s) * 10) #000a)}
+.tcss-title>img{width:100%;height:auto}
 .tcss-wheel img{width:100%;height:100%;filter:drop-shadow(0 0 calc(var(--s) * 8) #fff7c8aa)}
 .tcss-wheel:is(:hover,:focus-visible) img{filter:drop-shadow(0 0 calc(var(--s) * 12) #fff7c8) brightness(1.08)}
 /* Bệ + ô quà (ô trống tới khi có danh sách quà) */
@@ -271,8 +273,6 @@
 @media (hover:none) and (pointer:coarse){.tcss-guide-doc{font-size:14px}.tcss-guide-doc h3{font-size:15px}}
 .tcss-pz-item{display:grid;place-items:center;box-shadow:none}
 .tcss-pz-item img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
-.tcss-pz-item.is-badge{background:radial-gradient(circle at 50% 45%,#5a3f1c,#120c06 75%);border:1px solid #d9b46a;box-sizing:border-box}
-.tcss-pz-item.is-badge img{width:96%;height:auto}
 .tcss-bundle.n4 .tcss-pz+.tcss-pz{margin-left:calc(var(--u) * -26)}
 /* Nối máy chủ (2026-12-18): hộp thoại gắn vào body (createPortal) nên --u = 1px cho thẻ quà (TcssPrize) trong hộp. */
 .tcss-dialog.is-wide{width:min(1180px,100%)}
@@ -491,3 +491,114 @@ button.tcss-plate2.is-btn:is(:hover,:focus-visible),button.tcss-plate.is-btn:is(
 
 /* Ô FC đang có (thay 1 lượt 20 FC): số dài (≥ 10 ký tự) chữ nhỏ lại. */
 .tcss-rate.is-long{font-size:calc(var(--s) * 14)}
+/* Dùng nhanh lượt miễn phí (2026-12-19): ô LƯỢT MIỄN PHÍ thành nút khi có từ 2 lượt + hộp chọn số lượt. */
+button.tcss-stat.is-btn{position:absolute;padding:0;border:1px solid #d9c08a;background:linear-gradient(180deg,#2a1a07,#4a3417);color:inherit;font-family:inherit;line-height:1.1;cursor:pointer;animation:tcss-freeq-glow 1.6s ease-in-out infinite}
+button.tcss-stat.is-btn:not(:disabled):is(:hover,:focus-visible){filter:brightness(1.2);outline:0}
+button.tcss-stat.is-btn:disabled{cursor:default;animation:none}
+.tcss-stat-quick{position:absolute;right:calc(var(--s) * 6);bottom:calc(var(--s) * 4);padding:calc(var(--s) * 1) calc(var(--s) * 5);border-radius:calc(var(--s) * 6);background:#c8102e;font-size:calc(var(--s) * 9);font-style:normal;font-weight:900;color:#fff;letter-spacing:.02em}
+@keyframes tcss-freeq-glow{0%,100%{box-shadow:0 0 0 #ffd36a00}50%{box-shadow:0 0 calc(var(--s) * 10) #ffd36acc}}
+.tcss-dialog.is-freeq{width:min(620px,100%)}
+.tcss-dialog.is-freeq .tcss-mspick-note{text-align:center}
+.tcss-freeq-qty{justify-content:center;margin-top:18px}
+.tcss-freeq-qty b{min-width:64px}
+@media (prefers-reduced-motion:reduce){button.tcss-stat.is-btn{animation:none}}
+/* Hiệu ứng sinh động (người dùng 2026-12-19): logo, Vòng quay đặc biệt, hộp quà tin trúng giải, Thẻ cơ hội / Thẻ khí vận. Tắt theo nút TẮT HIỆU ỨNG và prefers-reduced-motion. */
+/* Logo: bồng bềnh + sáng nhẹ, vệt sáng chéo lướt qua mỗi 4,5 giây (chỉ trong hình logo nhờ mask). */
+.tcss-page:not(.tcss-nofx) .tcss-title{animation:tcss-title-float 4.5s ease-in-out infinite}
+@keyframes tcss-title-float{0%,100%{translate:0 0;filter:drop-shadow(0 calc(var(--s) * 6) calc(var(--s) * 10) #000a)}50%{translate:0 calc(var(--s) * -6);filter:drop-shadow(0 calc(var(--s) * 10) calc(var(--s) * 14) #000a) drop-shadow(0 0 calc(var(--s) * 12) #ffd36a66) brightness(1.06)}}
+.tcss-title::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(105deg,#fff0 38%,#fff9 50%,#fff0 62%) no-repeat;background-size:250% 100%;background-position:120% 0;
+  -webkit-mask:var(--mask) center/100% 100% no-repeat;mask:var(--mask) center/100% 100% no-repeat;mix-blend-mode:overlay}
+.tcss-page:not(.tcss-nofx) .tcss-title::after{animation:tcss-title-shine 4.5s ease-in-out infinite}
+@keyframes tcss-title-shine{0%,55%{opacity:0;background-position:120% 0}60%{opacity:1}85%{opacity:1;background-position:-20% 0}90%,100%{opacity:0;background-position:-20% 0}}
+/* Vòng quay đặc biệt: vầng sáng xoay phía sau + bánh xe lắc như sắp quay; còn lượt thì nảy mạnh hơn và số lượt đập nhịp. */
+.tcss-wheel{isolation:isolate}
+.tcss-wheel::before{content:"";position:absolute;inset:-6% -6% 22%;z-index:-1;border-radius:50%;pointer-events:none;opacity:.75;
+  background:conic-gradient(from 0deg,#ffd36a00,#ffd36acc 12%,#ffd36a00 25%,#ffd36a00 50%,#ffd36acc 62%,#ffd36a00 75%);filter:blur(calc(var(--s) * 6))}
+.tcss-page:not(.tcss-nofx) .tcss-wheel::before{animation:tcss-spin 5s linear infinite}
+.tcss-page:not(.tcss-nofx) .tcss-wheel>img{transform-origin:50% 42%;animation:tcss-wheel-rock 3.2s ease-in-out infinite}
+.tcss-page:not(.tcss-nofx) .tcss-wheel:has(.tcss-wheel-n)>img{animation:tcss-wheel-rock 1.8s ease-in-out infinite,tcss-wheel-hop 1.8s ease-in-out infinite}
+.tcss-page:not(.tcss-nofx) .tcss-wheel-n{animation:tcss-pulse 1s ease-in-out infinite}
+@keyframes tcss-spin{to{rotate:360deg}}
+@keyframes tcss-wheel-rock{0%,60%,100%{rotate:0deg}68%{rotate:-7deg}76%{rotate:6deg}84%{rotate:-3deg}92%{rotate:1.5deg}}
+@keyframes tcss-wheel-hop{0%,60%,100%{translate:0 0}70%{translate:0 calc(var(--s) * -7)}80%{translate:0 0}86%{translate:0 calc(var(--s) * -3)}}
+@keyframes tcss-pulse{50%{scale:1.18;box-shadow:0 0 0 calc(var(--s) * 2) #fff3,0 0 calc(var(--s) * 10) #ff3b3b}}
+/* Hộp quà ở tin trúng giải: thỉnh thoảng nảy lên và lắc như sắp mở (hai hộp lệch nhịp). */
+.tcss-page:not(.tcss-nofx) .tcss-news img{transform-origin:50% 90%;animation:tcss-gift-wiggle 3.6s ease-in-out infinite}
+.tcss-page:not(.tcss-nofx) .tcss-news+.tcss-news img{animation-delay:-1.8s}
+@keyframes tcss-gift-wiggle{0%,62%,100%{rotate:0deg;translate:0 0;filter:drop-shadow(0 0 0 #ff5ad200)}68%{translate:0 calc(var(--s) * -6);rotate:-9deg}74%{rotate:8deg}80%{translate:0 0;rotate:-6deg}86%{rotate:4deg;filter:drop-shadow(0 0 calc(var(--s) * 8) #ff5ad2aa)}92%{rotate:-2deg}}
+/* Thẻ cơ hội (vàng) / Thẻ khí vận (đỏ): bồng bềnh, nghiêng 3D nhẹ, hào quang theo màu thẻ; đang chọn CÓ thì sáng rõ hơn. */
+.tcss-boost-item.is-star{--card-glow:#ffd36a}
+.tcss-boost-item.is-heart{--card-glow:#ff4d6d}
+.tcss-page:not(.tcss-nofx) .tcss-boost-item>img{animation:tcss-card-float 3.4s ease-in-out infinite}
+.tcss-page:not(.tcss-nofx) .tcss-boost-item.is-heart>img{animation-delay:-1.7s}
+.tcss-page:not(.tcss-nofx) .tcss-boost-item.is-on>img{animation:tcss-card-float-on 3.4s ease-in-out infinite}
+@keyframes tcss-card-float{0%,100%{transform:perspective(calc(var(--s) * 500)) translateY(0) rotateY(-7deg);filter:drop-shadow(0 calc(var(--s) * 3) calc(var(--s) * 4) #0007) drop-shadow(0 0 calc(var(--s) * 3) var(--card-glow))}
+  50%{transform:perspective(calc(var(--s) * 500)) translateY(calc(var(--s) * -6)) rotateY(7deg);filter:drop-shadow(0 calc(var(--s) * 9) calc(var(--s) * 7) #0006) drop-shadow(0 0 calc(var(--s) * 11) var(--card-glow))}}
+@keyframes tcss-card-float-on{0%,100%{transform:perspective(calc(var(--s) * 500)) translateY(0) rotateY(-7deg);filter:drop-shadow(0 0 calc(var(--s) * 8) var(--card-glow)) brightness(1.08)}
+  50%{transform:perspective(calc(var(--s) * 500)) translateY(calc(var(--s) * -6)) rotateY(7deg);filter:drop-shadow(0 0 calc(var(--s) * 18) var(--card-glow)) brightness(1.18)}}
+.tcss-boost-item.is-on>img{filter:drop-shadow(0 0 calc(var(--s) * 14) var(--card-glow)) brightness(1.12)}
+@media (prefers-reduced-motion:reduce){.tcss-title,.tcss-title::after,.tcss-wheel::before,.tcss-wheel>img,.tcss-wheel-n,.tcss-news img,.tcss-boost-item>img{animation:none!important}}
+/* Bảng Nhiệm vụ hằng ngày (ảnh mẫu 2026-12-19): lời dẫn chữ hoa, ô nhiệm vụ nền tối viền kem, nút trạng thái đỏ (xong thì xanh lá). */
+.tcss-dialog.is-mission{width:min(760px,100%)}
+.tcss-dialog.is-mission h2{font-size:clamp(28px,5vh,44px)}
+.tcss-mission-text{margin:18px auto 22px;max-width:640px;text-align:center;font-size:clamp(15px,2.4vh,20px);font-weight:600;line-height:1.4;text-transform:uppercase;color:#fff;text-shadow:0 1px 2px #0008}
+.tcss-mission-task{display:grid;place-items:center;min-height:118px;box-sizing:border-box;margin:0 auto 28px;max-width:610px;padding:18px 24px;border:4px solid #f6e2b4;
+  background:linear-gradient(180deg,#1f1405,#4a3417);text-align:center;font-size:clamp(15px,2.4vh,19px);font-weight:900;line-height:1.55;text-transform:uppercase;color:#fff}
+.tcss-mission-status{min-width:470px;font-size:clamp(18px,2.8vh,24px)}
+.tcss-mission-status.is-done{background:radial-gradient(ellipse at 50% 55%,#1e8f3a,#3fc463 70%,#62d77f)}
+@media (max-width:560px){.tcss-mission-status{min-width:0;width:100%}}
+/* Hiệu ứng mục Tuyển chọn siêu sao (người dùng 2026-12-19 "Thêm hiệu ứng cho toàn bộ các nút và ảnh này"). Dùng translate/scale/rotate riêng (không đè transform :active),
+   tắt theo nút TẮT HIỆU ỨNG (.tcss-nofx) và prefers-reduced-motion. */
+/* Tiêu đề: vệt sáng lướt trên chữ vàng. */
+.tcss-page:not(.tcss-nofx) .tcss-pick-title{background:linear-gradient(110deg,#fff0 42%,#fffef8 50%,#fff0 58%) 160% 0/250% 100% no-repeat,linear-gradient(180deg,#fffdf6 15%,#fbe7c2 55%,#e9c48a);
+  -webkit-background-clip:text;background-clip:text;animation:tcss-pick-title 5s ease-in-out infinite}
+@keyframes tcss-pick-title{0%,50%{background-position:160% 0,0 0}90%,100%{background-position:-60% 0,0 0}}
+/* CHI TIẾT: nhịp sáng + vệt sáng lướt. */
+.tcss-pick .tcss-pick-detail{position:relative;overflow:hidden;border-radius:calc(var(--u) * 20)}
+.tcss-pick-detail::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,#fff0 35%,#fff8 50%,#fff0 65%) 160% 0/250% 100% no-repeat}
+.tcss-page:not(.tcss-nofx) .tcss-pick .tcss-pick-detail{animation:tcss-pick-glow 2s ease-in-out infinite}
+.tcss-page:not(.tcss-nofx) .tcss-pick-detail::after{animation:tcss-pick-sheen 3.2s ease-in-out infinite}
+@keyframes tcss-pick-glow{50%{box-shadow:0 0 calc(var(--u) * 14) #ffd36acc}}
+@keyframes tcss-pick-sheen{0%,45%{background-position:160% 0}85%,100%{background-position:-60% 0}}
+/* Ô Huy hiệu / Số lần đã chơi: huy hiệu nhỏ lật như đồng xu, có huy hiệu thì ô sáng nhịp; hai ô Tổng giá trị có vệt sáng chạy, vượt mức thì nháy đỏ. */
+.tcss-pick-pill,.tcss-pick-total{overflow:hidden;border-radius:999px}
+.tcss-page:not(.tcss-nofx) .tcss-pick-pill img{animation:tcss-pick-coin 3s ease-in-out infinite}
+@keyframes tcss-pick-coin{0%,60%,100%{transform:perspective(calc(var(--u) * 200)) rotateY(0)}80%{transform:perspective(calc(var(--u) * 200)) rotateY(360deg)}}
+.tcss-page:not(.tcss-nofx) .tcss-pick-pill.has-badge{animation:tcss-pick-glow 1.6s ease-in-out infinite}
+.tcss-pick-total::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,#fff0 40%,#fff6 50%,#fff0 60%) 160% 0/250% 100% no-repeat}
+.tcss-pick-total{position:absolute}
+.tcss-page:not(.tcss-nofx) .tcss-pick-total::after{animation:tcss-pick-sheen 4s ease-in-out infinite}
+.tcss-page:not(.tcss-nofx) .tcss-pick-total+.tcss-pick-total::after{animation-delay:-2s}
+.tcss-page:not(.tcss-nofx) .tcss-pick-total.is-over{animation:tcss-pick-over .8s ease-in-out infinite alternate}
+@keyframes tcss-pick-over{to{filter:drop-shadow(0 0 calc(var(--u) * 12) #ff4a4a) brightness(1.15)}}
+/* Huy hiệu lớn: bồng bềnh + thở nhẹ + hào quang nhịp; vầng sáng vàng xoay phía sau. */
+.tcss-pick-aura{pointer-events:none;border-radius:50%;opacity:.55;background:conic-gradient(from 0deg,#ffd36a00,#ffd36a 10%,#ffd36a00 22%,#ffd36a00 50%,#ffd36a 60%,#ffd36a00 72%);filter:blur(calc(var(--u) * 28))}
+.tcss-page:not(.tcss-nofx) .tcss-pick-aura{animation:tcss-spin 9s linear infinite}
+.tcss-page:not(.tcss-nofx) .tcss-pick-crest{animation:tcss-pick-crest 5s ease-in-out infinite}
+@keyframes tcss-pick-crest{0%,100%{translate:0 0;scale:1;filter:drop-shadow(0 0 calc(var(--u) * 18) #ffc86a66)}50%{translate:0 calc(var(--u) * -10);scale:1.025;filter:drop-shadow(0 0 calc(var(--u) * 34) #ffc86acc) brightness(1.06)}}
+/* Nút TUYỂN CHỌN: phập phồng + hào quang. */
+.tcss-page:not(.tcss-nofx) .tcss-pick .tcss-pick-go:not(:disabled){animation:tcss-pick-go 1.6s ease-in-out infinite}
+@keyframes tcss-pick-go{0%,100%{scale:1}50%{scale:1.05}}
+.tcss-page:not(.tcss-nofx) .tcss-pick-go:not(:disabled) img{animation:tcss-pick-go-glow 1.6s ease-in-out infinite}
+@keyframes tcss-pick-go-glow{0%,100%{filter:drop-shadow(0 0 calc(var(--u) * 4) #ffd36a88)}50%{filter:drop-shadow(0 0 calc(var(--u) * 16) #ffd36a)}}
+@media (prefers-reduced-motion:reduce){.tcss-pick *,.tcss-pick *::after{animation:none!important}}
+/* Cầu thủ số 8 sút bóng (người dùng 2026-12-19 "thêm hiệu ứng cho ảnh này"): viền neon xanh sáng nhịp + nhún nhảy, nghiêng người lấy đà quanh chân trụ;
+   đang quay (trang aria-busy) thì nhún nhanh, sáng mạnh như đang sút. */
+.tcss-page:not(.tcss-nofx) .tcss-kicker{transform-origin:62% 96%;animation:tcss-kicker 2.6s ease-in-out infinite}
+.tcss-page:not(.tcss-nofx)[aria-busy="true"] .tcss-kicker{animation:tcss-kicker-shoot .45s ease-in-out infinite alternate}
+@keyframes tcss-kicker{0%,100%{translate:0 0;rotate:0deg;filter:drop-shadow(0 0 calc(var(--s) * 3) #2ff3ff88)}
+  45%{translate:0 calc(var(--s) * -5);rotate:-2.5deg;filter:drop-shadow(0 0 calc(var(--s) * 10) #2ff3ff) drop-shadow(0 0 calc(var(--s) * 18) #2ff3ff66)}
+  70%{translate:0 0;rotate:1.5deg}}
+@keyframes tcss-kicker-shoot{from{rotate:-4deg;filter:drop-shadow(0 0 calc(var(--s) * 8) #2ff3ff)}to{rotate:3deg;translate:calc(var(--s) * 4) calc(var(--s) * -3);filter:drop-shadow(0 0 calc(var(--s) * 16) #2ff3ff) drop-shadow(0 0 calc(var(--s) * 26) #2ff3ffaa) brightness(1.15)}}
+@media (prefers-reduced-motion:reduce){.tcss-kicker{animation:none!important}}
+/* Lượt chơi (2026-12-19): bóng bay vụt lên cao rồi mất hút; sét chớp nháy đánh xuống bệ trúng, bệ loé sáng. */
+.tcss-page .tcss-ball.is-fly{animation:tcss-ball-fly .48s cubic-bezier(.2,.65,.35,1) forwards}
+@keyframes tcss-ball-fly{0%{translate:0 0;scale:1;rotate:0deg;opacity:1}75%{opacity:1}100%{translate:calc(var(--s) * -30) calc(var(--s) * -760);scale:.3;rotate:900deg;opacity:0}}
+.tcss-strike{z-index:8;pointer-events:none;overflow:visible}
+.tcss-strike polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.tcss-bolt{opacity:0;animation:tcss-bolt .75s linear forwards}
+@keyframes tcss-bolt{0%{opacity:0}6%{opacity:1}14%{opacity:.15}22%{opacity:1}34%{opacity:.5}46%{opacity:1}70%{opacity:.8}100%{opacity:0}}
+.tcss-strike-hit{opacity:0;animation:tcss-strike-hit 1.1s ease-out .08s forwards}
+@keyframes tcss-strike-hit{0%{opacity:0}18%{opacity:.95}40%{opacity:.55}55%{opacity:.85}100%{opacity:0}}
+.tcss-ped.is-struck .tcss-ped-base{animation:tcss-ped-struck .25s ease-in-out 5 alternate}
+@keyframes tcss-ped-struck{to{filter:brightness(1.8) drop-shadow(0 0 calc(var(--s) * 18) var(--glow))}}

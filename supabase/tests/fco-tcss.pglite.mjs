@@ -24,13 +24,14 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f <= '202612180013_fco_tcss_ped_weights_2.sql').sort()) {
+for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f <= '202612190003_fco_tcss_mission_10.sql' && !f.startsWith('202612180014')).sort()) {
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 }
-assert.ok(!errs.some(x => x.startsWith('2026121800')), 'migration TCSS lỗi: ' + errs.filter(x => x.startsWith('2026121800')).join(' | '));
+const tcssErr = x => x.startsWith('2026121800') || x.startsWith('2026121900');
+assert.ok(!errs.some(tcssErr), 'migration TCSS lỗi: ' + errs.filter(tcssErr).join(' | '));
 console.log('migrations áp xong, migration khác lỗi (bỏ qua):', errs.length);
 
 const one = async (sql, params) => Object.values((await db.query(sql, params)).rows[0])[0];
@@ -49,11 +50,14 @@ const fc = async k => Number(await one('select fc from public.fco_wallets where 
 const st = async k => (await rpc(k, 'select public.fco_tcss_state()')).state;
 const bal = async k => Number(await one(`select (data->>'balance')::bigint from public.fco_game_saves where user_id = $1`, [U[k]]));
 
-// 202612180009 ×3 rồi 202612180012 ×6: BP quà 6 bậc ×18 bảng gốc (bệ vàng 9 tỷ, bệ hồng 450 triệu).
+// 202612180009 ×3, 202612180012 ×6, 202612190001 ×2: BP quà 6 bậc ×36 bảng gốc (bệ vàng 18 tỷ, bệ hồng 900 triệu).
 const tiers = (await db.query(`select public.fco_tcss_data()->'tiers' t`)).rows[0].t;
-assert.equal(tiers[0].rewards[5].bp, 9000000000); assert.equal(tiers[5].rewards[5].bp, 450000000);
+assert.equal(tiers[0].rewards[5].bp, 18000000000); assert.equal(tiers[5].rewards[5].bp, 900000000);
 // 202612180013: tỉ lệ bệ mới (TB 2,00 điểm / lượt; 0011 là 2,32).
 assert.deepEqual((await db.query(`select public.fco_tcss_rules()->'pedWeights' w`)).rows[0].w, { yellow: 1, green: 2, blue: 4, orange: 10, cyan: 23, pink: 60 });
+// 202612180015: mốc 450, phần quà thứ 3 = gói tcm-450-3 (JVA All +11, thay RMA) + 80M BP; 0014 (ẩn sự kiện) không áp ở test.
+const ms450 = (await db.query(`select m from jsonb_array_elements(public.fco_tcss_data()->'milestones') m where (m->>'points')::int = 450`)).rows[0].m;
+assert.deepEqual(ms450.options[2], [{ pack: 'tcm-450-3', count: 1 }, { bp: 80000000 }]);
 // 1. Trạng thái đầu.
 let s = await st('A');
 assert.deepEqual([s.points, s.free, s.paidPlays, s.badges, s.open, s.roundAvail], [0, 0, 0, 0, true, 0]);
@@ -156,7 +160,7 @@ assert.equal(r.state.cards.luck, 0);
 await fails('A', `select public.fco_tcss_play(1, false, false, array['pink', 'cyan'])`, 'FCO_TCSS_NO_CARD');
 await fails('A', `select public.fco_tcss_play(1, false, false, array['pink', 'pink'])`, 'FCO_TCSS_BAD_LUCK');
 
-// 7. Lượt miễn phí: chưa nhận nhiệm vụ thì trận thắng không tính; nhận nhiệm vụ rồi thắng GLXH → +1 (1 lần / ngày).
+// 7. Lượt miễn phí: chưa nhận nhiệm vụ thì trận thắng không tính; nhận nhiệm vụ rồi thắng GLXH → +10 (202612190003; 1 lần / ngày).
 await fails('B', 'select public.fco_tcss_play(1, true)', 'FCO_TCSS_NO_FREE');
 const match = (k, gf, ga) => db.query(`insert into public.fco_ranked_matches(user_id, opponent, goals_for, goals_against, delta, points) values ($1, 'Đội máy', $2, $3, 0, 1000)`, [U[k], gf, ga]);
 await match('B', 2, 0);
@@ -166,15 +170,30 @@ assert.deepEqual(r.state.mission, { accepted: true, done: false });
 await match('B', 0, 1);
 assert.equal((await st('B')).free, 0, 'thua không tính');
 await match('B', 3, 1);
-s = await st('B'); assert.equal(s.free, 1); assert.equal(s.mission.done, true);
+s = await st('B'); assert.equal(s.free, 10); assert.equal(s.mission.done, true);
 await match('B', 3, 1);
-assert.equal((await st('B')).free, 1, 'mỗi ngày 1 lượt');
+assert.equal((await st('B')).free, 10, 'mỗi ngày 1 lần');
 const fcB = await fc('B');
 r = await rpc('B', 'select public.fco_tcss_play(1, true)');
-assert.equal(r.paid, 0); assert.equal(r.state.free, 0);
+assert.equal(r.paid, 0); assert.equal(r.state.free, 9 + r.plays.filter(p => p.ball === 'free').length);
 assert.equal(await fc('B'), fcB + r.plays.reduce((a, p) => a + (p.reward.fc ?? 0), 0), 'lượt miễn phí không trừ FC');
 assert.equal(r.state.paidPlays, 0, 'lượt miễn phí không tính lượt trả phí');
-await fails('B', 'select public.fco_tcss_play(10, true)', 'FCO_BAD_COUNT');
+// 202612190002: dùng nhanh lượt miễn phí — 1 … 100 lượt một lần, trừ đúng số lượt, không trừ FC, thiếu lượt / quá 100 thì lỗi.
+await db.query('update public.fco_tcss_players set free = 0 where user_id = $1', [U.B]);
+await fails('B', 'select public.fco_tcss_play(10, true)', 'FCO_TCSS_NO_FREE');
+await db.query('update public.fco_tcss_players set free = 30 where user_id = $1', [U.B]);
+const fcB2 = await fc('B'), paidB = (await st('B')).paidPlays;
+r = await rpc('B', 'select public.fco_tcss_play(17, true)');
+assert.equal(r.plays.length, 17); assert.equal(r.paid, 0);
+assert.equal(r.state.free, 30 - 17 + r.plays.filter(p => p.ball === 'free').length, 'trừ đúng 17 lượt (bóng FREE cộng lại)');
+assert.equal(r.state.paidPlays, paidB);
+assert.equal(await fc('B'), fcB2 + r.plays.reduce((a, p) => a + (p.reward.fc ?? 0), 0), 'dùng nhanh không trừ FC');
+await fails('B', `select public.fco_tcss_play(${r.state.free + 1}, true)`, 'FCO_TCSS_NO_FREE');
+await db.query('update public.fco_tcss_players set free = 500 where user_id = $1', [U.B]);
+await fails('B', 'select public.fco_tcss_play(101, true)', 'FCO_BAD_COUNT');
+await fails('B', 'select public.fco_tcss_play(0, true)', 'FCO_BAD_COUNT');
+await fails('B', 'select public.fco_tcss_play(17)', 'FCO_BAD_COUNT');
+await db.query('update public.fco_tcss_players set free = 0 where user_id = $1', [U.B]);
 
 // 8. Giải đặc biệt / mini: trả theo quỹ lúc chốt, quỹ về 2.000; mini = 1/10 quỹ.
 await db.query('update public.fco_jackpot set pot = 20000, at = now() where id = 1');

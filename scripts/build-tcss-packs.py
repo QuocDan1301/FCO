@@ -58,7 +58,7 @@ def parse_item(text):
 
 def bundle(parts): return [x for x in (parse_item(p) for p in parts) if x]
 
-TIER_BP_MULT = 18  # BP ở quà 6 bậc (spin_settings) gấp 18 bảng gốc — người dùng 2026-12-18 (×3, rồi "nâng lên 6 lần" mức đó)
+TIER_BP_MULT = 36  # BP ở quà 6 bậc (spin_settings) gấp 36 bảng gốc — người dùng 2026-12-18 (×3, rồi "nâng lên 6 lần" mức đó), 2026-12-19 "gấp 2 lần" nữa
 lines = open(sys.argv[1], encoding='utf-8').read().splitlines()
 sec = ''; tiers = []; ms = []; shop = []; gifts = []
 for ln in lines:
@@ -104,12 +104,32 @@ for t in tiers:
 k = 0
 for i, it in enumerate(gifts):
     if 'def' in it: k += 1; gifts[i] = assign(it, 'tc', f'tc-gift-{k}')
+# Người dùng 2026-12-19: "Nâng tất cả các gói ở mốc 1350 lên +13" rồi "Tất cả các gói mốc từ 80 điểm luôn" → gói cầu thủ ở mốc ≥ MS_MAX_FROM = +13 (Shop giữ cấp cũ).
+MS_MAX_FROM = 80
 for m in ms:
     for o, opt in enumerate(m['options']):
         for i, it in enumerate(opt): opt[i] = assign(it, 'tcm', f'tcm-{m["points"]}-{o + 1}' if len(m['options']) > 1 else f'tcm-{m["points"]}')
 for s, it in enumerate(shop):
     it['items'] = [assign(r, 'tcm', f'tcm-s{s + 1}') for r in it['items']]
 
+use = {}
+for m in ms:
+    for opt in m['options']:
+        for it in opt:
+            if 'pack' in it: use.setdefault(it['pack'], set()).add('hi' if m['points'] >= MS_MAX_FROM else 'lo')
+for it in shop:
+    for r in it['items']:
+        if 'pack' in r: use.setdefault(r['pack'], set()).add('shop')
+mine = {d['id'] for d in order}; shared = sorted(i for i, u in use.items() if i in mine and 'hi' in u and len(u) > 1)
+if shared: raise SystemExit(f'goi dung chung moc >= {MS_MAX_FROM} va moc thap / Shop: {[(i, sorted(use[i])) for i in shared]}')
+for d in order:
+    if use.get(d['id']) == {'hi'}: d['lv'] = [MAX_LEVEL, MAX_LEVEL]
+# Người dùng 2026-12-19: "Các gói UC +13 ở mốc 200 điểm và 950 giảm xuống +12"; "Thay gói DR +13 ở mốc 850 thành gói DR +11".
+MS_LEVEL = {'tcm-200-2': ('uc', 12), 'tcm-950-3': ('uc', 12), 'tcm-850-3': ('dr', 11)}
+for d in order:
+    if d['id'] in MS_LEVEL:
+        assert d['seasons'] == [MS_LEVEL[d['id']][0]], d
+        d['lv'] = [MS_LEVEL[d['id']][1]] * 2
 os.makedirs('scripts/data', exist_ok=True)
 json.dump(order, open('scripts/data/tcss-packs.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 ROUND = 1800
@@ -126,7 +146,7 @@ out = ['// SINH TỰ ĐỘNG bởi scripts/build-tcss-packs.py từ danh-sach-qu
        'export type TcssShopItem = { unlock: number; rewards: TcssReward[] };',
        f'export const TCSS_ROUND = {ROUND};',
        '// Quà 6 bậc trên sân khấu (6 ô quanh mỗi bệ); giải đặc biệt (+100, bệ đỏ) / giải phụ (+50) là quỹ FC.',
-       '// BP của 6 bậc đã ×18 so với danh-sach-qua.md (người dùng 2026-12-18, TIER_BP_MULT trong script).',
+       '// BP của 6 bậc đã ×36 so với danh-sach-qua.md (người dùng 2026-12-18, TIER_BP_MULT trong script).',
        'export const TCSS_TIERS: TcssTier[] = [']
 out += [f"  {{ tier: {t['tier']}, points: {t['points']}, ped: '{TIER_PED[t['tier']]}', rewards: {J(t['items'])} }}," for t in tiers]
 out += ['];', '// Quà tích lũy: mốc 1–60 (hàng trên) rồi 80–1.650; mốc vòng 1.800 riêng (TCSS_ROUND_PRIZES).', 'export const TCSS_MILESTONES: TcssMilestone[] = [']

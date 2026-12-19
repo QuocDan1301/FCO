@@ -24,7 +24,7 @@ const TCSS_AUTO_MAX = 80;
 export const TCSS_ITEMS: Record<TcssItem, { name: string; img: string }> = {
   chance: { name: 'Thẻ cơ hội', img: 'card-star' },
   luck: { name: 'Thẻ khí vận', img: 'card-heart' },
-  badge: { name: 'Huy Hiệu Tuyển Chọn Siêu Sao', img: 'crest' },
+  badge: { name: 'Huy Hiệu Tuyển Chọn Siêu Sao', img: 'card-badge' }, // ảnh thẻ ngôi sao người dùng gửi 2026-12-19 (huy hiệu lớn crest vẫn dùng ở mục Tuyển chọn)
 };
 export const tcssRewardName = (r: TcssReward) => 'bp' in r ? `${fmt(r.bp)} BP` : 'fc' in r ? `${fmt(r.fc)} FC` : 'item' in r ? TCSS_ITEMS[r.item].name : findPack(r.pack)?.name ?? r.pack;
 
@@ -130,14 +130,8 @@ function tipContent(key: string): { title: string; lines: string[] } {
   if (kind === 'bp') return { title: `${fmt(+v)} BP`, lines: ['BP cộng thẳng vào kho.'] };
   if (kind === 'fc') return { title: `${fmt(+v)} FC`, lines: ['FC cộng vào ví.'] };
   if (kind === 'item') return { title: TCSS_ITEMS[v as TcssItem]?.name ?? v, lines: [ITEM_TIPS[v as TcssItem] ?? ''] };
-  const p = findPack(v);
-  if (!p) return { title: v, lines: [] };
-  const lv = p.levels ? (p.levels[0] === p.levels[1] ? `+${p.levels[0]}` : `+${p.levels[0]} ~ +${p.levels[1]}`) : '';
-  return { title: p.name, lines: [
-    p.description.replace(/\s*Quà (mốc )?sự kiện Tuyển chọn siêu sao\.?\s*$/, ''),
-    [p.range && `OVR: ${p.range}`, lv && `Cấp thẻ: ${lv}`].filter(Boolean).join(' · '),
-    p.choose ? 'Mở gói được tự chọn 1 cầu thủ trong danh sách.' : '',
-  ].filter(Boolean) };
+  // Gói: chỉ hiện tên gói (người dùng 2026-12-19 "Chỉ hiện tên gói, không hiện thông tin thêm").
+  return { title: findPack(v)?.name ?? v, lines: [] };
 }
 export function TcssTipLayer() {
   const [tip, setTip] = useState<{ key: string; x: number; y: number; below: boolean } | null>(null);

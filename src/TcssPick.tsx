@@ -51,13 +51,15 @@ export default function TcssPick({ badges, opened, busy, onDraft, renderCard, on
     <h2 className="tcss-pick-title" style={at(960, 72, 1400, 80)}>Tuyển chọn siêu sao</h2>
     <p className="tcss-pick-desc" style={at(960, 139, 1390)}>Đạt huy hiệu để chọn cầu thủ yêu thích theo giá trị, chơi càng nhiều lượt thì càng ít cầu thủ cần chọn nhưng tỷ lệ trúng cầu thủ ngon lại càng cao!
       <button type="button" className="tcss-pick-detail" style={{ backgroundImage: `url(${U('pill')})` }} aria-haspopup="dialog" onClick={onDetail}>CHI TIẾT</button></p>
-    <span className="tcss-pick-pill" style={{ ...at(961, 260, 352, 36), backgroundImage: `url(${U('pill')})` }}>HUY HIỆU ĐANG CÓ: {badges}<img src={U('medal')} alt="" draggable={false}/></span>
+    <span className={`tcss-pick-pill${badges > 0 ? ' has-badge' : ''}`} style={{ ...at(961, 260, 352, 36), backgroundImage: `url(${U('pill')})` }}>HUY HIỆU ĐANG CÓ: {badges}<img src={U('medal')} alt="" draggable={false}/></span>
     <span className="tcss-pick-pill" style={{ ...at(961, 301, 352, 36), backgroundImage: `url(${U('pill')})` }}>SỐ LẦN ĐÃ CHƠI: {opened}</span>
     <span className={`tcss-pick-total${over ? ' is-over' : ''}`} style={{ ...at(533, 349, 552, 48), backgroundImage: `url(${U('total-bp')})` }}>Tổng giá trị cầu thủ đã chọn: {mBp(total)} BP</span>
     <span className="tcss-pick-total" style={{ ...at(1390, 349, 552, 48), backgroundImage: `url(${U('total-bp')})` }}>Tổng giá trị cầu thủ cho phép: {mBp(TCSS_DRAFT.cap)} BP</span>
+    {/* Hiệu ứng 2026-12-19: vầng sáng xoay sau huy hiệu lớn. */}
+    <span className="tcss-pick-aura" style={at(960, 563, 560, 560)} aria-hidden="true"/>
     <img className="tcss-pick-crest" src={U('crest')} alt="Huy Hiệu Tuyển Chọn Siêu Sao" draggable={false} loading="lazy" decoding="async" style={at(960, 563, 645, 424)}/>
     {Array.from({ length: size }, (_, i) => { const p = chosen[i], cx = 960 + (i - (size - 1) / 2) * PITCH;
-      return <div key={i} className="tcss-pick-slot">
+      return <div key={i} className="tcss-pick-slot" style={{ '--i': i } as CSSProperties}>
         <span className="tcss-pick-pct" style={{ ...at(cx, PCT_Y, 80, 41), backgroundImage: `url(${U('pct')})` }}>{p ? draftPct(chances[i]) : '0%'}</span>
         <button type="button" className={`tcss-pick-card${p ? ' is-full' : ''}`} style={at(cx, CARD_Y, 121, 194)} onClick={() => setOpen(true)}
           aria-label={p ? `${p.name} — đổi cầu thủ` : `Chọn cầu thủ ô ${i + 1}`}>
