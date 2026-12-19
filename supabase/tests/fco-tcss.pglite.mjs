@@ -24,7 +24,7 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f <= '202612190003_fco_tcss_mission_10.sql' && !f.startsWith('202612180014')).sort()) {
+for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f <= '202612190007_fco_tcss_shop_points.sql' && !f.startsWith('202612180014') && !f.startsWith('202612190006')).sort()) {
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');
@@ -135,9 +135,15 @@ s = await st('A'); assert.equal(s.roundAvail, 9);
 r = await rpc('A', 'select public.fco_tcss_claim(1800, 3)');
 assert.equal(r.state.roundAvail, 8);
 
-// 5. Shop: ô 2 (12.600, Huy Hiệu) → +1 huy hiệu, trừ 1 lượt mốc 1.800; đổi lại / ô chưa mở khoá thì lỗi.
+// 5. Shop: ô 2 (12.600, Huy Hiệu) → +1 huy hiệu, KHÔNG trừ lượt mốc 1.800 (202612190007); đổi lại / ô chưa mở khoá thì lỗi.
 r = await rpc('A', 'select public.fco_tcss_shop(2)');
-assert.deepEqual([r.state.badges, r.state.roundAvail, r.state.shop], [1, 7, [2]]);
+assert.deepEqual([r.state.badges, r.state.roundAvail, r.state.shop], [1, 8, [2]]);
+// Hết lượt mốc 1.800 mà đủ điểm vẫn đổi Shop được (người dùng 2026-12-19 "đủ 9000 điểm nhưng quà vẫn không sáng lên").
+const ru = await db.query(`select round_used from public.fco_tcss_players where user_id = $1`, [U.A]);
+await db.query(`update public.fco_tcss_players set round_used = points / 1800 where user_id = $1`, [U.A]);
+r = await rpc('A', 'select public.fco_tcss_shop(0)');
+assert.deepEqual([r.state.roundAvail, r.state.shop], [0, [2, 0]]);
+await db.query(`update public.fco_tcss_players set round_used = $2, shop = array[2] where user_id = $1`, [U.A, ru.rows[0].round_used]);
 await fails('A', 'select public.fco_tcss_shop(2)', 'FCO_TCSS_SHOP_CLAIMED');
 await fails('A', 'select public.fco_tcss_shop(5)', 'FCO_TCSS_SHOP_LOCKED');
 

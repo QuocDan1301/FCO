@@ -27,14 +27,14 @@ test('ICON TM Messi / Cristiano Ronaldo: thẻ, lớp khung động, vị trí t
     assert.match(migration, new RegExp(`\(${id},'eternal'\)`)); assert.match(migration, new RegExp(`\(${id},1\)`));
   }
   // Thẻ ITM cũ không đổi miniface mặc định (chỉ khớp nhãn mùa 'ICON TM', không theo nhãn CLB như Real Madrid).
-  for (const p of players.filter(x => x.tier === 'eternal' && !added.some(([id]) => id === x.id))) assert.equal(customDefaultOf(p.id), undefined, p.name);
+  for (const p of players.filter(x => x.tier === 'eternal' && !added.some(([id]) => id === x.id) && x.id !== 4900)) assert.equal(customDefaultOf(p.id), undefined, p.name);   // 4900 thẻ riêng Khoi Nguyen (tests/custom-cards.test.ts)
   assert.equal(seasons.eternal, 'ICON TM');
 });
 
 test('hệ thống không bán ITM Messi / Cristiano Ronaldo, thẻ ITM khác vẫn bán', () => {
   // người dùng 2026-12-09: "thẻ messi và ronaldo mùa ITM hệ thống ko bán"
   for (const id of [4834, 4835]) assert.equal(hasSystemSale({ playerId: id }), false, String(id));
-  for (const p of players.filter(x => x.tier === 'eternal' && x.id !== 4834 && x.id !== 4835)) assert.equal(hasSystemSale({ playerId: p.id }), true, p.name);
+  for (const p of players.filter(x => x.tier === 'eternal' && x.id !== 4834 && x.id !== 4835 && x.id !== 4900)) assert.equal(hasSystemSale({ playerId: p.id }), true, p.name);   // 4900 thẻ riêng: không bán
   assert.throws(() => buyPlayer({} as never, 4834, 1), /Hệ thống không bán/);
   const sql = readFileSync('supabase/migrations/202612090004_fco_itm_messi_ronaldo_no_system_sale.sql', 'utf8');
   assert.match(sql, /insert into public\.fco_mkt_no_system \(label, first_id, last_id\) values \('ITM2', 4834, 4835\)/);

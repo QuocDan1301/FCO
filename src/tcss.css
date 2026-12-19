@@ -272,7 +272,8 @@
 .tcss-guide-doc .tcss-guide-note{margin:12px 0 6px;font-weight:700}
 @media (hover:none) and (pointer:coarse){.tcss-guide-doc{font-size:14px}.tcss-guide-doc h3{font-size:15px}}
 .tcss-pz-item{display:grid;place-items:center;box-shadow:none}
-.tcss-pz-item img{display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
+/* Ảnh nằm tuyệt đối trong ô (tỉ lệ ô gói .663): thẻ Huy hiệu mới 142×228 cao hơn không kéo giãn ô (lệch biển Shop ô 12.600, người dùng 2026-12-19). */
+.tcss-pz-item img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;border-radius:inherit}
 .tcss-bundle.n4 .tcss-pz+.tcss-pz{margin-left:calc(var(--u) * -26)}
 /* Nối máy chủ (2026-12-18): hộp thoại gắn vào body (createPortal) nên --u = 1px cho thẻ quà (TcssPrize) trong hộp. */
 .tcss-dialog.is-wide{width:min(1180px,100%)}

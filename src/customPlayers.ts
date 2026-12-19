@@ -5,6 +5,15 @@ import { asset } from './asset';
 // để riêng ở đây cho khỏi mất khi dựng lại mùa. Ảnh thẻ: scripts/add-custom-cards.py. Luật thẻ riêng: src/custom-cards.ts.
 // 2026-12-10: 4837 Bao Bao (MY, CF, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm) — CLB "Tự do", logo mùa MY, lương 36 như thẻ MY OVR 136.
 export const customPlayers: Player[] = [
+  // 4904 Miu IP (RW, OVR 136, Việt Nam tự chọn, CSA vàng Ảo thuật gia, 2026-12-19) — mèo trắng cận mặt; thẻ nền G. Best IP 362 (RW, lương 37 in sẵn), cờ VN của IP 323,
+  // CLB "Việt Nam" như Sully 4901; hồ sơ phụ chép 4901 (CSA 65).
+  { id: 4904, name: "Miu", ovr: 136, pos: "RW", nation: "Việt Nam", flag: "VN", club: "Việt Nam", tier: "prime", wage: 37, cardFace: asset("/assets/prime-4904-card.webp") },
+  // 4901 Sully IP (ST, OVR 136, Việt Nam tự chọn, CSA vàng Ảo thuật gia, 2026-12-19) — mèo trắng đốm xám, ảnh đã tách nền sẵn; thẻ nền M. van Basten IP 378 (ST, lương 38 in sẵn),
+  // cờ VN của Đỗ Hùng Dũng IP 323, CLB "Việt Nam" như Tabi 4896; hồ sơ phụ chép 4896 (CSA 65).
+  { id: 4901, name: "Sully", ovr: 136, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Việt Nam", tier: "prime", wage: 38, cardFace: asset("/assets/prime-4901-card.webp") },
+  // 4900 Khoi Nguyen (ITM, LW, OVR 130, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color Barça qua player-club-history.json, 2026-12-19) — thẻ riêng đầu tiên mùa ITM:
+  // khung động ITM như Messi / CR7 ITM (scripts/add-itm-cards.py --id 4900, ảnh đổi tông nâu), lương 34 như thẻ ITM cao nhất; hồ sơ phụ chép 4852.
+  { id: 4900, name: "Khoi Nguyen", ovr: 130, pos: "LW", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "eternal", wage: 34, cardFace: asset("/assets/itm-faces/4900.webp") },
   // 4841 Cristiano Ronaldo IP (OVR 136) — người dùng: "các thông tin khác lấy từ mùa EL": vị trí, lương, quốc tịch, CLB như thẻ EL 4085; CSA / hồ sơ chép 4085.
   { id: 4841, name: "Cristiano Ronaldo", ovr: 136, pos: "ST", nation: "Bồ Đào Nha", flag: "PT", club: "Al Nassr", tier: "prime", wage: 38, cardFace: asset("/assets/prime-4841-card.webp"), teamLogo: asset("/assets/clubs/817.webp") },
   // 4843 Cristiano Ronaldo IP LW (ban đầu LB → ST cùng ngày 2026-12-13 → LW 2026-12-14, kèm miniface phóng to; ảnh -v2 vì bản ST đã lên bản chạy thật; OVR 136, CSA vàng Bậc thầy chạy chỗ) — quốc tịch / CLB / hồ sơ như 4841; lương 37 theo thẻ nền P. Maldini IP 339.
@@ -40,6 +49,12 @@ export const customPlayers: Player[] = [
   { id: 4895, name: "Vũ Mạnh Cường", ovr: 130, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 32, cardFace: asset("/assets/my-4895-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4898 Nhót (MY, CB, OVR 136, Việt Nam tự chọn, CSA vàng Chặn đà tấn công, 2026-12-16) — ảnh nghiêng áo sơ mi tím; hồ sơ phụ chép 4837 (đổi CSA).
   { id: 4898, name: "Nhót", ovr: 136, pos: "CB", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4898-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4903 Hndzai (MY, CM — đổi từ CB theo người dùng, OVR 136, Việt Nam tự chọn, CSA vàng Chặn đà tấn công, 2026-12-19) — ảnh selfie hiệu ứng tai chuột; hồ sơ phụ chép 4898.
+  { id: 4903, name: "Hndzai", ovr: 136, pos: "CM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4903-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4906 An (MY, CB, OVR 130, Việt Nam tự chọn, CSA vàng Cao thủ tắc bóng, 2026-12-19) — ảnh áo sơ mi trắng tay chống cằm; lương 32 như Vũ Mạnh Cường 4895 (MY OVR 130).
+  { id: 4906, name: "An", ovr: 130, pos: "CB", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 32, cardFace: asset("/assets/my-4906-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4907 Waguri (MY, LW, OVR 130, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color AC Milan qua player-club-history.json "Milano", 2026-12-19) — tranh anime; lương 32 như MY OVR 130.
+  { id: 4907, name: "Waguri", ovr: 130, pos: "LW", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 32, cardFace: asset("/assets/my-4907-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4899 N.Khai (MY, CDM, OVR 134, lương 35, Việt Nam tự chọn, CSA vàng Dứt điểm 1 chạm, team color Bayern qua player-club-history.json, 2026-12-16) — ảnh áo Bayern cầm quân vua; hồ sơ phụ chép 4837 (CSA 66).
   { id: 4899, name: "N.Khai", ovr: 134, pos: "CDM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 35, cardFace: asset("/assets/my-4899-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4850 MinhLve (DB, GK, OVR 136, CSA vàng GK Bắt bài Sút xa, 2026-12-14) — thẻ riêng đầu tiên mùa DB (khung rồng, logo đội DB như mọi thẻ DB); quốc tịch Việt Nam + lương 36 do mình chọn.

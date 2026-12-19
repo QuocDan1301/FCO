@@ -28,15 +28,38 @@ CARDS = [
     # id, tên tệp, ảnh nguồn, thẻ nền / vị trí / lương / tên / cờ (tệp thẻ ITM có sẵn), zoom, dx, dy
     dict(id=4834, slug='l-messi', base='maradona', pos='figo', wage='pele', name='muller', flag='maradona', zoom=1.12, dx=7, dy=0),
     dict(id=4835, slug='cristiano-ronaldo', base='ronaldo', pos='ronaldo', wage='ronaldo', name='batistuta', flag='eusebio', zoom=1.07, dx=-3, dy=0),
+    # 2026-12-19 thẻ riêng sự kiện Tạo thẻ (src/custom-cards.ts): Khoi Nguyen ITM LW OVR 130, CSA vàng Bậc thầy chạy chỗ, team color Barça, Việt Nam.
+    # Ảnh người ngồi xe máy đã tách nền: crop = vùng người + đầu xe (x0, y0, x1, y1 ảnh gốc); giữ màu gốc (người dùng 2026-12-19 "không chuyển
+    # tông nâu" — sepia=True thì đổi tông nâu như ảnh ITM); flagimg = cờ vẽ đè lên ô cờ (không có thẻ ITM Việt Nam để chép); mini = ô vuông miniface trên ảnh đã crop.
+    # Chạy riêng: python -I scripts/add-itm-cards.py --id 4900 (không ghi lại 2 thẻ trên).
+    dict(id=4900, slug='khoi-nguyen', base='ribery', pos='ribery', wage='pele', name='muller', flag='ribery', zoom=1.3, dx=14, dy=22,
+         crop=(150, 0, 1086, 1130), flagimg='VN', mini=(170, 0, 560), mini_out='mycard-khoi-nguyen'),
 ]
+ONLY = int(sys.argv[sys.argv.index('--id') + 1]) if '--id' in sys.argv else None
+if ONLY: CARDS = [c for c in CARDS if c['id'] == ONLY]
+FLAG_BOX = (99, 242, 119, 255)   # ô cờ trên thẻ ITM (đo theo cờ Brazil của Ronaldinho)
+
+
+def sepia(im):
+    """Tông nâu ITM: độ sáng → dải màu từ nâu đậm tới kem (như ảnh nguồn Messi / CR7), giữ kênh trong suốt."""
+    a = np.asarray(im).astype(np.float32); l = (a[..., :3] @ np.array([.299, .587, .114], np.float32)) / 255
+    dark, light = np.array([38, 30, 22], np.float32), np.array([250, 242, 226], np.float32)
+    a[..., :3] = dark + (light - dark) * l[..., None] ** .95
+    return Image.fromarray(a.astype(np.uint8), 'RGBA')
+
+
+def source(c):
+    im = Image.open(os.path.join(ROOT, 'scripts', 'data', 'itm-src', f"{c['slug']}.png")).convert('RGBA')
+    if c.get('crop'): im = im.crop(c['crop'])
+    return sepia(im) if c.get('sepia') else im
 
 
 def card(name):
     return np.asarray(Image.open(A(f'{name}-card.webp')).convert('RGBA')).astype(np.float32)
 
 
-def portrait_square(path):
-    im = Image.open(path).convert('RGBA'); im = im.crop(im.getbbox())
+def portrait_square(im):
+    im = im.crop(im.getbbox())
     side = max(im.size)
     sq = Image.new('RGBA', (side, side), (0, 0, 0, 0)); sq.paste(im, ((side - im.width) // 2, side - im.height), im)
     return sq
@@ -75,16 +98,24 @@ def new_frame(c):
     for x0, y0, x1, y1 in REGION.values(): inside[y0:y1, x0:x1] = True
     rgb[~inside] = base[~inside]
     z = np.asarray(Image.open(A('portraits', 'blank', 'eternal.webp')).convert('RGBA'))[..., 3].astype(np.float32) / 255
-    por = place(portrait_square(os.path.join(ROOT, 'scripts', 'data', 'itm-src', f"{c['slug']}.png")), c)
+    por = place(portrait_square(source(c)), c)
     pa = por[..., 3] / 255 * z * fa
     # Người: compose lấy điểm ảnh card_rgb theo độ phủ pa → vùng có người dùng thẳng màu chân dung mới (không trộn nền cũ).
     rgb[pa > 0] = por[..., :3][pa > 0]
     face, ov = compose(f0, rgb, own * (1 - pa), pa)
-    return Image.fromarray(face.astype(np.uint8), 'RGBA'), Image.fromarray(ov.astype(np.uint8), 'RGBA')
+    face, ov = Image.fromarray(face.astype(np.uint8), 'RGBA'), Image.fromarray(ov.astype(np.uint8), 'RGBA')
+    if c.get('flagimg'):
+        x0, y0, x1, y1 = FLAG_BOX
+        fl = Image.open(os.path.join(r'D:/FCOvv-tmp/ch/flags', f"{c['flagimg']}.png")).convert('RGBA').resize((x1 - x0, y1 - y0), Image.Resampling.LANCZOS)
+        face.alpha_composite(fl, (x0, y0)); ov.alpha_composite(fl, (x0, y0))
+    return face, ov
 
 
 def miniface(c, side=240):
-    sq = portrait_square(os.path.join(ROOT, 'scripts', 'data', 'itm-src', f"{c['slug']}.png"))
+    if c.get('mini'):
+        x, y, n = c['mini']; im = source(c); sq = Image.new('RGBA', (n, n), (0, 0, 0, 0)); sq.paste(im.crop((x, y, x + n, y + n)), (0, 0))
+        return sq.resize((160, 160), Image.Resampling.LANCZOS)
+    sq = portrait_square(source(c))
     return sq.resize((side, side), Image.Resampling.LANCZOS)
 
 
@@ -103,5 +134,5 @@ for c in CARDS:
     face, ov = new_frame(c)
     face.save(A('itm-faces', f"{c['id']}.webp"), quality=92, method=6)
     ov.save(A('itm-over-v2', f"{c['id']}.webp"), quality=90, method=6)
-    miniface(c).save(A('portraits', 'custom', f"itm-{c['slug']}.webp"), quality=90, method=6)
+    miniface(c).save(A('portraits', 'custom', f"{c.get('mini_out', 'itm-' + c['slug'])}.webp"), quality=90, method=6)
     print(c['id'], c['slug'], 'ok')

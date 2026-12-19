@@ -104,15 +104,15 @@ export default function TcssAccum({ st, busy, top, onClaim, onOpen, onNone, onSh
       <div className="tcss-acc-opts tcss-shop-round">{TCSS_ROUND_PRIZES.map((o, k) => <Bundle key={k} rewards={o} onPick={openMs(TCSS_ROUND, rounds)} ready={false} label={`Nhận quà mốc ${fmt(TCSS_ROUND)} điểm · bộ ${k + 1}`}/>)}</div>
       <button type="button" className={`tcss-plate tcss-shop-plate is-btn${rounds > 0 ? ' is-ready' : ''}`} aria-haspopup="dialog" onClick={openMs(TCSS_ROUND, rounds)}>{fmt(TCSS_ROUND)} ĐIỂM (CHỌN 1 TRONG {TCSS_ROUND_PRIZES.length})</button>
       <p className="tcss-shop-hint">Bạn có thể chọn quà này sau khi đạt số điểm tương ứng:</p>
-      {/* Mỗi ô đổi 1 lần, trừ 1 lượt mốc 1.800 điểm. */}
+      {/* Mỗi ô đổi 1 lần khi tổng điểm đạt mốc mở khoá; KHÔNG trừ lượt mốc 1.800 (202612190007_fco_tcss_shop_points.sql, người dùng 2026-12-19). */}
       <div className="tcss-shop-grid">{TCSS_SHOP.map((it, k) => { const open = points >= it.unlock, done = !!st?.shop.includes(k);
         return <div key={k} className={`tcss-shop-item${open ? ' is-open' : ''}${done ? ' is-done' : ''}`}>
-          <Bundle rewards={it.rewards} label="Đổi quà Shop" ready={open && !done && rounds > 0} onPick={() => { if (busy) return; if (open && !done && rounds > 0) onShop(k); else onNone(); }}/>
+          <Bundle rewards={it.rewards} label="Đổi quà Shop" ready={open && !done} onPick={() => { if (busy) return; if (open && !done) onShop(k); else onNone(); }}/>
           <div className="tcss-plate2 is-small"><b>{open ? 'ĐÃ MỞ KHÓA' : `MỞ KHÓA SAU ${fmt(it.unlock - points)} ĐIỂM`}</b><small>ĐÃ ĐỔI {done ? 1 : 0}/1</small></div>
         </div>; })}</div>
       <ul className="tcss-shop-notes">
-        <li><span aria-hidden="true">🔹</span> Lưu ý: Lượt đổi quà sẽ được trừ từ lượt đổi quà của mốc {fmt(TCSS_ROUND)} điểm. Số lần chọn quà ở mốc {fmt(TCSS_ROUND)} đang có: {rounds}</li>
-        <li><span aria-hidden="true">📌</span> Ví dụ: Nếu ở mốc {fmt(TCSS_ROUND)} điểm bạn có 5 lượt đổi, khi đủ điểm và muốn đổi quà ở mốc {fmt(TCSS_SHOP[0].unlock)}, bạn sẽ mất 1 lượt, còn lại 4 lượt.</li>
+        <li><span aria-hidden="true">🔹</span> Lưu ý: Mỗi phần quà Shop đổi được 1 lần khi tổng điểm đạt mốc mở khoá, không trừ lượt chọn quà của mốc {fmt(TCSS_ROUND)} điểm.</li>
+        <li><span aria-hidden="true">📌</span> Ví dụ: Đạt {fmt(TCSS_SHOP[0].unlock)} điểm là đổi được quà ở mốc {fmt(TCSS_SHOP[0].unlock)}; số lần chọn quà ở mốc {fmt(TCSS_ROUND)} vẫn giữ nguyên ({rounds}).</li>
       </ul>
     </div>
   </section>;

@@ -34,5 +34,13 @@
 // 2026-12-16: 4897 duyzozo12 (mùa EL, LW, OVR 130, CSA vàng Ảo thuật gia, Việt Nam tự chọn; ảnh selfie gương) — migration 202612160011_fco_custom_card_duyzozo12.sql.
 // 2026-12-16: 4898 Nhót (mùa MY, CB, OVR 136, CSA vàng Chặn đà tấn công; ảnh nghiêng áo sơ mi tím) — migration 202612160012_fco_custom_card_nhot.sql.
 // 2026-12-16: 4899 N.Khai (mùa MY, CDM, OVR 134, CSA vàng Dứt điểm 1 chạm, team color Bayern; ảnh áo Bayern cầm quân vua) — migration 202612160013_fco_custom_card_n_khai.sql.
-export const CUSTOM_CARD_IDS: ReadonlySet<number> = new Set([4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4886, 4887, 4888, 4889, 4890, 4891, 4892, 4893, 4894, 4895, 4896, 4897, 4898, 4899]);
+// 2026-12-19: 4900 Khoi Nguyen (mùa ITM, LW, OVR 130, CSA vàng Bậc thầy chạy chỗ, team color Barça, Việt Nam tự chọn; ảnh ngồi xe máy chuyển tông nâu ITM, scripts/add-itm-cards.py --id 4900) — migration 202612190008_fco_custom_card_khoi_nguyen.sql.
+// 2026-12-19: 4901 Sully (mùa IP, ST, OVR 136, CSA vàng Ảo thuật gia, Việt Nam tự chọn; mèo trắng đốm xám; nền M. van Basten IP 378, cờ VN Đỗ Hùng Dũng IP 323) — migration 202612190009_fco_custom_card_sully.sql.
+// 2026-12-19: 4902 Triệu Vân (mùa EL, ST, OVR 130, Trung Quốc, CSA vàng Bậc thầy chạy chỗ, team color Juventus; nền + ST + lương 33 Zamorano 4163, cờ CN dán đè) — migration 202612190010_fco_custom_card_trieu_van.sql.
+// 2026-12-19: 4903 Hndzai (mùa MY, CM — đổi từ CB, OVR 136, CSA vàng Chặn đà tấn công, Việt Nam tự chọn; ảnh selfie hiệu ứng tai chuột / răng thỏ, như Nhót 4898) — migration 202612190011_fco_custom_card_hndzai.sql.
+// 2026-12-19: 4904 Miu (mùa IP, RW, OVR 136, CSA vàng Ảo thuật gia, Việt Nam tự chọn; mèo trắng cận mặt, mờ mép trái / trên / phải; nền + RW + lương 37 G. Best IP 362, cờ VN Đỗ Hùng Dũng IP 323) — migration 202612190012_fco_custom_card_miu.sql.
+// 2026-12-19: 4905 Kem (mùa EL, ST, OVR 131, CSA vàng Bậc thầy chạy chỗ, Việt Nam tự chọn, team color Chelsea; chó vàng đeo kính; nền + ST + lương 35 D. Forlán 4154, cờ VN dán đè) — migration 202612190013_fco_custom_card_kem.sql.
+// 2026-12-19: 4906 An (mùa MY, CB, OVR 130, CSA vàng Cao thủ tắc bóng, Việt Nam tự chọn; ảnh áo sơ mi trắng tay chống cằm, lương 32 như MY OVR 130) — migration 202612190014_fco_custom_card_an.sql.
+// 2026-12-19: 4907 Waguri (mùa MY, LW, OVR 130, CSA vàng Bậc thầy chạy chỗ, Việt Nam tự chọn, team color AC Milan ('Milano'); tranh anime tóc tím cầm lá phong, nền đen → cut='person') — migration 202612190015_fco_custom_card_waguri.sql.
+export const CUSTOM_CARD_IDS: ReadonlySet<number> = new Set([4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4886, 4887, 4888, 4889, 4890, 4891, 4892, 4893, 4894, 4895, 4896, 4897, 4898, 4899, 4900, 4901, 4902, 4903, 4904, 4905, 4906, 4907]);
 export const isCustomCard = (playerId: number) => CUSTOM_CARD_IDS.has(playerId);

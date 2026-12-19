@@ -124,6 +124,24 @@ CARDS = [
     # 2026-12-16: Tabi (id 4896, mùa IP, CM, OVR 130, Việt Nam tự chọn, CSA vàng Nhạc trưởng) — ảnh áo cam đã tách nền sẵn (PNG trong suốt).
     # Nền + lương 33 của Park Ji Sung IP 351 (OVR 130), chữ CM + cờ VN của Đỗ Hùng Dũng IP 323; CSS .face-4896 chép .face-351.
     dict(id=4896, slug='mycard-tabi', src='tabi.png', season='prime', base=351, pos=323, flagcard=323, alpha=True, crop=(60, 0, 1177, 1117), width=176, cx=162, bottom=228),
+    # 2026-12-19: Sully (id 4901, mùa IP, ST, OVR 136, Việt Nam tự chọn, CSA vàng Ảo thuật gia) — mèo trắng đốm xám, ảnh đã tách nền sẵn.
+    # Nền + chữ ST + lương 38 của M. van Basten IP 378 (ST, OVR 136), cờ VN của Đỗ Hùng Dũng IP 323; CSS .face-4901 chép .face-378.
+    dict(id=4901, slug='mycard-sully', src='sully.png', season='prime', base=378, flagcard=323, alpha=True, width=162, cx=185, bottom=228),   # mèo rộng: dời phải cho khỏi lẹm cột OVR (x ≤ 114); miniface = trọn con mèo (ô cắt đầu lộ đường cắt thân ở mép phải / dưới, người dùng 2026-12-19)
+    # 2026-12-19: Miu (id 4904, mùa IP, RW, OVR 136, Việt Nam tự chọn, CSA vàng Ảo thuật gia) — mèo trắng cận mặt, ảnh đã tách nền sẵn (mép phải / trên cắt thẳng).
+    # Nền + chữ RW + lương 37 của G. Best IP 362 (RW, OVR 136), cờ VN của Đỗ Hùng Dũng IP 323; CSS .face-4904 chép .face-362.
+    dict(id=4904, slug='mycard-miu', src='miu.png', season='prime', base=362, flagcard=323, alpha=True, crop=(0, 0, 1086, 1250), width=200, cx=200, bottom=228, lfade=26, tfade=40, rfade=40, mini=(20, 110, 900)),
+    # 2026-12-19: Triệu Vân (id 4902, mùa EL, ST, OVR 130, Trung Quốc, CSA vàng Bậc thầy chạy chỗ, team color Juventus) — ảnh áo Juventus tóc búi dài đã tách nền sẵn:
+    # nền + chữ ST + lương 33 của Iván Zamorano 4163 (ST, OVR 130); không có thẻ EL Trung Quốc → cờ CN (flag-icons 7.5.0, tải 2026-12-19) dán đè.
+    dict(id=4902, slug='mycard-trieu-van', src='trieu-van.png', season='el', base=4163, pos=4163, wage=4163, alpha=True, flagpng='CN', crop=(40, 150, 1000, 1110), width=160, cx=160, bottom=212, bfade=24),
+    # 2026-12-19: Kem (id 4905, mùa EL, ST, OVR 131, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color Chelsea) — chó vàng đeo kính, ảnh đã tách nền sẵn:
+    # nền + chữ ST + lương 35 của D. Forlán 4154 (ST, OVR 131), cờ VN dán đè như Sicon 4893.
+    dict(id=4905, slug='mycard-kem', src='kem.png', season='el', base=4154, pos=4154, wage=4154, alpha=True, flagpng='VN', crop=(0, 60, 1087, 1147), width=160, cx=160, bottom=212, bfade=24),
+    # 2026-12-19: Hndzai (id 4903, mùa MY, CM (đổi từ CB 2026-12-19), OVR 136, Việt Nam tự chọn, CSA vàng Chặn đà tấn công) — ảnh selfie hiệu ứng tai chuột / mũi / răng thỏ, đã tách nền sẵn; như Nhót 4898.
+    dict(id=4903, slug='mycard-hndzai', src='hndzai.png', season='my', pos='CM', wage='36', flag='VN', face=(240, 15, 900), rfade=40),
+    # 2026-12-19: An (id 4906, mùa MY, CB, OVR 130, Việt Nam tự chọn, CSA vàng Cao thủ tắc bóng) — ảnh áo sơ mi trắng tay chống cằm, đã tách nền sẵn; lương 32 như MY OVR 130.
+    dict(id=4906, slug='mycard-an', src='an.png', season='my', pos='CB', wage='32', flag='VN', face=(90, 330, 790), rfade=40),
+    # 2026-12-19: Waguri (id 4907, mùa MY, LW, OVR 130, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color AC Milan) — tranh anime tóc tím cầm lá phong, nền đen đặc → cut='person'; lương 32 như MY OVR 130.
+    dict(id=4907, slug='mycard-waguri', src='waguri.png', season='my', pos='LW', wage='32', flag='VN', cut='person', face=(20, 20, 716)),
     # 2026-12-16: duyzozo12 (id 4897, mùa EL, LW, OVR 130, Việt Nam tự chọn, CSA vàng Ảo thuật gia) — ảnh selfie gương đã tách nền sẵn (PNG trong suốt):
     # nền Eusébio 4089 + cờ VN dán đè như Camera 4854, chữ LW + lương 33 của M. Reus 4162 (LW, OVR 130); crop đầu + vai, thân cụt ở đáy → bfade.
     dict(id=4897, slug='mycard-duyzozo12', src='duyzozo12.png', season='el', base=4089, pos=4162, wage=4162, alpha=True, flagpng='VN', crop=(180, 0, 1327, 1147), width=160, cx=160, bottom=212, bfade=24),
@@ -498,6 +516,11 @@ def build_ip(c):
     t = c['width']; pimg = art.resize((t, t), Image.Resampling.LANCZOS)
     if c.get('rfade'):   # ảnh cắt ngang người ở mép phải (crop): mờ dần rfade px cuối để không lộ đường cắt thẳng
         pa_ = np.asarray(pimg).copy(); n = c['rfade']; pa_[:, -n:, 3] = (pa_[:, -n:, 3] * np.linspace(1, 0, n)[None, :]).astype(np.uint8); pimg = Image.fromarray(pa_, 'RGBA')
+    if c.get('lfade') or c.get('tfade'):   # ảnh chữ nhật đặc (cận mặt): mờ dần mép trái / trên để không lộ cạnh thẳng, không đè cột OVR
+        pa_ = np.asarray(pimg).copy()
+        if c.get('lfade'): n = c['lfade']; pa_[:, :n, 3] = (pa_[:, :n, 3] * np.linspace(0, 1, n)[None, :]).astype(np.uint8)
+        if c.get('tfade'): n = c['tfade']; pa_[:n, :, 3] = (pa_[:n, :, 3] * np.linspace(0, 1, n)[:, None]).astype(np.uint8)
+        pimg = Image.fromarray(pa_, 'RGBA')
     layer = Image.new('RGBA', (W3, H3), (0, 0, 0, 0)); layer.alpha_composite(pimg, (c['cx'] - t // 2, c['bottom'] - t))
     por = np.asarray(layer).astype(np.float32)
     fade = np.clip((c['bottom'] - np.arange(H3)) / 18, 0, 1)[:, None]
