@@ -22,7 +22,7 @@ import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 import type { KickDive, KickShot, PenaltyRun, PenaltyStart } from './penalty';
-import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacRace, BilacResult, BilacReward, BilacShopItem, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, GoatConfig, GoatSpinManyResult, GoatHistRow, GoatSpinResult, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, CustomLeaderboard, Leaderboard, LedgerRow, ServerJackpot, TcssDraftResult, TcssHistKind, TcssHistRow, TcssResult, TcssState, Wallet } from './wallet-state';
+import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacRace, BilacResult, BilacReward, BilacShopItem, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, GoatConfig, GoatSpinManyResult, GoatHistRow, GoatSpinResult, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, CustomLeaderboard, Leaderboard, LedgerRow, ServerJackpot, TcssDraftResult, TcssHistKind, TcssHistRow, TcssRace, TcssResult, TcssState, Wallet } from './wallet-state';
 import { checkForUpdate, requestReload } from './update-check';
 export * from './wallet-state';
 
@@ -132,6 +132,7 @@ export const fetchMyPlaySeconds = () => call<number>('fco_my_play_seconds');
 export const fetchFcStats = () => call<FcStats>('fco_my_fc_stats');
 export const fetchJackpot = () => call<ServerJackpot>('fco_jackpot_state');
 // Tuyển chọn siêu sao (202612180005_fco_tcss.sql).
+export const fetchTcssRace = () => call<TcssRace>('fco_tcss_race_top'); // Đua top (202612190005_fco_tcss_race.sql)
 export const tcssState = () => call<{ state: TcssState; jackpot: ServerJackpot } & Pick<TcssResult, 'auto' | 'save' | 'wallet'>>('fco_tcss_state');
 export const tcssMission = () => call<TcssResult>('fco_tcss_mission');
 export const tcssPlay = (count: number, opts: { free?: boolean; chance?: boolean; luck?: string[] | null } = {}) =>

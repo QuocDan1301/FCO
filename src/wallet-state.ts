@@ -46,6 +46,9 @@ export type TcssState = { points: number; plays: number; paidPlays: number; free
   ms: Record<string, number>; shop: number[]; roundAvail: number; wheel: { earned: number; used: number; reached: number; claimed: number[] }; mission: { accepted: boolean; done: boolean };
   pending: TcssPending | null; open: boolean };
 // Quà tích lũy mốc ≤ 80 điểm máy chủ tự nhận ngay sau lượt chơi / lúc mở trang (202612180007_fco_tcss_auto_claim.sql).
+// Đua top Tuyển chọn siêu sao 2 đợt (202612190005_fco_tcss_race.sql): như Bi Lắc, Top 10 theo điểm kiếm trong đợt, quà hạng dùng chung (202612190006).
+export type TcssRaceRound = { round: number; startsAt: number; endsAt: number; ended: boolean; top: BilacRaceRow[]; me: { points: number; rank: number | null }; rewards: { rank: number; rewards: TcssServerReward[]; note?: string }[] };
+export type TcssRace = { rounds: TcssRaceRound[] };
 export type TcssAuto = { points: number; times: number; rewards: TcssServerReward[] };
 export type TcssResult = { state: TcssState; wallet?: Wallet; save?: ServerRecord | null; jackpot?: ServerJackpot; plays?: TcssShot[]; points?: number; paid?: number;
   pending?: TcssPending | null; rewards?: TcssServerReward[]; slots?: number[]; auto?: TcssAuto[] };

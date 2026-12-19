@@ -70,16 +70,16 @@ SEASONS = {
     # ML: ảnh gói người dùng gửi 422×660 (2026-12-04, nền trong suốt, phóng x2 → ml-back.png 752×1238). Tiêu đề hai dòng MYTHICAL / LEGEND chữ kem, bóng đổ tối.
     # MY: ảnh gói người dùng gửi 457×656 (2026-12-06, nền trong suốt, phóng ×2 → my-back.png 914×1312). Tiêu đề hai dòng MYTHIC / MY chữ kim loại hồng viền nâu,
     # nhãn mùa ô chữ nhật góc dưới trái. Mực chữ = điểm tối hơn hoặc hồng đậm hơn nền cẩm thạch.
-    'my': dict(art='my-back.png', shadow=8, badge=(160, 864, 290, 980), title=[(210, 215, 712, 324), (356, 326, 562, 428)], ink=lambda r, g, b: (np.minimum(np.minimum(r, g), b) < 200) | ((r - b) > 45)),
+    'my': dict(art='my-back.png', shadow=8, badge=(160, 864, 290, 980), plate=(616, 834, 752, 984), title=[(210, 215, 712, 324), (356, 326, 562, 428)], ink=lambda r, g, b: (np.minimum(np.minimum(r, g), b) < 200) | ((r - b) > 45)),
     # DB: ảnh gói người dùng gửi 1045×1505 (2026-12-09, nền trong suốt, cắt sát rồi phóng lên 1696 rộng → db-back.png 1696×2574). Tiêu đề một dòng DRAGON BALL chữ vàng
     #     trên nền trời xanh; huy hiệu mây vàng góc dưới trái.
     #     card = thân thẻ (rồng thò ra ngoài khung) để tấm góc ▲OVR chỉ phủ trong thẻ.
-    'db': dict(art='db-back.png', card=(110, 430, 1465, 2395), badge=(196, 1746, 454, 1916), title=[(254, 640, 1363, 880)], shadow=14,
+    'db': dict(art='db-back.png', card=(110, 430, 1465, 2395), badge=(196, 1746, 454, 1916), plate=(1200, 1700, 1410, 1925), title=[(254, 640, 1363, 880)], shadow=14,
                # Hàm rồng chồng lên đỉnh chữ LL: vá cả vùng miệng rồi dán lại điểm không phải trời xanh.
                restore=[((1245, 612, 1386, 697), lambda r, g, b: (b < r + 15) & ~((g > b + 25) & (r > 60) & (b < 90)))],  # bỏ điểm vàng / nâu của chữ cũ
                ink=lambda r, g, b: (b < 70) & (g > 40) & (r > 100) & (r - b > 60)),  # chữ vàng + khối nổi nâu; b < 70 bỏ lưỡi rồng hồng sát chữ LL
     # PXR (PHOENIX RISING, 2026-12-15, ảnh gói 884×1190 từ scripts/import-pxr.py): cánh phượng thò ra hai bên khiên và đáy khiên nhọn nên card= là hộp TRONG viền khiên (tấm góc ▲OVR nằm gọn trong khung, không đè ngọc đỏ góc).
-    'pxr': dict(art='pxr-back.png', card=(150, 300, 752, 990), badge=(185, 885, 292, 955), title=[(212, 312, 668, 412), (266, 414, 612, 508)], shadow=12,
+    'pxr': dict(art='pxr-back.png', card=(150, 300, 752, 990), badge=(185, 885, 292, 955), plate=(604, 838, 728, 962), title=[(212, 312, 668, 412), (266, 414, 612, 508)], shadow=12,
                 ink=lambda r, g, b: (r > 150) & (g > 95) & (r - b > 70),  # chữ vàng ánh cam, viền nâu đậm
                 # Người dùng 2026-12-15 (gói phoenix-rising): "chữ phải nằm bên trong khung và áo cao lên tí".
                 # room = bề ngang tối đa của tiêu đề mới (tỉ lệ ảnh): lòng khiên giữa hai cánh chỉ ~50% ảnh, TITLE_MAX_WIDTH 82% tràn ra cánh.
@@ -380,6 +380,31 @@ def top_price_corner(img, top_price, label_text='TOP PRICE', edge=.961, card=Non
     paint(img, label, (235, 237, 240), (bx0 + (edge - .003) * bw - label.width + 2, by0 + .868 * bh - cap_top))
 
 
+def plate_corner(img, number, label_text, box):
+    """Khung viền vàng ôm thân thẻ (MY / PXR / DB): tấm tối cắt chéo tràn ra viền khung, chữ DRAFT lẹm ra nền trong suốt (người dùng 2026-12-19 "lỗi ảnh gói"),
+    nên thay bằng tấm tối bo góc viền vàng nằm gọn trong lòng thẻ, đối xứng ô huy hiệu mùa bên trái; số + chữ DRAFT / TOP PRICE canh giữa tấm.
+    (Đã thử lại tấm chéo cắt trong lòng thẻ, người dùng chọn giữ kiểu này.)"""
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    k = 4
+    big = Image.new('RGBA', (w * k, h * k), (0, 0, 0, 0))
+    d = ImageDraw.Draw(big)
+    line = max(2, round(h * .035)) * k
+    d.rounded_rectangle((0, 0, w * k - 1, h * k - 1), radius=round(h * .14) * k, fill=(214, 170, 82, 255))
+    d.rounded_rectangle((line, line, w * k - 1 - line, h * k - 1 - line), radius=round(h * .14) * k - line, fill=PANEL_COLOR + (240,))
+    shadow = Image.new('RGBA', img.size, (0, 0, 0, 0))
+    shadow.paste((0, 0, 0, 150), (x0 + 2, y0 + 4, x1 + 2, y1 + 4))
+    img.alpha_composite(shadow.filter(ImageFilter.GaussianBlur(h * .05)))
+    img.alpha_composite(big.resize((w, h), Image.LANCZOS), (x0, y0))
+    cap = .40 * h
+    digits, _o, cap_top, _l = render_text(str(number), cap / .7, 700, 75)
+    label, _o2, cap_top2, _l2 = render_text(label_text, .15 * h / .7, 600, 80)
+    gap = .09 * h
+    top = y0 + (h - cap - gap - .15 * h) / 2
+    paint(img, digits, (255, 255, 255), (x0 + (w - digits.width) / 2, top - cap_top))
+    paint(img, label, (235, 237, 240), (x0 + (w - label.width) / 2, top + cap + gap - cap_top2))
+
+
 def lift_region(img, poly, dy):
     """Dời hình trong đa giác poly (toạ độ ảnh gốc) lên / xuống dy px: vá nền chỗ cũ (inpaint), dán lại hình ở chỗ mới, mép mềm 2 px."""
     rgba = np.asarray(img).copy()
@@ -416,7 +441,9 @@ def compose(title, seasons, min_ovr=None, top_price=None, draft=None):
         img = lift_region(img, *cfg['lift'])
     stack_badges(img, first, seasons[1:])
     # Gói top price ghi số cầu thủ ở góc thay cho ▲OVR (OVR tối thiểu vẫn lọc cầu thủ nhưng không in).
-    if draft is not None:
+    if cfg.get('plate') and (draft is not None or top_price is not None):
+        plate_corner(img, draft if draft is not None else top_price, 'DRAFT' if draft is not None else 'TOP PRICE', cfg['plate'])
+    elif draft is not None:
         top_price_corner(img, draft, 'DRAFT', cfg.get('corner_edge', .961), cfg.get('card'))
     elif top_price is not None:
         top_price_corner(img, top_price, edge=cfg.get('corner_edge', .961), card=cfg.get('card'))

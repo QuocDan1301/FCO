@@ -1,0 +1,365 @@
+{
+ "source": "bxhtcss.xlsx",
+ "ranks": [
+  {
+   "rank": 1,
+   "packs": [
+    {
+     "id": "tct-pxr-c1",
+     "season": "pxr",
+     "top": 1,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 1"
+    },
+    {
+     "id": "tct-my-c1-8",
+     "season": "my",
+     "top": 1,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói MY Chỉ định 1 (+8)"
+    },
+    {
+     "id": "tct-db-c1-8",
+     "season": "db",
+     "top": 1,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói DB Chỉ định 1 (+8)"
+    }
+   ],
+   "bp": 50000000000000
+  },
+  {
+   "rank": 2,
+   "packs": [
+    {
+     "id": "tct-pxr-c2",
+     "season": "pxr",
+     "top": 2,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 2"
+    },
+    {
+     "id": "tct-my-c2-8",
+     "season": "my",
+     "top": 2,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói MY Chỉ định 2 (+8)"
+    },
+    {
+     "id": "tct-db-c2-8",
+     "season": "db",
+     "top": 2,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói DB Chỉ định 2 (+8)"
+    }
+   ],
+   "bp": 45000000000000
+  },
+  {
+   "rank": 3,
+   "packs": [
+    {
+     "id": "tct-pxr-c3",
+     "season": "pxr",
+     "top": 3,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 3"
+    },
+    {
+     "id": "tct-my-c3-8",
+     "season": "my",
+     "top": 3,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói MY Chỉ định 3 (+8)"
+    },
+    {
+     "id": "tct-db-c3-8",
+     "season": "db",
+     "top": 3,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói DB Chỉ định 3 (+8)"
+    }
+   ],
+   "bp": 40000000000000
+  },
+  {
+   "rank": 4,
+   "packs": [
+    {
+     "id": "tct-pxr-c4",
+     "season": "pxr",
+     "top": 4,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 4"
+    },
+    {
+     "id": "tct-my-c4-8",
+     "season": "my",
+     "top": 4,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói MY Chỉ định 4 (+8)"
+    },
+    {
+     "id": "tct-db-c4-8",
+     "season": "db",
+     "top": 4,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói DB Chỉ định 4 (+8)"
+    }
+   ],
+   "bp": 35000000000000
+  },
+  {
+   "rank": 5,
+   "packs": [
+    {
+     "id": "tct-pxr-c5",
+     "season": "pxr",
+     "top": 5,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 5"
+    },
+    {
+     "id": "tct-my-c5-8",
+     "season": "my",
+     "top": 5,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói MY Chỉ định 5 (+8)"
+    },
+    {
+     "id": "tct-db-c5-8",
+     "season": "db",
+     "top": 5,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói DB Chỉ định 5 (+8)"
+    }
+   ],
+   "bp": 30000000000000
+  },
+  {
+   "rank": 6,
+   "packs": [
+    {
+     "id": "tct-pxr-c6",
+     "season": "pxr",
+     "top": 6,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 6"
+    },
+    {
+     "id": "tct-my-c6-8",
+     "season": "my",
+     "top": 6,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói MY Chỉ định 6 (+8)"
+    },
+    {
+     "id": "tct-db-c6-8",
+     "season": "db",
+     "top": 6,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói DB Chỉ định 6 (+8)"
+    }
+   ],
+   "bp": 25000000000000
+  },
+  {
+   "rank": 7,
+   "packs": [
+    {
+     "id": "tct-pxr-c7",
+     "season": "pxr",
+     "top": 7,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 7"
+    },
+    {
+     "id": "tct-my-c7-8",
+     "season": "my",
+     "top": 7,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói MY Chỉ định 7 (+8)"
+    },
+    {
+     "id": "tct-db-c7-8",
+     "season": "db",
+     "top": 7,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói DB Chỉ định 7 (+8)"
+    }
+   ],
+   "bp": 20000000000000
+  },
+  {
+   "rank": 8,
+   "packs": [
+    {
+     "id": "tct-pxr-c8",
+     "season": "pxr",
+     "top": 8,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 8"
+    },
+    {
+     "id": "tct-my-c8-8",
+     "season": "my",
+     "top": 8,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói MY Chỉ định 8 (+8)"
+    },
+    {
+     "id": "tct-db-c8-8",
+     "season": "db",
+     "top": 8,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói DB Chỉ định 8 (+8)"
+    }
+   ],
+   "bp": 15000000000000
+  },
+  {
+   "rank": 9,
+   "packs": [
+    {
+     "id": "tct-pxr-c9",
+     "season": "pxr",
+     "top": 9,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 9"
+    },
+    {
+     "id": "tct-my-c9-8",
+     "season": "my",
+     "top": 9,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói MY Chỉ định 9 (+8)"
+    },
+    {
+     "id": "tct-db-c9-8",
+     "season": "db",
+     "top": 9,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói DB Chỉ định 9 (+8)"
+    }
+   ],
+   "bp": 10000000000000
+  },
+  {
+   "rank": 10,
+   "packs": [
+    {
+     "id": "tct-pxr-c10",
+     "season": "pxr",
+     "top": 10,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 10"
+    },
+    {
+     "id": "tct-my-c10-8",
+     "season": "my",
+     "top": 10,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói MY Chỉ định 10 (+8)"
+    },
+    {
+     "id": "tct-db-c10-8",
+     "season": "db",
+     "top": 10,
+     "lv": [
+      8,
+      8
+     ],
+     "excel": "Gói DB Chỉ định 10 (+8)"
+    }
+   ],
+   "bp": 5000000000000
+  }
+ ]
+}

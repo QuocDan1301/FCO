@@ -20134,6 +20134,666 @@
       "published": true,
       "eventOnly": true,
       "choose": true
+    },
+    {
+      "id": "tct-pxr-c1",
+      "name": "PXR chỉ định 1",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 1,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 6990000000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 1 cầu thủ giá cao nhất, thẻ +1. Quà Top 1 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "139–139",
+      "back": "/assets/custom/tct-pxr-c1-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-my-c1-8",
+      "name": "MY chỉ định 1 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 1,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 1 cầu thủ giá cao nhất, thẻ +8. Quà Top 1 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "153–153",
+      "back": "/assets/custom/tct-my-c1-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-db-c1-8",
+      "name": "DB chỉ định 1 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DRAGON BALL",
+      "seasons": [
+        "db"
+      ],
+      "minOvr": null,
+      "topPrice": 1,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định DB: tự chọn 1 trong 1 cầu thủ giá cao nhất, thẻ +8. Quà Top 1 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "153–153",
+      "back": "/assets/custom/tct-db-c1-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-pxr-c2",
+      "name": "PXR chỉ định 2",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 2,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 6970000000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 2 cầu thủ giá cao nhất, thẻ +1. Quà Top 2 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "139–139",
+      "back": "/assets/custom/tct-pxr-c2-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-my-c2-8",
+      "name": "MY chỉ định 2 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 2,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 2 cầu thủ giá cao nhất, thẻ +8. Quà Top 2 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "153–153",
+      "back": "/assets/custom/tct-my-c2-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-db-c2-8",
+      "name": "DB chỉ định 2 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DRAGON BALL",
+      "seasons": [
+        "db"
+      ],
+      "minOvr": null,
+      "topPrice": 2,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định DB: tự chọn 1 trong 2 cầu thủ giá cao nhất, thẻ +8. Quà Top 2 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "153–153",
+      "back": "/assets/custom/tct-db-c2-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-pxr-c3",
+      "name": "PXR chỉ định 3",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 3,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 7000000000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 3 cầu thủ giá cao nhất, thẻ +1. Quà Top 3 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "139–139",
+      "back": "/assets/custom/tct-pxr-c3-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-my-c3-8",
+      "name": "MY chỉ định 3 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 3,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 3 cầu thủ giá cao nhất, thẻ +8. Quà Top 3 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-my-c3-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-db-c3-8",
+      "name": "DB chỉ định 3 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DRAGON BALL",
+      "seasons": [
+        "db"
+      ],
+      "minOvr": null,
+      "topPrice": 3,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định DB: tự chọn 1 trong 3 cầu thủ giá cao nhất, thẻ +8. Quà Top 3 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-db-c3-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-pxr-c4",
+      "name": "PXR chỉ định 4",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 4,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 7000000000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 4 cầu thủ giá cao nhất, thẻ +1. Quà Top 4 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "139–139",
+      "back": "/assets/custom/tct-pxr-c4-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-my-c4-8",
+      "name": "MY chỉ định 4 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 4,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 4 cầu thủ giá cao nhất, thẻ +8. Quà Top 4 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-my-c4-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-db-c4-8",
+      "name": "DB chỉ định 4 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DRAGON BALL",
+      "seasons": [
+        "db"
+      ],
+      "minOvr": null,
+      "topPrice": 4,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định DB: tự chọn 1 trong 4 cầu thủ giá cao nhất, thẻ +8. Quà Top 4 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-db-c4-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-pxr-c5",
+      "name": "PXR chỉ định 5",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 7010000000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +1. Quà Top 5 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "139–139",
+      "back": "/assets/custom/tct-pxr-c5-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-my-c5-8",
+      "name": "MY chỉ định 5 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +8. Quà Top 5 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-my-c5-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-db-c5-8",
+      "name": "DB chỉ định 5 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DRAGON BALL",
+      "seasons": [
+        "db"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định DB: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +8. Quà Top 5 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-db-c5-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-pxr-c6",
+      "name": "PXR chỉ định 6",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 6,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 4730000000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 6 cầu thủ giá cao nhất, thẻ +1. Quà Top 6 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "137–139",
+      "back": "/assets/custom/tct-pxr-c6-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-my-c6-8",
+      "name": "MY chỉ định 6 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 6,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 6 cầu thủ giá cao nhất, thẻ +8. Quà Top 6 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-my-c6-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-db-c6-8",
+      "name": "DB chỉ định 6 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DRAGON BALL",
+      "seasons": [
+        "db"
+      ],
+      "minOvr": null,
+      "topPrice": 6,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định DB: tự chọn 1 trong 6 cầu thủ giá cao nhất, thẻ +8. Quà Top 6 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-db-c6-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-pxr-c7",
+      "name": "PXR chỉ định 7",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 4140000000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +1. Quà Top 7 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "137–139",
+      "back": "/assets/custom/tct-pxr-c7-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-my-c7-8",
+      "name": "MY chỉ định 7 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +8. Quà Top 7 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-my-c7-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-db-c7-8",
+      "name": "DB chỉ định 7 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DRAGON BALL",
+      "seasons": [
+        "db"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định DB: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +8. Quà Top 7 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-db-c7-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-pxr-c8",
+      "name": "PXR chỉ định 8",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 8,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 3120000000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 8 cầu thủ giá cao nhất, thẻ +1. Quà Top 8 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "136–139",
+      "back": "/assets/custom/tct-pxr-c8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-my-c8-8",
+      "name": "MY chỉ định 8 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 8,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 8 cầu thủ giá cao nhất, thẻ +8. Quà Top 8 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-my-c8-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-db-c8-8",
+      "name": "DB chỉ định 8 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DRAGON BALL",
+      "seasons": [
+        "db"
+      ],
+      "minOvr": null,
+      "topPrice": 8,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định DB: tự chọn 1 trong 8 cầu thủ giá cao nhất, thẻ +8. Quà Top 8 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-db-c8-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-pxr-c9",
+      "name": "PXR chỉ định 9",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 9,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 2790000000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 9 cầu thủ giá cao nhất, thẻ +1. Quà Top 9 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "136–139",
+      "back": "/assets/custom/tct-pxr-c9-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-my-c9-8",
+      "name": "MY chỉ định 9 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 9,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 9 cầu thủ giá cao nhất, thẻ +8. Quà Top 9 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-my-c9-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-db-c9-8",
+      "name": "DB chỉ định 9 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DRAGON BALL",
+      "seasons": [
+        "db"
+      ],
+      "minOvr": null,
+      "topPrice": 9,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định DB: tự chọn 1 trong 9 cầu thủ giá cao nhất, thẻ +8. Quà Top 9 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-db-c9-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-pxr-c10",
+      "name": "PXR chỉ định 10",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 2630000000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +1. Quà Top 10 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "136–139",
+      "back": "/assets/custom/tct-pxr-c10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-my-c10-8",
+      "name": "MY chỉ định 10 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +8. Quà Top 10 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "151–153",
+      "back": "/assets/custom/tct-my-c10-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tct-db-c10-8",
+      "name": "DB chỉ định 10 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "DRAGON BALL",
+      "seasons": [
+        "db"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 1000000000000,
+      "description": "Gói chỉ định DB: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +8. Quà Top 10 Đua top sự kiện Tuyển chọn siêu sao.",
+      "range": "152–153",
+      "back": "/assets/custom/tct-db-c10-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
     }
   ]
 }

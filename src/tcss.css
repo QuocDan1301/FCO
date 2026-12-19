@@ -602,3 +602,48 @@ button.tcss-stat.is-btn:disabled{cursor:default;animation:none}
 @keyframes tcss-strike-hit{0%{opacity:0}18%{opacity:.95}40%{opacity:.55}55%{opacity:.85}100%{opacity:0}}
 .tcss-ped.is-struck .tcss-ped-base{animation:tcss-ped-struck .25s ease-in-out 5 alternate}
 @keyframes tcss-ped-struck{to{filter:brightness(1.8) drop-shadow(0 0 calc(var(--s) * 18) var(--glow))}}
+/* Đua top 2 đợt (src/TcssRace.tsx, 202612190005_fco_tcss_race.sql): như .bl-race của Bi Lắc, tông vàng kim / đen của trang; nằm dưới tầng sảnh. */
+.tcss-race{position:relative;z-index:5;display:flex;flex-direction:column;align-items:center;gap:12px;width:min(calc(100% - 24px),1180px);margin:clamp(20px,3vw,48px) auto clamp(30px,4vw,60px);
+  padding:clamp(18px,2.4vw,34px) clamp(10px,2.6vw,40px);box-sizing:border-box;border:2px solid #c9a24a;border-radius:18px;
+  background:radial-gradient(ellipse at 50% 0,#3a2a0e 0,#160f05 55%,#0a0703 100%);box-shadow:0 0 0 1px #000,0 0 26px #f0c97a33,inset 0 0 40px #000c;color:#fff}
+.tcss-race-title{margin:0;font-size:clamp(30px,4.2vw,58px);font-weight:900;line-height:1.05;letter-spacing:.03em;text-transform:uppercase;
+  background:linear-gradient(180deg,#fff6cf 0,#f3cf6e 45%,#b8832a 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px #000)}
+.tcss-race-tabs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+.tcss-race-tabs button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:150px;padding:6px 18px;border:2px solid #6b5a44;border-radius:12px;background:#1a120acc;color:#e9dcc4;cursor:pointer;font:inherit}
+.tcss-race-tabs button b{font-size:clamp(15px,1.5vw,19px);font-weight:900;text-transform:uppercase}
+.tcss-race-tabs button small{font-size:12px;font-weight:700;opacity:.85}
+.tcss-race-tabs button em{font-size:11px;font-style:normal;font-weight:900;color:#7cff8a}
+.tcss-race-tabs button.on{border-color:#f1d39a;background:linear-gradient(180deg,#f6d77a,#c8902a);color:#3a2200;box-shadow:0 0 12px #f0c97a88}
+.tcss-race-tabs button.on em{color:#0d5a16}
+.tcss-race-tabs button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.tcss-race-clock{display:flex;align-items:baseline;gap:8px;padding:6px 18px;border:2px solid #f1d39a;border-radius:999px;background:#120c06d9;box-shadow:0 0 12px #f0c97a66}
+.tcss-race-clock small{font-size:14px;font-weight:700;color:#f3e3c3}
+.tcss-race-clock b{font-size:clamp(18px,1.9vw,24px);font-weight:900;font-variant-numeric:tabular-nums;color:#ffd54a}
+.tcss-race-clock em{font-style:normal;font-size:14px;font-weight:700;color:#f3e3c3}
+.tcss-race-sub{max-width:900px;margin:0;font-size:clamp(13px,1.2vw,15px);font-weight:600;line-height:1.5;text-align:center;color:#f3e9d2;text-shadow:0 1px 3px #000}
+.tcss-race-table{display:flex;flex-direction:column;gap:6px;width:100%}
+.tcss-race-row{display:grid;grid-template-columns:64px minmax(0,1.2fr) 110px minmax(0,2fr);align-items:center;gap:10px;min-height:84px;padding:4px 12px;border:2px solid #3c3631;border-radius:10px;background:linear-gradient(90deg,#1d160cee,#120d07ee)}
+.tcss-race-row.head{min-height:0;padding:8px 12px;border-color:#f1d39a;border-radius:10px 10px 0 0;background:linear-gradient(180deg,#f6d77a,#c8902a);color:#2e1c00;font-size:14px;font-weight:900;text-transform:uppercase}
+.tcss-race-row.head span{text-align:center}
+.tcss-race-row.head span:nth-child(2){text-align:left}
+.tcss-race-row.mine{border-color:#ffd54a;box-shadow:0 0 12px #ffd54a88}
+.tcss-race-rank{display:grid;place-items:center}
+.tcss-race-rank b{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:#2c2c2c;border:2px solid #777;font-size:18px;font-weight:900}
+.tcss-race-row.r1 .tcss-race-rank b{background:radial-gradient(circle at 35% 30%,#fff3b0,#f2b81c 60%,#a86f00);border-color:#fff3b0;color:#4a2c00}
+.tcss-race-row.r2 .tcss-race-rank b{background:radial-gradient(circle at 35% 30%,#ffffff,#c4c9d1 60%,#7d848f);border-color:#f2f4f7;color:#2b2f36}
+.tcss-race-row.r3 .tcss-race-rank b{background:radial-gradient(circle at 35% 30%,#ffd9b0,#d9894a 60%,#8a4a1c);border-color:#ffe1c4;color:#3a1c06}
+.tcss-race-name{display:flex;align-items:center;gap:8px;min-width:0;font-size:15px;font-weight:800}
+.tcss-race-name>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcss-race-name img{flex:none;width:28px;height:28px;object-fit:contain}
+.tcss-race-name em{flex:none;padding:1px 8px;border-radius:999px;background:#ffd54a;color:#2a1a00;font-size:11px;font-style:normal;font-weight:900}
+.tcss-race-name i,.tcss-race-gifts i{font-size:13px;color:#bdb3a2}
+.tcss-race-pts{font-size:18px;font-weight:900;text-align:center;color:#ffd54a;font-variant-numeric:tabular-nums}
+.tcss-race-gifts{display:flex;justify-content:center;min-width:0}
+.tcss-race-gifts .tcss-bundle{align-items:center}
+.tcss-race-gifts .tcss-pz{width:50px}
+.tcss-race-gifts .tcss-pz+.tcss-pz,.tcss-race-gifts .tcss-bundle.n3 .tcss-pz+.tcss-pz{margin-left:6px}
+.tcss-race-gifts .tcss-pz-bp b{font-size:10px}
+.tcss-race-me{margin:4px 0 0;font-size:15px;color:#fff;text-shadow:0 1px 3px #000}
+.tcss-race-me b{color:#ffd54a}
+@media (max-width:700px){.tcss-race-row{grid-template-columns:44px minmax(0,1fr) 72px;gap:6px;padding:4px 8px}.tcss-race-row.head span:nth-child(4){display:none}
+  .tcss-race-gifts{grid-column:1/-1;padding-bottom:4px}.tcss-race-gifts .tcss-pz{width:40px}}

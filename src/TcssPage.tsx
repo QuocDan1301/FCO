@@ -3,13 +3,14 @@ import { createPortal } from 'react-dom';
 import { LogOut, X } from 'lucide-react';
 import TcssAccum, { Bundle, TcssPrize, TcssTipLayer, tcssMsAvail, tcssMsOptions, tcssRewardName } from './TcssAccum';
 import TcssPick from './TcssPick';
+import TcssRace from './TcssRace';
 import TcssWheel from './TcssWheel';
 import { players, type Card } from './game';
 import { mBp } from './CtpDraft';
 import TcssGuide, { TcssDraftRules } from './TcssGuide';
 import { TCSS_GIFTS, TCSS_TIERS, type TcssItem, type TcssReward } from './tcss-prizes';
-import { fetchJackpot, tcssChoose, tcssClaim, tcssClaimMany, tcssDraft, tcssHistory, tcssMission, tcssPlay, tcssShop, tcssState, tcssWheel, tcssWheelClaim } from './wallet';
-import type { ServerJackpot, ServerJackpotWin, TcssHistKind, TcssHistRow, TcssPed, TcssAuto, TcssServerReward, TcssShot, TcssState, Wallet } from './wallet-state';
+import { fetchJackpot, fetchTcssRace, tcssChoose, tcssClaim, tcssClaimMany, tcssDraft, tcssHistory, tcssMission, tcssPlay, tcssShop, tcssState, tcssWheel, tcssWheelClaim } from './wallet';
+import type { ServerJackpot, ServerJackpotWin, TcssRace as TcssRaceData, TcssHistKind, TcssHistRow, TcssPed, TcssAuto, TcssServerReward, TcssShot, TcssState, Wallet } from './wallet-state';
 import type { ServerRecord } from './inventory-sync';
 import './tcss.css';
 
@@ -255,6 +256,8 @@ export default function TcssPage({ preview, name, fc = 0, run, renderCard, onExi
   const [fly, setFly] = useState(false);
   const [strike, setStrike] = useState<{ at: number; peds: PedId[]; bolts: Bolt[] } | null>(null);
   const animRef = useRef(false);
+  // Đua top 2 đợt (202612190005_fco_tcss_race.sql): tải lúc mở trang + mỗi 60 giây (máy chủ chưa chạy migration thì không hiện bảng).
+  const [race, setRace] = useState<TcssRaceData | null>(null);
 
   // Trạng thái + quỹ Giải đặc biệt lúc mở trang; quỹ chung với các sự kiện khác nên cập nhật lại mỗi 15 giây.
   // run (App.runTcss) đổi mỗi lần App vẽ lại: giữ trong ref để load không chạy lại liên tục.
@@ -273,6 +276,13 @@ export default function TcssPage({ preview, name, fc = 0, run, renderCard, onExi
     const t = window.setInterval(() => { fetchJackpot().then(setJp).catch(() => {}); }, 15_000);
     return () => window.clearInterval(t);
   }, [live]);
+  useEffect(() => {
+    if (!live) return;
+    const get = () => { fetchTcssRace().then(setRace).catch(() => {}); };
+    get();
+    const t = window.setInterval(get, 60_000);
+    return () => window.clearInterval(t);
+  }, [live, st?.points]); // điểm đổi (vừa chơi) thì tải lại bảng ngay
   // Còn bộ Thẻ cơ hội chưa chọn (vd. tải lại trang giữa chừng) → mở hộp chọn.
   useEffect(() => { if (st?.pending) setPanel(p => p ?? 'choose'); }, [st?.pending]);
   useEffect(() => { if (!warn) return; const t = window.setTimeout(() => setWarn(''), 6000); return () => window.clearTimeout(t); }, [warn]);
@@ -474,6 +484,7 @@ export default function TcssPage({ preview, name, fc = 0, run, renderCard, onExi
     </div>)}
     {/* Quà tích lũy + Shop: đè lên tầng 2–3, bắt đầu dưới huy hiệu (y 300 của nền 2; nền 1 cao 1063 sau khi cắt). */}
     <TcssAccum st={st} busy={busy} top={1063 + 300} onClaim={(p, o) => void claim(p, o)} onOpen={p => { setMsPick(p); setQuick([]); setPanel('ms'); }} onNone={() => setPanel('none')} onShop={k => void shop(k)}/>
+    {race && <TcssRace race={race}/>}
     <TcssTipLayer/>
     {panel === 'guide' && <TcssDialog title="Sự kiện Tuyển chọn siêu sao" onClose={() => setPanel(null)}>
       <TcssGuide cost={TCSS_COST}/>
