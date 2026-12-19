@@ -62,5 +62,5 @@ export const EVENT_GOAT_PREVIEW = !!import.meta.env?.DEV;
 export const EVENT_MYCARD_ENABLED = true;
 // Sự kiện Tuyển chọn siêu sao (src/TcssPage.tsx, 2026-12-18 ĐANG DỰNG — mới có 4 ảnh nền public/assets/tcss/bg-1..4.webp): thay Bi Lắc trên nút "Sự kiện".
 // false = người chơi chưa thấy; bản chạy thử (npm run dev) có nút xem trước (EVENT_TCSS_PREVIEW).
-export const EVENT_TCSS_ENABLED = false; // ẨN 2026-12-18 (người dùng "ẩn sự kiện tcss", máy chủ 202612180014_fco_tcss_hide.sql); trước đó MỞ 2026-12-18
+export const EVENT_TCSS_ENABLED = true; // MỞ LẠI 2026-12-19 (máy chủ 202612190004_fco_tcss_reopen.sql); ẨN 2026-12-18 (202612180014); máy chủ đóng lúc endsAt 0h 24/12
 export const EVENT_TCSS_PREVIEW = !!import.meta.env?.DEV;
