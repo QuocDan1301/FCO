@@ -1012,7 +1012,8 @@
   "mycard-bao-bao-cb": {
    "person": "Bao Bao|Việt Nam",
    "label": "Thẻ riêng",
-   "card": 4910
+   "card": 4910,
+   "file": "mycard-bao-bao-cb-v2"
   },
   "mycard-bao-bao-cam2": {
    "person": "Bao Bao|Việt Nam",
@@ -1023,6 +1024,11 @@
    "person": "Bao Bao|Việt Nam",
    "label": "Thẻ riêng",
    "card": 4912
+  },
+  "mycard-athu": {
+   "person": "ATHU|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4913
   },
   "pxr-cristiano-ronaldo": {
    "person": "Cristiano Ronaldo|Bồ Đào Nha",

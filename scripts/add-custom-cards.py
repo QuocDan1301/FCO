@@ -130,7 +130,7 @@ CARDS = [
     # 2026-12-19: Miu (id 4904, mùa IP, RW, OVR 136, Việt Nam tự chọn, CSA vàng Ảo thuật gia) — mèo trắng cận mặt, ảnh đã tách nền sẵn (mép phải / trên cắt thẳng).
     # Nền + chữ RW + lương 37 của G. Best IP 362 (RW, OVR 136), cờ VN của Đỗ Hùng Dũng IP 323; CSS .face-4904 chép .face-362.
     dict(id=4904, slug='mycard-miu', src='miu.png', season='prime', base=362, flagcard=323, alpha=True, crop=(0, 0, 1086, 1250), width=200, cx=200, bottom=228, lfade=26, tfade=40, rfade=40, mini=(20, 110, 900)),
-    # 2026-12-19: Triệu Vân (id 4902, mùa EL, ST, OVR 130, Trung Quốc, CSA vàng Bậc thầy chạy chỗ, team color Juventus) — ảnh áo Juventus tóc búi dài đã tách nền sẵn:
+    # 2026-12-19: Triệu Vân (id 4902, mùa EL, ST, OVR 132 (nâng từ 130; OVR thẻ EL vẽ bằng HTML, ảnh không đổi), Trung Quốc, CSA vàng Bậc thầy chạy chỗ, team color Juventus) — ảnh áo Juventus tóc búi dài đã tách nền sẵn:
     # nền + chữ ST + lương 33 của Iván Zamorano 4163 (ST, OVR 130); không có thẻ EL Trung Quốc → cờ CN (flag-icons 7.5.0, tải 2026-12-19) dán đè.
     dict(id=4902, slug='mycard-trieu-van', src='trieu-van.png', season='el', base=4163, pos=4163, wage=4163, alpha=True, flagpng='CN', crop=(40, 150, 1000, 1110), width=160, cx=160, bottom=212, bfade=24),
     # 2026-12-19: Kem (id 4905, mùa EL, ST, OVR 131, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color Chelsea) — chó vàng đeo kính, ảnh đã tách nền sẵn:
@@ -147,11 +147,14 @@ CARDS = [
     # 2026-12-19: Bao Bao CM thứ hai (id 4909, mùa MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm) — thẻ thứ bảy tên Bao Bao: mũ jean, ôm thỏ bông cầm cà rốt, đã tách nền; team color Real nhờ lịch sử CLB "Bao Bao".
     dict(id=4909, slug='mycard-bao-bao-cm2', src='baobao-cm2.png', season='my', pos='CM', wage='36', flag='VN', face=(200, 110, 860)),
     # 2026-12-19: Bao Bao CB (id 4910, mùa MY, CB, OVR 136, Việt Nam, CSA vàng Chặn đà tấn công) — thẻ thứ tám tên Bao Bao, CÙNG ảnh với 4909 (người dùng gửi lại, ghi "Thêm" vị trí CB); team color Real nhờ lịch sử CLB "Bao Bao".
-    dict(id=4910, slug='mycard-bao-bao-cb', src='baobao-cm2.png', season='my', pos='CB', wage='36', flag='VN', face=(200, 110, 860)),
+    # 2026-12-19 (sau khi đã đẩy lên): người dùng đổi miniface sang ảnh kính hồng áo xám → mini_src + mini_out -v2 (cache).
+    dict(id=4910, slug='mycard-bao-bao-cb', src='baobao-cm2.png', season='my', pos='CB', wage='36', flag='VN', face=(200, 110, 860), mini=(170, 360, 620), mini_src='baobao-cb-mini.png', mini_out='mycard-bao-bao-cb-v2'),
     # 2026-12-19: Bao Bao CAM thứ hai (id 4911, mùa MY, CAM, OVR 136, Việt Nam; chỉ số ẩn Thánh chuyền bóng + CSA vàng Nhạc trưởng) — thẻ thứ chín tên Bao Bao: áo vàng vẫy tay cầm hộp sữa, đã tách nền; team color Real nhờ lịch sử CLB "Bao Bao".
     dict(id=4911, slug='mycard-bao-bao-cam2', src='baobao-cam2.png', season='my', pos='CAM', wage='36', flag='VN', face=(150, 40, 1010)),
     # 2026-12-19: Bao Bao GK (id 4912, mùa MY, GK, OVR 136, Việt Nam, CSA vàng GK Bắt bài Sút xa) — thẻ thứ mười tên Bao Bao: áo vàng dang hai tay, đã tách nền; team color Real nhờ lịch sử CLB "Bao Bao".
     dict(id=4912, slug='mycard-bao-bao-gk', src='baobao-gk.png', season='my', pos='GK', wage='36', flag='VN', face=(300, 30, 660), sfade=(90, 90)),   # tay dang rộng không vừa khung chân dung → lấy đầu tới bụng, mờ hai mép ô,
+    # 2026-12-19: ATHU (id 4913, mùa MY, ST, OVR 132, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color Real) — selfie mũ bảo hiểm tai gấu, khẩu trang, tay chữ V, đã tách nền; lương 34 như M. Laudrup MY OVR 132.
+    dict(id=4913, slug='mycard-athu', src='athu.png', season='my', pos='ST', wage='34', flag='VN', face=(-50, 20, 1010), rfade=120, rsoft=40, mini=(-365, 0, 1672), mini_src='athu.png'),   # miniface = nguyên ảnh gốc 941×1672 (người dùng: "giữ nguyên mini face"), ô vuông bao trọn, không cắt / mờ,
     # 2026-12-16: duyzozo12 (id 4897, mùa EL, LW, OVR 130, Việt Nam tự chọn, CSA vàng Ảo thuật gia) — ảnh selfie gương đã tách nền sẵn (PNG trong suốt):
     # nền Eusébio 4089 + cờ VN dán đè như Camera 4854, chữ LW + lương 33 của M. Reus 4162 (LW, OVR 130); crop đầu + vai, thân cụt ở đáy → bfade.
     dict(id=4897, slug='mycard-duyzozo12', src='duyzozo12.png', season='el', base=4089, pos=4162, wage=4162, alpha=True, flagpng='VN', crop=(180, 0, 1327, 1147), width=160, cx=160, bottom=212, bfade=24),
@@ -405,7 +408,7 @@ def build_my(c, face):
     F = L['FACE']; fx0, fy0 = round(L['FACE_CX'] - F / 2), L['FACE_BOTTOM'] - F
     al = np.array(face.resize((F, F), Image.Resampling.LANCZOS))
     fade_y = np.ones(F); fade_y[-L['FACE_FADE']:] = np.linspace(1, 0, L['FACE_FADE'])
-    fade_x = np.clip((L['FACE_RIGHT'] - (fx0 + np.arange(F))) / 12, 0, 1)
+    fade_x = np.clip((L['FACE_RIGHT'] - (fx0 + np.arange(F))) / c.get('rsoft', 12), 0, 1)   # rsoft: mờ mép phải vùng chân dung rộng hơn (tóc / mặt chạm mép, vd. ATHU 4913)
     fade_x *= np.clip(np.arange(F) / 16, 0, 1)   # thẻ riêng: mờ cả mép trái (ảnh người chơi hay chạm mép, cắt thẳng trông cứng)
     al[..., 3] = (al[..., 3] * fade_x[None, :] * fade_y[:, None]).astype(np.uint8)
     over.alpha_composite(Image.fromarray(al), (fx0, fy0))
@@ -613,6 +616,14 @@ for c in CARDS:
         face = my_face(c)
         cardimg, ov = build_my(c, face)
         mini = face.resize((160, 160), Image.Resampling.LANCZOS)
+        if c.get('mini_src'):   # miniface riêng từ ảnh khác đã tách nền (vd. Bao Bao CB 4910, người dùng 2026-12-19): ô vuông mini=(x, y, cạnh) trên ảnh đó
+            x0, y0, sd = c['mini']; msrc = Image.open(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['mini_src'])).convert('RGBA')
+            if c.get('mini_rfade'):   # mép phải ảnh gốc cắt thẳng (vd. ATHU 4913): mờ hẹp riêng cho miniface (rfade của thẻ quá rộng, ăn mất tóc)
+                n = c['mini_rfade']; ma = np.asarray(msrc).copy(); ma[:, -n:, 3] = (ma[:, -n:, 3] * np.linspace(1, 0, n)[None, :]).astype(np.uint8); msrc = Image.fromarray(ma, 'RGBA')
+            sq = Image.new('RGBA', (sd, sd), (0, 0, 0, 0)); sq.alpha_composite(msrc.crop((x0, y0, x0 + sd, y0 + sd)))
+            if c.get('mini_bfade'):   # thân bị đáy ô cắt ngang: mờ dần mini_bfade px cuối của ô (tính trên ô vuông)
+                n = c['mini_bfade']; qa = np.asarray(sq).copy(); qa[-n:, :, 3] = (qa[-n:, :, 3] * np.linspace(1, 0, n)[:, None]).astype(np.uint8); sq = Image.fromarray(qa, 'RGBA')
+            mini = sq.resize((160, 160), Image.Resampling.LANCZOS)
         if len(sys.argv) > 2 and sys.argv[1] == '--preview':
             d = sys.argv[2]; os.makedirs(d, exist_ok=True)
             ref = Image.open(A('my-4706-card.webp')).convert('RGBA')
@@ -623,7 +634,7 @@ for c in CARDS:
         os.makedirs(A('my-over'), exist_ok=True)
         cardimg.save(A(f"my-{c['id']}-card.webp"), quality=92, method=6)
         ov.save(A('my-over', f"{c['id']}.webp"), quality=90, method=6)
-        mini.save(A('portraits', 'custom', f"{c['slug']}.webp"), quality=90, method=6)
+        mini.save(A('portraits', 'custom', f"{c.get('mini_out') or c['slug']}.webp"), quality=90, method=6)   # mini_out: tên file khác mã (sửa miniface đã phát hành → -v2, minifaces-custom.json "file")
         print(c['id'], c['slug'], 'ok')
         continue
     srcp = os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])

@@ -1,4 +1,4 @@
--- Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 4902 Triệu Vân (mùa EL, ST, OVR 130, Trung Quốc, CSA vàng Bậc thầy chạy chỗ, team color Juventus) — 2026-12-19.
+-- Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 4902 Triệu Vân (mùa EL, ST, OVR 132, Trung Quốc, CSA vàng Bậc thầy chạy chỗ, team color Juventus) — 2026-12-19.
 -- Ảnh ghép bằng scripts/add-custom-cards.py (nền + chữ ST + lương 33 của Iván Zamorano EL 4163, cờ Trung Quốc dán đè); danh sách bên game: src/custom-cards.ts.
 -- Chạy sau 202612100023_fco_custom_card_nani.sql (bảng fco_custom_cards). Thẻ riêng, khoá giao dịch, tier el. Chạy lại được.
 -- Sau khi chạy: Quản trị FC → Đồng bộ dữ liệu (cầu thủ, giá).
