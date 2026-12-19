@@ -142,6 +142,16 @@ CARDS = [
     dict(id=4906, slug='mycard-an', src='an.png', season='my', pos='CB', wage='32', flag='VN', face=(90, 330, 790), rfade=40),
     # 2026-12-19: Waguri (id 4907, mùa MY, LW, OVR 130, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color AC Milan) — tranh anime tóc tím cầm lá phong, nền đen đặc → cut='person'; lương 32 như MY OVR 130.
     dict(id=4907, slug='mycard-waguri', src='waguri.png', season='my', pos='LW', wage='32', flag='VN', cut='person', face=(20, 20, 716)),
+    # 2026-12-19: Bao Bao CM (id 4908, mùa MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm) — thẻ thứ sáu tên Bao Bao, áo vàng lè lưỡi, đã tách nền; team color Real nhờ lịch sử CLB "Bao Bao".
+    dict(id=4908, slug='mycard-bao-bao-cm', src='baobao-cm.png', season='my', pos='CM', wage='36', flag='VN', face=(20, 50, 1040), rfade=80, clear=((912, 960, 1059, 1486),)),   # ghế đen mép phải dưới
+    # 2026-12-19: Bao Bao CM thứ hai (id 4909, mùa MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm) — thẻ thứ bảy tên Bao Bao: mũ jean, ôm thỏ bông cầm cà rốt, đã tách nền; team color Real nhờ lịch sử CLB "Bao Bao".
+    dict(id=4909, slug='mycard-bao-bao-cm2', src='baobao-cm2.png', season='my', pos='CM', wage='36', flag='VN', face=(200, 110, 860)),
+    # 2026-12-19: Bao Bao CB (id 4910, mùa MY, CB, OVR 136, Việt Nam, CSA vàng Chặn đà tấn công) — thẻ thứ tám tên Bao Bao, CÙNG ảnh với 4909 (người dùng gửi lại, ghi "Thêm" vị trí CB); team color Real nhờ lịch sử CLB "Bao Bao".
+    dict(id=4910, slug='mycard-bao-bao-cb', src='baobao-cm2.png', season='my', pos='CB', wage='36', flag='VN', face=(200, 110, 860)),
+    # 2026-12-19: Bao Bao CAM thứ hai (id 4911, mùa MY, CAM, OVR 136, Việt Nam; chỉ số ẩn Thánh chuyền bóng + CSA vàng Nhạc trưởng) — thẻ thứ chín tên Bao Bao: áo vàng vẫy tay cầm hộp sữa, đã tách nền; team color Real nhờ lịch sử CLB "Bao Bao".
+    dict(id=4911, slug='mycard-bao-bao-cam2', src='baobao-cam2.png', season='my', pos='CAM', wage='36', flag='VN', face=(150, 40, 1010)),
+    # 2026-12-19: Bao Bao GK (id 4912, mùa MY, GK, OVR 136, Việt Nam, CSA vàng GK Bắt bài Sút xa) — thẻ thứ mười tên Bao Bao: áo vàng dang hai tay, đã tách nền; team color Real nhờ lịch sử CLB "Bao Bao".
+    dict(id=4912, slug='mycard-bao-bao-gk', src='baobao-gk.png', season='my', pos='GK', wage='36', flag='VN', face=(300, 30, 660), sfade=(90, 90)),   # tay dang rộng không vừa khung chân dung → lấy đầu tới bụng, mờ hai mép ô,
     # 2026-12-16: duyzozo12 (id 4897, mùa EL, LW, OVR 130, Việt Nam tự chọn, CSA vàng Ảo thuật gia) — ảnh selfie gương đã tách nền sẵn (PNG trong suốt):
     # nền Eusébio 4089 + cờ VN dán đè như Camera 4854, chữ LW + lương 33 của M. Reus 4162 (LW, OVR 130); crop đầu + vai, thân cụt ở đáy → bfade.
     dict(id=4897, slug='mycard-duyzozo12', src='duyzozo12.png', season='el', base=4089, pos=4162, wage=4162, alpha=True, flagpng='VN', crop=(180, 0, 1327, 1147), width=160, cx=160, bottom=212, bfade=24),
@@ -358,6 +368,8 @@ def my_face(c):
     a = np.asarray(im).copy()
     al = cv2.erode(a[..., 3], np.ones((5, 5), np.uint8))
     a[..., 3] = cv2.GaussianBlur(al, (0, 0), 1.0)
+    for x0_, y0_, x1_, y1_ in c.get('clear', ()):   # vật thừa dính mép ảnh đã tách nền (vd. ghế cạnh Bao Bao CM 4908): xoá hẳn ô (x0, y0, x1, y1) trên ảnh gốc
+        a[y0_:y1_, x0_:x1_, 3] = 0
     if c.get('lfade'):   # ảnh bị cắt ở mép trái (thân chạm khung ảnh): mờ dần lfade px đầu để dời sang phải không lộ đường cắt thẳng
         n = c['lfade']; a[:, :n, 3] = (a[:, :n, 3] * np.linspace(0, 1, n)[None, :]).astype(np.uint8)
     if c.get('rfade'):   # như lfade, mép phải ảnh gốc
@@ -367,6 +379,11 @@ def my_face(c):
     x0, y0, side = c['face']
     sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
     sq.alpha_composite(Image.fromarray(a, 'RGBA').crop((x0, y0, x0 + side, y0 + side)))
+    if c.get('sfade'):   # (trái, phải) px tính trên ô vuông: tay dang rộng bị ô cắt ngang → mờ dần hai mép ô (vd. Bao Bao GK 4912)
+        q = np.asarray(sq).copy(); l_, r_ = c['sfade']
+        if l_: q[:, :l_, 3] = (q[:, :l_, 3] * np.linspace(0, 1, l_)[None, :]).astype(np.uint8)
+        if r_: q[:, -r_:, 3] = (q[:, -r_:, 3] * np.linspace(1, 0, r_)[None, :]).astype(np.uint8)
+        sq = Image.fromarray(q, 'RGBA')
     return sq
 
 

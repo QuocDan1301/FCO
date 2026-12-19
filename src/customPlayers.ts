@@ -45,6 +45,16 @@ export const customPlayers: Player[] = [
   { id: 4891, name: "Bao Bao", ovr: 136, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4891-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4892 Bao Bao CAM (MY, CAM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm, 2026-12-16) — thẻ thứ năm tên Bao Bao; team color Real nhờ lịch sử CLB "Bao Bao": ["Madrid"]; hồ sơ phụ chép 4837.
   { id: 4892, name: "Bao Bao", ovr: 136, pos: "CAM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4892-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4908 Bao Bao CM (MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm, 2026-12-19) — thẻ thứ sáu tên Bao Bao; team color Real nhờ lịch sử CLB "Bao Bao": ["Madrid"]; hồ sơ phụ chép 4892.
+  { id: 4908, name: "Bao Bao", ovr: 136, pos: "CM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4908-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4909 Bao Bao CM thứ hai (MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm, 2026-12-19) — thẻ thứ bảy tên Bao Bao (ảnh mũ jean ôm thỏ bông); team color Real chung tên; hồ sơ phụ chép 4908.
+  { id: 4909, name: "Bao Bao", ovr: 136, pos: "CM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4909-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4910 Bao Bao CB (MY, CB, OVR 136, Việt Nam, CSA vàng Chặn đà tấn công, 2026-12-19) — thẻ thứ tám tên Bao Bao, cùng ảnh 4909; team color Real chung tên; hồ sơ phụ chép 4909 (đổi CSA).
+  { id: 4910, name: "Bao Bao", ovr: 136, pos: "CB", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4910-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4911 Bao Bao CAM thứ hai (MY, CAM, OVR 136, Việt Nam, 2026-12-19) — thẻ thứ chín tên Bao Bao (áo vàng vẫy tay cầm hộp sữa); "Thánh chuyền bóng" là chỉ số ẩn thường (27, đứng đầu danh sách sau CSA), CSA vàng Nhạc trưởng (59); team color Real chung tên.
+  { id: 4911, name: "Bao Bao", ovr: 136, pos: "CAM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4911-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4912 Bao Bao GK (MY, GK, OVR 136, Việt Nam, CSA vàng GK Bắt bài Sút xa, 2026-12-19) — thẻ thứ mười tên Bao Bao (áo vàng dang hai tay); team color Real chung tên; hồ sơ phụ chép 4910 (đổi CSA).
+  { id: 4912, name: "Bao Bao", ovr: 136, pos: "GK", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4912-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4895 Vũ Mạnh Cường (MY, ST, OVR 130, Việt Nam tự chọn, CSA vàng Sát thủ băng cắt, 2026-12-16) — lương 32 như Lúcio MY OVR 130; hồ sơ phụ chép 4853 (CSA 51).
   { id: 4895, name: "Vũ Mạnh Cường", ovr: 130, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 32, cardFace: asset("/assets/my-4895-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4898 Nhót (MY, CB, OVR 136, Việt Nam tự chọn, CSA vàng Chặn đà tấn công, 2026-12-16) — ảnh nghiêng áo sơ mi tím; hồ sơ phụ chép 4837 (đổi CSA).
