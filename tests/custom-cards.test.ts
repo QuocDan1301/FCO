@@ -782,7 +782,7 @@ test('thẻ riêng ATHU 4913: mùa MY, ST, OVR 132, Việt Nam, CSA vàng Bậc 
   assert.equal(goldTraitOf(4913)?.name, 'Bậc thầy chạy chỗ');
   assert.ok(extraOf(4913) && physicalOf(4913)?.height);
   assert.deepEqual(playerClubs(p), ['Madrid']);
-  for (const f of ['my-4913-card.webp', 'my-over/4913.webp', 'portraits/custom/mycard-athu.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
+  for (const f of ['my-4913-card-v2.webp', 'my-over/4913-v2.webp', 'portraits/custom/mycard-athu.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
   assert.equal(customDefaultOf(4913), 'mycard-athu');
   assert.ok(isCustomCard(4913) && isTradeLocked({ playerId: 4913 }) && !hasSystemSale({ playerId: 4913 }));
   for (let level = 1; level <= 13; level++) assert.equal(marketQuote({ playerId: 4913, level }).price, 0);

@@ -66,7 +66,7 @@ export const customPlayers: Player[] = [
   // 4907 Waguri (MY, LW, OVR 130, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color AC Milan qua player-club-history.json "Milano", 2026-12-19) — tranh anime; lương 32 như MY OVR 130.
   { id: 4907, name: "Waguri", ovr: 130, pos: "LW", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 32, cardFace: asset("/assets/my-4907-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4913 ATHU (MY, ST, OVR 132, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color Real qua player-club-history.json "Madrid", 2026-12-19) — selfie mũ bảo hiểm tai gấu; lương 34 như M. Laudrup MY OVR 132.
-  { id: 4913, name: "ATHU", ovr: 132, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 34, cardFace: asset("/assets/my-4913-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  { id: 4913, name: "ATHU", ovr: 132, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 34, cardFace: asset("/assets/my-4913-card-v2.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4899 N.Khai (MY, CDM, OVR 134, lương 35, Việt Nam tự chọn, CSA vàng Dứt điểm 1 chạm, team color Bayern qua player-club-history.json, 2026-12-16) — ảnh áo Bayern cầm quân vua; hồ sơ phụ chép 4837 (CSA 66).
   { id: 4899, name: "N.Khai", ovr: 134, pos: "CDM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 35, cardFace: asset("/assets/my-4899-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4850 MinhLve (DB, GK, OVR 136, CSA vàng GK Bắt bài Sút xa, 2026-12-14) — thẻ riêng đầu tiên mùa DB (khung rồng, logo đội DB như mọi thẻ DB); quốc tịch Việt Nam + lương 36 do mình chọn.

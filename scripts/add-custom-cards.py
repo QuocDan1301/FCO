@@ -154,7 +154,7 @@ CARDS = [
     # 2026-12-19: Bao Bao GK (id 4912, mùa MY, GK, OVR 136, Việt Nam, CSA vàng GK Bắt bài Sút xa) — thẻ thứ mười tên Bao Bao: áo vàng dang hai tay, đã tách nền; team color Real nhờ lịch sử CLB "Bao Bao".
     dict(id=4912, slug='mycard-bao-bao-gk', src='baobao-gk.png', season='my', pos='GK', wage='36', flag='VN', face=(300, 30, 660), sfade=(90, 90)),   # tay dang rộng không vừa khung chân dung → lấy đầu tới bụng, mờ hai mép ô,
     # 2026-12-19: ATHU (id 4913, mùa MY, ST, OVR 132, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color Real) — selfie mũ bảo hiểm tai gấu, khẩu trang, tay chữ V, đã tách nền; lương 34 như M. Laudrup MY OVR 132.
-    dict(id=4913, slug='mycard-athu', src='athu.png', season='my', pos='ST', wage='34', flag='VN', face=(-50, 20, 1010), rfade=120, rsoft=40, mini=(-365, 0, 1672), mini_src='athu.png'),   # miniface = nguyên ảnh gốc 941×1672 (người dùng: "giữ nguyên mini face"), ô vuông bao trọn, không cắt / mờ,
+    dict(id=4913, slug='mycard-athu', src='athu.png', season='my', pos='ST', wage='34', flag='VN', rev='-v2', face=(10, 0, 1150), rfade=40, rsoft=24, mini=(-365, 0, 1672), mini_src='athu.png'),   # miniface = nguyên ảnh gốc 941×1672 (người dùng: "giữ nguyên mini face"), ô vuông bao trọn, không cắt / mờ,
     # 2026-12-16: duyzozo12 (id 4897, mùa EL, LW, OVR 130, Việt Nam tự chọn, CSA vàng Ảo thuật gia) — ảnh selfie gương đã tách nền sẵn (PNG trong suốt):
     # nền Eusébio 4089 + cờ VN dán đè như Camera 4854, chữ LW + lương 33 của M. Reus 4162 (LW, OVR 130); crop đầu + vai, thân cụt ở đáy → bfade.
     dict(id=4897, slug='mycard-duyzozo12', src='duyzozo12.png', season='el', base=4089, pos=4162, wage=4162, alpha=True, flagpng='VN', crop=(180, 0, 1327, 1147), width=160, cx=160, bottom=212, bfade=24),
@@ -632,8 +632,9 @@ for c in CARDS:
             sheet.save(os.path.join(d, f"{c['slug']}.png"))
             continue
         os.makedirs(A('my-over'), exist_ok=True)
-        cardimg.save(A(f"my-{c['id']}-card.webp"), quality=92, method=6)
-        ov.save(A('my-over', f"{c['id']}.webp"), quality=90, method=6)
+        rv = c.get('rev', '')   # rev='-v2': ảnh thẻ MY đã lên bản chạy thật → đổi tên ảnh thẻ + lớp my-over (cache; App.tsx OVER_REV)
+        cardimg.save(A(f"my-{c['id']}-card{rv}.webp"), quality=92, method=6)
+        ov.save(A('my-over', f"{c['id']}{rv}.webp"), quality=90, method=6)
         mini.save(A('portraits', 'custom', f"{c.get('mini_out') or c['slug']}.webp"), quality=90, method=6)   # mini_out: tên file khác mã (sửa miniface đã phát hành → -v2, minifaces-custom.json "file")
         print(c['id'], c['slug'], 'ok')
         continue
