@@ -22,6 +22,7 @@ export function TcssDraftRules() {
     <h3>Tự tay chọn cầu thủ yêu thích!</h3>
     <p>Chọn cầu thủ theo quy định mùa &amp; cấp thẻ</p>
     <p>Tổng giá trị không vượt quá {mBp(TCSS_DRAFT.cap)} BP</p>
+    {TCSS_DRAFT.uncapped?.length ? <p>F. Rijkaard mùa EL được chọn ngoài giới hạn: không tính vào tổng giá trị (tỷ lệ mở vẫn theo giá thật nên rất hiếm).</p> : null}
     <p>Giá càng thấp → Tỷ lệ mở càng cao</p>
     <h3>Mẹo</h3>
     <p>Hãy chọn các cầu thủ có giá trị tương đương nhau để tăng cơ hội mở ra công bằng hơn.</p>

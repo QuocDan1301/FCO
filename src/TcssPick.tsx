@@ -2,7 +2,7 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import type { Card, Player } from './game';
 import { ctpDraftChances } from './ctp';
 import { DCSS_DRAFT } from './dcss-play';
-import { DraftPicker, DraftWon, Scaled, draftCandidates, draftCard, draftPct, draftPrice, mBp, type DraftConfig } from './CtpDraft';
+import { DraftPicker, DraftWon, Scaled, draftCandidates, draftCard, draftCounted, draftPct, draftPrice, mBp, type DraftConfig } from './CtpDraft';
 import { isCustomCard } from './custom-cards';
 import type { TcssDraftResult } from './wallet-state';
 
@@ -14,7 +14,9 @@ import type { TcssDraftResult } from './wallet-state';
 // trừ 1 huy hiệu, bốc 1 cầu thủ (tỷ lệ nghịch giá) vào kho. Thẻ riêng (custom-cards.ts) không nằm trong danh sách chọn.
 // Danh sách mùa & cấp thẻ: của Đường chuyền siêu sao (DCSS_DRAFT.levels) + ETERNAL LEGENDS +1 (người dùng 2026-12-18 "Thêm mùa EL vào tuyển chọn";
 // EL rất đắt: +1 rẻ nhất 498M, 34/100 thẻ ≤ 7.000M, từ +2 còn ít hơn), trần 7.000M BP và số người 10 / 8 / 7 / 5 theo mẫu.
-export const TCSS_DRAFT: DraftConfig & { sizes: readonly number[] } = { cap: 7_000_000_000, sizes: [10, 8, 7, 5], levels: { ...DCSS_DRAFT.levels, el: 1 } };
+// F. Rijkaard EL (4106) ngoài trần (người dùng 2026-12-20 "Thêm Frank Rijkaard vào tuyển chọn cầu thủ — mùa EL"; giá +1 ≈ 18.400M > trần 7.000M):
+// chọn được, không cộng vào tổng, tỷ lệ ra theo giá thật. Máy chủ: 202612200002_fco_tcss_draft_uncapped.sql (cột uncapped của fco_tcss_draft_pool).
+export const TCSS_DRAFT: DraftConfig & { sizes: readonly number[] } = { cap: 7_000_000_000, sizes: [10, 8, 7, 5], levels: { ...DCSS_DRAFT.levels, el: 1 }, uncapped: [4106] };
 export const tcssDraftSize = (opened: number) => TCSS_DRAFT.sizes[Math.min(Math.max(0, opened), TCSS_DRAFT.sizes.length - 1)];
 
 const U = (file: string) => `${import.meta.env.BASE_URL}assets/tcss/ui/${file}.webp`;
@@ -34,7 +36,7 @@ export default function TcssPick({ badges, opened, busy, onDraft, renderCard, on
   const byId = useMemo(() => new Map(candidates.map(p => [p.id, p])), [candidates]);
   const size = tcssDraftSize(opened);
   const chosen = picked.slice(0, size).map(id => byId.get(id)).filter((p): p is Player => !!p);
-  const prices = chosen.map(p => draftPrice(TCSS_DRAFT, p)), total = prices.reduce((a, b) => a + b, 0), chances = ctpDraftChances(prices);
+  const prices = chosen.map(p => draftPrice(TCSS_DRAFT, p)), total = chosen.reduce((a, p) => a + draftCounted(TCSS_DRAFT, p), 0), chances = ctpDraftChances(prices);
   const over = total > TCSS_DRAFT.cap;
   const go = async () => {
     setWarn('');

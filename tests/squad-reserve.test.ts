@@ -195,3 +195,50 @@ test('10 chiến thuật: mặc định, chọn đổi sơ đồ, đổi sơ đ�
   assert.equal(getTactics(saved)[2].formation, other);
   assert.equal(getLineups(saved).sets[0].tactic, 2);
 });
+
+test('Chiến thuật nhớ cách xếp: chỉnh ở chiến thuật A, sang B rồi quay lại A thì giữ nguyên ô + vị trí kéo tay', async () => {
+  const { getTactics, selectTactic, setFormation, moveSlot, placeCard, FORMATIONS } = await import('../src/squad.ts');
+  const { players } = await import('../src/game.ts');
+  const outfield = players.filter(p => p.pos !== 'GK').slice(0, 10).map(p => makeCard(p.id)), keeper = makeCard(players.find(p => p.pos === 'GK')!.id);
+  let s: Save = { ...initialSave(), cards: [...initialSave().cards, keeper, ...outfield] };
+  for (const c of [keeper, ...outfield]) s = addToSquad(s, c.uid);
+  [keeper, ...outfield].forEach((c, k) => { s = placeCard(s, 0, k, c.uid); });
+  s = selectTactic(s, 0, 0);
+  s = setFormation(s, 0, '4-4-2');
+  const other = Object.keys(FORMATIONS).find(f => f !== '4-4-2')!;
+  // Tự chỉnh ở chiến thuật 1 (4-4-2): đổi chỗ 2 cầu thủ trên sân + kéo một ô.
+  const auto = getLineups(s).sets[0].slots;
+  const [i, j] = auto.flatMap((u, k) => u ? [k] : []).slice(1, 3);
+  s = placeCard(s, 0, i, auto[j]);
+  const { ZONE_LABELS } = await import('../src/squad.ts');
+  const slotNo = auto.findIndex((u, k) => k > 0 && !!u);
+  let movedOk = false;
+  for (const label of ZONE_LABELS) { try { s = moveSlot(s, 0, slotNo, label, 50, 40); movedOk = true; break; } catch { /* ô đã có người / thủ môn */ } }
+  assert.ok(movedOk, 'kéo được một ô');
+  const mine = getLineups(s).sets[0];
+  assert.notDeepEqual(mine.slots, auto, 'đã chỉnh khác cách tự xếp');
+  // Sang chiến thuật 2 (sơ đồ khác), rồi quay lại.
+  s = selectTactic(s, 0, 1);
+  s = setFormation(s, 0, other);
+  assert.equal(getLineups(s).sets[0].formation, other);
+  s = selectTactic(s, 0, 0);
+  const back = getLineups(s).sets[0];
+  assert.equal(back.formation, '4-4-2');
+  assert.deepEqual(back.slots, mine.slots, 'quay lại: mỗi cầu thủ về đúng ô đã chỉnh');
+  assert.deepEqual(back.custom, mine.custom, 'quay lại: giữ vị trí kéo tay');
+  assert.equal(back.tactic, 0);
+  // Chọn lại đúng chiến thuật đang dùng: không xếp lại.
+  assert.equal(selectTactic(s, 0, 0), s);
+  // Chiến thuật 2 cũng nhớ cách xếp của nó.
+  const two = getLineups(selectTactic(s, 0, 1)).sets[0];
+  assert.equal(two.formation, other);
+  // Lưu qua validateSave / getLineups vẫn còn.
+  const saved = JSON.parse(JSON.stringify(s)) as Save;
+  assert.ok(validateSave(saved));
+  assert.deepEqual(getLineups(saved).sets[0].layouts?.[1]?.formation, other);
+  assert.equal(getTactics(saved)[0].formation, '4-4-2');
+  // Dữ liệu cách xếp hỏng thì bỏ qua, không làm hỏng bộ.
+  const broken = JSON.parse(JSON.stringify(s)) as Save;
+  (broken.lineups!.sets[0] as unknown as { layouts: unknown }).layouts = { 1: { formation: 'x', slots: [] }, 5: 'rác' };
+  assert.equal(getLineups(broken).sets[0].layouts, undefined);
+});

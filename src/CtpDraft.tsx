@@ -22,7 +22,9 @@ const POSITIONS = ['ST', 'CF', 'LW', 'RW', 'CAM', 'LM', 'RM', 'CM', 'CDM', 'LWB'
 const fold = (t: string) => t.toLocaleLowerCase('vi').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd');
 // Cấu hình Tuyển chọn: Cờ tỷ phú (CTP_DRAFT) hoặc Đường chuyền siêu sao (DCSS_DRAFT, src/dcss-play.ts — cùng danh sách mùa / cấp thẻ, trần 7 tỷ, 10 / 8 / 7 / 5 người).
 // Hộp Chọn cầu thủ (DraftPicker) và hộp kết quả (DraftWon) dùng chung cho cả hai sự kiện.
-export type DraftConfig = { cap: number; levels: Readonly<Record<string, number>> };
+// uncapped: thẻ được chọn ngoài trần — không cộng vào tổng giá trị nhóm (vẫn hiện dù đắt hơn trần), tỷ lệ ra vẫn theo giá thật.
+export type DraftConfig = { cap: number; levels: Readonly<Record<string, number>>; uncapped?: readonly number[] };
+export const draftCounted = (cfg: DraftConfig, p: Player) => cfg.uncapped?.includes(p.id) ? 0 : draftPrice(cfg, p);
 export const draftLevel = (cfg: DraftConfig, p: Player) => cfg.levels[p.tier];
 export const draftPrice = (cfg: DraftConfig, p: Player) => marketQuote({ playerId: p.id, level: draftLevel(cfg, p) }).price ?? 0;
 const draftOvr = (cfg: DraftConfig, p: Player) => ovr({ playerId: p.id, level: draftLevel(cfg, p) });
@@ -35,7 +37,7 @@ const pct = draftPct;
 export const draftCard = (cfg: DraftConfig, p: Player): Card => ({ uid: `ctd-${p.id}`, playerId: p.id, level: draftLevel(cfg, p), received: 0 } as Card);
 const toCard = (p: Player) => draftCard(CTP_DRAFT, p);
 // Cầu thủ chọn được: đúng mùa trong danh sách, có giá và không đắt hơn trần.
-export const draftCandidates = (cfg: DraftConfig) => players.filter(p => cfg.levels[p.tier] !== undefined && draftPrice(cfg, p) > 0 && draftPrice(cfg, p) <= cfg.cap);
+export const draftCandidates = (cfg: DraftConfig) => players.filter(p => cfg.levels[p.tier] !== undefined && draftPrice(cfg, p) > 0 && (draftPrice(cfg, p) <= cfg.cap || !!cfg.uncapped?.includes(p.id)));
 
 // Thẻ cầu thủ của game (rộng cố định 230 px) thu nhỏ vừa ô chứa.
 // Khung cao đúng bằng thẻ thật sau khi thu nhỏ (thẻ có ảnh mặt riêng thấp hơn thẻ thường) → ô giá nằm sát dưới thẻ.
@@ -142,7 +144,7 @@ export function DraftPicker({ cfg, candidates, size, picked, setPicked, renderCa
   const [page, setPage] = useState(0);
   const byId = useMemo(() => new Map(candidates.map(p => [p.id, p])), [candidates]);
   const chosen = picked.slice(0, size).map(id => byId.get(id)).filter((p): p is Player => !!p);
-  const total = chosen.reduce((a, p) => a + draftPrice(cfg, p), 0), over = total > cfg.cap;
+  const total = chosen.reduce((a, p) => a + draftCounted(cfg, p), 0), over = total > cfg.cap;
   const tiers = Object.keys(cfg.levels).filter(t => candidates.some(p => p.tier === t)) as Tier[];
   const list = useMemo(() => {
     const q = fold(query.trim());

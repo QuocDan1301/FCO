@@ -9,8 +9,9 @@ import { getTeamLogo } from '../src/teamLogos.ts';
 import { marketQuote } from '../src/market.ts';
 import { flagImageUrl } from '../src/flags.tsx';
 import { rngFor } from './pack-rng.ts';
+import { isCustomCard } from '../src/custom-cards.ts';
 
-const roster = players.filter(p => p.tier === 'juventus');
+const roster = players.filter(p => p.tier === 'juventus' && !isCustomCard(p.id));   // 14 thẻ gốc; thẻ riêng mùa JUVENTUS (Trường con 4922, 2026-12-20) không ra từ gói
 const source = readFileSync('scripts/data/juventus.csv', 'utf8').trim().split(/\r?\n/).slice(1).map(line => line.split('|'));
 const base = defaultPacks.find(p => p.id === 'juventus')!;
 

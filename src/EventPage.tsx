@@ -38,7 +38,7 @@ const packBadges = (pack: Pack) => {
 function JarPrize({ reward, large = false }: { reward: EventReward; large?: boolean }) {
   const pack = 'pack' in reward ? findPack(reward.pack) : undefined;
   return <div className={`ev-prize ${large ? 'large' : ''}`}>
-    {pack ? <span className="ev-pack"><img src={pack.back} alt=""/>{packBadges(pack).map(({ level, behind, stack }) => <img key={level} className="pack-level-badge" style={{ '--behind': behind, '--stack': stack } as CSSProperties} src={asset(`/assets/levels/lv-${level}.webp`)} alt=""/>)}</span> : 'fc' in reward ? <span className="ev-bp-card ev-fc-card"><img src={img('fc-card')} alt=""/><b>{money(reward.fc)}</b></span> : <span className="ev-bp-card"><img src={img('bp-card')} alt=""/><b>{'bp' in reward && (reward.bp < 1_000_000 ? `${reward.bp / 1000}K` : money(reward.bp))}</b></span>}
+    {pack ? <span className="ev-pack"><img src={pack.back} alt=""/>{packBadges(pack).map(({ level, behind, stack }) => <img key={level} className="pack-level-badge" style={{ '--behind': behind, '--stack': stack } as CSSProperties} src={asset(`/assets/levels-v2/lv-${level}.webp`)} alt=""/>)}</span> : 'fc' in reward ? <span className="ev-bp-card ev-fc-card"><img src={img('fc-card')} alt=""/><b>{money(reward.fc)}</b></span> : <span className="ev-bp-card"><img src={img('bp-card')} alt=""/><b>{'bp' in reward && (reward.bp < 1_000_000 ? `${reward.bp / 1000}K` : money(reward.bp))}</b></span>}
     {'count' in reward && reward.count > 1 && <b className="ev-prize-count">×{reward.count}</b>}
   </div>;
 }

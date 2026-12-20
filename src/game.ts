@@ -86,7 +86,10 @@ export type LineupSpot = { label: string; x: number; y: number };
 // reserve: uid các cầu thủ được xếp vào nhóm Dự bị (không ra sân; cầu thủ còn lại ngoài sân là Thay thế). Mỗi bộ A/B/C có danh sách riêng.
 // Mỗi bộ A / B / C là một đội riêng (2026-11-23): slots = đội hình chính, subs = Thay thế, reserve = Dự bị (xem squad.ts membersOf).
 // tactic: chiến thuật (0–9) đang dùng cho bộ này; mỗi chiến thuật có tên và sơ đồ riêng (Save.tactics).
-export type Lineup = { formation: string; slots: (string | null)[]; custom?: (LineupSpot | null)[]; subs?: string[]; reserve?: string[]; tactic?: number };
+// layouts: cách xếp đã chỉnh của từng chiến thuật trong bộ này (khoá = số chiến thuật "0"–"9"), lưu lúc rời chiến thuật để quay lại thì xếp y như cũ
+// (người dùng 2026-12-20: "xếp xong 4-4-2, chuyển chiến thuật khác rồi quay lại thì vị trí cầu thủ bị xếp lại").
+export type LineupLayout = { formation: string; slots: (string | null)[]; custom?: (LineupSpot | null)[] };
+export type Lineup = { formation: string; slots: (string | null)[]; custom?: (LineupSpot | null)[]; subs?: string[]; reserve?: string[]; tactic?: number; layouts?: Record<string, LineupLayout> };
 // 10 chiến thuật đội hình: người chơi đặt tên và sơ đồ cho từng chiến thuật (squad.ts getTactics).
 export type Tactic = { name: string; formation: string };
 export type Lineups = { active: number; sets: Lineup[] };

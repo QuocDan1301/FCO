@@ -67,7 +67,7 @@ test('file lỗi lẻ tẻ được tự tải lại; lỗi mãi thì trả về
 });
 
 test('Chia nhóm tải: chỉ giao diện chặn vào game; ảnh thẻ và nhạc không tải trước; mạng yếu bỏ qua tải nền', () => {
-  for (const file of ['levels/lv-1.webp', 'tfc-vip-logo.webp', 'currency-bp.png', 'view-backdrop.webp', 'login-background.webp', 'silhouette.svg', 'home-kame-bg.webp', 'home-kame-night-bg.webp', 'seasons/ch.webp']) assert.equal(assetGroup(file), 'critical', file);
+  for (const file of ['levels-v2/lv-1.webp', 'tfc-vip-logo.webp', 'currency-bp.png', 'view-backdrop.webp', 'login-background.webp', 'silhouette.svg', 'home-kame-bg.webp', 'home-kame-night-bg.webp', 'seasons/ch.webp']) assert.equal(assetGroup(file), 'critical', file);
   for (const file of ['ut-back.webp', 'ut-tunnel.webp', 'custom/ms-1-1-back.webp', 'clubs/86.webp', 'ut-team.webp', 'event/jar-1.webp', 'rs-turf.webp', 'pf-flame-red-1.webp', 'cinema-cue.wav', 'fonts-inline.css', 'tfc-vip-opening-logo.webp']) assert.equal(assetGroup(file), 'background', file);
   for (const file of ['ut-p-aubameyang-card.webp', 'prime-quang-hai-card.png', 'background-music.mp3', 'ch-4195-card-v3.webp', 'el-4085-fx.webp', 'managers/m-12.webp', 'update/chodapthe.mp4', 'update/chodapthe-v5.webm', 'update/dapthe-v2.webm', 'update/kqlen-v5.webm', 'update/ket-v1.webm']) assert.equal(assetGroup(file), 'demand', file);
   for (const file of ['ctp/board.webp', 'vqtg/loop.webp', 'bilac/logo.webp', 'traits/1.png', 'training-traits/2.png', 'team-color/flag.png']) assert.equal(assetGroup(file), 'background', file);
@@ -111,7 +111,7 @@ test('Vòng tròn tiến trình: chỉ báo khi phần trăm đổi, chưa đủ
 });
 
 test('Bảng tiến độ tải: chia tài nguyên theo phần, đếm từng phần, báo đúng phần đang tải; gọi onLoaded cho từng file', async () => {
-  assert.equal(assetPart('levels/lv-1.webp'), 'ui');
+  assert.equal(assetPart('levels-v2/lv-1.webp'), 'ui');
   assert.equal(assetPart('custom/ms-1-1-back.webp'), 'packs');
   assert.equal(assetPart('ut-tunnel.webp'), 'tunnel');
   assert.equal(assetPart('rs-turf.webp'), 'fx');

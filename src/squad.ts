@@ -1,5 +1,5 @@
 import { getPlayer, ovr, players, seasons } from './game';
-import type { Card, Lineup, Lineups, Player, Save, Tactic } from './game';
+import type { Card, Lineup, LineupLayout, Lineups, Player, Save, Tactic } from './game';
 import clubHistoryData from './player-club-history.json';
 import { marketQuote } from './market';
 import { analyzeTeamColors, DEFAULT_TEAM_COLOR_CONFIG, upgradeColorName } from './teamColor';
@@ -171,6 +171,18 @@ function cleanCustom(set: Lineup, formation: string): Lineup['custom'] {
   const labels = lineupSlots({ formation, slots: [], custom: spots }).map(s => s.label);
   return new Set(labels).size === labels.length ? spots : undefined;
 }
+// Cách xếp đã lưu của từng chiến thuật: bỏ mục sai kiểu (sơ đồ lạ, không đủ 11 ô); vị trí kéo tay sai thì chỉ bỏ phần đó.
+function cleanLayouts(raw: unknown): Lineup['layouts'] {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return undefined;
+  const out: Record<string, LineupLayout> = {};
+  for (let t = 0; t < TACTIC_COUNT; t++) {
+    const l = (raw as Record<string, LineupLayout | undefined>)[t];
+    if (!l || typeof l !== 'object' || !FORMATIONS[l.formation] || !Array.isArray(l.slots) || l.slots.length !== XI || !l.slots.every(u => u === null || typeof u === 'string')) continue;
+    const custom = cleanCustom({ formation: l.formation, slots: l.slots, custom: l.custom }, l.formation);
+    out[t] = { formation: l.formation, slots: [...l.slots], ...(custom ? { custom } : {}) };
+  }
+  return Object.keys(out).length ? out : undefined;
+}
 
 // Đổi vị trí trong cùng hàng (công / giữa / thủ, theo positionGroup) không bị trừ OVR. Sang hàng khác bị trừ theo khoảng cách trên sân
 // (ngang ×3, dọc ×2, tối đa 25); thủ môn ↔ cầu thủ trên sân trừ 40.
@@ -217,7 +229,8 @@ export function getLineups(state: Pick<Save, 'cards' | 'squad' | 'lineups'> & { 
     const take = (list: unknown) => { const out: string[] = []; for (const uid of Array.isArray(list) ? list : []) if (typeof uid === 'string' && members.has(uid) && !seen.has(uid)) { seen.add(uid); out.push(uid); } return out; };
     const reserve = take(set.reserve), subs = take(set.subs !== undefined || i !== legacyActive ? set.subs : [...members]);
     const tactic = Number.isInteger(set.tactic) && set.tactic! >= 0 && set.tactic! < TACTIC_COUNT ? set.tactic : undefined;
-    return { formation, slots, ...(custom ? { custom } : {}), ...(subs.length ? { subs } : {}), ...(reserve.length ? { reserve } : {}), ...(tactic !== undefined ? { tactic } : {}) };
+    const layouts = cleanLayouts(set.layouts);
+    return { formation, slots, ...(custom ? { custom } : {}), ...(subs.length ? { subs } : {}), ...(reserve.length ? { reserve } : {}), ...(tactic !== undefined ? { tactic } : {}), ...(layouts ? { layouts } : {}) };
   });
   const active = state.lineups?.active ?? 0;
   return { active: Number.isInteger(active) && active >= 0 && active < sets.length ? active : 0, sets };
@@ -333,7 +346,7 @@ export function setFormation(state: Save, index: number, formation: string): Sav
   const starters = set.slots.flatMap(uid => uid && byUid.has(uid) ? [byUid.get(uid)!] : []);
   // Bộ đang dùng một chiến thuật thì sơ đồ của chiến thuật đó đổi theo.
   const tactics = set.tactic !== undefined ? getTactics(state).map((t, i) => i === set.tactic ? { ...t, formation } : t) : state.tactics;
-  return withSet({ ...state, ...(tactics ? { tactics } : {}) }, index, { formation, slots: arrange(starters, formation), ...(set.subs ? { subs: set.subs } : {}), ...(set.reserve ? { reserve: set.reserve } : {}), ...(set.tactic !== undefined ? { tactic: set.tactic } : {}) });
+  return withSet({ ...state, ...(tactics ? { tactics } : {}) }, index, { formation, slots: arrange(starters, formation), ...(set.subs ? { subs: set.subs } : {}), ...(set.reserve ? { reserve: set.reserve } : {}), ...(set.tactic !== undefined ? { tactic: set.tactic } : {}), ...(set.layouts ? { layouts: set.layouts } : {}) });
 }
 // 10 chiến thuật đội hình (2026-11-24): mỗi chiến thuật có tên (người chơi đổi được) và sơ đồ riêng. Chọn chiến thuật thì bộ đang xếp đổi sang sơ đồ đó.
 export const TACTIC_COUNT = 10;
@@ -344,12 +357,29 @@ export function getTactics(state: Pick<Save, 'tactics'>): Tactic[] {
     return { name, formation: t && FORMATIONS[t.formation] ? t.formation : DEFAULT_FORMATION };
   });
 }
+// Chọn chiến thuật: cách xếp của chiến thuật đang dùng (ai đứng ô nào, vị trí kéo tay) được lưu vào bộ; chiến thuật được chọn đã có cách xếp lưu
+// (cùng sơ đồ) thì xếp lại y như lần trước, chưa có thì tự xếp theo OVR như cũ. Chọn lại đúng chiến thuật đang dùng thì không xếp lại.
 export function selectTactic(state: Save, index: number, tactic: number): Save {
   checkSet(index);
   if (!Number.isInteger(tactic) || tactic < 0 || tactic >= TACTIC_COUNT) throw new Error('Chiến thuật không tồn tại.');
-  const tactics = getTactics(state), before = getLineups(state).sets[index];
-  const next = setFormation({ ...state, tactics, lineups: { ...getLineups(state), sets: getLineups(state).sets.map((s, i) => i === index ? { ...before, tactic } : s) } }, index, tactics[tactic].formation);
-  return next;
+  const tactics = getTactics(state), lineups = getLineups(state), before = lineups.sets[index], formation = tactics[tactic].formation;
+  if (before.tactic === tactic && before.formation === formation) return state;
+  const layouts = { ...(before.layouts ?? {}) };
+  if (before.tactic !== undefined && before.tactic !== tactic) layouts[before.tactic] = { formation: before.formation, slots: [...before.slots], ...(before.custom ? { custom: before.custom } : {}) };
+  const saved = layouts[tactic];
+  if (!saved || saved.formation !== formation) {
+    return setFormation({ ...state, tactics, lineups: { ...lineups, sets: lineups.sets.map((s, i) => i === index ? { ...before, tactic, layouts } : s) } }, index, formation);
+  }
+  // Cầu thủ đang đá chính về đúng ô đã lưu; ai mới vào đội hình chính từ lúc đó thì tự xếp vào ô trống (đội hình chính không đổi người).
+  const current = new Set(before.slots.filter((u): u is string => !!u)), byUid = new Map(state.cards.map(c => [c.uid, c]));
+  const slots = saved.slots.map(u => u && current.has(u) ? u : null), placed = new Set(slots);
+  const left = [...current].filter(u => !placed.has(u)).flatMap(u => byUid.get(u) ?? []);
+  if (left.length) {
+    const empty = slots.flatMap((u, i) => u ? [] : [i]), defs = lineupSlots({ formation, slots, custom: saved.custom });
+    arrange(left, formation, empty.map(i => defs[i])).forEach((u, k) => { if (u && k < empty.length) slots[empty[k]] = u; });
+  }
+  const { custom: _custom, ...rest } = before;
+  return withSet({ ...state, tactics }, index, { ...rest, formation, slots, tactic, layouts, ...(saved.custom ? { custom: saved.custom } : {}) });
 }
 export function renameTactic(state: Save, tactic: number, name: string): Save {
   if (!Number.isInteger(tactic) || tactic < 0 || tactic >= TACTIC_COUNT) throw new Error('Chiến thuật không tồn tại.');

@@ -28,7 +28,7 @@ và thư mục nguồn MY (logo.png) như import-my.py.
 """
 import glob, os, sys
 import numpy as np, cv2
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = lambda *p: os.path.join(ROOT, 'public', 'assets', *p)
@@ -155,9 +155,34 @@ CARDS = [
     dict(id=4912, slug='mycard-bao-bao-gk', src='baobao-gk.png', season='my', pos='GK', wage='36', flag='VN', face=(300, 30, 660), sfade=(90, 90)),   # tay dang rộng không vừa khung chân dung → lấy đầu tới bụng, mờ hai mép ô,
     # 2026-12-19: ATHU (id 4913, mùa MY, ST, OVR 132, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color Real) — selfie mũ bảo hiểm tai gấu, khẩu trang, tay chữ V, đã tách nền; lương 34 như M. Laudrup MY OVR 132.
     dict(id=4913, slug='mycard-athu', src='athu.png', season='my', pos='ST', wage='34', flag='VN', rev='-v2', face=(10, 0, 1150), rfade=40, rsoft=24, mini=(-365, 0, 1672), mini_src='athu.png'),   # miniface = nguyên ảnh gốc 941×1672 (người dùng: "giữ nguyên mini face"), ô vuông bao trọn, không cắt / mờ,
+    # 2026-12-20: Cu Emm (id 4914, mùa MY, ST, OVR 136, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color Real qua lịch sử CLB "Cu Emm": ["Madrid"]) — chân dung áo sơ mi trắng đã tách nền, vai chạm hai mép, tóc chạm mép trên.
+    dict(id=4914, slug='mycard-cu-emm', src='cu-emm.png', season='my', pos='ST', wage='36', flag='VN', face=(-60, -60, 1400), lfade=240, rfade=240, bfade=320, tfade=50),   # áo trắng cắt thẳng hai bên + đáy → mờ rộng để hoà vào nền đá
+    # 2026-12-20: Doraemon (id 4916, mùa MY, RB, OVR 132, Việt Nam, CSA vàng Chặn đà tấn công, team color MU qua lịch sử CLB "Doraemon") — ảnh đồ ngủ Doraemon giơ ngón cái, nền huy hiệu MU, đã tách nền sẵn;
+    # chữ ký "Mẫn Tổng" (nét cọ trắng trên tay áo từ y ≈ 1035) nằm ngoài ô face (đáy y 1030); lương 34 như MY OVR 132.
+    dict(id=4916, slug='mycard-doraemon', src='doraemon.png', season='my', pos='RB', wage='34', flag='VN', face=(40, 30, 1000), clear=((0, 0, 230, 170), (0, 170, 140, 250), (140, 170, 168, 206), (800, 0, 1086, 140))),   # ô rộng + dời phải để huy hiệu MU không đè chữ RB; clear = logo quỷ đỏ góc trái trên (né cuộn giấy huy hiệu x ≥ 145) + chữ MANCHESTER UNITED góc phải trên
+    # 2026-12-20: Phan Đình Tùng (id 4917, mùa MY, LW, OVR 136, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ) — tranh anime tóc đen dài cầm kiếm, đã tách nền sẵn; lương 36 như MY OVR 136.
+    dict(id=4917, slug='mycard-phan-dinh-tung', src='phan-dinh-tung.png', season='my', pos='LW', wage='36', flag='VN', face=(250, 140, 780), sfade=(230, 40)),   # tóc bay dài sang trái đè chữ LW + mép ô cắt thẳng → mờ dần mép trái ô; mép phải (kiếm, găng) mờ nhẹ
+    # 2026-12-20: Candy (id 4918, mùa MY, ST, OVR 136, Việt Nam tự chọn, CSA vàng Sát thủ băng cắt) — ảnh áo len đỏ cười nhắm mắt, đã tách nền sẵn; lương 36 như MY OVR 136.
+    dict(id=4918, slug='mycard-candy', src='candy.png', season='my', pos='ST', wage='36', flag='VN', face=(170, 50, 800)),
+    # 2026-12-20: Chip (id 4920, mùa MY, RB, OVR 136, Việt Nam tự chọn, CSA vàng Chuyên gia đeo bám) — selfie nghiêng đầu đeo kính, áo sơ mi trắng, đã tách nền sẵn (tóc + kính chạm mép phải); lương 36 như MY OVR 136.
+    dict(id=4920, slug='mycard-chip', src='chip.png', season='my', pos='RB', wage='36', flag='VN', face=(130, 180, 960), rfade=40, sfade=(140, 0, 120)),   # tóc xoã kín ô → mờ mép trái + mép trên ô cho khỏi lộ đường cắt
+    # 2026-12-20: N.Tungr (id 4919, mùa DB, ST, OVR 130, Việt Nam tự chọn, CSA vàng Sát thủ băng cắt) — ảnh áo đồng phục khăn quàng đỏ, đã tách nền sẵn; lương 32 như DB/MY OVR 130 (DB 131 = 33).
+    dict(id=4919, slug='mycard-n-tungr', src='n-tungr.png', season='db', pos='ST', wage='32', flag='VN', clean=True, crop=(40, 60, 1000, 900), lfade=120),
     # 2026-12-16: duyzozo12 (id 4897, mùa EL, LW, OVR 130, Việt Nam tự chọn, CSA vàng Ảo thuật gia) — ảnh selfie gương đã tách nền sẵn (PNG trong suốt):
     # nền Eusébio 4089 + cờ VN dán đè như Camera 4854, chữ LW + lương 33 của M. Reus 4162 (LW, OVR 130); crop đầu + vai, thân cụt ở đáy → bfade.
     dict(id=4897, slug='mycard-duyzozo12', src='duyzozo12.png', season='el', base=4089, pos=4162, wage=4162, alpha=True, flagpng='VN', crop=(180, 0, 1327, 1147), width=160, cx=160, bottom=212, bfade=24),
+    # 2026-12-20: Alessandro Costacurta (id 4915, mùa EL, CB, OVR 136, Ý, CSA vàng Siêu đánh chặn, team color Real qua lịch sử CLB "Alessandro Costacurta": ["Madrid"]) — ảnh áo AC Milan giơ ngón cái, đã tách nền sẵn:
+    # nền + cờ Ý + chữ CB của A. Nesta 4114 (CB, Ý), lương 37 của F. Beckenbauer 4091 (CB, OVR 136); crop đầu + tay + ngực, thân cụt ở đáy → bfade.
+    dict(id=4915, slug='mycard-costacurta', src='costacurta.png', season='el', base=4114, pos=4114, wage=4091, alpha=True, crop=(480, 80, 1120, 720), width=160, cx=160, bottom=212, bfade=24),
+    # 2026-12-20: Thànhh (id 4921, mùa EL, ST, OVR 130, Việt Nam tự chọn, CSA vàng Ảo thuật gia) — selfie gương cầm điện thoại che mặt, áo sơ mi trắng, đã tách nền sẵn:
+    # nền + chữ ST + lương 33 của Iván Zamorano 4163 (ST, OVR 130), cờ VN dán đè như Kem 4905; crop đầu + tay cầm máy, thân cụt ở đáy → bfade.
+    dict(id=4921, slug='mycard-thanhh', src='thanhh.png', season='el', base=4163, pos=4163, wage=4163, alpha=True, flagpng='VN', crop=(140, 0, 1190, 1050), width=160, cx=160, bottom=212, bfade=24),
+    # 2026-12-20: Nha Vy (id 4923, mùa EL, CAM, OVR 130, Việt Nam tự chọn, CSA vàng Ảo thuật gia) — selfie hiệu ứng râu + mèo trên đầu, đã tách nền sẵn:
+    # nền + chữ CAM của W. Sneijder 4156, lương 33 của Iván Zamorano 4163 (OVR 130; Guti CAM 129 cũng 33), cờ VN dán đè; crop mèo → cằm, thân cụt ở đáy → bfade.
+    dict(id=4923, slug='mycard-nha-vy', src='nha-vy.png', season='el', base=4156, pos=4156, wage=4163, alpha=True, flagpng='VN', crop=(20, 455, 941, 1376), width=164, cx=160, bottom=212, bfade=24),
+    # 2026-12-20: Trường con (id 4922, mùa JUVENTUS, CB, OVR 135, Việt Nam tự chọn, CSA vàng Chặn đà tấn công, club Juventus → team color Juventus) — thẻ riêng ĐẦU TIÊN mùa JUVENTUS:
+    # ảnh mũ lưỡi trai trắng nền xám đen đặc (bg = màu nền, cut_flat_bg); nền + chữ CB + logo Juventus của J. Kohler 3731; lương 36 (như MY OVR 135) vẽ lại, cờ VN dán đè.
+    dict(id=4922, slug='mycard-truong-con', src='truong-con.png', season='juventus', base=3731, pos='CB', wage='36', flagpng='VN', bg=(34, 31, 30), width=138, cx=154, bottom=205, bfade=18),
 ]
 MY_SRC, MY_FLAGS = r'D:/FCOvv-tmp/my/src', r'D:/FCOvv-tmp/ch/flags'
 DB_SRC = r'D:/FCOvv-tmp/db/src'   # frame.png + logo.png như import-db.py
@@ -329,6 +354,9 @@ def db_art(c):
         keep = cv2.GaussianBlur(cv2.dilate(big, np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1.0)
         a[..., 3] = (a[..., 3] * keep).astype(np.uint8)
         im = Image.fromarray(a, 'RGBA')
+    if c.get('crop'): im = im.crop(c['crop'])   # (x0, y0, x1, y1) trên ảnh gốc: ảnh cao / thân dài → lấy đầu + ngực cho ô ART_BOX ngang (580×450) to hơn
+    if c.get('lfade'):   # thân chạm mép trái ảnh gốc (vd. N.Tungr 4919): mờ dần lfade px đầu thay vì đường cắt thẳng
+        a = np.asarray(im).copy(); n = c['lfade']; a[:, :n, 3] = (a[:, :n, 3] * np.linspace(0, 1, n)[None, :]).astype(np.uint8); im = Image.fromarray(a, 'RGBA')
     return db_layout()['trim'](im)
 
 
@@ -379,13 +407,16 @@ def my_face(c):
         n = c['rfade']; a[:, -n:, 3] = (a[:, -n:, 3] * np.linspace(1, 0, n)[None, :]).astype(np.uint8)
     if c.get('bfade'):   # như lfade, đáy ảnh gốc (thân bị cắt ngang ở đáy ảnh, vd. Vũ Mạnh Cường)
         n = c['bfade']; a[-n:, :, 3] = (a[-n:, :, 3] * np.linspace(1, 0, n)[:, None]).astype(np.uint8)
+    if c.get('tfade'):   # như bfade, đỉnh ảnh gốc (tóc bị cắt ngang ở mép trên, vd. Cu Emm 4914)
+        n = c['tfade']; a[:n, :, 3] = (a[:n, :, 3] * np.linspace(0, 1, n)[:, None]).astype(np.uint8)
     x0, y0, side = c['face']
     sq = Image.new('RGBA', (side, side), (0, 0, 0, 0))
     sq.alpha_composite(Image.fromarray(a, 'RGBA').crop((x0, y0, x0 + side, y0 + side)))
     if c.get('sfade'):   # (trái, phải) px tính trên ô vuông: tay dang rộng bị ô cắt ngang → mờ dần hai mép ô (vd. Bao Bao GK 4912)
-        q = np.asarray(sq).copy(); l_, r_ = c['sfade']
+        q = np.asarray(sq).copy(); l_, r_, *t_ = c['sfade']
         if l_: q[:, :l_, 3] = (q[:, :l_, 3] * np.linspace(0, 1, l_)[None, :]).astype(np.uint8)
         if r_: q[:, -r_:, 3] = (q[:, -r_:, 3] * np.linspace(1, 0, r_)[None, :]).astype(np.uint8)
+        if t_ and t_[0]: q[:t_[0], :, 3] = (q[:t_[0], :, 3] * np.linspace(0, 1, t_[0])[:, None]).astype(np.uint8)   # (trái, phải, trên): tóc bị ô cắt ngang ở mép trên (vd. Chip 4920)
         sq = Image.fromarray(q, 'RGBA')
     return sq
 
@@ -552,6 +583,73 @@ def build_ip(c):
     return Image.fromarray(out.astype(np.uint8), 'RGBA'), Image.fromarray(over.astype(np.uint8), 'RGBA'), art
 
 
+def juv_wage(im, text, cx=73, top=116, cap=10):
+    """Lương trong lục giác thẻ JUVENTUS (259×282): tô kín số cũ bằng màu nền trong lục giác, vẽ số mới Bahnschrift đậm từng chữ 8×10 px cách 1 px
+    (đo theo số 25 của J. Kohler 3731: chữ 64–81 × 116–126)."""
+    a = np.asarray(im).copy(); reg = a[115:128, 63:83, :3]; dark = reg[reg.min(2) < 90]
+    a[115:128, 63:83, :3] = np.median(dark, 0) if len(dark) else 20
+    im = Image.fromarray(a, 'RGBA'); S = 8
+    def font(sz):
+        f = ImageFont.truetype('C:/Windows/Fonts/bahnschrift.ttf', sz)
+        try: f.set_variation_by_name('Bold')
+        except Exception: pass
+        return f
+    sz = 20
+    while True:
+        t = Image.new('L', (60 * S, 30 * S)); ImageDraw.Draw(t).text((10, 10), text, font=font(sz), fill=255); bb = t.getbbox()
+        if bb and bb[3] - bb[1] >= cap * S: break
+        sz += 1
+    f = font(sz); layer = Image.new('RGBA', im.size, (0, 0, 0, 0)); dw, gap = 8, 1
+    x = round(cx - (len(text) * dw + (len(text) - 1) * gap) / 2)
+    for ch in text:
+        big = Image.new('L', (30 * S, 30 * S)); ImageDraw.Draw(big).text((20, 20), ch, font=f, fill=255, stroke_width=2, stroke_fill=255)
+        g = big.crop(big.getbbox()).resize((dw, cap), Image.Resampling.LANCZOS)
+        wh = Image.new('RGBA', (dw, cap), (245, 245, 245, 255)); wh.putalpha(g); layer.alpha_composite(wh, (x, top)); x += dw + gap
+    im.alpha_composite(layer); return im
+
+
+def cut_flat_bg(path, rgb, tol=22):
+    """Ảnh nền màu đặc (vd. Trường con 4922, nền xám đen 34,31,30): loang từ mép trên / trái / phải các điểm gần màu nền (không loang từ đáy:
+    dây chuyền tối chạm đáy ảnh), mép mềm."""
+    im = np.asarray(Image.open(path).convert('RGB')).astype(int)
+    m = (np.abs(im - np.array(rgb)).max(2) < tol).astype(np.uint8)
+    _, lab = cv2.connectedComponents(m, connectivity=4)
+    edge = set(np.unique(np.concatenate([lab[0], lab[:, 0], lab[:, -1]]))) - {0}
+    bg = cv2.morphologyEx(np.isin(lab, list(edge)).astype(np.float32), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    a = 1 - cv2.GaussianBlur(bg, (0, 0), 0.8)
+    return Image.fromarray(np.dstack([im.astype(np.uint8), (a * 255).astype(np.uint8)]), 'RGBA')
+
+
+def build_juv(c):
+    """Thẻ riêng mùa JUVENTUS (259×282, OVR / tên vẽ HTML, CSS .face-<id> trong juventus-cards.css): nền = thẻ `base` (chữ vị trí, ô cấp,
+    logo Juventus), người cũ xoá bằng khung trống portraits/blank/juventus.webp; ảnh mới đặt rộng `width`, tâm x `cx`, đáy `bottom` (mờ đáy bfade),
+    chỉ trong vùng khung trống bên phải cột chữ (x ≥ 97); lương vẽ lại (juv_wage); cờ PNG dán vào ô cờ x 92–110, y 242–253."""
+    out = Image.open(A(f"juventus-{c['base']}-card.webp")).convert('RGBA')
+    blank = Image.open(A('portraits', 'blank', 'juventus.webp')).convert('RGBA'); out.alpha_composite(blank)
+    # Khung trống chỉ tới x 203: vai người cũ (vd. áo sọc Kohler) còn đè viền vàng phải x 203–212 → vá dải đó bằng trung vị 14 thẻ JUVENTUS gốc (đa số lộ viền).
+    med = np.median(np.array([np.asarray(Image.open(f).convert('RGBA')) for f in glob.glob(A('juventus-37*-card.webp'))]).astype(np.float32), 0)
+    o = np.asarray(out).copy(); o[140:206, 203:213] = med[140:206, 203:213].astype(np.uint8); out = Image.fromarray(o, 'RGBA')
+    srcp = os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])
+    src = cut_flat_bg(srcp, c['bg']) if c.get('bg') else Image.open(srcp).convert('RGBA')
+    if c.get('crop'): src = src.crop(c['crop'])
+    art = alpha_square(src); t = c['width']; Wj, Hj = out.size
+    p = art.resize((t, t), Image.Resampling.LANCZOS)
+    layer = Image.new('RGBA', (Wj, Hj), (0, 0, 0, 0)); layer.alpha_composite(p, (c['cx'] - t // 2, c['bottom'] - t))
+    la = np.asarray(layer).astype(np.float32)
+    if c.get('bfade'):
+        f = c['bfade']; g = np.ones(Hj, np.float32); g[c['bottom'] - f:c['bottom']] = np.linspace(1, 0, f) ** 1.5; g[c['bottom']:] = 0
+        la[..., 3] *= g[:, None]
+    zone = cv2.GaussianBlur(cv2.erode(np.asarray(blank)[..., 3], np.ones((3, 3), np.uint8)), (0, 0), 1.0).astype(np.float32) / 255
+    zone[:, :97] = 0
+    la[..., 3] *= zone
+    out.alpha_composite(Image.fromarray(la.astype(np.uint8), 'RGBA'))
+    out = juv_wage(out, c['wage'])
+    fl = Image.open(os.path.join(MY_FLAGS, c['flagpng'] + '.png')).convert('RGB'); fw, fh = fl.size; ch = round(fw * 12 / 19)
+    fl = fl.crop((0, (fh - ch) // 2, fw, (fh - ch) // 2 + ch)).resize((19, 12), Image.Resampling.LANCZOS)
+    o = np.asarray(out).copy(); o[242:254, 92:111, :3] = np.asarray(fl); out = Image.fromarray(o, 'RGBA')
+    return out, art.resize((160, 160), Image.Resampling.LANCZOS)
+
+
 ONLY = {int(v) for v in os.environ.get('ONLY_IDS', '').split(',') if v}   # ONLY_IDS=4837: chỉ dựng các thẻ này
 for c in CARDS:
     if ONLY and c['id'] not in ONLY: continue
@@ -583,6 +681,19 @@ for c in CARDS:
         cardimg.save(A(f"prime-{c['id']}-card{rv}.webp"), quality=92, method=6)
         ov.save(A('ip-over', f"{c['id']}{rv}.webp"), quality=90, method=6)
         mini.save(A('portraits', 'custom', f"{c.get('mini_out') or c['slug'] + rv}.webp"), quality=90, method=6)   # mini_out: tên file miniface riêng (dùng chung làm lựa chọn của cầu thủ)
+        print(c['id'], c['slug'], 'ok')
+        continue
+    if c['season'] == 'juventus':
+        cardimg, mini = build_juv(c)
+        if len(sys.argv) > 2 and sys.argv[1] == '--preview':
+            d = sys.argv[2]; os.makedirs(d, exist_ok=True)
+            ref = Image.open(A(f"juventus-{c['base']}-card.webp")).convert('RGBA')
+            sheet = Image.new('RGBA', (cardimg.width * 2 + 180, cardimg.height), (60, 60, 60, 255))
+            sheet.alpha_composite(cardimg, (0, 0)); sheet.alpha_composite(ref, (cardimg.width + 10, 0)); sheet.alpha_composite(mini, (cardimg.width * 2 + 15, 60))
+            sheet.resize((sheet.width * 2, sheet.height * 2), Image.Resampling.LANCZOS).save(os.path.join(d, f"{c['slug']}.png"))
+            continue
+        cardimg.save(A(f"juventus-{c['id']}-card.webp"), quality=92, method=6)
+        mini.save(A('portraits', 'custom', f"{c['slug']}.webp"), quality=90, method=6)
         print(c['id'], c['slug'], 'ok')
         continue
     if c['season'] == 'db':

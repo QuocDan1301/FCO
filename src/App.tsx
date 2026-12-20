@@ -209,7 +209,7 @@ function playSound(kind: 'charge' | 'success' | 'fail' | 'click', enabled: boole
 const shortPrice = (n: number | null) => n === null ? 'Chưa có giá' : money(n);
 
 // Huy hiệu cấp thẻ +1 → +13; đường dẫn viết đầy đủ để bản mothe.html nhúng được ảnh.
-const levelBadges = [asset('/assets/levels/lv-1.webp'), asset('/assets/levels/lv-2.webp'), asset('/assets/levels/lv-3.webp'), asset('/assets/levels/lv-4.webp'), asset('/assets/levels/lv-5.webp'), asset('/assets/levels/lv-6.webp'), asset('/assets/levels/lv-7.webp'), asset('/assets/levels/lv-8.webp'), asset('/assets/levels/lv-9.webp'), asset('/assets/levels/lv-10.webp'), asset('/assets/levels/lv-11.webp'), asset('/assets/levels/lv-12.webp'), asset('/assets/levels/lv-13.webp')];
+const levelBadges = [asset('/assets/levels-v2/lv-1.webp'), asset('/assets/levels-v2/lv-2.webp'), asset('/assets/levels-v2/lv-3.webp'), asset('/assets/levels-v2/lv-4.webp'), asset('/assets/levels-v2/lv-5.webp'), asset('/assets/levels-v2/lv-6.webp'), asset('/assets/levels-v2/lv-7.webp'), asset('/assets/levels-v2/lv-8.webp'), asset('/assets/levels-v2/lv-9.webp'), asset('/assets/levels-v2/lv-10.webp'), asset('/assets/levels-v2/lv-11.webp'), asset('/assets/levels-v2/lv-12.webp'), asset('/assets/levels-v2/lv-13.webp')];
 const levelBadge = (level: number) => levelBadges[Math.min(levelBadges.length, Math.max(1, level)) - 1];
 // Trang quản trị gói chỉ có khi chạy npm run dev: bản build thay import.meta.env.DEV bằng false nên bỏ hẳn mã trang này.
 const PackAdmin = import.meta.env.DEV ? lazy(() => import('./admin/PackAdmin')) : null;

@@ -1030,6 +1030,56 @@
    "label": "Thẻ riêng",
    "card": 4913
   },
+  "mycard-cu-emm": {
+   "person": "Cu Emm|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4914
+  },
+  "mycard-costacurta": {
+   "person": "Alessandro Costacurta|Ý",
+   "label": "Thẻ riêng",
+   "card": 4915
+  },
+  "mycard-doraemon": {
+   "person": "Doraemon|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4916
+  },
+  "mycard-phan-dinh-tung": {
+   "person": "Phan Đình Tùng|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4917
+  },
+  "mycard-candy": {
+   "person": "Candy|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4918
+  },
+  "mycard-n-tungr": {
+   "person": "N.Tungr|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4919
+  },
+  "mycard-chip": {
+   "person": "Chip|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4920
+  },
+  "mycard-thanhh": {
+   "person": "Thànhh|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4921
+  },
+  "mycard-truong-con": {
+   "person": "Trường con|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4922
+  },
+  "mycard-nha-vy": {
+   "person": "Nha Vy|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 4923
+  },
   "pxr-cristiano-ronaldo": {
    "person": "Cristiano Ronaldo|Bồ Đào Nha",
    "label": "PXR"

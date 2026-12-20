@@ -5,7 +5,7 @@ import { asset } from './asset';
 // để riêng ở đây cho khỏi mất khi dựng lại mùa. Ảnh thẻ: scripts/add-custom-cards.py. Luật thẻ riêng: src/custom-cards.ts.
 // 2026-12-10: 4837 Bao Bao (MY, CF, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm) — CLB "Tự do", logo mùa MY, lương 36 như thẻ MY OVR 136.
 export const customPlayers: Player[] = [
-  // 4904 Miu IP (RW, OVR 136, Việt Nam tự chọn, CSA vàng Ảo thuật gia, 2026-12-19) — mèo trắng cận mặt; thẻ nền G. Best IP 362 (RW, lương 37 in sẵn), cờ VN của IP 323,
+  // 4904 Miu IP (RW, OVR 136, Việt Nam tự chọn, CSA vàng Ảo thuật gia, 2026-12-19) — mèo trắng cận mặt; thẻ nền G. Best IP 362 (RW, lương 37 in sẵn), cờ VN của IP 323, team color Chelsea ("Chelsea", player-club-history.json, 2026-12-20),
   // CLB "Việt Nam" như Sully 4901; hồ sơ phụ chép 4901 (CSA 65).
   { id: 4904, name: "Miu", ovr: 136, pos: "RW", nation: "Việt Nam", flag: "VN", club: "Việt Nam", tier: "prime", wage: 37, cardFace: asset("/assets/prime-4904-card.webp") },
   // 4901 Sully IP (ST, OVR 136, Việt Nam tự chọn, CSA vàng Ảo thuật gia, 2026-12-19) — mèo trắng đốm xám, ảnh đã tách nền sẵn; thẻ nền M. van Basten IP 378 (ST, lương 38 in sẵn),
@@ -55,7 +55,7 @@ export const customPlayers: Player[] = [
   { id: 4911, name: "Bao Bao", ovr: 136, pos: "CAM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4911-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4912 Bao Bao GK (MY, GK, OVR 136, Việt Nam, CSA vàng GK Bắt bài Sút xa, 2026-12-19) — thẻ thứ mười tên Bao Bao (áo vàng dang hai tay); team color Real chung tên; hồ sơ phụ chép 4910 (đổi CSA).
   { id: 4912, name: "Bao Bao", ovr: 136, pos: "GK", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4912-card.webp"), teamLogo: asset("/assets/my-team.webp") },
-  // 4895 Vũ Mạnh Cường (MY, ST, OVR 130, Việt Nam tự chọn, CSA vàng Sát thủ băng cắt, 2026-12-16) — lương 32 như Lúcio MY OVR 130; hồ sơ phụ chép 4853 (CSA 51).
+  // 4895 Vũ Mạnh Cường (MY, ST, OVR 130, Việt Nam tự chọn, CSA vàng Sát thủ băng cắt, 2026-12-16) — lương 32 như Lúcio MY OVR 130; hồ sơ phụ chép 4853 (CSA 51). Team color MU ("Manchester Đỏ", player-club-history.json, 2026-12-20).
   { id: 4895, name: "Vũ Mạnh Cường", ovr: 130, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 32, cardFace: asset("/assets/my-4895-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4898 Nhót (MY, CB, OVR 136, Việt Nam tự chọn, CSA vàng Chặn đà tấn công, 2026-12-16) — ảnh nghiêng áo sơ mi tím; hồ sơ phụ chép 4837 (đổi CSA).
   { id: 4898, name: "Nhót", ovr: 136, pos: "CB", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4898-card.webp"), teamLogo: asset("/assets/my-team.webp") },
@@ -67,10 +67,25 @@ export const customPlayers: Player[] = [
   { id: 4907, name: "Waguri", ovr: 130, pos: "LW", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 32, cardFace: asset("/assets/my-4907-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4913 ATHU (MY, ST, OVR 132, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color Real qua player-club-history.json "Madrid", 2026-12-19) — selfie mũ bảo hiểm tai gấu; lương 34 như M. Laudrup MY OVR 132.
   { id: 4913, name: "ATHU", ovr: 132, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 34, cardFace: asset("/assets/my-4913-card-v2.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4914 Cu Emm (MY, ST, OVR 136, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, team color Real qua player-club-history.json "Madrid", 2026-12-20) — áo sơ mi trắng; lương 36 như MY OVR 136; hồ sơ phụ chép 4853 (CSA 52).
+  { id: 4914, name: "Cu Emm", ovr: 136, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4914-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4916 Doraemon (MY, RB, OVR 132, Việt Nam, CSA vàng Chặn đà tấn công, team color MU qua player-club-history.json "Manchester Đỏ", 2026-12-20) — đồ ngủ Doraemon giơ ngón cái, nền huy hiệu MU; lương 34 như MY OVR 132;
+  // chỉ số ẩn thường theo ảnh người dùng: Siêu cản phá, Nỗ lực đến cùng, Đánh đầu mạnh, Lãnh đạo, Xoạc bóng.
+  { id: 4916, name: "Doraemon", ovr: 132, pos: "RB", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 34, cardFace: asset("/assets/my-4916-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4917 Phan Đình Tùng (MY, LW, OVR 136, Việt Nam tự chọn, CSA vàng Bậc thầy chạy chỗ, 2026-12-20) — tranh anime tóc đen dài cầm kiếm; lương 36 như MY OVR 136; hồ sơ phụ chép 4914.
+  { id: 4917, name: "Phan Đình Tùng", ovr: 136, pos: "LW", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4917-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4918 Candy (MY, ST, OVR 136, Việt Nam tự chọn, CSA vàng Sát thủ băng cắt, 2026-12-20) — áo len đỏ cười nhắm mắt; lương 36 như MY OVR 136; hồ sơ phụ chép 4914 (đổi CSA).
+  { id: 4918, name: "Candy", ovr: 136, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4918-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4920 Chip (MY, RB, OVR 136, Việt Nam tự chọn, CSA vàng Chuyên gia đeo bám, 2026-12-20) — selfie nghiêng đầu đeo kính, áo sơ mi trắng; lương 36 như MY OVR 136; hồ sơ phụ chép 4914 (đổi CSA)
+  { id: 4920, name: "Chip", ovr: 136, pos: "RB", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4920-card.webp"), teamLogo: asset("/assets/my-team.webp") },
+  // 4922 Trường con (JUVENTUS, CB, OVR 135, Việt Nam tự chọn, CSA vàng Chặn đà tấn công, 2026-12-20) — thẻ riêng đầu tiên mùa JUVENTUS, ảnh mũ lưỡi trai trắng; club Juventus → team color Juventus; nền + CB của J. Kohler 3731, lương 36 vẽ lại; hồ sơ phụ chép 4914 (đổi CSA)
+  { id: 4922, name: "Trường con", ovr: 135, pos: "CB", nation: "Việt Nam", flag: "VN", club: "Juventus", tier: "juventus", wage: 36, cardFace: asset("/assets/juventus-4922-card.webp"), teamLogo: asset("/assets/clubs/111.webp") },
   // 4899 N.Khai (MY, CDM, OVR 134, lương 35, Việt Nam tự chọn, CSA vàng Dứt điểm 1 chạm, team color Bayern qua player-club-history.json, 2026-12-16) — ảnh áo Bayern cầm quân vua; hồ sơ phụ chép 4837 (CSA 66).
   { id: 4899, name: "N.Khai", ovr: 134, pos: "CDM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 35, cardFace: asset("/assets/my-4899-card.webp"), teamLogo: asset("/assets/my-team.webp") },
   // 4850 MinhLve (DB, GK, OVR 136, CSA vàng GK Bắt bài Sút xa, 2026-12-14) — thẻ riêng đầu tiên mùa DB (khung rồng, logo đội DB như mọi thẻ DB); quốc tịch Việt Nam + lương 36 do mình chọn.
   { id: 4850, name: "MinhLve", ovr: 136, pos: "GK", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "db", wage: 36, cardFace: asset("/assets/db-4850-card.webp"), teamLogo: asset("/assets/db-team.webp") },
+  // 4919 N.Tungr (DB, ST, OVR 130, Việt Nam tự chọn, CSA vàng Sát thủ băng cắt, 2026-12-20) — ảnh áo đồng phục khăn quàng đỏ; lương 32 như DB/MY OVR 130; hồ sơ phụ chép 4914 (đổi CSA).
+  { id: 4919, name: "N.Tungr", ovr: 130, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "db", wage: 32, cardFace: asset("/assets/db-4919-card.webp"), teamLogo: asset("/assets/db-team.webp") },
   // 4851 Ivan Provedel IP (GK, OVR 136, Ý, CSA vàng GK Bắt bài Sút xa, 2026-12-14) — thẻ nền G. Buffon IP 327 (lương 33 in sẵn); CLB Inter theo áo trong ảnh (mình chọn);
   // ngày sinh / chiều cao / chân / chỉ số ẩn thường chép thẻ LIVE I. Provedel 3924.
   { id: 4851, name: "I. Provedel", ovr: 136, pos: "GK", nation: "Ý", flag: "IT", club: "Inter", tier: "prime", wage: 33, cardFace: asset("/assets/prime-4851-card.webp"), teamLogo: asset("/assets/clubs/110.webp") },

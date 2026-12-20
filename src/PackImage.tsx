@@ -21,6 +21,6 @@ export default function PackImage({ pack, className = '' }: { pack: Pack; classN
   return <span className={`pack-img ${className}`}>
     {back && <img key={back} className="pack-img-back" src={packThumb(back)} decoding="async" alt=""
       onError={event => { const img = event.currentTarget; if (!img.dataset.full) { img.dataset.full = '1'; img.src = back; } }}/>}
-    {packBadgeLevels(pack).map(level => <img key={level} className="pack-level-badge" style={{ '--behind': max - level, '--stack': max - min } as CSSProperties} src={asset(`/assets/levels/lv-${level}.webp`)} alt=""/>)}
+    {packBadgeLevels(pack).map(level => <img key={level} className="pack-level-badge" style={{ '--behind': max - level, '--stack': max - min } as CSSProperties} src={asset(`/assets/levels-v2/lv-${level}.webp`)} alt=""/>)}
   </span>;
 }
