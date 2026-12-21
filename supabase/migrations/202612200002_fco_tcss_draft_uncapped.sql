@@ -28,7 +28,7 @@ begin
   if n <> need or (select count(distinct x) from unnest(p_players) x) <> need then raise exception 'FCO_DCSS_DRAFT_SIZE' using errcode = '22023'; end if;
   drop table if exists _tcss_draft;
   create temp table _tcss_draft (player_id integer, level integer, price bigint, uncapped boolean) on commit drop;
-  delete from _tcss_draft;
+  delete from _tcss_draft where true; -- pg_safeupdate chặn DELETE không WHERE (202612210002_fco_tcss_draft_itm.sql)
   insert into _tcss_draft select x, p.level, public.fco_inv_price(x, p.level), coalesce(p.uncapped, false) from unnest(p_players) x left join public.fco_tcss_draft_pool p on p.player_id = x;
   if exists (select 1 from _tcss_draft where level is null) then raise exception 'FCO_DCSS_DRAFT_PLAYER' using errcode = '22023'; end if;
   if exists (select 1 from _tcss_draft where coalesce(price, 0) <= 0) then raise exception 'FCO_DCSS_DRAFT_PRICE' using errcode = 'P0001'; end if;

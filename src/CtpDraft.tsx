@@ -32,7 +32,9 @@ const levelOf = (p: Player) => draftLevel(CTP_DRAFT, p);
 const priceOf = (p: Player) => draftPrice(CTP_DRAFT, p);
 // Giá ghi kiểu mẫu: triệu BP, ngăn cách hàng nghìn ("5.930M", "6.000M BP").
 export const mBp = (n: number) => `${Math.round(n / 1e6).toLocaleString('vi-VN')}M`;
-export const draftPct = (x: number) => `${(x * 100).toLocaleString('vi-VN', { maximumFractionDigits: x < .1 ? 1 : 0 })}%`;
+// Tỷ lệ rất nhỏ (thẻ đắt giữa nhóm thẻ rẻ, vd Zé Roberto EL 1.680M) không được hiện 0% — người dùng tưởng lỗi (2026-12-21): dưới 1% giữ 2 chữ số, dưới 0,01% ghi <0,01%.
+export const draftPct = (x: number) => { const v = x * 100; if (!(v > 0)) return '0%'; if (v < .01) return '<0,01%';
+  return `${v.toLocaleString('vi-VN', { maximumFractionDigits: v < 1 ? 2 : v < 10 ? 1 : 0 })}%`; };
 const pct = draftPct;
 export const draftCard = (cfg: DraftConfig, p: Player): Card => ({ uid: `ctd-${p.id}`, playerId: p.id, level: draftLevel(cfg, p), received: 0 } as Card);
 const toCard = (p: Player) => draftCard(CTP_DRAFT, p);
