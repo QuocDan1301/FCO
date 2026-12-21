@@ -671,11 +671,12 @@ test('thẻ riêng Kem 4905: mùa EL, ST, OVR 131, Việt Nam (cờ VN dán đè
   assert.ok(sql.includes("(4905, 'Kem · EL')") && sql.includes("(4905,'el')") && sql.includes("('MYCARD-4905', 4905, 4905)"));
 });
 
-test('thẻ riêng An 4906: mùa MY, CB, OVR 130, Việt Nam, CSA vàng Cao thủ tắc bóng; không bán, BP 0', () => {
+test('thẻ riêng An 4906: mùa MY, CB, OVR 130, Việt Nam, CSA vàng Cao thủ tắc bóng, team color Paris; không bán, BP 0', () => {
   const p = players.find(x => x.id === 4906)!;
   assert.equal(p.name, 'An'); assert.equal(p.tier, 'my'); assert.equal(p.pos, 'CB'); assert.equal(p.flag, 'VN'); assert.equal(p.wage, 32);
   assert.equal(ovr({ playerId: 4906, level: 1 }), 130);
   assert.equal(goldTraitOf(4906)?.name, 'Cao thủ tắc bóng');
+  assert.deepEqual(playerClubs(p), ['Paris']);
   assert.ok(extraOf(4906) && physicalOf(4906)?.height);
   for (const f of ['my-4906-card.webp', 'my-over/4906.webp', 'portraits/custom/mycard-an.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
   assert.equal(customDefaultOf(4906), 'mycard-an');
@@ -840,11 +841,12 @@ test('thẻ riêng Doraemon 4916: mùa MY, RB, OVR 132, Việt Nam, lương 34, 
   assert.ok(sql.includes("(4916, 'Doraemon · MY')") && sql.includes("(4916,'my')") && sql.includes("('MYCARD-4916', 4916, 4916)"));
 });
 
-test('thẻ riêng Phan Đình Tùng 4917: mùa MY, LW, OVR 136, Việt Nam, lương 36, CSA vàng Bậc thầy chạy chỗ; không bán, BP 0', () => {
+test('thẻ riêng Phan Đình Tùng 4917: mùa MY, LW, OVR 136, Việt Nam, lương 36, CSA vàng Bậc thầy chạy chỗ, team color MU; không bán, BP 0', () => {
   const p = players.find(x => x.id === 4917)!;
   assert.equal(p.name, 'Phan Đình Tùng'); assert.equal(p.tier, 'my'); assert.equal(p.pos, 'LW'); assert.equal(p.flag, 'VN'); assert.equal(p.wage, 36);
   assert.equal(ovr({ playerId: 4917, level: 1 }), 136);
   assert.equal(goldTraitOf(4917)?.name, 'Bậc thầy chạy chỗ');
+  assert.deepEqual(playerClubs(p), ['Manchester Đỏ']);
   assert.ok(extraOf(4917) && physicalOf(4917)?.height);
   assert.match(readFileSync('scripts/add-custom-cards.py', 'utf8'), /dict\(id=4917, slug='mycard-phan-dinh-tung', [^\n]*season='my', pos='LW', wage='36', flag='VN'/);
   for (const f of ['my-4917-card.webp', 'my-over/4917.webp', 'portraits/custom/mycard-phan-dinh-tung.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
@@ -870,11 +872,12 @@ test('thẻ riêng Candy 4918: mùa MY, ST, OVR 136, Việt Nam, lương 36, CSA
   assert.ok(sql.includes("(4918, 'Candy · MY')") && sql.includes("(4918,'my')") && sql.includes("('MYCARD-4918', 4918, 4918)"));
 });
 
-test('thẻ riêng N.Tungr 4919: mùa DB, ST, OVR 130, Việt Nam, lương 32, CSA vàng Sát thủ băng cắt; không bán, BP 0', () => {
+test('thẻ riêng N.Tungr 4919: mùa DB, ST, OVR 130, Việt Nam, lương 32, CSA vàng Sát thủ băng cắt, team color Barça; không bán, BP 0', () => {
   const p = players.find(x => x.id === 4919)!;
   assert.equal(p.name, 'N.Tungr'); assert.equal(p.tier, 'db'); assert.equal(p.pos, 'ST'); assert.equal(p.flag, 'VN'); assert.equal(p.wage, 32);
   assert.equal(ovr({ playerId: 4919, level: 1 }), 130);
   assert.equal(goldTraitOf(4919)?.name, 'Sát thủ băng cắt');
+  assert.deepEqual(playerClubs(p), ['Barcelona']);
   assert.match(p.teamLogo!, /db-team\.webp$/);
   assert.ok(extraOf(4919) && physicalOf(4919)?.height);
   assert.match(readFileSync('scripts/add-custom-cards.py', 'utf8'), /dict\(id=4919, slug='mycard-n-tungr', [^\n]*season='db', pos='ST', wage='32', flag='VN'/);
@@ -901,11 +904,12 @@ test('thẻ riêng Chip 4920: mùa MY, RB, OVR 136, Việt Nam, lương 36, CSA 
   assert.ok(sql.includes("(4920, 'Chip · MY')") && sql.includes("(4920,'my')") && sql.includes("('MYCARD-4920', 4920, 4920)"));
 });
 
-test('thẻ riêng Thànhh 4921: mùa EL, ST, OVR 130, Việt Nam, lương 33, CSA vàng Ảo thuật gia; không bán, BP 0', () => {
+test('thẻ riêng Thànhh 4921: mùa EL, ST, OVR 130, Việt Nam, lương 33, CSA vàng Ảo thuật gia, team color Real; không bán, BP 0', () => {
   const p = players.find(x => x.id === 4921)!;
   assert.equal(p.name, 'Thànhh'); assert.equal(p.tier, 'el'); assert.equal(p.pos, 'ST'); assert.equal(p.flag, 'VN'); assert.equal(p.wage, 33);
   assert.equal(ovr({ playerId: 4921, level: 1 }), 130);
   assert.equal(goldTraitOf(4921)?.name, 'Ảo thuật gia');
+  assert.deepEqual(playerClubs(p), ['Madrid']);
   assert.ok(extraOf(4921) && physicalOf(4921)?.height);
   assert.match(readFileSync('scripts/add-custom-cards.py', 'utf8'), /dict\(id=4921, slug='mycard-thanhh', [^\n]*base=4163, pos=4163, wage=4163, alpha=True, flagpng='VN'/);
   for (const f of ["el-4921-card.webp", "portraits/custom/mycard-thanhh.webp", "el-4921-fx.webp", "el-over/4921.webp"]) assert.ok(existsSync(`public/assets/${f}`), f);

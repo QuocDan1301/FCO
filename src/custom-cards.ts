@@ -56,6 +56,10 @@
 // 2026-12-20: 4919 N.Tungr (mùa DB, ST, OVR 130, Việt Nam tự chọn, CSA vàng Sát thủ băng cắt; thẻ riêng thứ hai của DB) — migration 202612200009_fco_custom_card_n_tungr.sql.
 // 2026-12-20: 4920 Chip (mùa MY, RB, OVR 136, Việt Nam tự chọn, CSA vàng Chuyên gia đeo bám; selfie nghiêng đầu đeo kính, áo sơ mi trắng; lương 36 như MY OVR 136; hồ sơ phụ chép 4914 (đổi CSA)) — migration 202612200010_fco_custom_card_chip.sql.
 // 2026-12-20: 4921 Thànhh (mùa EL, ST, OVR 130, Việt Nam tự chọn, CSA vàng Ảo thuật gia; selfie gương cầm điện thoại che mặt; nền + ST + lương 33 Zamorano 4163, cờ VN dán đè; hồ sơ phụ chép 4914 (đổi CSA)) — migration 202612200011_fco_custom_card_thanhh.sql.
+// 2026-12-21: 4921 Thànhh thêm team color Real ("Madrid" trong player-club-history.json).
+// 2026-12-21: 4906 An thêm team color Paris (khoá "An|Việt Nam" trong player-club-history.json — tên ngắn, tránh dính thẻ An khác).
+// 2026-12-21: 4917 Phan Đình Tùng thêm team color MU ("Manchester Đỏ" trong player-club-history.json).
+// 2026-12-21: 4919 N.Tungr thêm team color Barça ("Barcelona" trong player-club-history.json).
 // 2026-12-20: 4922 Trường con (mùa JUVENTUS, CB, OVR 135, Việt Nam tự chọn, CSA vàng Chặn đà tấn công; thẻ riêng đầu tiên mùa JUVENTUS, ảnh mũ lưỡi trai trắng; club Juventus → team color Juventus; nền + CB của J. Kohler 3731, lương 36 vẽ lại; hồ sơ phụ chép 4914 (đổi CSA)) — migration 202612200012_fco_custom_card_truong_con.sql.
 // 2026-12-20: 4923 Nha Vy (mùa EL, CAM, OVR 130, Việt Nam tự chọn, CSA vàng Ảo thuật gia; selfie hiệu ứng râu + mèo trên đầu; nền + CAM Sneijder 4156, lương 33 Zamorano 4163, cờ VN dán đè; hồ sơ phụ chép 4914 (đổi CSA)) — migration 202612200013_fco_custom_card_nha_vy.sql.
 export const CUSTOM_CARD_IDS: ReadonlySet<number> = new Set([4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4886, 4887, 4888, 4889, 4890, 4891, 4892, 4893, 4894, 4895, 4896, 4897, 4898, 4899, 4900, 4901, 4902, 4903, 4904, 4905, 4906, 4907, 4908, 4909, 4910, 4911, 4912, 4913, 4914, 4915, 4916, 4917, 4918, 4919, 4920, 4921, 4922, 4923]);
