@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { MAX_LEVEL, getPlayer, money } from './game';
 import type { Card, Tier } from './game';
-import { SELL_BAND_PERCENT, SYSTEM_BUY_LEVEL, hasSystemSale, sellRange } from './market';
+import { PRICE_PERIOD_HOURS, SELL_BAND_PERCENT, SYSTEM_BUY_LEVEL, hasSystemSale, sellRange } from './market';
 import type { MarketDepth } from './inventory-server';
 import { PriceChart, priceHistory } from './SellDialog';
 import LevelPicker from './LevelPicker';
@@ -13,7 +13,7 @@ import './buy-order.css';
 
 // Cửa sổ Mua cầu thủ kiểu FC Online (chợ giữa người chơi, migration 202611170002; hệ thống bán +1 và hàng phôi nhóm 1), cùng bố cục cửa sổ Bán:
 //   thẻ + biểu đồ giá 30 ngày | tên + chọn cấp + sổ lệnh thật (8 dòng đặt mua, 8 dòng đang bán gồm hệ thống) | thông số, giá, số lượng, tổng.
-//   • Mua thường: tự đặt giá trong ±10% — có người bán giá ≤ giá đặt thì mua ngay theo giá đó, không thì giữ BP treo lệnh tới khi khớp (không hết hạn, huỷ thì trả BP).
+//   • Mua thường: tự đặt giá trong ±10% — có người bán giá ≤ giá đặt thì mua ngay theo giá đó, không thì giữ BP treo lệnh tới khi khớp hoặc tới kỳ đổi giá kế tiếp (202612240025: tự hoàn BP; huỷ cũng trả BP).
 //   • Mua ngay: mua luôn theo giá bán thấp nhất đang có (không treo lệnh), mua được bao nhiêu báo bấy nhiêu.
 type Tab = 'order' | 'now';
 type Props = {
@@ -96,7 +96,7 @@ export default function BuyOrderDialog({ card: initial, balance, renderCard, lev
     : !priceOk ? `Giá phải từ ${money(range.min)} đến ${money(range.max)} (±${SELL_BAND_PERCENT}% giá tham chiếu).`
     : !enough ? 'Bạn không có đủ BP'
     : tab === 'now' ? `Mua ngay giá ${money(bestAsk!)}${asks[0]?.system ? ' của hệ thống' : ''}.`
-    : instant ? `Có người bán ${money(bestAsk!)}: mua ngay theo giá đó.` : 'Chưa ai bán giá này: giữ BP, treo lệnh mua tới khi có người bán (không hết hạn; huỷ ở Lịch sử chuyển nhượng thì trả lại BP).';
+    : instant ? `Có người bán ${money(bestAsk!)}: mua ngay theo giá đó.` : `Chưa ai bán giá này: giữ BP, treo lệnh mua chờ người bán. Chưa khớp thì tự hoàn BP khi giá đổi (mỗi ${PRICE_PERIOD_HOURS} giờ), hoặc huỷ ở Lịch sử chuyển nhượng.`;
   const full = { uid: `market-${card.playerId}-${level}`, playerId: card.playerId, level, received: 0 };
   const skill = extraOf(card.playerId)?.skill ?? 0;
 

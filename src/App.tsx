@@ -790,7 +790,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     if (!(card.level <= SYSTEM_BUY_LEVEL && hasSystemSale(card) && quote.available && price >= quote.price)) { notify('Chưa kết nối máy chủ chợ nên không treo lệnh mua được: chỉ mua ngay thẻ +1 của hệ thống (đặt giá từ giá hệ thống trở lên).'); return false; }
     return localBuy(card, count, price);
   };
-  // Đặt mua (chợ giữa người chơi): mua ngay nếu có lệnh bán giá ≤ giá đặt, không thì giữ BP và treo lệnh tới khi khớp (không hết hạn).
+  // Đặt mua (chợ giữa người chơi): mua ngay nếu có lệnh bán giá ≤ giá đặt, không thì giữ BP và treo lệnh tới khi khớp hoặc tới kỳ đổi giá kế tiếp (202612240025).
   const placeBuyOrder = async (card: Pick<Card, 'playerId' | 'level'>, price: number, direct = false) => {
     if (busy.current) return false;
     const gate = inventoryGate(); if (gate) { notify(gate); return false; }

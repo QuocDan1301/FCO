@@ -64,7 +64,7 @@ export const serverRelease = (uids: string[]) => rpcCall<WithSave>('fco_inv_rele
 // ===== Chợ giữa người chơi (migration 202611170002_fco_player_market.sql) =====
 // Bán: khớp ngay với lệnh mua giá ≥ giá bán; còn lại hệ thống mua ngay đúng giá bán (202611180010). BP chờ nhận ở Lịch sử chuyển nhượng.
 export const serverMarketSell = (items: SellItem[], voucher: number | null = null) => withVersion<{ placed: number; matched: number; tax: number; texts: string[] } & WithSave>('fco_mkt_sell', { p_items: items, ...(voucher ? { p_voucher: voucher } : {}) });
-// Đặt mua 1 thẻ giá tối đa price: có lệnh bán rẻ hơn thì mua ngay theo giá đó, không thì giữ BP và treo lệnh tới khi khớp (không hết hạn).
+// Đặt mua 1 thẻ giá tối đa price: có lệnh bán rẻ hơn thì mua ngay theo giá đó, không thì giữ BP và treo lệnh tới khi khớp hoặc tới kỳ đổi giá kế tiếp (202612240025).
 // direct = true (mua ở màn đập thẻ, migration 202611170015): thẻ mua được ngay vào thẳng kho, không chờ nhận ở TTCN.
 export const serverMarketBuy = (playerId: number, level: number, price: number, direct = false) => withVersion<{ matched: boolean; system?: boolean; price: number; order: number | null; texts: string[] } & WithSave>('fco_mkt_buy', { p_player: playerId, p_level: level, p_price: price, ...(direct ? { p_direct: true } : {}) });
 // Mua hàng loạt qua chợ (migration 202611170008): tối đa count thẻ, mỗi thẻ nguồn rẻ nhất (người chơi / hệ thống) không vượt maxPrice.

@@ -1,0 +1,24 @@
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+// supabase/queries/kiem-tra-file-bp-chay-lau.sql: chạy với phiên giả lập (PGlite chỉ có 1 kết nối). Chạy: node <file này> <thư mục repo>
+const root = process.argv[2] ?? process.cwd(), raw = readFileSync(`${root}/supabase/queries/kiem-tra-file-bp-chay-lau.sql`, 'utf8');
+const db = new PGlite();
+const ok = (c, m) => { if (!c) process.exitCode = 1; console.log(c ? 'PASS' : 'FAIL', m); };
+await db.exec(`create table public.fco_game_saves(id int); create table public.fco_mkt_orders(id int);
+create table fake(pid int, usename name, state text, query text, wait_event_type text, wait_event text, xact_start timestamptz, datname name default current_database(), backend_type text default 'client backend', cho int[] default '{}');
+create function fake_block(int) returns int[] language sql as 'select cho from fake where pid = $1';`);
+const sql = raw.replace('pg_stat_activity', 'fake').replace('pg_blocking_pids(', 'fake_block(');
+const run = async rows => { await db.exec('delete from fake where true'); for (const [pid, state, query, cho] of rows) await db.query(`insert into fake(pid,usename,state,query,xact_start,cho) values ($1,'postgres',$2,$3,now()-interval '90 seconds',$4)`, [pid, state, query, cho]); return (await db.query(sql)).rows; };
+const BP = 'begin; create table if not exists public.fco_bp_rescales (', first = r => r[0]['Nội dung'];
+ok(first((await db.query(raw)).rows).startsWith('CHƯA chia 32'), 'câu gốc chạy được trên pg_stat_activity thật');
+ok(first(await run([])).startsWith('CHƯA chia 32'), 'chưa chia, không ai chạy');
+ok(first(await run([[1, 'active', BP, []]])).includes('đang chạy thật (90 giây)'), 'đang chạy, không bị chặn');
+ok(first(await run([[1, 'active', BP, []], [2, 'active', BP, [1]]])).includes('2 lần cùng lúc'), 'bấm Run hai lần');
+let r = await run([[1, 'active', BP, [9]], [9, 'idle in transaction', 'select 1', []]]);
+ok(first(r).includes('ĐỨNG CHỜ phiên 9') && r.some(x => x['Mục'] === 'Phiên đang chặn · số 9'), 'bị phiên khác chặn');
+r = await run([[1, 'active', BP, [2]], [2, 'active', 'update x', [9]], [9, 'idle in transaction', 'select 1', []]]);
+ok(first(r).includes('ĐỨNG CHỜ phiên 9'), 'chặn dây chuyền: chỉ ra phiên gốc');
+r = await run([[1, 'active', BP, [9]], [9, 'idle in transaction', BP, []]]);
+ok(first(r).includes('ĐỨNG CHỜ phiên 9'), 'lần chạy trước treo giữa chừng');
+await db.exec('create table public.fco_bp_rescales(key text)');
+ok(first(await run([])).startsWith('ĐÃ CHIA 32 XONG'), 'đã xong');

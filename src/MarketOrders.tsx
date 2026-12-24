@@ -3,7 +3,7 @@ import { clubFullName } from './club-names';
 import { ovrStyle } from './ovr-color';
 import { Shirt } from 'lucide-react';
 import { getPlayer, money, ovr, type Card } from './game';
-import { SYSTEM_TAKEOVER_MIN, marketNow } from './market';
+import { PRICE_PERIOD_HOURS, SYSTEM_TAKEOVER_MIN, marketNow } from './market';
 import type { MarketPending, MarketTakeQuote, MyOrder } from './inventory-server';
 import { SeasonBadge } from './badges';
 import { positionGroup } from './squad';
@@ -93,7 +93,7 @@ export default function MarketOrders({ load, onCancel, onRefreshClaims, onRelist
 
   const body = error ? <div className="mo-empty"><p>Không tải được lịch sử chuyển nhượng.</p><button className="secondary-button" onClick={() => setTick(t => t + 1)}>Thử lại</button></div>
     : !orders ? <div className="mo-empty"><p>Đang tải…</p></div>
-    : !groups.length ? <div className="mo-empty"><p>Chưa có giao dịch nào.</p><small>Bán = xong ngay: khớp lệnh mua của người chơi hoặc hệ thống mua ngay, BP chờ nhận ở đây. Lệnh đặt mua treo tới khi khớp, không hết hạn.</small></div>
+    : !groups.length ? <div className="mo-empty"><p>Chưa có giao dịch nào.</p><small>Bán = xong ngay: khớp lệnh mua của người chơi hoặc hệ thống mua ngay, BP chờ nhận ở đây. Lệnh đặt mua chưa khớp tự hoàn BP khi giá đổi (mỗi {PRICE_PERIOD_HOURS} giờ).</small></div>
     : <div className="mo-rows" role="table" aria-label="Lịch sử chuyển nhượng">
       {groups.map(g => {
         const o = g.order, p = getPlayer(o), f = faceOf(p), on = checkedSet.has(g.key);

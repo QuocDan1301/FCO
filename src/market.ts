@@ -217,7 +217,7 @@ export function sellPlayer(state: Save, cardId: string, free = false, voucher: T
 // Bán hàng loạt tối đa MAX_BULK_SELL thẻ mỗi lần, mỗi thẻ một giá riêng.
 export const SELL_BAND_PERCENT = 10;
 // Chợ giữa người chơi (2026-11-17, migration 202611170002_fco_player_market.sql): hệ thống chỉ bán thẻ +1 (SYSTEM_BUY_LEVEL);
-// bán = khớp lệnh mua của người chơi hoặc hệ thống mua ngay (202611180010); lệnh mua giữ BP, không hết hạn (migration 202611170014), huỷ thì trả BP.
+// bán = khớp lệnh mua của người chơi hoặc hệ thống mua ngay (202611180010); lệnh mua giữ BP, chưa khớp thì tự hoàn khi giá đổi kỳ (migration 202612240025), huỷ cũng trả BP.
 export const SYSTEM_BUY_LEVEL = 1;
 // Bán là xong ngay (migration 202611180010_fco_market_sell_instant.sql, người dùng 2026-11-18 "bán cầu thủ liền, không cần phải treo"):
 // có lệnh đặt mua của người chơi giá ≥ giá bán thì khớp với người đó, không thì hệ thống mua ngay đúng giá bán; BP chờ nhận ở Lịch sử chuyển nhượng.
