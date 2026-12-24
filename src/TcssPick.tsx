@@ -16,7 +16,7 @@ import type { TcssDraftResult } from './wallet-state';
 // EL rất đắt: +1 rẻ nhất 498M, 34/100 thẻ ≤ 7.000M, từ +2 còn ít hơn), trần 7.000M BP và số người 10 / 8 / 7 / 5 theo mẫu.
 // F. Rijkaard EL (4106) ngoài trần (người dùng 2026-12-20 "Thêm Frank Rijkaard vào tuyển chọn cầu thủ — mùa EL"; giá +1 ≈ 18.400M > trần 7.000M):
 // chọn được, không cộng vào tổng, tỷ lệ ra theo giá thật. Máy chủ: 202612200002_fco_tcss_draft_uncapped.sql (cột uncapped của fco_tcss_draft_pool).
-export const TCSS_DRAFT: DraftConfig & { sizes: readonly number[] } = { cap: 218_750_000, sizes: [10, 8, 7, 5], levels: { ...DCSS_DRAFT.levels, el: 1 }, uncapped: [4106] };
+export const TCSS_DRAFT: DraftConfig & { sizes: readonly number[] } = { cap: 70_000_000, sizes: [10, 8, 7, 5], levels: { ...DCSS_DRAFT.levels, el: 1 }, uncapped: [4106] };
 export const tcssDraftSize = (opened: number) => TCSS_DRAFT.sizes[Math.min(Math.max(0, opened), TCSS_DRAFT.sizes.length - 1)];
 
 const U = (file: string) => `${import.meta.env.BASE_URL}assets/tcss/ui/${file}.webp`;

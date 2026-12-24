@@ -5,7 +5,7 @@ import { MAX_LEVEL, players } from '../src/game.ts';
 import { SELL_BAND_PERCENT, isOldCard, priceAt, setOldCardCut, systemBuyBase, systemPays } from '../src/market.ts';
 import { ovrBoost } from '../src/season-ovr.ts';
 
-const sql = readFileSync('supabase/migrations/202612230001_fco_mkt_sys_buy_old_price.sql', 'utf8');
+const sql = readFileSync('supabase/migrations/202612240015_fco_bp_div100.sql', 'utf8');
 const server = new Map<number, number[]>();
 for (const m of sql.matchAll(/\('\{([\d,]+)\}', '\{([\d,]+)\}'\)/g)) for (const id of m[1].split(',')) server.set(Number(id), m[2].split(',').map(Number));
 
@@ -13,7 +13,7 @@ test('Hệ thống mua mùa vừa nâng OVR theo giá trước khi nâng (ngư�
   const boosted = players.filter(p => ovrBoost(p) > 0);
   assert.equal(boosted.length, 2985); assert.equal(server.size, boosted.length);
   for (const p of players) for (let level = 1; level <= MAX_LEVEL; level++) assert.equal(systemBuyBase({ playerId: p.id, level }), server.get(p.id)?.[level - 1] ?? null, `${p.name} ${p.id} +${level}`);
-  assert.deepEqual([server.get(3502)![0], server.get(3502)![7]], [281, 184737]);   // Jordi Alba BOE21: giá mới 184.736 / 104.354.522
+  assert.deepEqual([server.get(3502)![0], server.get(3502)![7]], [90, 59115]);   // Jordi Alba BOE21
 });
 
 test('Giá hệ thống trả: mùa vừa nâng thấp hơn giá mới, mùa khác tối đa giá tham chiếu, giá treo thấp hơn thì trả đúng giá treo', () => {
@@ -31,7 +31,7 @@ test('Thẻ cũ của mùa vừa nâng OVR chỉ bán cho hệ thống (người
   setOldCardCut(at);
   try {
     assert.deepEqual([isOldCard(old), isOldCard({ playerId: 3502, level: 8 }), isOldCard(fresh), isOldCard(other)], [true, true, false, false]);
-    assert.equal(systemPays(old, priceAt(old)!), 184737); assert.equal(systemPays(fresh, priceAt(fresh)!), priceAt(fresh));
+    assert.equal(systemPays(old, priceAt(old)!), 59115); assert.equal(systemPays(fresh, priceAt(fresh)!), priceAt(fresh));
   } finally { setOldCardCut(null); }
   const src = readFileSync('src/SellDialog.tsx', 'utf8'), mig = readFileSync('supabase/migrations/202612230003_fco_mkt_old_cards_system_only.sql', 'utf8');
   assert.doesNotMatch(src, /hang: true|Treo bán/);

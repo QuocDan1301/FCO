@@ -32,10 +32,11 @@ export type RankedMe = { points: number; tier: RankedTierId; wins: number; draws
 // traits: số CSA vàng của 11 người đá chính (CSA gốc + ô tự chọn) do máy chủ đếm; traitShift: OVR hiệu dụng mình được cộng (âm = bị trừ)
 // khi tính kết quả — migration 202612230007_fco_ranked_gold_traits.sql; trận cũ không có.
 export type RankedMatch = {
-  seed: number; score: [number, number]; goals: RankedGoal[]; traitShift?: number;
+  // priceShift: OVR hiệu dụng từ chênh giá cầu thủ; value: giá trung bình (nhân) của 11 thẻ, BP — migration 202612240022_fco_ranked_price_shift.sql.
+  seed: number; score: [number, number]; goals: RankedGoal[]; traitShift?: number; priceShift?: number;
   // effect: viền Premium của chủ đội (name-effects.ts), migration 202611120007.
-  me: { ovr: number; formation: string; slots: RankedSlot[]; club?: string | null; effect?: string | null; attack?: number; defense?: number; traits?: number };
-  opp: { name: string; ovr: number; bot: boolean; formation: string | null; slots: RankedSlot[]; club?: string | null; effect?: string | null; attack?: number; defense?: number; traits?: number; faces?: Record<string, string> | null };
+  me: { ovr: number; formation: string; slots: RankedSlot[]; club?: string | null; effect?: string | null; attack?: number; defense?: number; traits?: number; value?: number | null };
+  opp: { name: string; ovr: number; bot: boolean; formation: string | null; slots: RankedSlot[]; club?: string | null; effect?: string | null; attack?: number; defense?: number; traits?: number; value?: number | null; faces?: Record<string, string> | null };
   // Chưa có điểm lúc bắt đầu: điểm tính khi hết trận (RankedFinish, migration 202611120005). elapsed = số giây trận đã diễn (xem tiếp).
   minSeconds?: number; elapsed?: number;
 };
@@ -56,6 +57,8 @@ export type RankedState = { weekly?: RankedWeek | null; activeBoard?: RankedBoar
 // chặn ±2 OVR; gặp đội máy (không có CSA) mỗi 1 OVR hiệu dụng = +2,5% thắng (tối đa +5%).
 export const RANKED_TRAIT_STEP = .15, RANKED_TRAIT_CAP = 2, RANKED_TRAIT_BOT_WIN = 2.5;
 export const rankedTraitShift = (mine: number, opp: number) => Math.min(RANKED_TRAIT_CAP, Math.max(-RANKED_TRAIT_CAP, RANKED_TRAIT_STEP * (mine - opp)));
+// Giá cầu thủ trong kết quả GLXH (đúng fco_ranked_price_shift trên máy chủ, người dùng 2026-12-24): đắt gấp đôi = +0,5 OVR hiệu dụng, chặn ±1.
+export const RANKED_PRICE_HINT = 'Giá trung bình của 11 cầu thủ đá chính. Đội có giá cao gấp đôi đối thủ = +0,5 OVR khi tính kết quả, tối đa ±1 OVR. Gặp đội máy: so với giá thẻ nhóm 1 cùng OVR, tối đa khoảng +2% thắng.';
 export const RANKED_TRAIT_HINT = 'Chỉ số ẩn vàng của 11 cầu thủ đá chính (gốc + ô tự chọn). Mỗi chỉ số nhiều hơn đối thủ = +0,15 OVR khi tính kết quả, tối đa ±2 OVR. Gặp đội máy: +0,375% thắng mỗi chỉ số, tối đa +5%.';
 
 // Mức lương GLXH: tổng lương 11 người đá chính vượt mức này thì máy chủ không cho đá (FCO_RANKED_WAGE, migration 202611120006).

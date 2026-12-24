@@ -84,8 +84,8 @@ export const abandonRanked = (board: RankedBoard = 'ranked') => call<RankedFinis
 export const playRanked = (team: RankedEntry) => call<RankedMatch>('fco_ranked_play', { p_team: team });
 export const adminCreditStp = (login: string, amount: number, note: string) => call<{ login: string; stp: number }>('fco_admin_credit_stp', { p_login: login, p_amount: amount, p_note: note });
 // Nạp BP theo tiền VND (migration 202611180013_fco_admin_topup_bp.sql): request = mã đợt chống cộng hai lần.
-// 1.000đ = 312,5M BP từ 2026-12-22 (trước 10B; mọi BP chia 32 — 202612220002_fco_bp_div32.sql).
-export const BP_PER_VND = 312_500;
+// 1.000đ = 100M BP từ 2026-12-24 (ban đầu 10B, ngày 22–24/12 là 312,5M; BP chia 100 — 202612240015_fco_bp_div100.sql).
+export const BP_PER_VND = 100_000;
 export const BP_TOPUP_MIN_VND = 1_000, BP_TOPUP_MAX_VND = 50_000_000;
 export type BpTopupResult = { repeat: boolean; vnd: number; bp: number; delivered: boolean; balance: number | null };
 export const adminTopupBp = (request: string, user: string, vnd: number, note: string) => call<BpTopupResult>('fco_admin_topup_bp', { p_request: request, p_user: user, p_vnd: vnd, p_note: note });

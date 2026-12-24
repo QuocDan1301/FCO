@@ -39,12 +39,12 @@ test('33 thẻ LIVE khớp danh sách, mỗi thẻ có ảnh, cờ và logo CLB'
   }
 });
 
-test('Mọi thẻ LIVE: +1 đồng giá 1.000 BP, mỗi cấp nhân 2 (+8 thêm ×1,5 từ 2026-12-08), không dao động theo kỳ', () => {
+test('Mọi thẻ LIVE: +1 đồng giá 320 BP, mỗi cấp nhân 2 (+8 thêm ×1,5 từ 2026-12-08), không dao động theo kỳ', () => {
   const HOUR = 3_600_000, start = Date.UTC(2026, 10, 10);
-  assert.deepEqual([livePrice(1), livePrice(2), livePrice(3), livePrice(13)], [1000, 2000, 4000, 4_096_000]);
+  assert.deepEqual([livePrice(1), livePrice(2), livePrice(3), livePrice(13)], [320, 640, 1280, 1_310_720]);
   for (const p of roster) {
     for (let level = 1; level <= 13; level++) {
-      const card = { playerId: p.id, level }, expected = 1000 * 2 ** (level - 1) * (level === 8 ? 1.5 : 1);
+      const card = { playerId: p.id, level }, expected = 320 * 2 ** (level - 1) * (level === 8 ? 1.5 : 1);
       assert.equal(marketQuote(card).price, expected, `${p.name} +${level}`);
       for (let period = 0; period < 6; period++) assert.equal(priceAt(card, start + period * 5 * HOUR), expected);
     }
@@ -60,5 +60,5 @@ test('Gói LIVE ra đủ 33 cầu thủ, mở và bán được', () => {
   assert.ok(opened.cards.every(c => getPlayer(c).tier === 'live'));
   assert.ok(validateSave(JSON.parse(JSON.stringify(opened.state))));
   const sold = sellPlayer({ ...initialSave(), balance: 0, cards: opened.cards }, opened.cards[0].uid);
-  assert.equal(sold.state.balance, 600);
+  assert.equal(sold.state.balance, 192);
 });

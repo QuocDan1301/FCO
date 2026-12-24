@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { buildCatalog, catalogVersion } from '../src/inventory-catalog';
+import { sendCatalog } from '../src/catalog-sync';
 
 function envUrl() {
   if (process.env.SUPABASE_URL) return process.env.SUPABASE_URL;
@@ -38,9 +39,6 @@ if (state.version === version && !process.argv.includes('--force')) {
   console.log('Dữ liệu máy chủ đã khớp, không cần đồng bộ.');
   process.exit(0);
 }
-await rpc('fco_admin_catalog_begin', { p_version: version });
-for (let i = 0; i < catalog.players.length; i += 800) await rpc('fco_admin_catalog_players', { p_version: version, p_rows: catalog.players.slice(i, i + 800) });
-for (let i = 0; i < catalog.packs.length; i += 15) await rpc('fco_admin_catalog_packs', { p_version: version, p_rows: catalog.packs.slice(i, i + 15) });
-const done = await rpc<{ version: string }>('fco_admin_catalog_commit', { p_version: version, p_rules: catalog.rules, p_players: catalog.players.length, p_packs: catalog.packs.length });
+const done = await sendCatalog<{ version: string }>(catalog, version, (_label, fn, args) => rpc(fn, args));
 if (done.version !== version) throw new Error('Đồng bộ xong nhưng mã dữ liệu máy chủ không khớp.');
 console.log(`Đã đồng bộ ${catalog.players.length} cầu thủ, ${catalog.packs.length} gói · mã ${version.slice(0, 12)}.`);

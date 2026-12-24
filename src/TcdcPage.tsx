@@ -4,7 +4,7 @@ import type { Card } from './game';
 import { fetchJackpot, tcdcChoose, tcdcClaim, tcdcDraft, tcdcMission, tcdcPlay, tcdcShop, tcdcState, tcdcWheel, tcdcWheelClaim } from './wallet';
 import type { ServerJackpot, TcdcDraftResult, TcdcResult, TcdcShot, TcdcState } from './wallet-state';
 import { TCDC_DAILY, TCDC_GIFTS, TCDC_LEVELS, TCDC_MILESTONES, TCDC_RING, TCDC_SHOP } from './tcdc-prizes';
-import { ChooseDialog, DailyDialog, HistoryDialog, MilestoneDialog, MissionDialog, ResultDialog, ShopDialog, StageDialog, WheelDialog, extraTiles, tcdcPicks } from './TcdcDialogs';
+import { ChooseDialog, DailyDialog, HistoryDialog, MilestoneDialog, MissionDialog, ResultDialog, ShopDialog, StageDialog, WheelDialog, extraTiles, msName, tcdcPicks, wheelAngle } from './TcdcDialogs';
 import type { Shown } from './TcdcDialogs';
 import type { TcssRun } from './TcssPage';
 import TcdcAccum from './TcdcAccum';
@@ -12,6 +12,9 @@ import TcdcGuide, { TCDC_COST } from './TcdcGuide';
 import TcdcModal, { preloadTcdcModal } from './TcdcModal';
 import TcdcPick from './TcdcPick';
 import TcdcSnow from './TcdcSnow';
+import { CountUp, FlyStars, Glint, TcdcLights, TcdcLogo, TcdcTableFx, tcdcCalm, useRise } from './TcdcFx';
+import RollingNumber from './RollingNumber';
+import { JACKPOT_WARM } from './vqtg';
 import './tcdc.css';
 
 // Sự kiện "Thăng cấp đỉnh cao" (người dùng 2026-12-24) — giao diện theo ảnh thiết kế; luật chơi + quà ở máy chủ 202612240012_fco_tcdc.sql (hàm fco_tcdc_*), hộp thoại ở TcdcDialogs.tsx.
@@ -30,6 +33,9 @@ const slice = (y: number, h: number) => ({ '--y': y, '--h': h }) as CSSPropertie
 
 const U = (file: string) => A(`ui/${file}.webp`), Q = (file: string) => A(`qua/${file}.webp`);
 const BAR = 70;
+const LOGO_ALT = 'Thăng cấp đỉnh cao · 24.12.2026 - 02.01.2027';
+const JP_HOT = 10_000;  // quỹ từ mức này mới nổ (fco_tcdc_rules: jackpot.min)
+const JP_POLL_MS = 15_000;  // hỏi quỹ Jackpot; giữa hai lần hỏi số tự chạy lên (RollingNumber)
 const s = (n: number) => `calc(var(--s) * ${n})`;
 const box = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: s(x), top: s(y - BAR), width: s(w), height: s(h) });
 const fmt = (n: number) => n.toLocaleString('vi-VN');
@@ -80,6 +86,9 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
   const [seen, setSeen] = useState(level);
   useEffect(() => setSeen(level), [level]);
   const [fx, setFx] = useState(true);
+  const pageRef = useRef<HTMLElement>(null), live = fx && !tcdcCalm();
+  useRise(pageRef, live);
+  const [fly, setFly] = useState<number[] | null>(null);  // ô vừa trúng (−1 = quỹ Jackpot) → sao điểm bay
   const [use, setUse] = useState({ star: false, heart: false }), [skip, setSkip] = useState<number | null>(null);
   const [jp, setJp] = useState<ServerJackpot | null>(null);
   const [note, setNote] = useState('');
@@ -107,9 +116,9 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
   }, []);
   useEffect(() => {
     let alive = true;
-    const load = () => { fetchJackpot().then(r => { if (alive) setJp(r); }).catch(() => {}); };
+    const load = () => { if (document.visibilityState === 'visible') fetchJackpot().then(r => { if (alive) setJp(r); }).catch(() => {}); };
     load();
-    const t = window.setInterval(load, 15_000);
+    const t = window.setInterval(load, JP_POLL_MS);
     return () => { alive = false; window.clearInterval(t); };
   }, []);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -143,7 +152,7 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
       return out;
     } finally { busyRef.current = false; if (alive.current) setBusy(false); }
   };
-  const animOn = () => fx && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const animOn = () => fx && !tcdcCalm();
   // Chiếu kết quả: sét + sáng ô trúng → (lên cấp) pháo sáng, đổi bàn → hộp kết quả.
   const reveal = async (out: TcdcResult, shots: TcdcShot[], before: number, t0: number, line: string) => {
     const after = TCDC_LEVELS.filter(p => out.state.points >= p).length, up = after > before;
@@ -153,6 +162,8 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
       if (!alive.current) return;
       const jackpot = shots.some(x => x.jackpot);
       setChase(-1); setHit([...new Set(shots.filter(x => x.lv === before && x.slot >= 0).map(x => x.slot))]);
+      setFly([...new Set(shots.filter(x => x.lv === before || x.jackpot).map(x => x.slot))]);
+      if (!up) setHeld(null);  // điểm chạy lên cùng lúc sao bay tới; lên cấp thì chờ xong tia sét mới đổi bàn
       setVideo(jackpot ? 'jackpot' : 'lightning'); await sleep(FX_MS[jackpot ? 'jackpot' : 'lightning']);
       if (!alive.current) return;
       setHeld(null); setHit([]);
@@ -161,7 +172,7 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
     }
     setShown({ line, shots, extra: extraTiles(out), level: up ? after : undefined, at: Date.now() });
   };
-  const calm = () => { setVideo(null); setChase(-1); setHit([]); setHeld(null); };
+  const calm = () => { setVideo(null); setChase(-1); setHit([]); setFly(null); setHeld(null); };
   const playing = video !== null;
   const play = async (count: number, free = false) => {
     if (playing || busyRef.current) return;
@@ -195,7 +206,7 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
     const out = await act(() => tcdcClaim(at, choices)); if (!out) return;
     const options = TCDC_MILESTONES.find(m => m.points === at)!.options;
     if (tcdcPicks(out.state, at) < 1) setPanel(null);
-    setShown({ at: Date.now(), line: '', tiles: options.map((g, i) => ({ ...g, tag: `Mốc ${fmt(at)} điểm`, n: choices.filter(c => c === i).length })).filter(g => g.n), extra: extraTiles(out) });
+    setShown({ at: Date.now(), line: '', tiles: options.map((g, i) => ({ ...g, name: msName(g.name, out.rewards, choices.length), tag: `Mốc ${fmt(at)} điểm`, n: choices.filter(c => c === i).length })).filter(g => g.n), extra: extraTiles(out) });
   };
   const buy = async (item: number) => {
     const out = await act(() => tcdcShop(item)); if (!out) return;
@@ -203,9 +214,11 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
   };
   const spin = async (n: number) => {
     if (spinning) return;
+    const have = st.wheel.earned - st.wheel.used;
+    if (sv && have < n) { say(have > 0 ? `Bạn chỉ còn ${have} lượt quay.` : 'Bạn chưa có lượt quay. Bấm hộp quà ở mốc đã mở để nhận lượt.'); return; }
     const out = await act(() => tcdcWheel(n)); if (!out?.slots?.length) return;
     const slots = out.slots, last = slots[slots.length - 1];
-    setHits(slots); setRot(r => r + 360 * 5 + ((last * 36 - r % 360) + 360) % 360);
+    setHits(slots); setRot(r => r + 360 * 5 + ((wheelAngle(last) - r % 360) + 360) % 360);
     if (animOn()) { setSpinning(true); await sleep(3300); if (!alive.current) return; setSpinning(false); }
     setShown({ at: Date.now(), line: `Vòng quay đặc biệt x ${n}`, tiles: TCDC_GIFTS.map((g, k) => ({ ...g, tag: 'Vòng quay', n: slots.filter(x => x === k).length })).filter(g => g.n), extra: extraTiles(out) });
   };
@@ -215,7 +228,7 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
   const winners = (['special', 'mini'] as const).map(kind => jp?.feed.find(w => w.kind === kind) ?? null);
   const daily = TCDC_DAILY[level - 1];
 
-  return <section className={`workspace tcdc-page${fx ? '' : ' tcdc-nofx'}`} aria-label="Sự kiện Thăng cấp đỉnh cao">
+  return <section ref={pageRef} className={`workspace tcdc-page${fx ? '' : ' tcdc-nofx'}${live ? ' tcdc-live' : ''}${panel !== null || shown ? ' is-rest' : ''}`} aria-label="Sự kiện Thăng cấp đỉnh cao">
     <header className="tcdc-bar">
       <h1 className="tcdc-sr">Thăng cấp đỉnh cao</h1>
       {preview && <span className="tcdc-bar-note">Đang dựng · chỉ bản chạy thử</span>}
@@ -230,20 +243,24 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
       <i className="tcdc-side" aria-hidden="true" style={{ backgroundImage: `url(${A('bg-1.webp')})`, ...slice(0, 1349) }}/>
       <div className="tcdc-canvas">
         {TCDC_SLICES.map((p, i) => <img key={p.file} className="tcdc-bg" src={A(p.file)} style={slice(p.y, p.h)} alt="" draggable={false} loading={i ? 'lazy' : 'eager'} decoding="async"/>)}
+        {live && <TcdcLights/>}
         <div className="tcdc-ui">
           {/* Bàn tròn: 8 ô quà của cấp đang xem */}
           <img src={U('table')} alt="" style={box(663, 239, 892, 593)}/>
+          {live && <TcdcTableFx/>}
           <div className="tcdc-now" key={`now-${seen}`}>
             <img src={U(`emblem-${seen}`)} alt="" style={box(1055, 297, 114, 116)}/>
             <span className="tcdc-now-cap" style={box(1063, 410, 98, 28)} aria-label={`Cấp ${seen}`}><img src={U(`cap-${seen}`)} alt=""/></span>
           </div>
           {TCDC_RING[seen - 1].map((g, i) => <button type="button" key={`${seen}-${i}`} className={`tcdc-slot${chase === i || hit.includes(i) ? ' is-lit' : ''}${use.heart && skip === i ? ' is-out' : ''}`} aria-pressed={use.heart ? skip === i : undefined} title={`${g.name} · +${g.points} điểm`}
-            onClick={() => use.heart ? setSkip(v => v === i ? null : i) : say(`${g.name} · +${g.points} điểm`)} style={{ ...box(SLOTS[i][0], SLOTS[i][1], 76, 149), animationDelay: `${i * 40}ms` }}>
-            <img src={Q(g.img)} alt={g.name}/><b>{g.points} ĐIỂM</b>{use.heart && skip === i && <em>LOẠI</em>}
+            onClick={() => use.heart ? setSkip(v => v === i ? null : i) : say(`${g.name} · +${g.points} điểm`)} style={{ ...box(SLOTS[i][0], SLOTS[i][1], 76, 149), animationDelay: `${i * 40}ms`, '--i': i } as CSSProperties}>
+            <img src={Q(g.img)} alt={g.name}/>{live && g.points >= 10 && <Glint src={Q(g.img)}/>}<b>{g.points} ĐIỂM</b>{use.heart && skip === i && <em>LOẠI</em>}
           </button>)}
           {video && <video key={video} className={`tcdc-video is-${video}`} src={A(`video/${video}.mp4`)} autoPlay muted playsInline loop={video === 'spin'} aria-hidden="true"/>}
 
-          <img src={U('title')} alt="Thăng cấp đỉnh cao · 24.12.2026 - 02.01.2027" className="tcdc-title" style={box(54, 73, 719, 275)}/>
+          {live && fly && <FlyStars from={fly} slots={SLOTS}/>}
+
+          {live ? <TcdcLogo alt={LOGO_ALT} style={box(54, 73, 719, 275)}/> : <img src={U('title')} alt={LOGO_ALT} className="tcdc-title" style={box(54, 73, 719, 275)}/>}
 
           {/* Bảng 8 cấp */}
           <img src={U('level-board-bg')} alt="" style={box(36, 291, 502, 670)}/>
@@ -256,12 +273,12 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
           <p className="tcdc-level-hint" style={box(64, 880, 448, 24)}>Bấm vào mỗi cấp để xem trước quà</p>
 
           <button type="button" className="tcdc-pop" onClick={() => setPanel('stage')} aria-label="Quà của các tầng" style={box(536, 322, 163, 118)}><img src={U('icon-reward-level')} alt=""/></button>
-          <button type="button" className="tcdc-pop tcdc-wheel" onClick={() => setPanel('wheel')} aria-label="Vòng quay đặc biệt" style={box(559, 462, 111, 126)}><img src={U('icon-spin-wheel')} alt=""/>{wheelNew > 0 && <b className="tcdc-dot">{wheelNew}</b>}</button>
+          <button type="button" className={`tcdc-pop tcdc-wheel${wheelNew > 0 ? ' is-new' : ''}`} onClick={() => setPanel('wheel')} aria-label="Vòng quay đặc biệt" style={box(559, 462, 111, 126)}><img src={U('icon-spin-wheel')} alt=""/>{wheelNew > 0 && <b className="tcdc-dot">{wheelNew}</b>}</button>
 
           {/* Giải đặc biệt + tin trúng giải (quỹ chung của máy chủ) */}
-          <div className="tcdc-pot" style={{ ...box(1426, 124, 210, 65), backgroundImage: `url(${U('notice-jp')})` }}><b>{jp ? `${fmt(jp.pot)} FC` : '—'}</b></div>
-          <div className="tcdc-pot is-mini" style={{ ...box(1645, 124, 210, 65), backgroundImage: `url(${U('notice-mini')})` }}><b>{jp ? `${fmt(Math.floor(jp.pot / 10))} FC` : '—'}</b></div>
-          {winners.map((w, i) => <p key={i} className="tcdc-news" style={{ ...box(1513, 191 + i * 64, 280, 59), backgroundImage: `url(${U('notice-bg')})` }}>
+          <div className={`tcdc-pot${jp && jp.pot >= JP_HOT ? ' is-hot' : ''}`} style={{ ...box(1426, 124, 210, 65), backgroundImage: `url(${U('notice-jp')})` }}><b>{jp ? <><RollingNumber memo="tcdc-pot" value={jp.pot} warm={JACKPOT_WARM} ms={JP_POLL_MS} format={fmt}/> FC</> : '—'}</b></div>
+          <div className={`tcdc-pot is-mini${jp && jp.pot >= JP_HOT ? ' is-hot' : ''}`} style={{ ...box(1645, 124, 210, 65), backgroundImage: `url(${U('notice-mini')})` }}><b>{jp ? <><RollingNumber memo="tcdc-mini" value={Math.floor(jp.pot / 10)} warm={JACKPOT_WARM / 10} ms={JP_POLL_MS} format={fmt}/> FC</> : '—'}</b></div>
+          {winners.map((w, i) => <p key={`${i}-${w?.time ?? 0}`} className="tcdc-news" style={{ ...box(1513, 191 + i * 64, 280, 59), backgroundImage: `url(${U('notice-bg')})` }}>
             {w ? <span>Chúc mừng HLV <b>{w.name}</b> đã<br/>trúng {i ? 'Mini' : 'Ultimate'} Prize {fmt(w.amount)} FC</span> : <span>Chưa có HLV trúng {i ? 'Mini' : 'Ultimate'} Prize</span>}
           </p>)}
 
@@ -302,8 +319,8 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
             <i className="tcdc-me-bar" aria-hidden="true"><i style={{ width: `${next === undefined ? 100 : (points - from) / (next - from) * 100}%` }}/></i>
             <span>{next === undefined ? 'ĐÃ ĐẠT CẤP CAO NHẤT' : <>CẦN THÊM {fmt(next - points)} ĐIỂM<small>ĐỂ LÊN CẤP {level + 1}</small></>}</span>
           </div>
-          <div className="tcdc-total" style={{ ...box(1531, 753, 124, 36), backgroundImage: `url(${U('point-user-bg')})` }}><span className="tcdc-sr">Tổng điểm đang có:</span><b>{fmt(points)}</b></div>
-          {PLAYS.map(p => <button key={p.n} type="button" className="tcdc-play" disabled={busy || playing} onClick={() => st.open ? void play(p.n) : say('Sự kiện đã kết thúc. Bạn vẫn nhận được quà mốc và quà Shop.')} aria-label={`Chơi ${p.n} lần, ${priceOf(p.n)} FC`} style={{ ...box(...(p.at as unknown as [number, number, number, number])), backgroundImage: `url(${U(p.img)})` }}>{priceOf(p.n)}FC</button>)}
+          <div className="tcdc-total" style={{ ...box(1531, 753, 124, 36), backgroundImage: `url(${U('point-user-bg')})` }}><span className="tcdc-sr">Tổng điểm đang có:</span><b><CountUp value={points} ready={!!sv} live={live}/></b></div>
+          {PLAYS.map((p, i) => <button key={p.n} type="button" className="tcdc-play" disabled={busy || playing} onClick={() => st.open ? void play(p.n) : say('Sự kiện đã kết thúc. Bạn vẫn nhận được quà mốc và quà Shop.')} aria-label={`Chơi ${p.n} lần, ${priceOf(p.n)} FC`} style={{ ...box(...(p.at as unknown as [number, number, number, number])), backgroundImage: `url(${U(p.img)})`, '--i': i } as CSSProperties}>{priceOf(p.n)}FC</button>)}
           <button type="button" className="tcdc-pay-title" title="Cập nhật điểm" onClick={() => void load()} style={box(1732, 744, 106, 18)}>CHƠI BẰNG <img src={U('refresh')} alt=""/></button>
           <div className="tcdc-pay" style={box(1732, 766, 106, 42)}><img src={U('radio-checked')} alt=""/>FC</div>
           <div className="tcdc-have" style={box(1732, 814, 106, 42)}>FC có: {fmt(fc)}</div>
@@ -323,6 +340,6 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
     {panel === 'choose' && st.pending && <ChooseDialog pending={st.pending} busy={busy} onPick={i => void choose(i)} onClose={() => setPanel(null)}/>}
     {panel !== null && typeof panel === 'object' && 'ms' in panel && <MilestoneDialog points={panel.ms} left={tcdcPicks(st, panel.ms)} busy={busy} onClaim={c => void claim(panel.ms, c)} onClose={() => setPanel(null)}/>}
     {panel !== null && typeof panel === 'object' && 'shop' in panel && <ShopDialog item={panel.shop} st={st} busy={busy} onBuy={() => void buy(panel.shop)} onClose={() => setPanel(null)}/>}
-    {shown && <ResultDialog shown={shown} onClose={() => setShown(null)}/>}
+    {shown && <ResultDialog shown={shown} live={live} onClose={() => setShown(null)}/>}
   </section>;
 }

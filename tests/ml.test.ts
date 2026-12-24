@@ -69,7 +69,7 @@ test('Thẻ ML: hệ thống không bán (người dùng 2026-12-04), máy chủ
 
 test('Giá G. Bale ML gấp 10 lần giá theo nhóm + OVR (người dùng 2026-12-04)', () => {
   const prices = JSON.parse(readFileSync('src/player-prices.json', 'utf8')).players['4684'] as number[];
-  // Bảng giá Giacauthu.xlsx 2026-12-22 (gốc OVR 99 = 63 / 125 / 187); OVR 119 → 120 (SEASON_OVR_BOOST) nên ×1,5.
-  assert.equal(prices[0], 9_327_350);
+  // Bảng giá Giacauthu.xlsx 2026-12-22 (gốc OVR 99 = 20 / 40 / 60 từ 2026-12-24); OVR 119 → 120 (SEASON_OVR_BOOST) nên ×1,5.
+  assert.equal(prices[0], 2_992_730);
   assert.equal(SEASON_PRICE_FACTOR.ml, 10);
 });

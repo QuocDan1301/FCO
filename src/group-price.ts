@@ -5,7 +5,9 @@ export const PRICE_BASE_OVR = 99;
 export const PRICE_OVR_STEP = 1.5;
 // Giacauthu.xlsx bản 2026-12-22 (giá hạ ~33 lần): gốc OVR 99 là 63 / 125 / 187 BP. Ô C4 (nhóm 3, OVR 100) file ghi ×1,3,
 // người dùng chốt lại ×1,5 như mọi ô khác (giống lần 2026-11-15).
-export const GROUP_BASE_PRICE: Record<PriceGroup, number> = { 1: 63, 2: 125, 3: 187 };
+// 2026-12-24 người dùng: "thay đổi giảm 32 lần lên giảm 100 lần … giảm mọi thứ trừ bp trong sự kiện" → 2.000 / 4.000 / 6.000 ban đầu ÷ 100 = 20 / 40 / 60
+// (máy chủ: 202612240015_fco_bp_div100.sql).
+export const GROUP_BASE_PRICE: Record<PriceGroup, number> = { 1: 20, 2: 40, 3: 60 };
 // Bước 124→125 (cột AB) có hệ số riêng: nhóm 1 ×1,22, nhóm 2–3 ×1,29; từ OVR 126 trở đi nhóm 1 ×1,42, nhóm 2–3 ×1,5.
 export const HIGH_OVR_FROM = 125;
 export const HIGH_OVR_FIRST_STEP: Record<PriceGroup, number> = { 1: 1.22, 2: 1.29, 3: 1.29 };
@@ -15,8 +17,8 @@ export const HIGH_OVR_STEP: Record<PriceGroup, number> = { 1: 1.42, 2: 1.5, 3: 1
 // Không còn giá đồng riêng: FLAT_PRICE = 0 trùng mốc "không dao động" sẵn có (base 0) ở market.ts và máy chủ (catalog flatPrice).
 export const FLAT_PRICE = 0;
 
-// Mùa LIVE có công thức riêng, không theo nhóm và OVR: +1 là 1.000 BP, mỗi cấp nhân 2; giá cố định, không dao động theo kỳ.
-export const LIVE_BASE_PRICE = 1000;
+// Mùa LIVE có công thức riêng, không theo nhóm và OVR: +1 là 320 BP (1.000 trước 2026-12-24, hạ cùng tỉ lệ 32 → 100), mỗi cấp nhân 2; giá cố định, không dao động theo kỳ.
+export const LIVE_BASE_PRICE = 320;
 export const LIVE_LEVEL_STEP = 2;
 export const livePrice = (level: number) => LIVE_BASE_PRICE * LIVE_LEVEL_STEP ** (level - 1);
 
@@ -48,10 +50,10 @@ export const LEVEL_PRICE_FACTOR: Readonly<Record<number, number>> = { 8: 1.5 };
 // thiếu thì nâng cấp đó lên đúng mức này. Bảng hiện tại (+9 ≥ 1,33 × +8 mới) chưa thẻ nào phải nâng.
 export const LEVEL_PRICE_GAP = 0.03;
 // Cấp +14 … +16 (người dùng 2026-12-22: thêm 3 cấp, mỗi cấp +2 OVR, "giá mỗi cấp ×1,5"): KHÔNG tính theo OVR (+6 OVR ≈ ×10–13 giá, 195 thẻ vượt
-// Number.MAX_SAFE_INTEGER) mà lấy giá cấp ngay dưới × 1,5, chặn ở PRICE_CAP. Trần 8 triệu tỷ: cả khung lệnh chợ +10% vẫn < 9,007e15 (số an toàn JS).
+// Number.MAX_SAFE_INTEGER) mà lấy giá cấp ngay dưới × 1,5, chặn ở PRICE_CAP. Trần 2,56 triệu tỷ (8 triệu tỷ × 32 / 100): số an toàn JS là 9,007e15.
 export const OVR_PRICED_LEVELS = 13;
 export const EXTRA_LEVEL_STEP = 1.5;
-export const PRICE_CAP = 8_000_000_000_000_000;
+export const PRICE_CAP = 2_560_000_000_000_000;
 
 // Giá chuẩn +1 … +maxLevel của một thẻ: giá theo mùa × hệ số cấp, rồi giữ cấp cao luôn đắt hơn cấp thấp.
 export function seasonPriceTable(tier: string, group: PriceGroup, ovrAt: (level: number) => number, maxLevel: number) {

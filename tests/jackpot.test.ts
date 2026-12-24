@@ -1,18 +1,22 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialSave, validateSave } from '../src/game.ts';
-import { BOT_HUNTERS, JACKPOT_MAX, JACKPOT_MIN, JACKPOT_RESET, botSpecialOdds, JACKPOT_TICK_MS, botName, grantJackpot, mini, newJackpot, rollJackpot, tickJackpot } from '../src/jackpot.ts';
+import { readFileSync } from 'node:fs';
+import { BOT_HUNTERS, JACKPOT_GAIN, JACKPOT_MAX, JACKPOT_MIN, JACKPOT_RESET, botSpecialOdds, JACKPOT_TICK_MS, botName, grantJackpot, mini, newJackpot, rollJackpot, tickJackpot } from '../src/jackpot.ts';
 
 const seq = (...values: number[]) => { let i = 0; return () => values[i++ % values.length]; };
 
 test('Quỹ Giải Đặc Biệt tự tăng theo thời gian, có đợt tăng nhanh; Giải Mini luôn bằng 1/10 quỹ', () => {
   const start = { ...newJackpot(0), pot: 1_000 };
   const slow = tickJackpot(start, 10 * JACKPOT_TICK_MS, () => .5);
-  assert.ok(slow.pot >= start.pot + 10 * 8 && slow.pot <= start.pot + 10 * 24);
+  assert.ok(slow.pot >= start.pot + 10 * 60 && slow.pot <= start.pot + 10 * 120);
   assert.equal(slow.at, 10 * JACKPOT_TICK_MS);
-  // rng < .05 mở đợt tăng nhanh: mỗi nhịp +80…200.
+  // rng < .05 mở đợt tăng nhanh: mỗi nhịp +120…280.
   const fast = tickJackpot(start, 5 * JACKPOT_TICK_MS, seq(.01, .5, .5, .5, .5, .5, .5, .5, .5, .5, .5));
-  assert.ok(fast.pot - start.pot >= 5 * 80);
+  assert.ok(fast.pot - start.pot >= 5 * 120);
+  const sql = readFileSync('supabase/migrations/202612240020_fco_jackpot_faster.sql', 'utf8');
+  const { slow: [a, b], fast: [c, d] } = JACKPOT_GAIN;
+  assert.ok(sql.includes(`then ${c} + floor(random() * ${d - c + 1})::int else ${a} + floor(random() * ${b - a + 1})::int end;`), 'khớp máy chủ');
   assert.equal(mini({ pot: 12_345 }), 1_234);
   assert.equal(tickJackpot(start, JACKPOT_TICK_MS - 1, Math.random), start);
 });

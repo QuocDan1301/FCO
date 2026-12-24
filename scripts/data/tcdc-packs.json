@@ -5,10 +5,10 @@
    "eternal"
   ],
   "lv": [
-   1,
-   1
+   3,
+   3
   ],
-  "excel": "Gói ICON The Moment",
+  "excel": "Gói ICON The Moment (+3)",
   "kind": "prize"
  },
  {
@@ -17,10 +17,10 @@
    "dcb"
   ],
   "lv": [
-   7,
-   8
+   9,
+   10
   ],
-  "excel": "Gói DCB All (7~8)",
+  "excel": "Gói DCB All (9~10)",
   "kind": "prize"
  },
  {
@@ -32,11 +32,11 @@
    "cu"
   ],
   "lv": [
-   9,
-   9
+   11,
+   11
   ],
   "min": 112,
-  "excel": "Gói BDO, BLD, GRU, CU 112+ (+9)",
+  "excel": "Gói BDO, BLD, GRU, CU 112+ (+11)",
   "kind": "prize"
  },
  {
@@ -49,11 +49,11 @@
    "ptg"
   ],
   "lv": [
-   5,
-   6
+   7,
+   8
   ],
   "min": 111,
-  "excel": "Gói DR, 26UP, UC, SPT, PTG 111+ (5~6)",
+  "excel": "Gói DR, 26UP, UC, SPT, PTG 111+ (7~8)",
   "kind": "prize"
  },
  {
@@ -62,11 +62,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "choose": 20,
-  "excel": "Gói WB chỉ định 20 (+8)",
+  "excel": "Gói WB chỉ định 20 (+10)",
   "kind": "prize"
  },
  {
@@ -81,11 +81,11 @@
    "hr25"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "min": 111,
-  "excel": "Gói DCB, LE, No.7, WB, BLD, BDO, 25HR 111+ (+8)",
+  "excel": "Gói DCB, LE, No.7, WB, BLD, BDO, 25HR 111+ (+10)",
   "kind": "prize"
  },
  {
@@ -98,11 +98,11 @@
    "ep24"
   ],
   "lv": [
-   9,
-   9
+   11,
+   11
   ],
   "top": 175,
-  "excel": "BDO, BLD, GRU, CU, 24EP Top Price 175 (+9)",
+  "excel": "BDO, BLD, GRU, CU, 24EP Top Price 175 (+11)",
   "kind": "prize"
  },
  {
@@ -115,11 +115,11 @@
    "ptg"
   ],
   "lv": [
-   5,
-   6
+   7,
+   8
   ],
   "min": 115,
-  "excel": "Gói DR, 26UP, UC, SPT, PTG 115+ (5~6)",
+  "excel": "Gói DR, 26UP, UC, SPT, PTG 115+ (7~8)",
   "kind": "prize"
  },
  {
@@ -131,11 +131,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 350,
-  "excel": "DCB, NO.7, LE, WB Top Price 350 (+8)",
+  "excel": "DCB, NO.7, LE, WB Top Price 350 (+10)",
   "kind": "prize"
  },
  {
@@ -147,11 +147,11 @@
    "bld"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 175,
-  "excel": "LE, WB, BDO, BLD Top Price 175 (+8)",
+  "excel": "LE, WB, BDO, BLD Top Price 175 (+10)",
   "kind": "prize"
  },
  {
@@ -162,11 +162,11 @@
    "uc"
   ],
   "lv": [
-   5,
-   6
+   7,
+   8
   ],
   "min": 117,
-  "excel": "Gói DR, 26UP, UC 117+ (5~6)",
+  "excel": "Gói DR, 26UP, UC 117+ (7~8)",
   "kind": "prize"
  },
  {
@@ -175,11 +175,11 @@
    "le"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "choose": 25,
-  "excel": "Gói LE chỉ định 25 (+8)",
+  "excel": "Gói LE chỉ định 25 (+10)",
   "kind": "prize"
  },
  {
@@ -191,11 +191,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 300,
-  "excel": "DCB, NO.7, LE, WB Top Price 300 (+8)",
+  "excel": "DCB, NO.7, LE, WB Top Price 300 (+10)",
   "kind": "prize"
  },
  {
@@ -209,11 +209,11 @@
    "cu"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 150,
-  "excel": "LE, WB, BDO, BLD, GRU, CU Top Price 150 (+8)",
+  "excel": "LE, WB, BDO, BLD, GRU, CU Top Price 150 (+10)",
   "kind": "prize"
  },
  {
@@ -225,11 +225,11 @@
    "cu"
   ],
   "lv": [
-   9,
-   9
+   11,
+   11
   ],
   "top": 150,
-  "excel": "BDO, BLD, GRU, CU Top Price 150 (+9)",
+  "excel": "BDO, BLD, GRU, CU Top Price 150 (+11)",
   "kind": "prize"
  },
  {
@@ -238,11 +238,11 @@
    "origin"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "choose": 20,
-  "excel": "Gói No.7 chỉ định 20 (+8)",
+  "excel": "Gói No.7 chỉ định 20 (+10)",
   "kind": "prize"
  },
  {
@@ -252,10 +252,10 @@
    "origin"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
-  "excel": "Gói DCB, NO.7 All (+8)",
+  "excel": "Gói DCB, NO.7 All (+10)",
   "kind": "prize"
  },
  {
@@ -266,11 +266,11 @@
    "bdo"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 125,
-  "excel": "LE, WB, BDO Top Price 125 (+8)",
+  "excel": "LE, WB, BDO Top Price 125 (+10)",
   "kind": "prize"
  },
  {
@@ -281,11 +281,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 200,
-  "excel": "NO.7, LE, WB Top Price 200 (+8)",
+  "excel": "NO.7, LE, WB Top Price 200 (+10)",
   "kind": "prize"
  },
  {
@@ -295,11 +295,11 @@
    "ut"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "min": 114,
-  "excel": "Gói CU, UT 114+ (+10)",
+  "excel": "Gói CU, UT 114+ (+12)",
   "kind": "prize"
  },
  {
@@ -311,11 +311,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "min": 114,
-  "excel": "Gói DCB, NO.7, LE, WB 114+ (+8)",
+  "excel": "Gói DCB, NO.7, LE, WB 114+ (+10)",
   "kind": "prize"
  },
  {
@@ -329,11 +329,11 @@
    "cu"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "min": 115,
-  "excel": "Gói LE, WB, BDO, BLD, GRU, CU 115+ (+8)",
+  "excel": "Gói LE, WB, BDO, BLD, GRU, CU 115+ (+10)",
   "kind": "prize"
  },
  {
@@ -344,11 +344,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 175,
-  "excel": "NO.7, LE, WB Top Price 175 (+8)",
+  "excel": "NO.7, LE, WB Top Price 175 (+10)",
   "kind": "prize"
  },
  {
@@ -357,11 +357,11 @@
    "bdo"
   ],
   "lv": [
-   9,
-   9
+   11,
+   11
   ],
   "choose": 15,
-  "excel": "Gói BDO chỉ định 15 (+9)",
+  "excel": "Gói BDO chỉ định 15 (+11)",
   "kind": "prize"
  },
  {
@@ -373,11 +373,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 250,
-  "excel": "DCB, NO.7, LE, WB Top Price 250 (+8)",
+  "excel": "DCB, NO.7, LE, WB Top Price 250 (+10)",
   "kind": "prize"
  },
  {
@@ -388,11 +388,11 @@
    "ep24"
   ],
   "lv": [
-   9,
-   10
+   11,
+   12
   ],
   "min": 109,
-  "excel": "Gói GRU, CU, 24EP 109+ (9~10)",
+  "excel": "Gói GRU, CU, 24EP 109+ (11~12)",
   "kind": "prize"
  },
  {
@@ -404,11 +404,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 275,
-  "excel": "DCB, NO.7, LE, WB Top Price 275 (+8)",
+  "excel": "DCB, NO.7, LE, WB Top Price 275 (+10)",
   "kind": "prize"
  },
  {
@@ -417,11 +417,11 @@
    "dcb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "choose": 50,
-  "excel": "Gói DCB chỉ định 50 (+8)",
+  "excel": "Gói DCB chỉ định 50 (+10)",
   "kind": "prize"
  },
  {
@@ -433,11 +433,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "min": 115,
-  "excel": "Gói DCB, NO.7, LE, WB 115+ (+8)",
+  "excel": "Gói DCB, NO.7, LE, WB 115+ (+10)",
   "kind": "prize"
  },
  {
@@ -449,11 +449,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 225,
-  "excel": "DCB, NO.7, LE, WB Top Price 225 (+8)",
+  "excel": "DCB, NO.7, LE, WB Top Price 225 (+10)",
   "kind": "prize"
  },
  {
@@ -464,11 +464,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 150,
-  "excel": "NO.7, LE, WB Top Price 150 (+8)",
+  "excel": "NO.7, LE, WB Top Price 150 (+10)",
   "kind": "prize"
  },
  {
@@ -590,11 +590,11 @@
    "cu"
   ],
   "lv": [
-   6,
-   8
+   8,
+   10
   ],
   "min": 107,
-  "excel": "Gói DCB, LE, No.7, WB, BLD, BDO, 25HR, GRU, CU 107+ (6~8)",
+  "excel": "Gói DCB, LE, No.7, WB, BLD, BDO, 25HR, GRU, CU 107+ (8~10)",
   "kind": "milestone"
  },
  {
@@ -605,10 +605,10 @@
    "uc"
   ],
   "lv": [
-   5,
-   6
+   7,
+   8
   ],
-  "excel": "Gói DR, 26UP, UC All (5~6)",
+  "excel": "Gói DR, 26UP, UC All (7~8)",
   "kind": "milestone"
  },
  {
@@ -619,11 +619,11 @@
    "cu"
   ],
   "lv": [
-   9,
-   9
+   11,
+   11
   ],
   "min": 111,
-  "excel": "Gói BLD, GRU, CU 111+ (+9)",
+  "excel": "Gói BLD, GRU, CU 111+ (+11)",
   "kind": "milestone"
  },
  {
@@ -634,11 +634,11 @@
    "uc"
   ],
   "lv": [
-   5,
-   6
+   7,
+   8
   ],
   "min": 121,
-  "excel": "Gói DR, 26UP, UC 121+ (5~6)",
+  "excel": "Gói DR, 26UP, UC 121+ (7~8)",
   "kind": "milestone"
  },
  {
@@ -649,11 +649,11 @@
    "cc"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "top": 175,
-  "excel": "23HW, FCA, CC Top Price 175 (+11)",
+  "excel": "23HW, FCA, CC Top Price 175 (+13)",
   "kind": "milestone"
  },
  {
@@ -665,11 +665,11 @@
    "cu"
   ],
   "lv": [
-   9,
-   9
+   11,
+   11
   ],
   "top": 90,
-  "excel": "BDO, BLD, GRU, CU Top Price 90 (+9)",
+  "excel": "BDO, BLD, GRU, CU Top Price 90 (+11)",
   "kind": "milestone"
  },
  {
@@ -678,11 +678,11 @@
    "cu"
   ],
   "lv": [
-   9,
-   10
+   11,
+   12
   ],
   "min": 110,
-  "excel": "Gói CU 110+ (9~10)",
+  "excel": "Gói CU 110+ (11~12)",
   "kind": "milestone"
  },
  {
@@ -691,10 +691,10 @@
    "jnm"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
-  "excel": "Gói JNM All (+11)",
+  "excel": "Gói JNM All (+13)",
   "kind": "milestone"
  },
  {
@@ -703,11 +703,11 @@
    "cu"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "min": 105,
-  "excel": "Gói CU 105+ (+10)",
+  "excel": "Gói CU 105+ (+12)",
   "kind": "milestone"
  },
  {
@@ -716,11 +716,11 @@
    "juventus"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "min": 106,
-  "excel": "Gói JVA 106+ (+11)",
+  "excel": "Gói JVA 106+ (+13)",
   "kind": "milestone"
  },
  {
@@ -729,11 +729,11 @@
    "dr"
   ],
   "lv": [
-   6,
-   6
+   8,
+   8
   ],
   "min": 121,
-  "excel": "Gói DR 121+ (+6)",
+  "excel": "Gói DR 121+ (+8)",
   "kind": "milestone"
  },
  {
@@ -742,10 +742,10 @@
    "ln"
   ],
   "lv": [
-   11,
-   12
+   13,
+   13
   ],
-  "excel": "Gói LN All (11~12)",
+  "excel": "Gói LN All (+13)",
   "kind": "milestone"
  },
  {
@@ -755,11 +755,11 @@
    "cu"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "min": 110,
-  "excel": "Gói GRU, CU 110+ (+10)",
+  "excel": "Gói GRU, CU 110+ (+12)",
   "kind": "milestone"
  },
  {
@@ -769,11 +769,11 @@
    "uc"
   ],
   "lv": [
-   6,
-   6
+   8,
+   8
   ],
   "min": 123,
-  "excel": "Gói 26UP, UC 123+ (+6)",
+  "excel": "Gói 26UP, UC 123+ (+8)",
   "kind": "milestone"
  },
  {
@@ -782,11 +782,11 @@
    "prm"
   ],
   "lv": [
-   6,
-   7
+   8,
+   9
   ],
   "min": 107,
-  "excel": "Gói PRIME 107+ (6~7)",
+  "excel": "Gói PRIME 107+ (8~9)",
   "kind": "milestone"
  },
  {
@@ -795,11 +795,11 @@
    "cu"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "min": 110,
-  "excel": "Gói CU 110+ (+10)",
+  "excel": "Gói CU 110+ (+12)",
   "kind": "milestone"
  },
  {
@@ -810,11 +810,11 @@
    "hg"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "min": 108,
-  "excel": "Gói 23HW, CC, HG 108+ (+11)",
+  "excel": "Gói 23HW, CC, HG 108+ (+13)",
   "kind": "milestone"
  },
  {
@@ -825,11 +825,11 @@
    "ep24"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "min": 111,
-  "excel": "Gói GRU, CU, 24EP 111+ (+10)",
+  "excel": "Gói GRU, CU, 24EP 111+ (+12)",
   "kind": "milestone"
  },
  {
@@ -838,11 +838,11 @@
    "cc"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "choose": 80,
-  "excel": "Gói CC chỉ định 80 (+11)",
+  "excel": "Gói CC chỉ định 80 (+13)",
   "kind": "milestone"
  },
  {
@@ -851,11 +851,11 @@
    "hr24"
   ],
   "lv": [
-   10,
-   11
+   12,
+   13
   ],
   "min": 110,
-  "excel": "Gói 24HR 110+ (10~11)",
+  "excel": "Gói 24HR 110+ (12~13)",
   "kind": "milestone"
  },
  {
@@ -864,11 +864,11 @@
    "hw23"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "choose": 40,
-  "excel": "Gói HW chỉ định 40 (+11)",
+  "excel": "Gói HW chỉ định 40 (+13)",
   "kind": "milestone"
  },
  {
@@ -879,11 +879,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 100,
-  "excel": "NO.7, LE, WB Top Price 100 (+8)",
+  "excel": "NO.7, LE, WB Top Price 100 (+10)",
   "kind": "milestone"
  },
  {
@@ -896,11 +896,11 @@
    "ut"
   ],
   "lv": [
-   9,
-   9
+   11,
+   11
   ],
   "top": 100,
-  "excel": "BDO, BLD, GRU, CU, UT Top Price 100 (+9)",
+  "excel": "BDO, BLD, GRU, CU, UT Top Price 100 (+11)",
   "kind": "milestone"
  },
  {
@@ -910,11 +910,11 @@
    "origin"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "min": 111,
-  "excel": "Gói DCB, NO.7 111+ (+8)",
+  "excel": "Gói DCB, NO.7 111+ (+10)",
   "kind": "milestone"
  },
  {
@@ -923,11 +923,11 @@
    "jnm"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "choose": 30,
-  "excel": "Gói JNM chỉ định 30 (+11)",
+  "excel": "Gói JNM chỉ định 30 (+13)",
   "kind": "milestone"
  },
  {
@@ -936,11 +936,11 @@
    "uc"
   ],
   "lv": [
-   6,
-   6
+   8,
+   8
   ],
   "choose": 50,
-  "excel": "Gói UC chỉ định 50 (+6)",
+  "excel": "Gói UC chỉ định 50 (+8)",
   "kind": "milestone"
  },
  {
@@ -949,11 +949,11 @@
    "dc"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "min": 106,
-  "excel": "Gói DC 106+ (+11)",
+  "excel": "Gói DC 106+ (+13)",
   "kind": "milestone"
  },
  {
@@ -963,11 +963,11 @@
    "ut"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "min": 111,
-  "excel": "Gói CU, UT 111+ (+10)",
+  "excel": "Gói CU, UT 111+ (+12)",
   "kind": "milestone"
  },
  {
@@ -976,11 +976,11 @@
    "dr"
   ],
   "lv": [
-   6,
-   6
+   8,
+   8
   ],
   "choose": 30,
-  "excel": "Gói DR chỉ định 30 (+6)",
+  "excel": "Gói DR chỉ định 30 (+8)",
   "kind": "milestone"
  },
  {
@@ -989,10 +989,10 @@
    "amb"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
-  "excel": "Gói FCA All (+11)",
+  "excel": "Gói FCA All (+13)",
   "kind": "milestone"
  },
  {
@@ -1004,11 +1004,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 175,
-  "excel": "DCB, NO.7, LE, WB Top Price 175 (+8)",
+  "excel": "DCB, NO.7, LE, WB Top Price 175 (+10)",
   "kind": "milestone"
  },
  {
@@ -1019,11 +1019,11 @@
    "ut"
   ],
   "lv": [
-   9,
-   10
+   11,
+   12
   ],
   "min": 113,
-  "excel": "Gói CU, 24EP, UT 113+ (9~10)",
+  "excel": "Gói CU, 24EP, UT 113+ (11~12)",
   "kind": "milestone"
  },
  {
@@ -1035,11 +1035,11 @@
    "lol"
   ],
   "lv": [
-   12,
-   12
+   13,
+   13
   ],
   "min": 104,
-  "excel": "Gói LN, SPL, FA, LOL 104+ (+12)",
+  "excel": "Gói LN, SPL, FA, LOL 104+ (+13)",
   "kind": "milestone"
  },
  {
@@ -1052,11 +1052,11 @@
    "dc"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "top": 325,
-  "excel": "CU, 24EP, UT, MDL, DC Top Price 325 (+10)",
+  "excel": "CU, 24EP, UT, MDL, DC Top Price 325 (+12)",
   "kind": "milestone"
  },
  {
@@ -1065,11 +1065,11 @@
    "dcb"
   ],
   "lv": [
-   6,
-   8
+   8,
+   10
   ],
   "min": 114,
-  "excel": "Gói DCB 114+ (6~8)",
+  "excel": "Gói DCB 114+ (8~10)",
   "kind": "milestone"
  },
  {
@@ -1078,11 +1078,11 @@
    "gru"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "choose": 100,
-  "excel": "Gói GRU chỉ định 100 (+10)",
+  "excel": "Gói GRU chỉ định 100 (+12)",
   "kind": "milestone"
  },
  {
@@ -1093,11 +1093,11 @@
    "cc"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "top": 100,
-  "excel": "23HW, FCA, CC Top Price 100 (+11)",
+  "excel": "23HW, FCA, CC Top Price 100 (+13)",
   "kind": "milestone"
  },
  {
@@ -1109,11 +1109,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 150,
-  "excel": "DCB, NO.7, LE, WB Top Price 150 (+8)",
+  "excel": "DCB, NO.7, LE, WB Top Price 150 (+10)",
   "kind": "milestone"
  },
  {
@@ -1122,11 +1122,11 @@
    "uc"
   ],
   "lv": [
-   6,
-   6
+   8,
+   8
   ],
   "choose": 30,
-  "excel": "Gói UC chỉ định 30 (+6)",
+  "excel": "Gói UC chỉ định 30 (+8)",
   "kind": "milestone"
  },
  {
@@ -1136,11 +1136,11 @@
    "cu"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "min": 112,
-  "excel": "Gói GRU, CU 112+ (+10)",
+  "excel": "Gói GRU, CU 112+ (+12)",
   "kind": "milestone"
  },
  {
@@ -1149,11 +1149,11 @@
    "rtn"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "choose": 20,
-  "excel": "Gói RTN chỉ định 20 (+11)",
+  "excel": "Gói RTN chỉ định 20 (+13)",
   "kind": "milestone"
  },
  {
@@ -1164,11 +1164,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 70,
-  "excel": "NO.7, LE, WB Top Price 70 (+8)",
+  "excel": "NO.7, LE, WB Top Price 70 (+10)",
   "kind": "milestone"
  },
  {
@@ -1177,11 +1177,11 @@
    "ep24"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "min": 114,
-  "excel": "Gói 24EP 114+ (+10)",
+  "excel": "Gói 24EP 114+ (+12)",
   "kind": "milestone"
  },
  {
@@ -1190,11 +1190,11 @@
    "ts25"
   ],
   "lv": [
-   7,
-   7
+   9,
+   9
   ],
   "choose": 40,
-  "excel": "Gói 25TS chỉ định 40 (+7)",
+  "excel": "Gói 25TS chỉ định 40 (+9)",
   "kind": "milestone"
  },
  {
@@ -1205,11 +1205,11 @@
    "cc"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "top": 200,
-  "excel": "DC, 23HW, CC Top Price 200 (+11)",
+  "excel": "DC, 23HW, CC Top Price 200 (+13)",
   "kind": "milestone"
  },
  {
@@ -1218,11 +1218,11 @@
    "cu"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "min": 111,
-  "excel": "Gói CU 111+ (+10)",
+  "excel": "Gói CU 111+ (+12)",
   "kind": "milestone"
  },
  {
@@ -1234,11 +1234,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 125,
-  "excel": "DCB, NO.7, LE, WB Top Price 125 (+8)",
+  "excel": "DCB, NO.7, LE, WB Top Price 125 (+10)",
   "kind": "milestone"
  },
  {
@@ -1250,11 +1250,11 @@
    "lol"
   ],
   "lv": [
-   11,
-   12
+   13,
+   13
   ],
   "min": 106,
-  "excel": "Gói LN, SPL, FA, LOL 106+ (11~12)",
+  "excel": "Gói LN, SPL, FA, LOL 106+ (+13)",
   "kind": "milestone"
  },
  {
@@ -1264,11 +1264,11 @@
    "ut"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "min": 112,
-  "excel": "Gói CU, UT 112+ (+10)",
+  "excel": "Gói CU, UT 112+ (+12)",
   "kind": "milestone"
  },
  {
@@ -1279,11 +1279,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 50,
-  "excel": "NO.7, LE, WB Top Price 50 (+8)",
+  "excel": "NO.7, LE, WB Top Price 50 (+10)",
   "kind": "milestone"
  },
  {
@@ -1296,11 +1296,11 @@
    "dc"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "top": 225,
-  "excel": "CU, 24EP, UT, MDL, DC Top Price 225 (+10)",
+  "excel": "CU, 24EP, UT, MDL, DC Top Price 225 (+12)",
   "kind": "milestone"
  },
  {
@@ -1311,11 +1311,11 @@
    "cc"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "top": 175,
-  "excel": "DC, 23HW, CC Top Price 175 (+11)",
+  "excel": "DC, 23HW, CC Top Price 175 (+13)",
   "kind": "milestone"
  },
  {
@@ -1325,11 +1325,11 @@
    "origin"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "min": 114,
-  "excel": "Gói DCB, NO.7 114+ (+8)",
+  "excel": "Gói DCB, NO.7 114+ (+10)",
   "kind": "milestone"
  },
  {
@@ -1341,11 +1341,11 @@
    "mdl"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "min": 113,
-  "excel": "Gói GRU, CU, UT, MDL 113+ (+10)",
+  "excel": "Gói GRU, CU, UT, MDL 113+ (+12)",
   "kind": "milestone"
  },
  {
@@ -1354,11 +1354,11 @@
    "hg"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "choose": 30,
-  "excel": "Gói HG chỉ định 30 (+11)",
+  "excel": "Gói HG chỉ định 30 (+13)",
   "kind": "milestone"
  },
  {
@@ -1367,11 +1367,11 @@
    "ut"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "choose": 100,
-  "excel": "Gói UT chỉ định 100 (+11)",
+  "excel": "Gói UT chỉ định 100 (+13)",
   "kind": "milestone"
  },
  {
@@ -1383,11 +1383,11 @@
    "wb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "top": 80,
-  "excel": "DCB, NO.7, LE, WB Top Price 80 (+8)",
+  "excel": "DCB, NO.7, LE, WB Top Price 80 (+10)",
   "kind": "milestone"
  },
  {
@@ -1396,11 +1396,11 @@
    "cc"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "choose": 40,
-  "excel": "Gói CC chỉ định 40 (+11)",
+  "excel": "Gói CC chỉ định 40 (+13)",
   "kind": "milestone"
  },
  {
@@ -1409,11 +1409,11 @@
    "ch"
   ],
   "lv": [
-   7,
-   7
+   9,
+   9
   ],
   "choose": 30,
-  "excel": "Gói CH chỉ định 30 (+7)",
+  "excel": "Gói CH chỉ định 30 (+9)",
   "kind": "milestone"
  },
  {
@@ -1424,11 +1424,11 @@
    "ep24"
   ],
   "lv": [
-   10,
-   10
+   12,
+   12
   ],
   "min": 114,
-  "excel": "Gói GRU, CU, 24EP 114+ (+10)",
+  "excel": "Gói GRU, CU, 24EP 114+ (+12)",
   "kind": "milestone"
  },
  {
@@ -1437,11 +1437,11 @@
    "dcb"
   ],
   "lv": [
-   8,
-   8
+   10,
+   10
   ],
   "min": 112,
-  "excel": "Gói DCB 112+ (+8)",
+  "excel": "Gói DCB 112+ (+10)",
   "kind": "milestone"
  },
  {
@@ -1450,11 +1450,11 @@
    "ut"
   ],
   "lv": [
-   11,
-   11
+   13,
+   13
   ],
   "choose": 80,
-  "excel": "Gói UT chỉ định 80 (+11)",
+  "excel": "Gói UT chỉ định 80 (+13)",
   "kind": "milestone"
  },
  {

@@ -54,7 +54,7 @@ await db.query(`update public.fco_cat_players set insurance = 0.6`);
 await db.query(`delete from public.fco_custom_cards where player_id = 4918`); await db.query(`insert into public.fco_custom_cards(player_id, label) values (4918, 'x')`);
 const hit = async (player, { level = 12, protect = 0, balance = 0 } = {}) => {
   await db.exec('reset role'); await db.query('delete from public.fco_protect_daily');
-  const cards = [0, 1, 2, 3, 4, 5].map(i => ({ uid: uid(i), playerId: i ? 92 : player, level: i ? 1 : level, received: 1 }));
+  const cards = [0, 1, 2, 3, 4, 5].map(i => ({ uid: uid(i), playerId: i ? 92 : player, level, received: 1 }));
   await db.query(`insert into public.fco_game_saves(user_id, data, revision) values ($1, $2::jsonb, 1) on conflict (user_id) do update set data = excluded.data`,
     [U, JSON.stringify({ version: 1, inv: 1, cards, balance, unopened: {}, history: [], opened: 0, upgrades: 0 })]);
   await as('authenticated', U);

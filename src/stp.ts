@@ -42,20 +42,20 @@ export type StpPackageId = 'ultimate' | 'super' | 'challenge' | 'rookie';
 export type StpPackage = { id: StpPackageId; name: string; label: string; price: number; image: string; items: StpItem[] };
 
 export const STP_ICON = '/assets/stp/star-point.webp';
-// BP từng gói 2026-12-22 chia 32 (75M / 55M / 35M / 15M → 2.343.750 / 1.718.750 / 1.093.750 / 468.750; máy chủ 202612220002_fco_bp_div32.sql).
+// BP từng gói 2026-12-22 chia 32, từ 2026-12-24 chia 100 so với ban đầu (75M / 55M / 35M / 15M → 750.000 / 550.000 / 350.000 / 150.000; máy chủ 202612240015_fco_bp_div100.sql).
 export const STP_PACKAGES: readonly StpPackage[] = [
   { id: 'ultimate', name: 'Gói STP Siêu cấp', label: 'ULTIMATE', price: 100, image: '/assets/stp/ultimate.webp', items: [
     { pack: 'stp-u-110', count: 1 }, { pack: 'stp-u-117', count: 1 }, { pack: 'stp-u-hg', count: 1 }, { pack: 'stp-u-111', count: 1 },
-    { pack: 'stp-u-jnm', count: 1 }, { pack: 'stp-u-cum', count: 1 }, { pack: 'stp-u-wg26', count: 1 }, { pack: 'stp-u-ca', count: 1 }, { pack: 'stp-u-118', count: 1 }, { voucher: 30, count: 1 }, { bp: 2_343_750 }] },
+    { pack: 'stp-u-jnm', count: 1 }, { pack: 'stp-u-cum', count: 1 }, { pack: 'stp-u-wg26', count: 1 }, { pack: 'stp-u-ca', count: 1 }, { pack: 'stp-u-118', count: 1 }, { voucher: 30, count: 1 }, { bp: 750_000 }] },
   { id: 'super', name: 'Gói STP Cao cấp', label: 'SUPER', price: 50, image: '/assets/stp/super.webp', items: [
     { pack: 'stp-s-110', count: 1 }, { pack: 'stp-s-tp200', count: 1 }, { pack: 'stp-s-118', count: 1 }, { pack: 'stp-s-108', count: 1 },
-    { pack: 'stp-s-108b', count: 1 }, { pack: 'stp-s-all', count: 1 }, { pack: 'stp-pw-all', count: 1 }, { voucher: 20, count: 1 }, { bp: 1_718_750 }] },
+    { pack: 'stp-s-108b', count: 1 }, { pack: 'stp-s-all', count: 1 }, { pack: 'stp-pw-all', count: 1 }, { voucher: 20, count: 1 }, { bp: 550_000 }] },
   { id: 'challenge', name: 'Gói STP Tinh anh', label: 'CHALLENGE', price: 30, image: '/assets/stp/challenge.webp', items: [
     { pack: 'stp-c-106ld', count: 1 }, { pack: 'stp-c-ep120', count: 1 }, { pack: 'stp-c-bld', count: 1 }, { pack: 'stp-c-106', count: 1 }, { pack: 'stp-c-118', count: 1 },
-    { voucher: 10, count: 1 }, { bp: 1_093_750 }] },
+    { voucher: 10, count: 1 }, { bp: 350_000 }] },
   { id: 'rookie', name: 'Gói STP Tân binh', label: 'ROOKIE', price: 15, image: '/assets/stp/rookie.webp', items: [
     { pack: 'stp-r-wg119', count: 1 }, { pack: 'stp-r-104', count: 1 }, { pack: 'stp-pw-all', count: 1 }, { pack: 'stp-r-cldm', count: 1 }, { pack: 'stp-r-ts119', count: 1 },
-    { voucher: 10, count: 1 }, { bp: 468_750 }] },
+    { voucher: 10, count: 1 }, { bp: 150_000 }] },
 ];
 export const findStpPackage = (id: string) => STP_PACKAGES.find(p => p.id === id);
 

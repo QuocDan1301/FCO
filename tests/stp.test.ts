@@ -6,7 +6,7 @@ import { findPack } from '../src/event.ts';
 import { MARKET_FEE_PERCENT, marketQuote, sellCards, sellPlayer, sellRange } from '../src/market.ts';
 import { mergeProtected, sameSettings } from '../src/inventory-sync.ts';
 import { applyWallet } from '../src/wallet-state.ts';
-import { divBpDeep } from '../src/bp-scale.ts';
+import { BP_DIVISOR_NOW, divBpDeep } from '../src/bp-scale.ts';
 import { STP_PACKAGES, TAX_VOUCHERS, grantStp, stpHistoryDetail, stpHistoryTitle, taxWithVoucher, voucherCount } from '../src/stp.ts';
 import { initialSave } from './stocked-save.ts';
 
@@ -21,8 +21,8 @@ test('Gói Star Point: giá và vật phẩm khớp bảng fco_stp_packages củ
   assert.deepEqual(STP_PACKAGES.map(p => p.price), [100, 50, 30, 15]);
   for (const [i, pkg] of STP_PACKAGES.entries()) {
     assert.equal(rows[i].id, pkg.id); assert.equal(rows[i].name, pkg.name); assert.equal(rows[i].price, pkg.price); assert.equal(rows[i].sort, i + 1);
-    // 2026-12-22 mọi BP chia 32 (202612220002_fco_bp_div32.sql chia cột items trên máy chủ).
-    assert.deepEqual(divBpDeep(rows[i].items), pkg.items, pkg.id);
+    // Từ 2026-12-24 BP chia 100 so với bảng gốc (202612240015_fco_bp_div100.sql giảm cột items trên máy chủ).
+    assert.deepEqual(divBpDeep(rows[i].items, BP_DIVISOR_NOW), pkg.items, pkg.id);
   }
 });
 
@@ -35,20 +35,20 @@ test('Gói Star Point: mọi gói cầu thủ có trong game, là gói quà (kh�
     assert.equal(pack.back, `/assets/custom/${item.pack}-back.webp`);
   }
   assert.equal(packs.filter(p => p.id.startsWith('stp-')).length, 25);
-  // Phiếu theo đúng thứ tự gói: 30% / 20% / 10% / 10%; BP 75M / 55M / 35M / 15M chia 32 (2026-12-22).
+  // Phiếu theo đúng thứ tự gói: 30% / 20% / 10% / 10%; BP 75M / 55M / 35M / 15M chia 100 (2026-12-24).
   assert.deepEqual(STP_PACKAGES.map(p => p.items.find(i => 'voucher' in i)), [{ voucher: 30, count: 1 }, { voucher: 20, count: 1 }, { voucher: 10, count: 1 }, { voucher: 10, count: 1 }]);
-  assert.deepEqual(STP_PACKAGES.map(p => p.items.find(i => 'bp' in i)), [{ bp: 2_343_750 }, { bp: 1_718_750 }, { bp: 1_093_750 }, { bp: 468_750 }]);
+  assert.deepEqual(STP_PACKAGES.map(p => p.items.find(i => 'bp' in i)), [{ bp: 750_000 }, { bp: 550_000 }, { bp: 350_000 }, { bp: 150_000 }]);
 });
 
 test('Mua gói Star Point (game tự cộng khi máy chủ chưa giữ kho): đủ gói, BP, phiếu; lịch sử đúng chữ máy chủ ghi', () => {
   const pkg = STP_PACKAGES[0], state = { ...initialSave(), balance: 1_000 };
   const next = grantStp(state, pkg);
-  assert.equal(next.balance, 1_000 + 2_343_750);
+  assert.equal(next.balance, 1_000 + 750_000);
   for (const item of pkg.items) if ('pack' in item) assert.equal(next.unopened?.[item.pack], (state.unopened?.[item.pack] ?? 0) + 1);
   assert.deepEqual(next.taxVouchers, { 30: 1 });
   assert.equal(next.history[0].type, 'gift');
   assert.equal(stpHistoryTitle(pkg), 'Mua Gói STP Siêu cấp');
-  assert.equal(stpHistoryDetail(pkg), '9 gói cầu thủ, 1 phiếu giảm thuế 30%, 2.34M BP · −100 STP');
+  assert.equal(stpHistoryDetail(pkg), '9 gói cầu thủ, 1 phiếu giảm thuế 30%, 750.000 BP · −100 STP');
   // Gói Tân binh có gói PTG, WG All (+5) chung với gói Cao cấp; mua thêm thì cộng dồn phiếu.
   const twice = grantStp(grantStp(next, STP_PACKAGES[3]), STP_PACKAGES[3]);
   assert.deepEqual(twice.taxVouchers, { 30: 1, 10: 2 });

@@ -11,6 +11,8 @@ export const JACKPOT_KEY = 'ncss-jackpot-v1';
 // 2026-11-09: mức quỹ dễ nổ 10.000 → 13.000 FC, chắc chắn nổ 20.000 → 23.000, khớp máy chủ (202611090013).
 export const JACKPOT_MIN = 13_000, JACKPOT_RESET = 2_000;
 export const JACKPOT_TICK_MS = 2_000;
+// FC quỹ tự tăng mỗi nhịp [ít nhất, nhiều nhất]: lúc thường / đợt tăng nhanh. 2026-12-24 tăng gần gấp đôi (trước 8–24 / 80–200), khớp 202612240020_fco_jackpot_faster.sql.
+export const JACKPOT_GAIN = { slow: [60, 120], fast: [120, 280] } as const;
 // Tỷ lệ người chơi giảm ngày 2026-11-07 (trước .0005 / .004) cho jackpot khó hơn: canh quỹ ≥10k chơi 100 lượt ~2,7% trúng ĐB, ~16% trúng gì đó.
 // Tỷ lệ gốc mỗi lượt chơi của người chơi và của TỪNG bot mỗi nhịp (khi quỹ ≥ JACKPOT_MIN). BOT_HUNTERS bot cùng săn nên giải mất rất nhanh:
 // quỹ vừa qua JACKPOT_MIN thì chỉ vài giây là có bot nổ Giải Đặc Biệt. Quỹ càng lớn càng nhiều người săn: tỷ lệ Giải Đặc Biệt
@@ -61,15 +63,15 @@ function win(jackpot: Jackpot, kind: JackpotWin['kind'], name: string, time: num
   return { jackpot: { ...jackpot, pot: kind === 'special' ? JACKPOT_RESET : jackpot.pot - amount, feed: [won, ...jackpot.feed].slice(0, FEED_MAX) }, won };
 }
 
-// Chạy các nhịp từ lần cập nhật trước đến now: nhiều bot cùng chơi nên quỹ tăng nhanh (đợt nhanh 80–200 FC, bình thường 8–24 FC mỗi nhịp;
-// trung bình ~2.500 FC/phút, từ mức đầu tới 10.000 FC mất ~3–4 phút), bot có thể trúng.
+// Chạy các nhịp từ lần cập nhật trước đến now: nhiều bot cùng chơi nên quỹ tăng nhanh (JACKPOT_GAIN;
+// trung bình ~4.300 FC/phút, từ mức đầu tới 10.000 FC mất ~2 phút), bot có thể trúng.
 export function tickJackpot(jackpot: Jackpot, now: number, rng: () => number): Jackpot {
   const steps = Math.floor((now - jackpot.at) / JACKPOT_TICK_MS);
   if (steps <= 0) return jackpot;
   let next = { ...jackpot, at: jackpot.at + steps * JACKPOT_TICK_MS };
   for (let i = 0, run = Math.min(steps, MAX_CATCH_UP); i < run; i++) {
     const speed = next.speed > 0 ? next.speed - 1 : rng() < .05 ? 10 + Math.floor(rng() * 20) : 0;
-    const gain = speed > 0 ? 80 + Math.floor(rng() * 121) : 8 + Math.floor(rng() * 17);
+    const [low, high] = JACKPOT_GAIN[speed > 0 ? 'fast' : 'slow'], gain = low + Math.floor(rng() * (high - low + 1));
     next = { ...next, speed, pot: next.pot + gain };
     if (next.pot < JACKPOT_MIN) continue;
     const roll = rng();

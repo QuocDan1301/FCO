@@ -12,16 +12,16 @@ const { groups } = JSON.parse(readFileSync('src/player-groups.json', 'utf8')) as
 const table: Record<string, number[]> = JSON.parse(readFileSync('src/player-prices.json', 'utf8')).players;
 const HOUR = 3_600_000, START = Date.UTC(2026, 10, 9);
 
-test('Giá chuẩn theo Giacauthu.xlsx (2026-12-22): gốc OVR 99 là 63 / 125 / 187, mỗi OVR nhân 1,5 tới 124', () => {
-  assert.deepEqual([groupPrice(1, 99), groupPrice(2, 99), groupPrice(3, 99)], [63, 125, 187]);
+test('Giá chuẩn theo Giacauthu.xlsx, giảm 100 lần (2026-12-24): gốc OVR 99 là 20 / 40 / 60, mỗi OVR nhân 1,5 tới 124', () => {
+  assert.deepEqual([groupPrice(1, 99), groupPrice(2, 99), groupPrice(3, 99)], [20, 40, 60]);
   // Ô C4 (nhóm 3) file ghi ×1,3, người dùng chốt ×1,5.
-  assert.deepEqual([groupPrice(1, 100), groupPrice(2, 100), groupPrice(3, 100)], [95, 188, 281]);
-  // Số lấy từ file (nhóm 1, 2 khớp từng ô; nhóm 3 = file × 1,5 / 1,3).
-  assert.deepEqual([124, 125, 126, 127, 170].map(o => groupPrice(1, o)), [1590824, 1940805, 2755943, 3913439, 13834305241260]);
-  assert.deepEqual([124, 125, 126, 127, 170].map(o => groupPrice(2, o)), [3156396, 4071751, 6107626, 9161439, 341891148553878]);
-  assert.equal(groupPrice(3, 124), Math.round(4092372.674854463 * 1.5 / 1.3));
+  assert.deepEqual([groupPrice(1, 100), groupPrice(2, 100), groupPrice(3, 100)], [30, 60, 90]);
+  // Cùng hệ số từng bước với file, gốc 63 / 125 / 187 của file thay bằng 20 / 40 / 60 (người dùng 2026-12-24: "giảm 32 lần lên giảm 100 lần").
+  assert.deepEqual([124, 125, 126, 127, 170].map(o => groupPrice(1, o)), [505023, 616129, 874902, 1242362, 4391842933733]);
+  assert.deepEqual([124, 125, 126, 127, 170].map(o => groupPrice(2, o)), [1010047, 1302960, 1954440, 2931661, 109405167537241]);
+  assert.equal(groupPrice(3, 124), 1515070);
   // Dưới OVR 99 đồng giá với OVR 99 của nhóm (2026-12-22), dao động như thẻ thường.
-  assert.deepEqual([groupPrice(1, 98), groupPrice(2, 98), groupPrice(3, 65)], [63, 125, 187]);
+  assert.deepEqual([groupPrice(1, 98), groupPrice(2, 98), groupPrice(3, 65)], [20, 40, 60]);
   assert.equal(FLAT_PRICE, 0);
   assert.throws(() => groupPrice(1, 0), /ngoài bảng giá/);
 });

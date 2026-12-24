@@ -1,0 +1,142 @@
+/* Hiệu ứng sinh động Thăng cấp đỉnh cao (src/TcdcFx.tsx). Chỉ chạy khi trang có .tcdc-live (BẬT HIỆU ỨNG, máy không giảm chuyển động); chỉ dùng transform / opacity. */
+.tcdc-lights,.tcdc-ring,.tcdc-glint,.tcdc-burst,.tcdc-gain{pointer-events:none}
+.tcdc-page:not(.tcdc-live) :is(.tcdc-lights,.tcdc-ring,.tcdc-glint,.tcdc-burst,.tcdc-gain,.tcdc-rays){display:none}
+/* Mở hộp thoại thì trang phía sau nghỉ. */
+.tcdc-live.is-rest *{animation-play-state:paused!important}
+
+/* ===== Nền: đèn cây thông, sao đỉnh cây, sao băng ===== */
+.tcdc-lights{position:absolute;inset:0 0 auto;height:0}
+.tcdc-lights>i{position:absolute;translate:-50% -50%;border-radius:50%}
+.tcdc-bulb{background:radial-gradient(circle,#fff 0 9%,var(--c) 20%,color-mix(in srgb,var(--c) 45%,#0000) 36%,#0000 68%);animation:tcdc-bulb 2s ease-in-out infinite alternate}
+@keyframes tcdc-bulb{0%,25%{opacity:.08}75%,to{opacity:1}}
+.tcdc-star-glow{background:radial-gradient(circle,#fff6cfcc 0 4%,#ffe08a77 16%,#ffd05a2e 38%,#0000 66%),conic-gradient(from 0deg,#fff0 0 9%,#fff3c466 12.5%,#fff0 16% 34%,#fff3c466 37.5%,#fff0 41% 59%,#fff3c466 62.5%,#fff0 66% 84%,#fff3c466 87.5%,#fff0 91%);
+  -webkit-mask-image:radial-gradient(circle,#000 10%,#0000 68%);mask-image:radial-gradient(circle,#000 10%,#0000 68%);animation:tcdc-star 3.2s ease-in-out infinite alternate}
+.tcdc-star-glow.is-small{animation-duration:2.3s}
+@keyframes tcdc-star{from{opacity:.35;scale:.82;rotate:-8deg}to{opacity:1;scale:1.1;rotate:10deg}}
+.tcdc-lights>.tcdc-meteor{left:calc(var(--u) * 1480);top:calc(var(--u) * 10);width:calc(var(--u) * 190);height:calc(var(--u) * 2.5);border-radius:99px;background:linear-gradient(90deg,#fff,#bcd8ff88 30%,#0000);rotate:-24deg;opacity:0;animation:tcdc-meteor 11s linear 3s infinite}
+.tcdc-lights>.tcdc-meteor.is-2{left:calc(var(--u) * 940);top:calc(var(--u) * 4);width:calc(var(--u) * 130);animation-duration:17s;animation-delay:9s}
+@keyframes tcdc-meteor{0%{opacity:0;transform:translateX(0)}1%{opacity:1}6%{opacity:0;transform:translateX(calc(var(--u) * -520))}to{opacity:0;transform:translateX(calc(var(--u) * -520))}}
+
+/* ===== Tên sự kiện: rơi xuống, thở nhẹ, loé sáng ===== */
+.tcdc-ui>.tcdc-logo{rotate:-3deg;animation:tcdc-title-in .8s cubic-bezier(.2,1.35,.4,1) backwards,tcdc-logo-bob 2.6s ease-in-out .8s infinite alternate}
+.tcdc-logo-in{position:absolute;inset:0;transform-origin:50% 0;animation:tcdc-logo-sway 5.2s ease-in-out infinite}
+.tcdc-logo-in>*{position:absolute}
+.tcdc-logo-in>.tcdc-glint{inset:0}
+@keyframes tcdc-logo-bob{from{translate:0 calc(var(--s) * 5)}to{translate:0 calc(var(--s) * -9)}}
+/* Biển treo: nghiêng trái phải, xoay nhẹ theo chiều sâu; cuối nhịp nhún một cái. */
+@keyframes tcdc-logo-sway{0%,to{transform:perspective(calc(var(--s) * 1100)) rotateY(-9deg) rotateX(3deg) rotateZ(-1.3deg)}46%{transform:perspective(calc(var(--s) * 1100)) rotateY(9deg) rotateX(-3deg) rotateZ(1.3deg)}60%{transform:perspective(calc(var(--s) * 1100)) rotateY(5deg) rotateX(0) rotateZ(.6deg) scale(1)}67%{transform:perspective(calc(var(--s) * 1100)) rotateY(1deg) rotateX(2deg) rotateZ(0) scale(1.05)}75%{transform:perspective(calc(var(--s) * 1100)) rotateY(-3deg) rotateX(1deg) rotateZ(-.4deg) scale(.99)}}
+/* Hộp quà nảy lên, lắc rồi rơi về chỗ. */
+.tcdc-logo-gift{transform-origin:45% 92%;animation:tcdc-logo-gift 2.6s ease-in-out infinite}
+@keyframes tcdc-logo-gift{0%,34%,to{transform:none}40%{transform:scale(1.05,.95)}50%{transform:translateY(-9%) rotate(-5deg) scale(1,1.04)}60%{transform:translateY(-7%) rotate(5deg)}70%{transform:translateY(-2%) rotate(-3deg)}78%{transform:scale(1.04,.96)}86%{transform:rotate(1.5deg)}}
+.tcdc-twinkle{translate:-50% -50%;background:radial-gradient(circle,#fff 0 7%,#fff6c4aa 13%,#0000 30%),linear-gradient(#fff,#fff) 50%/5% 100% no-repeat,linear-gradient(#fff,#fff) 50%/100% 5% no-repeat;-webkit-mask-image:radial-gradient(circle,#000 10%,#0000 68%);mask-image:radial-gradient(circle,#000 10%,#0000 68%);opacity:0;pointer-events:none;animation:tcdc-twinkle 5.8s ease-in-out infinite}
+@keyframes tcdc-twinkle{0%,16%,to{opacity:0;scale:.2;rotate:0deg}8%{opacity:1;scale:1.15;rotate:45deg}}
+@keyframes tcdc-title-in{from{opacity:0;translate:0 calc(var(--s) * -120);scale:.86}}
+.tcdc-glint{overflow:hidden;-webkit-mask:center/100% 100% no-repeat;mask:center/100% 100% no-repeat}
+.tcdc-glint::before{content:"";position:absolute;top:-20%;bottom:-20%;left:0;width:34%;background:linear-gradient(90deg,#fff0,#fffbe6d9 50%,#fff0);transform:translateX(-140%) skewX(-22deg);animation:tcdc-glint 6s ease-in-out 1.6s infinite}
+@keyframes tcdc-glint{0%{transform:translateX(-140%) skewX(-22deg)}22%,to{transform:translateX(420%) skewX(-22deg)}}
+
+/* ===== Bàn tròn ===== */
+.tcdc-ui>.tcdc-ring{overflow:hidden}
+.tcdc-ring>i{position:absolute;left:0;top:0;transform-origin:0 0}
+.tcdc-ring b{position:absolute;inset:0;border-radius:50%;animation:tcdc-spin 7s linear infinite}
+@keyframes tcdc-spin{to{rotate:360deg}}
+.tcdc-ring.is-inner{-webkit-mask-image:linear-gradient(180deg,#0000 36%,#000 52%);mask-image:linear-gradient(180deg,#0000 36%,#000 52%)}
+.tcdc-ring.is-inner b{background:conic-gradient(#fff0 0 30%,#ffdf8a99 43%,#fff 49.5%,#fff0 50% 80%,#ffdf8a99 93%,#fff 99.5%,#fff0);-webkit-mask-image:radial-gradient(closest-side,#0000 92%,#000 94.5% 97%,#0000 99.5%);mask-image:radial-gradient(closest-side,#0000 92%,#000 94.5% 97%,#0000 99.5%)}
+.tcdc-ring.is-outer{-webkit-mask-image:linear-gradient(180deg,#0000 50%,#000 62%);mask-image:linear-gradient(180deg,#0000 50%,#000 62%)}
+.tcdc-ring.is-outer b{animation-duration:10s;animation-direction:reverse;background:conic-gradient(#fff 0,#7cc4ffaa 5%,#fff0 16% 33.3%,#fff 33.4%,#7cc4ffaa 38.4%,#fff0 49.4% 66.6%,#fff 66.7%,#7cc4ffaa 71.7%,#fff0 82.7%);-webkit-mask-image:radial-gradient(closest-side,#0000 95%,#000 97% 98.4%,#0000 100%);mask-image:radial-gradient(closest-side,#0000 95%,#000 97% 98.4%,#0000 100%)}
+.tcdc-ring.is-halo b{animation-duration:16s;background:repeating-conic-gradient(#ffcf4d00 0 6deg,#ffc53ab0 12deg,#ffcf4d00 18deg 30deg);-webkit-mask-image:radial-gradient(closest-side,#000 25%,#0000 98%);mask-image:radial-gradient(closest-side,#000 25%,#0000 98%)}
+/* Mọi gói quà ĐỨNG IM (người dùng 2026-12-24: "Các gói đứng im mà") — không cho nhấp nhô; gói quanh bàn chỉ có vệt loé quét qua. */
+.tcdc-slot>.tcdc-glint{position:absolute;left:0;top:0;width:100%;height:calc(var(--s) * 122)}
+.tcdc-slot>.tcdc-glint::before{animation-duration:4.8s;animation-delay:calc(var(--i) * .5s)}
+.tcdc-live .tcdc-now>img{animation:tcdc-in .28s ease-out backwards,tcdc-breath 2.4s ease-in-out .3s infinite alternate}
+@keyframes tcdc-breath{to{scale:1.06;translate:0 calc(var(--s) * -3)}}
+
+/* ===== Lúc trúng: vòng nổ, tia, sao điểm bay về ô tổng điểm ===== */
+.tcdc-ui>.tcdc-burst{z-index:6;width:0;height:0}
+.tcdc-burst>i{position:absolute;left:0;top:0}
+.tcdc-shock{width:calc(var(--s) * 150);height:calc(var(--s) * 150);margin:calc(var(--s) * -75);border:calc(var(--s) * 5) solid #ffe58a;border-radius:50%;animation:tcdc-shock .6s ease-out both}
+@keyframes tcdc-shock{from{scale:.2;opacity:1}to{scale:1.3;opacity:0}}
+.tcdc-spark{width:0;height:0}
+.tcdc-spark::before{content:"";position:absolute;left:0;top:calc(var(--s) * -1.5);width:calc(var(--s) * 26);height:calc(var(--s) * 3.5);border-radius:99px;background:linear-gradient(90deg,#fff0,#fff3b0 40%,#fff);animation:tcdc-spark .62s ease-out both}
+@keyframes tcdc-spark{from{transform:translateX(calc(var(--s) * 24)) scaleX(.3);opacity:1}to{transform:translateX(calc(var(--s) * 108)) scaleX(1);opacity:0}}
+.tcdc-fly{animation:tcdc-fly-x .72s linear both}
+.tcdc-fly>b{position:absolute;width:calc(var(--s) * 30);height:calc(var(--s) * 30);margin:calc(var(--s) * -15);background:linear-gradient(135deg,#fffbe0,#ffd23d 45%,#ff9d00);clip-path:polygon(50% 0,62% 36%,100% 38%,70% 60%,81% 97%,50% 75%,19% 97%,30% 60%,0 38%,38% 36%);animation:tcdc-fly-y .72s cubic-bezier(.55,-.35,.8,.6) both;animation-delay:inherit}
+@keyframes tcdc-fly-x{0%{transform:translateX(0);opacity:0}8%{opacity:1}92%{opacity:1}to{transform:translateX(var(--dx));opacity:0}}
+@keyframes tcdc-fly-y{from{transform:translateY(0) scale(.5) rotate(0)}40%{scale:1.25}to{transform:translateY(var(--dy)) scale(.6) rotate(320deg)}}
+.tcdc-total .tcdc-gain{position:absolute;left:100%;top:calc(var(--s) * -8);padding-left:calc(var(--s) * 4);color:#0f8a3c;font-size:max(calc(var(--s) * 23),11px);font-style:normal;font-weight:800;line-height:1;white-space:nowrap;-webkit-text-stroke:calc(var(--s) * 4) #fff;paint-order:stroke fill;animation:tcdc-gain 1.9s ease-out .45s both}
+@keyframes tcdc-gain{0%{opacity:0;translate:0 calc(var(--s) * 14);scale:.6}14%{opacity:1;translate:0 0;scale:1.2}24%{scale:1}75%{opacity:1;translate:0 calc(var(--s) * -4)}to{opacity:0;translate:0 calc(var(--s) * -20)}}
+
+/* ===== Bảng cấp, biểu tượng, quỹ, nút chơi ===== */
+.tcdc-live .tcdc-level{transition:translate .16s}
+.tcdc-live .tcdc-level:hover{translate:calc(var(--s) * 5) 0}
+.tcdc-live .tcdc-level-em{transition:scale .18s}
+.tcdc-live .tcdc-level:hover .tcdc-level-em{scale:1.12}
+.tcdc-live .tcdc-level.is-on .tcdc-level-em{animation:tcdc-breath 1.5s ease-in-out infinite alternate}
+.tcdc-live .tcdc-level.is-on .tcdc-level-ring{overflow:hidden}
+/* Vệt sáng quét trên nút / thanh có khung chữ nhật (không cần mặt nạ). */
+.tcdc-live :is(.tcdc-level.is-on .tcdc-level-ring,.tcdc-play:enabled,.tcdc-points>b,.tcdc-shop-foot>button.is-ready)::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:30%;pointer-events:none;background:linear-gradient(90deg,#fff0,#ffffff8c 50%,#fff0);transform:translateX(-140%) skewX(-20deg);animation:tcdc-glint 4.8s ease-in-out calc(var(--i,0) * .35s) infinite}
+.tcdc-live .tcdc-play{overflow:hidden;border-radius:calc(var(--s) * 6)}
+.tcdc-live .tcdc-play:hover:enabled{scale:1.045}
+.tcdc-live .tcdc-play{transition:filter .15s,translate .1s,scale .15s}
+.tcdc-live .tcdc-points>b,.tcdc-live .tcdc-shop-foot>button.is-ready{overflow:hidden}
+.tcdc-live .tcdc-pop>img{animation:tcdc-bob 2.4s ease-in-out infinite alternate}
+.tcdc-live .tcdc-wheel.is-new>img{animation:tcdc-ring 4s ease-in-out infinite}
+@keyframes tcdc-bob{from{translate:0 calc(var(--s) * 2)}to{translate:0 calc(var(--s) * -5)}}
+@keyframes tcdc-ring{0%,70%,to{rotate:0deg}74%{rotate:-11deg}79%{rotate:10deg}84%{rotate:-8deg}89%{rotate:6deg}94%{rotate:-3deg}}
+.tcdc-live .tcdc-dot{animation:tcdc-dot 1s ease-in-out infinite alternate}
+@keyframes tcdc-dot{to{scale:1.16}}
+/* Quỹ đủ mức nổ (từ 10.000 FC): quầng vàng + số đập nhịp. */
+.tcdc-live .tcdc-pot.is-hot b{animation:tcdc-hot .8s ease-in-out infinite alternate}
+@keyframes tcdc-hot{to{scale:1.09}}
+.tcdc-live .tcdc-pot.is-hot::before{content:"";position:absolute;inset:calc(var(--s) * 9) calc(var(--s) * 3) calc(var(--s) * 11) calc(var(--s) * 9);z-index:-1;border-radius:99px;box-shadow:0 0 calc(var(--s) * 9) calc(var(--s) * 3) #ffe27a,0 0 calc(var(--s) * 26) calc(var(--s) * 7) #ffb300;animation:tcdc-pulse .8s ease-in-out infinite alternate}
+.tcdc-pot{isolation:isolate}
+@keyframes tcdc-pulse{from{opacity:.25}to{opacity:1}}
+.tcdc-live .tcdc-news{animation:tcdc-news .6s cubic-bezier(.2,1.3,.4,1) backwards}
+@keyframes tcdc-news{from{opacity:0;translate:calc(var(--s) * 90) 0}}
+.tcdc-live .tcdc-card-tip>img{animation:tcdc-sway 3.4s ease-in-out infinite alternate}
+.tcdc-live .tcdc-card+.tcdc-card .tcdc-card-tip>img{animation-delay:-1.7s}
+@keyframes tcdc-sway{from{rotate:-3deg}to{rotate:3deg}}
+.tcdc-live .tcdc-me-bar>i{position:relative;overflow:hidden;transition:width .8s cubic-bezier(.2,.8,.3,1) .4s}
+.tcdc-live .tcdc-me-bar>i::after{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,#fff0,#fff,#fff0);animation:tcdc-bar 1.9s linear infinite}
+@keyframes tcdc-bar{from{transform:translateX(-100%)}to{transform:translateX(350%)}}
+.tcdc-live .tcdc-me .is-to{animation:tcdc-breath 1.3s ease-in-out infinite alternate}
+.tcdc-live .tcdc-mission.is-ready{animation:tcdc-hop 2.6s ease-in-out infinite}
+@keyframes tcdc-hop{0%,60%,to{scale:1;rotate:0deg}68%{scale:1.07;rotate:-1.6deg}76%{scale:1.07;rotate:1.6deg}84%{scale:1.03;rotate:-.8deg}}
+
+/* ===== Quà tích lũy, Shop, Tuyển chọn: hiện dần khi cuộn tới ===== */
+.tcdc-live [data-rise]:not([data-seen]){opacity:0}
+.tcdc-live [data-rise][data-seen]{animation:tcdc-rise .55s cubic-bezier(.2,1.2,.4,1) calc(var(--d,0) * 70ms) backwards}
+@keyframes tcdc-rise{from{opacity:0;translate:0 calc(var(--s) * 46);scale:.94}}
+.tcdc-live [data-rise=pop][data-seen]{animation-name:tcdc-pop-in;animation-duration:.7s}
+@keyframes tcdc-pop-in{from{opacity:0;scale:.6}}
+.tcdc-ui>.tcdc-glint.is-gold::before{animation-duration:5s}
+
+.tcdc-live :is(.tcdc-ms-pill,.tcdc-group-pill).is-ready{animation:tcdc-ready .75s ease-in-out infinite alternate}
+@keyframes tcdc-ready{to{scale:1.045}}
+/* Mốc nhận được quà: chỉ nhãn đập nhịp, gói quà đứng im. */
+.tcdc-live .tcdc-shop-card{transition:translate .16s}
+.tcdc-live .tcdc-shop-card:hover{translate:0 calc(var(--s) * -4)}
+.tcdc-live .tcdc-shop-card.is-ready::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 calc(var(--s) * 20) calc(var(--s) * 6) #45f57a;pointer-events:none;animation:tcdc-pulse .9s ease-in-out infinite alternate}
+.tcdc-live .tcdc-crest[data-in]{animation:tcdc-pop-in .7s cubic-bezier(.2,1.2,.4,1) backwards,tcdc-crest 2.8s ease-in-out .7s infinite alternate}
+@keyframes tcdc-crest{from{translate:0 calc(var(--s) * 5);scale:1}to{translate:0 calc(var(--s) * -9);scale:1.025}}
+.tcdc-rays{border-radius:50%;background:repeating-conic-gradient(#ffd25a00 0 5deg,#ffdc7acc 11deg,#ffd25a00 17deg 24deg);-webkit-mask-image:radial-gradient(closest-side,#000 35%,#0000);mask-image:radial-gradient(closest-side,#000 35%,#0000);opacity:.6;pointer-events:none}
+.tcdc-ui>.tcdc-rays{animation:tcdc-spin 40s linear infinite}
+.tcdc-live [data-in] .tcdc-pick-slot>button>img,.tcdc-live .tcdc-pick-slot[data-in]>button>img{animation:tcdc-wave 2.4s ease-in-out calc(var(--i) * .14s) infinite}
+@keyframes tcdc-wave{0%,60%,to{translate:0 0;opacity:1}20%{translate:0 calc(var(--s) * -7);opacity:.8}}
+.tcdc-live .tcdc-pick-go:enabled{transition:scale .16s}
+.tcdc-live .tcdc-pick-go:enabled:hover{scale:1.03}
+.tcdc-live .tcdc-pick-go.is-ready{animation:tcdc-ready .8s ease-in-out infinite alternate}
+
+/* ===== Hộp thoại: bật ra, pháo giấy, quà hiện lần lượt, vòng quay sáng ===== */
+.tcdc-confetti{position:fixed;inset:0;width:100%;height:100%;z-index:1001;pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .tcdc-modal-stage{animation:tcdc-stage .3s cubic-bezier(.2,1.25,.4,1)}
+  @keyframes tcdc-stage{from{scale:.92;translate:0 calc(var(--s) * 24)}}
+  .tcdc-wins.is-live>*{animation:tcdc-rise .42s cubic-bezier(.2,1.2,.4,1) backwards}
+  .tcdc-wins.is-live>:nth-child(2){animation-delay:.08s}.tcdc-wins.is-live>:nth-child(3){animation-delay:.16s}.tcdc-wins.is-live>:nth-child(4){animation-delay:.24s}.tcdc-wins.is-live>:nth-child(5){animation-delay:.32s}.tcdc-wins.is-live>:nth-child(n+6){animation-delay:.4s}
+  .tcdc-wins.is-live .tcdc-lvup img{animation:tcdc-lvup .9s cubic-bezier(.2,1.5,.4,1) .2s backwards}
+  @keyframes tcdc-lvup{from{scale:0;rotate:-200deg}}
+  .tcdc-disc.is-spin::before{content:"";position:absolute;inset:-1.5%;border-radius:50%;box-shadow:0 0 calc(var(--k) * 16) calc(var(--k) * 5) #ffe27a,0 0 calc(var(--k) * 44) calc(var(--k) * 10) #ff9d00;animation:tcdc-pulse .22s ease-in-out infinite alternate}
+  .tcdc-disc .is-hit img{animation:tcdc-hit .5s ease-in-out 6 alternate}
+  @keyframes tcdc-hit{to{scale:1.22}}
+}

@@ -3,7 +3,7 @@ import { TCDC_DRAFT } from './TcdcPick';
 import { TCDC_ROUND, TCDC_SHOP } from './tcdc-prizes';
 
 // HƯỚNG DẪN CHƠI Thăng cấp đỉnh cao — chép theo 5 ảnh người dùng gửi 2026-12-24, đổi cho khớp game: chỉ FC (bỏ MC), lượt miễn phí từ trận thắng GLXH,
-// trần Tuyển chọn 300M BP, quà vào kho ngay, mốc Shop theo bảng quà thật. Số liệu Tuyển chọn / Shop lấy từ hằng số để chữ luôn khớp cơ chế.
+// trần Tuyển chọn 96M BP (300M trước khi giảm 100 lần), quà vào kho ngay, mốc Shop theo bảng quà thật. Số liệu Tuyển chọn / Shop lấy từ hằng số để chữ luôn khớp cơ chế.
 export const TCDC_COST = { first: 10, 1: 20, 10: 190, 50: 900, 100: 1800 } as const;
 const fmt = (n: number) => n.toLocaleString('vi-VN');
 const TURNS = ['đầu tiên', 'thứ 2', 'thứ 3', 'thứ 4 trở đi'];

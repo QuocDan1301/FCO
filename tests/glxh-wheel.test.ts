@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
-import { divBpDeep } from '../src/bp-scale.ts';
+import { BP_DIVISOR_NOW, divBpDeep } from '../src/bp-scale.ts';
 import { WHEEL_DAILY_CAP, WHEEL_MAX_SPIN, WHEEL_PRIZES, wheelCellAt, wheelLabel, wheelSummary, wheelTurn } from '../src/glxh-wheel.ts';
 import { findPack } from '../src/event.ts';
 import { packGroup } from '../src/admin/pack-groups.ts';
@@ -24,13 +24,13 @@ const hideSql = readFileSync('supabase/migrations/202612170007_fco_glxh_wheel_hi
 const weights: number[] = rules.weights;
 
 test('Vòng quay GLXH: quà + tỉ lệ đúng yêu cầu, game khớp fco_glxh_wheel_rules()', () => {
-  // 2026-12-22 mọi BP chia 32 (202612220002_fco_bp_div32.sql vá fco_glxh_wheel_rules đang chạy).
-  assert.deepEqual(divBpDeep(rules.prizes), WHEEL_PRIZES);
+  // Từ 2026-12-24 BP chia 100 so với bảng gốc (202612240015_fco_bp_div100.sql vá fco_glxh_wheel_rules đang chạy).
+  assert.deepEqual(divBpDeep(rules.prizes, BP_DIVISOR_NOW), WHEEL_PRIZES);
   assert.equal(rules.dailyCap, 30, 'mỗi ngày nhận tối đa 30 lượt (người dùng 2026-12-17, trước 50)');
   assert.equal(rules.maxSpin, 50, 'quay tối đa 50 lượt mỗi lần bấm (lượt cộng dồn)');
   assert.equal(rules.dailyCap, WHEEL_DAILY_CAP); assert.equal(rules.maxSpin, WHEEL_MAX_SPIN);
   // Người dùng 2026-12-18: gói IP All +8 còn 1%; các ô khác giữ tỉ lệ với nhau như 202612170005 (50 · 5 · 15 · 5 · 10 · 1 · 2, nhân 9).
-  const want: [string, number][] = [['3.13B BP', 450], ['EL 132+', 45], ['4.69B BP', 135], ['MY 132+', 45], ['7.81B BP', 90], ['Gói PXR All', 9], ['31.25B BP', 18], ['Gói IP All +8', 8]];
+  const want: [string, number][] = [['1B BP', 450], ['EL 132+', 45], ['1.5B BP', 135], ['MY 132+', 45], ['2.5B BP', 90], ['Gói PXR All', 9], ['10B BP', 18], ['Gói IP All +8', 8]];
   assert.deepEqual(WHEEL_PRIZES.map((p, i) => [wheelLabel(p), weights[i]]), want);
   assert.equal(weights.reduce((a, b) => a + b, 0), 800);
   const odds = weights.map(w => w / 800);

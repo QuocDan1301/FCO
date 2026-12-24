@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react';
 import { ovrStyle } from './ovr-color';
-import { ChevronDown, ChevronUp, Percent, ShoppingBag, X, Zap } from 'lucide-react';
+import { ChevronDown, ChevronUp, ShoppingBag, X, Zap } from 'lucide-react';
 import { money, ovr, packOdds } from './game';
 import type { Card, Pack } from './game';
 import { marketQuote } from './market';
 import { GradeBadge, PositionBadge } from './badges';
 import { CardFaceImage } from './CardGeometry';
-import { usePackOdds } from './PackOddsView';
+import { usePackOdds } from './pack-odds/usePackOdds';
 import { describe } from './pack-odds/engine';
 import type { Compiled } from './pack-odds/engine';
 import { playerOf } from './pack-odds/cards';
 import { MODE_HINTS } from './pack-odds/format';
 
 // onPlayer: bấm một cầu thủ để xem Thông tin cầu thủ (thẻ ở cấp thấp nhất gói ra; thẻ xem thử, không thuộc kho).
-type Props = { pack: Pack; count: number; free: boolean; balance: number; onBuy: () => void; onOpenNow: () => void; onClose: () => void; onPlayer?: (card: Card) => void; online?: boolean; onOdds?: () => void };
+type Props = { pack: Pack; count: number; free: boolean; balance: number; onBuy: () => void; onOpenNow: () => void; onClose: () => void; onPlayer?: (card: Card) => void; online?: boolean };
 
 const TOP = 10;
 // Tỷ lệ (0–1) ra phần trăm: từ 1% trở lên 1 chữ số thập phân, nhỏ hơn giữ 2 chữ số có nghĩa (0,00032%).
@@ -32,7 +32,7 @@ function configuredOdds(compiled: Compiled) {
 }
 
 // Xem trước gói ở Shop: tỷ lệ công bố theo packOdds (OVR cao / giá +1 đắt thì hiếm hơn), tỷ lệ cấp cộng và 10 cầu thủ OVR (+1) cao nhất.
-export default function PackPreview({ pack, count, free, balance, onBuy, onOpenNow, onClose, onPlayer, online = false, onOdds }: Props) {
+export default function PackPreview({ pack, count, free, balance, onBuy, onOpenNow, onClose, onPlayer, online = false }: Props) {
   const [all, setAll] = useState(false);
   const server = usePackOdds(pack, online), config = server.data?.odds ?? null;
   const { pool, levels } = useMemo(() => { if (config) return configuredOdds(config.compiled); const legacy = packOdds(pack); return { ...legacy, pool: legacy.pool.map(row => ({ ...row, level: legacy.levels[0].level })) }; }, [pack, config]);
@@ -65,7 +65,6 @@ export default function PackPreview({ pack, count, free, balance, onBuy, onOpenN
     {rows.length > TOP && <button type="button" className="secondary-button pack-preview-more" onClick={() => setAll(v => !v)}>{all ? <><ChevronUp size={16}/>Thu gọn</> : <><ChevronDown size={16}/>Xem tất cả {rows.length} cầu thủ</>}</button>}
     <p className="fine-print">{config ? `Mỗi gói ra 1 thẻ. ${MODE_HINTS[config.compiled.dup.mode]}` : single ? `Mỗi gói ra 1 thẻ +${levels[0].level}. Cầu thủ OVR càng cao so với mức thấp nhất của gói và giá +1 càng đắt thì càng hiếm.` : `Mỗi gói ra 1 thẻ. Cầu thủ OVR càng cao so với mức thấp nhất của gói và giá +1 càng đắt thì càng hiếm; cấp cộng rút riêng, mỗi cấp hiếm hơn cấp trước khoảng ${(levels[0].chance / levels[1].chance).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} lần. Tỷ lệ cầu thủ tính cho mọi cấp.`} Giá là giá thẻ {config && !single ? 'ở cấp thấp nhất cầu thủ đó ra được' : `+${shownLevel}`} ở TTCN. Đây là tỷ lệ của trò chơi giả lập, không phải tỷ lệ chính thức của FC Online.</p>
     </>}
-    {onOdds && <button type="button" className="secondary-button pack-preview-more" onClick={onOdds}><Percent size={15}/>Xem tỷ lệ</button>}
     <div className="shop-actions pack-preview-actions">
       <button className="shop-buy" disabled={!affordable} onClick={onBuy}><ShoppingBag size={17}/>Mua {count} gói · {money(cost)} FC</button>
       <button className="shop-open-now" disabled={!affordable} onClick={onOpenNow} aria-label={`Mua và mở ngay ${count} ${pack.name}`}><Zap size={16}/>Mở ngay</button>

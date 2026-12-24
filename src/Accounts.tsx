@@ -226,7 +226,7 @@ function StarPointField({ account, busy, run }: { account: AdminAccount; busy: b
     <button type="submit" className="primary-button" disabled={busy || !valid}>Cập nhật Star Point</button>
   </form>;
 }
-// Nạp BP theo tiền VND (202611180013): 1.000đ = 312,5M BP (trước 10B, 2026-12-22 chia 32), cộng thẳng vào kho (chưa có kho thì vào Quà từ Admin); sổ nạp BP riêng, không tính Top Đặc Huấn.
+// Nạp BP theo tiền VND (202611180013): 1.000đ = 100M BP (ban đầu 10B, từ 2026-12-24 chia 100), cộng thẳng vào kho (chưa có kho thì vào Quà từ Admin); sổ nạp BP riêng, không tính Top Đặc Huấn.
 function BpTopupField({ account, busy, run }: { account: AdminAccount; busy: boolean; run: (task: () => Promise<string>) => void }) {
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');

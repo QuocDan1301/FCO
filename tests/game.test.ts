@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { getTeamLogo } from '../src/teamLogos.ts';
 import assert from 'node:assert/strict';
-import { baseOvr, defaultPacks, ovr, MAX_INVENTORY_OPEN, MAX_LEVEL, PACK_LEVELS, PACK_ODDS, UPGRADE_LEVELS, isBilacPrizePack, levelDecayOf, priceAlphaOf, priceGroupOf, buyPacks, claimDaily, dayKey, draw, getPackStock, getPlayer, isPackAvailable, makeCard, materialGauge, openPacks, openSelectedPacks, packLevel, packOdds, packs, players, upgrade, upgradeInfo, validateSave, isRankPrizePack, fixedLevel } from '../src/game.ts';
+import { TIERS, capShares, shareCap, baseOvr, defaultPacks, ovr, MAX_INVENTORY_OPEN, MAX_LEVEL, PACK_LEVELS, PACK_ODDS, UPGRADE_LEVELS, isBilacPrizePack, levelDecayOf, priceAlphaOf, priceGroupOf, buyPacks, claimDaily, dayKey, draw, getPackStock, getPlayer, isPackAvailable, makeCard, materialGauge, openPacks, openSelectedPacks, packLevel, packOdds, packs, players, upgrade, upgradeInfo, validateSave, isRankPrizePack, fixedLevel } from '../src/game.ts';
+import { isCustomCard } from '../src/custom-cards.ts';
 import { initialSave } from './stocked-save.ts';
 import priceData from '../src/player-prices.json';
 import { rngFor, seeded } from './pack-rng.ts';
@@ -148,7 +149,9 @@ test('Tỷ lệ gói: OVR cao hơn sàn và giá +1 đắt hơn thì hiếm hơn
     const group = (i: number) => (isBilacPrizePack(pack) ? PACK_ODDS.prizeGroupWeights[priceGroupOf(pool[i].player) - 1] : 1) * (rank ? PACK_ODDS.rankPrizeTierWeights[pool[i].player.tier] ?? 1 : 1);
     const weights = rows.map((r, i) => (rank ? PACK_ODDS.rankPrizeOvrDecay : /^goat-/.test(pack.id) ? PACK_ODDS.goatOvrDecay : /^(vqm|ctpm|dcssm)-/.test(pack.id) ? PACK_ODDS.vqtgMilestoneOvrDecay : PACK_ODDS.ovrDecay) ** (r.value - floor) / Math.max(1, r.price > 0 ? r.price / cheapest : 1) ** alpha * group(i));
     const total = weights.reduce((sum, w) => sum + w, 0);
-    pool.forEach((row, i) => assert.ok(Math.abs(row.chance - weights[i] / total) < 1e-12, `${pack.name} · ${row.player.name}`));
+    // Trần mỗi cầu thủ (capShares, kiểm riêng bên dưới). Gói gốc chia tỷ lệ theo weights chỉ có một mùa nên trần tính trên cả nhóm.
+    const capped = capShares(weights.map(weight => ({ weight })));
+    pool.forEach((row, i) => assert.ok(Math.abs(row.chance - capped[i].weight / total) < 1e-9, `${pack.name} · ${row.player.name}`));
     if (!pack.levels) assert.deepEqual(levels, [{ level: 1, chance: 1 }], `${pack.name}: gói (ALL) chỉ ra +1`);
   }
   assert.deepEqual(PACK_LEVELS, [1, 1]);
@@ -296,7 +299,8 @@ test('Vạch phôi theo chênh OVR hiện tại: bằng nhau 1 vạch, cao hơn 
   assert.equal(materialGauge(130, 144), 4.5);
   assert.equal(materialGauge(130, 145), 5, 'Phôi cao hơn 15 OVR nạp đủ 5 vạch');
   assert.equal(materialGauge(130, 150), 5, 'Tối đa 5 vạch mỗi phôi');
-  assert.deepEqual([129, 128, 127, 126, 125, 124, 110].map(rating => materialGauge(130, rating)), [.7, .45, .43, .41, .2, .02, .02]);
+  assert.deepEqual([129, 128, 127, 126, 125, 124, 123, 122, 121, 120, 110].map(rating => materialGauge(130, rating)), [.7, .45, .43, .41, .2, .02, .015, .01, .005, 0, 0]);
+  for (let rating = 120; rating < 130; rating++) assert.ok(materialGauge(130, rating + 1) > materialGauge(130, rating), `Phôi càng thấp càng giảm tiếp: OVR ${rating}`);
   assert.equal(materialGauge(130.5, 128), .44, 'Chênh lẻ thì nội suy giữa hai mốc');
   for (let rating = 110; rating < 145; rating++) assert.ok(materialGauge(130, rating + 1) >= materialGauge(130, rating), `OVR ${rating}`);
 });
@@ -416,7 +420,11 @@ test('Khôi phục (từ +2): trúng thì thẻ không rớt dưới mức giữ
   assert.equal(missed.result.restoredLevel, null); assert.equal(missed.result.result.level, 1); assert.equal(missed.calls, 3);
   assert.equal(run(target, { chance: 100, floor: 8 }, .999999, 0, .999999).result.result.level, 8, '100% vẫn roll một số');
   assert.equal(run(target, { chance: 0, floor: 8 }, .999999, 0).calls, 2, 'Không có cơ hội khôi phục: chỉ roll thành công + mức rớt');
-  assert.equal(run(target, { chance: 50, floor: 8 }, 0).calls, 1, 'Thành công không roll khôi phục');
+  // Phôi ngang cấp: phôi +1 ở trên kém hơn 10 OVR nên tỷ lệ là 0%, không thể thành công.
+  const near = { ...material, level: 8 }; let rolls = 0;
+  const won = upgrade({ ...state, cards: [target, near] }, target.uid, [near.uid], () => { rolls++; return 0; }, false, { restore: { chance: 50, floor: 8 } });
+  assert.equal(won.success, true); assert.equal(rolls, 1, 'Thành công không roll khôi phục');
+  assert.equal(run(target, { chance: 100, floor: 8 }, 0, 0, 0).result.success, false, 'Phôi kém từ 10 OVR: tỷ lệ 0% nên roll nào cũng thất bại');
   const low = run({ ...target, level: 1 }, { chance: 50, floor: 1 }, .999999, 0);
   assert.equal(low.calls, 2, '+1 bỏ qua khôi phục (khôi phục từ +2, 2026-11-28)'); assert.equal(low.result.result.level, 1);
   for (const bad of [{ chance: 101, floor: 8 }, { chance: 50, floor: 9 }, { chance: 50, floor: 0 }, { chance: NaN, floor: 8 }])
@@ -658,4 +666,37 @@ test('Mọi gói trong Danh sách quà Bi Lắc (migration) dùng tỷ lệ quà
     assert.equal(levelDecayOf(pack), milestone ? PACK_ODDS.milestoneLevelDecay : PACK_ODDS.prizeLevelDecay, id);
   }
   assert.equal(isBilacPrizePack({ id: 'blm-100-1' }), false);
+});
+
+test('Thẻ riêng cần ít nhất 1 vạch mới đập được; thẻ thường và mùa độc quyền không bị ràng buộc', () => {
+  const card = (playerId: number, level: number, uid: string) => ({ uid, playerId, level, received: 1 });
+  const custom = card(4917, 8, 'c'), rating = ovr(custom);
+  const fodderAt = (diff: number) => { for (let level = 1; level <= 13; level++) for (const p of players) if (p.id < 4000 && ovr({ playerId: p.id, level }) === rating + diff) return card(p.id, level, `m${diff}`); throw new Error(`Không có phôi ${diff}`); };
+  const same = fodderAt(0), weak = fodderAt(-1), rate = UPGRADE_LEVELS[8].chance;
+  assert.deepEqual([upgradeInfo(custom, [weak]).energy, upgradeInfo(custom, [weak]).chance], [14, 0], 'dưới 1 vạch: vạch vẫn hiện đúng, tỷ lệ 0%');
+  assert.deepEqual([upgradeInfo(custom, [same]).energy, upgradeInfo(custom, [same]).chance], [20, Math.round(rate * 20) / 100], 'đúng 1 vạch: tính như cũ');
+  assert.equal(upgradeInfo(custom, [weak, { ...weak, uid: 'm2' }]).chance, Math.round(rate * 28) / 100);
+  const state = { ...initialSave(), cards: [custom, weak, same] };
+  assert.throws(() => upgrade(state, 'c', [weak.uid], () => 0), /ít nhất 1 vạch/);
+  assert.equal(upgrade(state, 'c', [same.uid], () => 0).success, true);
+  for (const tier of ['my', 'db', 'pxr', 'bluelock']) {
+    const target = card(players.find(p => p.tier === tier && !isCustomCard(p.id))!.id, 8, 't'), info = upgradeInfo(target, [card(target.playerId, 7, 'f')]);
+    assert.ok(info.energy < 20 && info.chance > 0, tier);
+  }
+});
+
+test('Giảm trùng: không gói nào dồn quá trần vào một cầu thủ, thẻ đắt cuối bảng giữ nguyên tỷ lệ, thứ tự hiếm không đảo', () => {
+  assert.deepEqual([shareCap(200), shareCap(50), shareCap(10), shareCap(2), shareCap(1)], [.05, .05, .25, 1, 1]);
+  const raw = [96, 1, 1, .5, .5, .4, ...Array.from({ length: 194 }, () => .6 / 194)].map(weight => ({ weight })), out = capShares(raw).map(r => r.weight);
+  const sum = (list: number[]) => list.reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(sum(out) - 100) < 1e-9 && out.every((w, i) => w <= 5 + 1e-9 && (i === 0 || w <= out[i - 1] + 1e-9)));
+  assert.ok(Math.abs(out[1] - out[2]) < 1e-9 && Math.abs(out[6] - out[199]) < 1e-9, 'cùng trọng số thì nâng đều nhau');
+  // Còn đủ thẻ rẻ để nhận phần dư thì thẻ đắt cuối bảng y nguyên.
+  const tail = Array.from({ length: 60 }, (_, i) => ({ weight: i === 0 ? 40 : 1 / (i + 1) })), kept = capShares(tail);
+  assert.ok(kept[59].weight === tail[59].weight && kept[0].weight < 40);
+  const flat = [{ weight: 1 }, { weight: 1 }, { weight: 1 }]; assert.equal(capShares(flat), flat, 'không ai vượt trần thì giữ nguyên bảng');
+  for (const pack of packs.filter(p => isPackAvailable(p) && !p.voucher && !p.choose)) {
+    const { pool } = packOdds(pack), top = Math.max(...pool.map(r => r.chance)), cap = shareCap(pack.seasons ? pool.length : Math.min(...pack.weights.flatMap((w, i) => w > 0 ? [pool.filter(r => r.player.tier === TIERS[i]).length] : [])));
+    assert.ok(top <= cap + 1e-9, `${pack.name}: ${top}`);
+  }
 });

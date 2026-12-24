@@ -114,6 +114,7 @@
 .pack-preview-sub{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .pack-preview-sub>span{padding:3px 10px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff14;font-size:12px;color:#aebdcc}
 .pack-preview-sub b{font-weight:600;color:#f2f4f6}
+.pack-preview-sub .secondary-button{min-height:30px;padding:0 12px;font-size:12px}
 /* Tỷ lệ cấp thẻ: huy hiệu cấp + phần trăm. */
 .pack-preview-levels{display:flex;flex-wrap:wrap;gap:6px 14px;margin-bottom:14px}
 .pack-preview-levels>span{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#dce3eb;font-variant-numeric:tabular-nums}

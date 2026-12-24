@@ -230,7 +230,9 @@ function catalogVersionAtBuild() {
     return "";
   }
 }
-const CATALOG_VERSION = catalogVersionAtBuild();
+// Chỉ gắn khi build. npm run dev mà gắn mã lúc khởi động thì sửa giá / gói xong mã vẫn cũ: máy chủ tưởng dữ liệu khớp, bán thẻ báo
+// "Giá đặt phải nằm trong ±10%" thay vì báo cần đồng bộ (2026-12-24). Để trống thì game tự tính theo dữ liệu đang chạy.
+let CATALOG_VERSION = "";
 
 // Trang nạp FC tách khỏi game, đưa lên Cloudflare Pages (người dùng 2026-11-20): `npm run build:nap` (vite build --mode nap) chỉ build
 // nap.html + quan-ly-nap.html ở gốc tên miền vào dist-nap/, không chép thư mục public (ảnh game hàng trăm MB, vượt giới hạn Cloudflare),
@@ -296,7 +298,9 @@ function preferLocalDevEnv(command: string, mode: string) {
 
 export default defineConfig(
   ({ mode, command }): UserConfig =>
-    (preferLocalDevEnv(command, mode), mode === "nap")
+    (preferLocalDevEnv(command, mode),
+    (CATALOG_VERSION = command === "build" ? catalogVersionAtBuild() : ""),
+    mode === "nap")
       ? {
           define: {
             __BUILD_ID__: JSON.stringify(BUILD_ID),

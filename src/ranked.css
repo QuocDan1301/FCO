@@ -122,6 +122,7 @@
 .rkd-stats{display:grid;gap:7px;padding:10px 12px;border-radius:10px;background:#ffffff08}
 .rkd-stats h3,.rkd-log-title{margin:0;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#8f99ab}
 .rkd-stat{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;row-gap:3px;font-size:12px;color:#c9d6e2}
+.rkd-stat.is-price{grid-template-columns:72px 1fr 72px}
 .rkd-stat span{text-align:center}
 .rkd-stat b{font-size:14px;font-variant-numeric:tabular-nums;color:#38c6ff}
 .rkd-stat b:last-of-type{text-align:right;color:#ff7a7a}
@@ -167,6 +168,7 @@
 .rkd-match.is-compact .rkd-stats{overflow-y:auto;min-height:0;gap:calc(6px * var(--z))}
 .rkd-match.is-compact .rkd-stats h3{display:none}
 .rkd-match.is-compact .rkd-stat{font-size:calc(12px * var(--z));grid-template-columns:calc(44px * var(--z)) 1fr calc(44px * var(--z))}
+.rkd-match.is-compact .rkd-stat.is-price{grid-template-columns:calc(72px * var(--z)) 1fr calc(72px * var(--z))}
 .rkd-match.is-compact .rkd-stat b{font-size:calc(14px * var(--z))}
 .rkd-match.is-compact .rkd-stat i{height:calc(4px * var(--z))}
 .rkd-match.is-compact .rkd-lineups{display:flex;flex-direction:column;gap:calc(8px * var(--z));overflow-y:auto;min-height:0}

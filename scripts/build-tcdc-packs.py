@@ -2,7 +2,8 @@
 # scripts/tcdc-packs.mts), scripts/data/tcdc-rewards.json (quà thật từng ô, cho scripts/tcdc-sql-data.mts) và src/tcdc-prizes.ts (tên + ảnh hiển thị).
 #   PYTHONUTF8=1 python scripts/build-tcdc-packs.py <file danh-sach-qua.md>
 # Luật đã chốt với người dùng 2026-12-24:
-#   · Cấp thẻ trong gói GIỮ ĐÚNG danh sách (không +2 như Tuyển chọn siêu sao); BP phát đúng số ghi trên ảnh (không chia 32).
+#   · Cấp thẻ trong gói GIỮ ĐÚNG danh sách, TRỪ gói mốc 1–1.200 và gói ở 8 ô quanh bàn: +2 mức so với danh sách, chặn ở +13 (người dùng 2026-12-24 "tăng
+#     tất cả gói mốc lên 2 mức cộng", "tăng cho cả các gói ở danh sách quà phía trên"). Shop, quà lên cấp, hộp quà không đổi, trừ hộp quà 1 dùng chung gói td-4-5. BP phát đúng số ghi trên ảnh (không chia 32); BP ở 8 ô quanh bàn và quà mốc gấp đôi danh sách.
 #   · Bỏ qua vật phẩm game chưa có: TC, CP, ICON TM Coin, Gói HLV; phần còn lại của bộ quà vẫn phát.
 #   · RMA → AMBASSADOR JUVENTUS (game chưa có mùa Real Madrid). Quà hằng ngày cấp 1–2 (chỉ có TC) → phiếu giảm thuế 20 % / 25 %.
 # Claude tự chọn (báo người dùng): 25DP → 25TS; ICON 107+ → PRIME (mùa ICON thường, không phải INFINITE PRIME).
@@ -77,9 +78,35 @@ for r in table('Quà tích lũy'):
     ms[-1]['options'].append({**bundle(r[3], 'tdm', f'tdm-{pts}-{len(ms[-1]["options"]) + 1}' if pts >= 100 else f'tdm-{pts}'), 'img': img(r[4])})
 gifts = [{**bundle(r[0], 'td', f'td-gift-{i + 1}'), 'img': img(r[1])} for i, r in enumerate(table('Hộp quà'))]
 assert [len(x) for x in ring] == [8] * 8 and len(stage) == 7 and len(daily) == 8 and len(shop) == 16 and len(gifts) == 10 and len(ms) == 24, (len(ms), len(shop))
-SWAP = {'664272': '664272-jva', '664306': '664306-ts25', '664277': '664277-prm'}  # ảnh bộ quà có mùa bị thay: ghép lại (scripts/make-tcdc-swaps.py)
+# Ảnh gói mốc + gói quanh bàn ghép lại: in huy hiệu cấp mới, thay mùa game không có (scripts/make-tcdc-swaps.py) → file -v3.
+SWAP = {'664272': '664272-jva', '664306': '664306-ts25', '664277': '664277-prm'}
+MS_UP, MS_CAP = 2, 13
+up = lambda v: min(MS_CAP, v + MS_UP)
+def up_name(t):
+    def f(m):
+        a, b = up(int(m[1])), up(int(m[2] or m[1])); return f'(+{b})' if a == b else f'({a}~{b})'
+    return re.sub(r'\(\+?(\d+)(?:~\+?(\d+))?\)', f, t) if re.search(r'\(\+?\d', t) else f'{t} (+{1 + MS_UP})'   # gói không ghi cấp = +1
+packs_of = lambda gs: {r['pack'] for g in gs for r in g['rewards'] if r.get('pack', '').startswith('td')}
+raised = [*(o for m in ms for o in m['options']), *(g for lv in ring for g in lv if packs_of([g]))]
+own = packs_of(raised); raised += [g for g in gifts if packs_of([g]) & own]
+other = packs_of([*stage, *daily, *shop])
+assert not own & other, own & other  # gói mốc dùng chung với chỗ khác thì chỗ đó cũng bị nâng
+for d in order:
+    if d['id'] in own: d['lv'], d['excel'] = [up(v) for v in d['lv']], up_name(d['excel'])
+for o in raised: o['img'], o['name'] = SWAP.get(o['img'], o['img']) + '-v3', up_name(o['name'])
+
+# BP ở 8 ô quanh bàn × 2 (người dùng 2026-12-24 "tăng gấp đôi số bp ở danh sách quà"). Ảnh gói BP: mã 500302642 + số triệu, số chưa có thì scripts/make-tcdc-bp.py vẽ.
+RING_BP = 2
+for lv in ring:
+    for g in lv:
+        r = g['rewards'][0]
+        if 'bp' in r: r['bp'] *= RING_BP; g['name'], g['img'] = f"{r['bp']:,} BP", str(500302642 + r['bp'] // 10**6)
+# BP ở quà mốc 10–1.200 cũng × 2 (người dùng 2026-12-24 "tăng gấp đôi cả bp ở quà mốc tích lũy") → ảnh in lại số BP, file -v4.
+MS_BP = 2
 for m in ms:
-    for o in m['options']: o['img'] = SWAP.get(o['img'], o['img'])
+    for o in m['options']:
+        for r in o['rewards']:
+            if 'bp' in r: r['bp'] *= MS_BP; o['name'] = re.sub(r'[\d,]+ BP', f"{r['bp']:,} BP", o['name']); o['img'] = o['img'].replace('-v3', '-v4')
 
 json.dump(order, open('scripts/data/tcdc-packs.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 strip = lambda v, *keep: {k: v[k] for k in ('points', 'level', 'rounds', 'rewards') if k in v}

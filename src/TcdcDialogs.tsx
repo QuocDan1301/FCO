@@ -2,11 +2,13 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { mBp } from './CtpDraft';
 import { players } from './game';
+import { createPortal } from 'react-dom';
+import { Confetti } from './TcdcFx';
 import TcdcModal from './TcdcModal';
 import { TCDC_DAILY, TCDC_GIFTS, TCDC_LEVELS, TCDC_MILESTONES, TCDC_RING, TCDC_ROUND, TCDC_SHOP, TCDC_STAGE } from './tcdc-prizes';
 import type { TcdcGift } from './tcdc-prizes';
 import { tcdcHistory } from './wallet';
-import type { TcdcPending, TcdcResult, TcdcShot, TcdcState, TcssHistKind, TcssHistRow } from './wallet-state';
+import type { TcssAuto, TcssServerReward, TcdcPending, TcdcResult, TcdcShot, TcdcState, TcssHistKind, TcssHistRow } from './wallet-state';
 
 // Các hộp thoại của Thăng cấp đỉnh cao (kết quả, chọn quà, vòng quay, nhiệm vụ, lịch sử…) trong khung chung TcdcModal. Quà hiển thị theo ô / mốc máy chủ trả về,
 // tên + ảnh ở tcdc-prizes.ts (cùng thứ tự với fco_tcdc_data).
@@ -26,7 +28,8 @@ export const tcdcShopLack = (st: Pick<TcdcState, 'points' | 'shop'>, i: number) 
 
 export const shotGift = (x: TcdcShot): Tile => x.jackpot
   ? { name: `${x.jackpot === 'special' ? 'Giải đặc biệt' : 'Giải mini'} · ${fmt('fc' in x.reward ? x.reward.fc : 0)} FC`, img: x.jackpot === 'special' ? 'jp' : 'mini' }
-  : TCDC_RING[x.lv - 1][x.slot];
+  // BP hiện đúng số máy chủ đã phát (lượt cũ trước khi quà bàn gấp đôi 2026-12-24 vẫn ghi số cũ); mã ảnh gói BP = 500302642 + số triệu.
+  : 'bp' in x.reward ? { name: `${x.reward.bp.toLocaleString('en-US')} BP`, img: String(500302642 + x.reward.bp / 1e6) } : TCDC_RING[x.lv - 1][x.slot];
 // Gộp các lượt trúng cùng ô: quà hiếm (nhiều điểm) trước.
 const sumShots = (shots: TcdcShot[]): Tile[] => {
   const map = new Map<string, Tile & { pts: number }>();
@@ -42,10 +45,15 @@ export function Tiles({ items, className = '' }: { items: Tile[]; className?: st
 }
 const Btn = ({ children, ...p }: { children: ReactNode; disabled?: boolean; onClick: () => void }) => <button type="button" className="tcdc-btn" {...p}>{children}</button>;
 
+// Tên quà mốc ghi đúng số BP máy chủ đã phát: mốc nhận trước khi BP gấp đôi (2026-12-24) vẫn hiện số cũ. Mọi lựa chọn trong một mốc có cùng số BP.
+export const msName = (name: string, rewards?: TcssServerReward[], times = 1) => {
+  const bp = (rewards ?? []).reduce((n, r) => n + ('bp' in r ? r.bp : 0), 0) / times;
+  return bp > 0 ? name.replace(/[\d,]+ BP/, `${bp.toLocaleString('en-US')} BP`) : name;
+};
 // Quà trao kèm một lệnh: quà lên cấp, mốc tự nhận, quà hằng ngày của ngày trước.
 export const extraTiles = (r: Pick<TcdcResult, 'stages' | 'auto' | 'daily'>): (Tile & { lv?: number })[] => [
   ...(r.stages ?? []).flatMap(s => { const g = TCDC_STAGE.find(x => x.level === s.level); return g ? [{ ...g, lv: s.level, tag: 'Lên cấp' }] : []; }),
-  ...(r.auto ?? []).flatMap(a => { const g = TCDC_MILESTONES.find(m => m.points === a.points)?.options[0]; return g ? [{ ...g, n: a.times, tag: `Mốc ${fmt(a.points)} điểm` }] : []; }),
+  ...(r.auto ?? []).flatMap(a => { const g = TCDC_MILESTONES.find(m => m.points === a.points)?.options[0]; return g ? [{ ...g, name: msName(g.name, (a as TcssAuto).rewards, a.times), n: a.times, tag: `Mốc ${fmt(a.points)} điểm` }] : []; }),
   ...(r.daily ? [{ ...TCDC_DAILY[r.daily.daily - 1], tag: `Quà ngày ${r.daily.day.slice(8, 10)}/${r.daily.day.slice(5, 7)}` }] : []),
 ];
 
@@ -65,9 +73,10 @@ const WinRow = ({ g, at }: { g: Win; at: number }) => <article className="tcdc-w
   <span className="tcdc-win-img"><img src={Q(g.img)} alt=""/>{(g.n ?? 1) > 1 && <b>x{fmt(g.n!)}</b>}</span>
   <span className="tcdc-win-txt"><strong>{g.name}</strong><time dateTime={new Date(at).toISOString()}>{stamp(at)}</time></span>
 </article>;
-export function ResultDialog({ shown, onClose }: { shown: Shown; onClose: () => void }) {
+export function ResultDialog({ shown, live, onClose }: { shown: Shown; live: boolean; onClose: () => void }) {
   const wins: Win[] = shown.shots ? sumWins(shown.shots) : shown.tiles ?? [], one = wins.length === 1 && !shown.extra.length && !shown.level;
-  return <TcdcModal small={one} tall title="Chúc mừng" onClose={onClose}><div className={`tcdc-wins${one ? ' is-one' : ''}`}>
+  const coins = !!shown.shots?.some(x => x.jackpot), big = !!shown.level || !!shown.tiles || !!shown.shots?.some(x => x.points >= 10);
+  return <TcdcModal small={one} tall title="Chúc mừng" onClose={onClose}>{live && createPortal(<Confetti big={big} coins={coins}/>, document.body)}<div className={`tcdc-wins${one ? ' is-one' : ''}${live ? ' is-live' : ''}`}>
     {shown.level && <p className="tcdc-lvup"><img src={U(`emblem-${shown.level}`)} alt=""/><b>ĐÃ LÊN CẤP {shown.level}</b></p>}
     <p className="tcdc-win-head">BẠN ĐÃ NHẬN ĐƯỢC</p>
     {!one && shown.line && <p className="tcdc-win-line">{shown.line}</p>}
@@ -114,10 +123,27 @@ export function ShopDialog({ item, st, busy, onBuy, onClose }: { item: number; s
   </TcdcModal>;
 }
 
+// Quà của các tầng (ảnh thiết kế 49.png): 7 dòng cấp 8 → 2, quà cấp chưa đạt đen trắng + ổ khoá vàng; thẻ LỊCH SỬ đọc các dòng lên cấp trong lịch sử tích lũy.
+// Toạ độ trong ảnh thiết kế (khung ở 17,30) × 1,225; --k ở .tcdc-modal.is-stage / .is-wheel.
+const k = (n: number) => `calc(var(--k) * ${n})`;
+const box = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: k(x), top: k(y), width: k(w), height: k(h) });
+const EMBLEM: Record<number, [cx: number, cy: number, h: number]> = { 8: [37, 34.5, 73], 7: [36.5, 35, 70], 6: [36.5, 34, 70], 5: [36.5, 34.5, 67], 4: [36.5, 34.5, 59], 3: [36.5, 34.5, 50], 2: [37, 35, 50] };
 export function StageDialog({ level, onClose }: { level: number; onClose: () => void }) {
-  return <TcdcModal tall title="Quà các tầng" onClose={onClose}>
-    <p className="tcdc-lead">Lần đầu đạt mỗi cấp, quà của cấp đó tự vào kho.</p>
-    <Tiles className="is-wide" items={TCDC_STAGE.map(g => ({ ...g, tag: g.level <= level ? `Cấp ${g.level} · đã nhận` : `Cấp ${g.level} · cần ${fmt(TCDC_LEVELS[g.level - 1])} điểm` }))}/>
+  const [tab, setTab] = useState<'gift' | 'log'>('gift'), [rows, setRows] = useState<TcssHistRow[] | 'error' | null>(null);
+  useEffect(() => { if (tab !== 'log') return; let alive = true; setRows(null); tcdcHistory('accum').then(r => { if (alive) setRows(r.filter(x => x.data.stage)); }).catch(() => { if (alive) setRows('error'); }); return () => { alive = false; }; }, [tab]);
+  return <TcdcModal look="stage" title="Quà của các tầng" onClose={onClose}>
+    <div className="tcdc-stage-tabs" role="tablist">{([['gift', 'QUÀ LÊN CẤP'], ['log', 'LỊCH SỬ']] as const).map(([id, label]) =>
+      <button key={id} type="button" role="tab" aria-selected={tab === id} style={{ backgroundImage: `url(${U('tab-pill')})` }} onClick={() => setTab(id)}>{label}</button>)}</div>
+    {tab === 'gift' ? <>
+      <p className="tcdc-stage-lead">GIỚI HẠN 1 LẦN TRONG SUỐT SỰ KIỆN</p>
+      <ol className="tcdc-stages">{[...TCDC_STAGE].reverse().map(g => { const got = g.level <= level, [cx, cy, h] = EMBLEM[g.level], note = got ? 'đã nhận' : `cần ${fmt(TCDC_LEVELS[g.level - 1])} điểm`;
+        return <li key={g.level} className={got ? 'is-got' : ''} style={{ backgroundImage: `url(${U(`stage-row-${g.level}`)})` }} title={`Cấp ${g.level}: ${g.name} (${note})`}>
+          <img className={`tcdc-stage-emblem${g.level > 4 ? ' is-glow' : ''}`} src={U(`emblem-${g.level}`)} alt="" style={{ left: k(cx), top: k(cy - h / 2), height: k(h) }}/>
+          <img className="tcdc-stage-gift" src={Q(g.img)} alt={`Cấp ${g.level}: ${g.name}, ${note}`}/>
+          {got ? <b className="tcdc-stage-got">ĐÃ NHẬN</b> : <img className="tcdc-stage-lock" src={U('lock-gold')} alt=""/>}
+        </li>; })}</ol>
+    </> : <div className="tcdc-stage-log" tabIndex={0}>{rows === null ? <p>Đang tải…</p> : rows === 'error' ? <p>Không tải được lịch sử, hãy đóng rồi mở lại.</p> : !rows.length ? <p>Chưa có quà lên cấp nào.</p>
+      : <div className="tcdc-hist">{rows.map((r, i) => { const l = histLine('accum', r.data); return <article key={i}><img src={Q(l.img)} alt="" loading="lazy"/><div><b>{l.title}</b><span>{l.text}</span></div><time dateTime={new Date(r.at).toISOString()}>{when(r.at)}</time></article>; })}</div>}</div>}
   </TcdcModal>;
 }
 export function DailyDialog({ level, paid, onClose }: { level: number; paid: boolean; onClose: () => void }) {
@@ -138,24 +164,32 @@ export function MissionDialog({ st, busy, onAccept, onPlay, onClose }: { st: Tcd
   </TcdcModal>;
 }
 
-// Vòng quay đặc biệt: bảng 10 ô (ô 0 ở đỉnh, thuận chiều kim đồng hồ mỗi ô 36°), kim ở giữa quay tới ô máy chủ trả.
+// Vòng quay đặc biệt: bảng 10 ô, tâm ô k ở 18° + 36°·k theo chiều kim đồng hồ (vạch chia ở đỉnh như ảnh thiết kế), kim ở giữa quay tới ô máy chủ trả.
 export const TCDC_WHEEL = { every: 5, goals: 10, bonus: 1 } as const;
+export const wheelAngle = (slot: number) => slot * 36 + 18;
+// 10 mốc đi hình rắn từ dưới lên: góc trên trái ô + cạnh có số (trái / dưới / phải).
+const GOALS: [x: number, y: number, side: 'l' | 'b' | 'r'][] = [[241.5, 559, 'l'], [358, 559, 'l'], [358, 442, 'b'], [241.5, 442, 'r'], [124.5, 442, 'r'], [124.5, 327, 'b'], [241.5, 326, 'l'], [358, 326, 'l'], [358, 206, 'b'], [242, 206, 'r']];
 export function WheelDialog({ st, busy, rot, spinning, hits, onClaim, onSpin, onClose }: { st: TcdcState; busy: boolean; rot: number; spinning: boolean; hits: number[]; onClaim: (goal: number) => void; onSpin: (n: number) => void; onClose: () => void }) {
-  const left = Math.max(0, st.wheel.earned - st.wheel.used), max = TCDC_WHEEL.every * TCDC_WHEEL.goals, lock = busy || spinning;
-  return <TcdcModal tall title="Vòng quay đặc biệt" onClose={onClose}>
-    <div className="tcdc-wheel-view">
-      <div className="tcdc-goals">
-        <p>Cứ 5 lượt chơi bằng FC mở 1 mốc, bấm hộp quà để nhận lượt quay. Mốc 50 nhận 2 lượt.</p>
-        <p><b>ĐÃ CHƠI {Math.min(st.paidPlays, max)}/{max}</b></p>
-        <ol>{Array.from({ length: TCDC_WHEEL.goals }, (_, i) => i + 1).map(g => { const on = g <= st.wheel.reached, got = st.wheel.claimed.includes(g), ready = on && !got;
-          return <li key={g}><button type="button" className={`${ready ? 'is-ready' : ''}${got ? ' is-got' : ''}`} disabled={!ready || lock} onClick={() => onClaim(g)} style={{ backgroundImage: `url(${U(on ? 'item-accumulate-active' : 'item-accumulate')})` }}>
-            <b>{g * TCDC_WHEEL.every} LƯỢT</b><img src={U('gift-xmas')} alt=""/>{g === TCDC_WHEEL.goals && <em>x2</em>}<small>{got ? 'ĐÃ NHẬN' : on ? 'BẤM NHẬN' : 'CHƯA MỞ'}</small></button></li>; })}</ol>
-        <div className="tcdc-acts"><p>LƯỢT QUAY: <b>{left}</b></p><Btn disabled={lock || left < 1} onClick={() => onSpin(1)}>QUAY 1 LẦN</Btn>{left > 1 && <Btn disabled={lock} onClick={() => onSpin(left)}>QUAY {left} LẦN</Btn>}</div>
-      </div>
-      <div className="tcdc-disc" style={{ backgroundImage: `url(${U('wheel')})` }}>
-        {TCDC_GIFTS.map((g, k) => <span key={k} className={!spinning && hits.includes(k) ? 'is-hit' : ''} style={{ '--a': `${k * 36}deg` } as CSSProperties} title={g.name}><img src={Q(g.img)} alt={g.name}/></span>)}
+  const left = Math.max(0, st.wheel.earned - st.wheel.used), max = TCDC_WHEEL.every * TCDC_WHEEL.goals, lock = busy || spinning, played = Math.min(st.paidPlays, max);
+  return <TcdcModal look="wheel" title="Vòng quay đặc biệt" onClose={onClose}>
+    <div className="tcdc-wv">
+      <p className="tcdc-wv-lead" style={box(0, 110, 1065, 42)}>Người chơi sử dụng Vé để tham gia Vòng Quay Đặc Biệt. Có thể thu thập Vé từ Tích Lũy Vé.<br/>Lưu ý: Vé sẽ chỉ sử dụng được trong thời gian sự kiện. Sau khi sự kiện kết thúc, Vé chưa dùng sẽ bị xóa.</p>
+      <p className="tcdc-wv-left" style={box(233, 162, 190, 33)} aria-live="polite">LƯỢT QUAY HIỆN CÓ: {left}</p>
+      {([1, 5, 11] as const).map((n, i) => <button key={n} type="button" className="tcdc-wv-btn" disabled={lock} aria-disabled={left < n} style={{ ...box(435 + i * 133.5, 163, 122, 31), backgroundImage: `url(${U('btn-red')})` }} onClick={() => onSpin(n)}>QUAY {n} LẦN</button>)}
+      <p className="tcdc-wv-note" style={box(38, 212, 188, 54)}>Với mỗi 5 lần chơi trả phí bạn sẽ mở khóa 1 mốc tích lũy. Tối đa có 10 mốc trong suốt sự kiện.</p>
+      <img src={U('wheel-line')} alt="" style={box(162.6, 243, 249, 369)}/>
+      <i className="tcdc-wv-bar" style={box(190, 595.5, 62, 15)}/>
+      <ol>{GOALS.map(([x, y, side], i) => { const g = i + 1, n = g * TCDC_WHEEL.every, on = g <= st.wheel.reached, got = st.wheel.claimed.includes(g), ready = on && !got, spins = g === TCDC_WHEEL.goals ? 1 + TCDC_WHEEL.bonus : 1;
+        return <li key={g} style={box(x, y, 88, 88)}><button type="button" className={`is-${side}${ready ? ' is-ready' : ''}${got ? ' is-got' : ''}`} disabled={!ready || lock} onClick={() => onClaim(g)}
+          title={`Mốc ${n} lượt: ${spins} lượt quay`} aria-label={`Mốc ${n} lượt, ${spins} lượt quay, ${got ? 'đã nhận' : on ? 'bấm để nhận' : 'chưa mở'}`}>
+          <i style={{ backgroundImage: `url(${U(on ? 'item-accumulate-active' : 'item-accumulate')})` }}/><img src={U('gift-box')} alt=""/><small>{got ? 'ĐÃ NHẬN' : 'CLICK ĐỂ NHẬN'}</small><b style={{ backgroundImage: `url(${U('wheel-dot')})` }}>{n}</b></button></li>; })}</ol>
+      <p className="tcdc-wv-count" style={{ ...box(122, 561, 76, 76), backgroundImage: `url(${U('wheel-total')})` }}>{played}/{max}</p>
+      <p className="tcdc-wv-played" style={box(100, 639, 120, 24)}>ĐÃ CHƠI</p>
+      <div className={`tcdc-disc${spinning ? ' is-spin' : ''}`} style={box(507.5, 243.3, 387, 368.4)}>
+        <i style={{ backgroundImage: `url(${U('wheel')})` }}/>
+        {TCDC_GIFTS.map((g, i) => <span key={i} className={!spinning && hits.includes(i) ? 'is-hit' : ''} style={{ '--a': `${wheelAngle(i)}deg` } as CSSProperties} title={g.name}><img src={Q(g.img)} alt={g.name}/></span>)}
         <img className="tcdc-needle" src={U('needle')} alt="" style={{ rotate: `${rot}deg`, transitionDuration: spinning ? undefined : '0s' }}/>
-        <button type="button" disabled={lock || left < 1} onClick={() => onSpin(1)}>QUAY</button>
+        <button type="button" disabled={lock} aria-disabled={left < 1} onClick={() => onSpin(1)}><img src={U('text-spin')} alt="Quay"/></button>
       </div>
     </div>
   </TcdcModal>;
@@ -174,7 +208,7 @@ export function histLine(kind: TcssHistKind, row: Record<string, any>): Row {
   if (row.daily) return { title: `Quà hằng ngày ${row.day.slice(8, 10)}/${row.day.slice(5, 7)} · cấp ${row.daily}`, text: TCDC_DAILY[row.daily - 1].name, img: TCDC_DAILY[row.daily - 1].img };
   if (row.shop != null) return { title: 'Shop quà tích lũy đặc biệt', text: TCDC_SHOP[row.shop].name, img: TCDC_SHOP[row.shop].img };
   const options = TCDC_MILESTONES.find(m => m.points === row.points)!.options, picks: [number, number][] = row.picks ? Object.entries(row.picks as Record<string, number>).map(([k, c]) => [+k, c]) : [[row.option ?? 0, row.times ?? 1]];
-  return { title: `Mốc ${fmt(row.points)} điểm`, text: picks.map(([k, c]) => options[k].name + (c > 1 ? ` x ${c}` : '')).join(', '), img: options[picks[0][0]].img };
+  return { title: `Mốc ${fmt(row.points)} điểm`, text: picks.map(([k, c]) => msName(options[k].name, row.rewards, picks.reduce((n, [, x]) => n + x, 0)) + (c > 1 ? ` x ${c}` : '')).join(', '), img: options[picks[0][0]].img };
 }
 export function HistoryDialog({ onClose }: { onClose: () => void }) {
   const [tab, setTab] = useState<TcssHistKind>('got'), [rows, setRows] = useState<TcssHistRow[] | 'error' | null>(null);

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowRight, Check, Eye, Minus, Percent, Plus, ShoppingBag, Zap } from 'lucide-react';
+import { ArrowRight, Check, Eye, Minus, Plus, ShoppingBag, Zap } from 'lucide-react';
 import { getPackStock, isPackAvailable, MAX_INVENTORY_OPEN, money } from './game';
 import type { Pack, Save } from './game';
 import { marketNow } from './market';
@@ -22,13 +22,12 @@ type Props = {
   online: boolean;
   onOpenNow: (pack: Pack, count: number) => void;
   onPreview: (pack: Pack, count: number) => void;
-  onOdds: (pack: Pack) => void;
   // Nút Kho vật phẩm ở đầu Shop đã bỏ (người dùng 2026-11-24); App vẫn truyền, không dùng.
   onInventory?: () => void;
   renderArt: (pack: Pack) => ReactNode;
 };
 
-export default function PackShop({ save, packs, free, onBuy, onBuyMembership, onBuyStp, stpBought, online, onOpenNow, onPreview, onOdds, renderArt }: Props) {
+export default function PackShop({ save, packs, free, onBuy, onBuyMembership, onBuyStp, stpBought, online, onOpenNow, onPreview, renderArt }: Props) {
   const [quantities, setQuantities] = useState<Record<string, string>>({});
   const setQuantity = (id: string, value: string) => setQuantities(current => ({ ...current, [id]: value }));
   // Nút mua vừa thêm gói vào kho: đổi sang "Đã thêm" trong chốc lát (thông báo chi tiết ở toast).
@@ -72,7 +71,7 @@ export default function PackShop({ save, packs, free, onBuy, onBuyMembership, on
         const justAdded = added?.id === pack.id;
         // Khung chia 7 hàng con (subgrid) để tên, ảnh, giá, nút của các gói cùng hàng luôn thẳng nhau dù tên dài ngắn khác nhau.
         return <article className="shop-product" key={pack.id} data-pack={pack.id} data-tone={pack.tone ?? pack.id}>
-          <div className="shop-product-heading"><h2>{pack.name}</h2>{pack.draft && <span className="shop-draft-badge" title="Chỉ hiện khi chạy npm run dev, người chơi không thấy">Nháp</span>}{!pack.voucher && <button type="button" className="pack-odds-link" aria-label={`Xem tỷ lệ ${pack.name}`} onClick={() => onOdds(pack)}><Percent size={12} aria-hidden="true"/>Xem tỷ lệ</button>}</div>
+          <div className="shop-product-heading"><h2>{pack.name}</h2>{pack.draft && <span className="shop-draft-badge" title="Chỉ hiện khi chạy npm run dev, người chơi không thấy">Nháp</span>}</div>
           <button className="shop-art" onClick={preview} aria-label={`Xem trước cầu thủ trong ${pack.name} · trong kho ${inStock} gói`}>{renderArt(pack)}<span className={`shop-stock ${inStock > 0 ? 'has-stock' : ''}`}>Trong kho <b>{money(inStock)}</b></span><span className="shop-art-hint" aria-hidden="true"><Eye size={13}/>Xem cầu thủ</span></button>
           <div className="shop-quantity"><label htmlFor={`shop-quantity-${pack.id}`}>Số lượng</label><div className="shop-stepper"><button aria-label={`Giảm số lượng ${pack.name}`} disabled={!valid || count <= 1} onClick={() => setQuantity(pack.id, String(count - 1))}><Minus size={16}/></button><input id={`shop-quantity-${pack.id}`} aria-label={`Số lượng ${pack.name}`} aria-invalid={!valid} aria-describedby={`shop-note-${pack.id}`} type="number" inputMode="numeric" min={1} max={MAX_INVENTORY_OPEN} step={1} value={quantity} onChange={event => setQuantity(pack.id, event.target.value)}/><button aria-label={`Tăng số lượng ${pack.name}`} disabled={!valid || count >= MAX_INVENTORY_OPEN} onClick={() => setQuantity(pack.id, String(count + 1))}><Plus size={16}/></button></div></div>
           <div className="shop-presets" aria-label={`Chọn nhanh số lượng ${pack.name}`}>{[1, 10, 50, MAX_INVENTORY_OPEN].map(value => <button key={value} aria-pressed={count === value} onClick={() => setQuantity(pack.id, String(value))}>{value} {pack.voucher ? 'phiếu' : 'gói'}</button>)}</div>
