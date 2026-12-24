@@ -34,7 +34,7 @@ export type CtpMilestone = { idx: number; points: number; options: CtpReward[][]
 export type CtpConfig = { open: boolean; round: number; milestones: CtpMilestone[] };
 // save: bản lưu mới khi máy chủ vừa cộng quà vào kho (điểm danh ngày 7), xem src/inventory-sync.ts.
 // stp: Star Point (migration 202611110007_fco_star_point.sql), máy chủ chưa chạy migration thì không có.
-export type Wallet = { fc: number; stp?: number; dailyClaimed: boolean; checkin?: Checkin; bilac?: BilacState; vqtg?: VqtgState; ctp?: CtpState; membership?: Membership; event: { points: number; free: number; paid: number; missions: string[] }; admin: boolean; save?: ServerRecord | null; tier?: 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme'; tierUntil?: number | null; effect?: NameEffect | null; club?: string | null };
+export type Wallet = { fc: number; stp?: number; dailyClaimed: boolean; checkin?: Checkin; bilac?: BilacState; vqtg?: VqtgState; ctp?: CtpState; membership?: Membership; event: { points: number; free: number; paid: number; missions: string[] }; admin: boolean; save?: ServerRecord | null; tier?: 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme' | 'imperial'; tierUntil?: number | null; effect?: NameEffect | null; club?: string | null };
 export type ServerJackpotWin = { name: string; amount: number; kind: 'special' | 'mini'; time: number; mine: boolean };
 export type ServerJackpot = { pot: number; feed: ServerJackpotWin[] };
 // Tuyển chọn siêu sao (202612180005_fco_tcss.sql): mỗi lượt sút vào 1 bệ (ped) → ô quà slot (0..5; bệ đỏ = Giải đặc biệt / mini, slot −1), bóng thường / X2 / FREE.
@@ -55,6 +55,16 @@ export type TcssResult = { state: TcssState; wallet?: Wallet; save?: ServerRecor
 export type TcssDraftResult = CtpDraftResult & { state: TcssState };
 export type TcssHistKind = 'got' | 'accum' | 'pick' | 'wheel';
 export type TcssHistRow = { at: number; data: Record<string, unknown> };
+// Thăng cấp đỉnh cao (202612240012_fco_tcdc.sql): mỗi lượt trúng 1 ô (slot 0..7) của bàn ở cấp lv; slot −1 = Giải đặc biệt / mini.
+export type TcdcShot = { lv: number; slot: number; points: number; reward: TcssServerReward; jackpot?: 'special' | 'mini' };
+export type TcdcPending = { count: number; paid: number; free: boolean; sets: TcdcShot[][] };
+export type TcdcState = { points: number; level: number; plays: number; paidPlays: number; free: number; cards: { chance: number; luck: number }; badges: number; draftOpened: number;
+  ms: Record<string, number>; shop: Record<string, number>; dayPaid: boolean; wheel: { earned: number; used: number; reached: number; claimed: number[] }; mission: { accepted: boolean; done: boolean };
+  pending: TcdcPending | null; open: boolean };
+// stages = quà lên cấp vừa trao, auto = mốc một phần quà vừa tự nhận, daily = quà hằng ngày của ngày trước vừa trao (có thể kèm mọi lệnh).
+export type TcdcResult = { state: TcdcState; wallet?: Wallet; save?: ServerRecord | null; jackpot?: ServerJackpot; plays?: TcdcShot[]; points?: number; paid?: number; pending?: TcdcPending | null;
+  rewards?: TcssServerReward[]; slots?: number[]; goals?: number[]; stages?: { level: number }[]; auto?: { points: number; times: number }[]; daily?: { day: string; daily: number } };
+export type TcdcDraftResult = CtpDraftResult & Pick<TcdcResult, 'state' | 'daily'>;
 // Bảng xếp hạng HLV (fco_leaderboard): top 10 kỷ lục đập thẻ OVR, top 10 giá trị đội hình, hạng của người xem.
 export type LeaderboardOvr = { name: string; ovr: number; playerId: number | null; level: number | null; mine: boolean; effect?: NameEffect | null; club?: string | null };
 export type LeaderboardSquad = { name: string; value: number; mine: boolean; effect?: NameEffect | null; club?: string | null };
@@ -62,9 +72,9 @@ export type LeaderboardSquad = { name: string; value: number; mine: boolean; eff
 export type LeaderboardPenalty = { name: string; goals: number; mine: boolean; effect?: NameEffect | null; club?: string | null };
 // BXH "Đập +8 nhiều nhất" (fco_plus8_board): số cầu thủ khác nhau đập thành công lên +8, mỗi mùa tối đa 3.
 export type Plus8Row = { name: string; count: number; mine: boolean; effect?: NameEffect | null; club?: string | null };
-// Vòng đua BXH GLXH + Penalty (fco_rank_round_state, migration 202611140017): quà Top 1–3 (FC), mốc kết thúc, người thắng vòng trước.
+// Vòng đua BXH GLXH + Penalty (fco_rank_round_state, migration 202611140017): quà Top 1–5 (FC, 202612240008), mốc kết thúc, người thắng vòng trước.
 export type RankRoundWinner = { rank: number; name: string; score: number; fc: number; pack?: string | null; mine: boolean };
-export type RankRound = { round: number; endsAt: number; prizes: number[]; last: Partial<Record<'ranked' | 'penalty' | 'plus8', RankRoundWinner[]>> };
+export type RankRound = { round: number; endsAt: number; prizes: number[]; last: Partial<Record<'ranked' | 'weekly' | 'penalty' | 'plus8', RankRoundWinner[]>> };
 export type Plus8Board = { top: Plus8Row[]; me: { count: number; rank: number | null } };
 // Lịch sử đập +8 của một HLV (fco_plus8_history, 202611140012): counted = được tính điểm (mỗi mùa 3 cầu thủ đạt sớm nhất).
 export type Plus8History = { name: string; mine: boolean; club?: string | null; items: { pid: number; at: number; counted: boolean }[] };
@@ -97,7 +107,7 @@ export type FcStats = { topup: number; spent: number };
 export type AdminAccount = { id: string; login: string; name?: string | null; registered: number; lastSeen: number | null; online: boolean; playSeconds: number; topupFc: number; topupVnd: number; fc: number; bp: number; cards: number; packs: number; hasSave: boolean; locked: boolean; admin: boolean; paused: boolean; unconfirmed?: boolean; sub?: boolean };
 // online: số tài khoản đang online (migration 202611090014); chưa chạy migration thì không có.
 export type AdminAccountList = { total: number; matched: number; online?: number; accounts: AdminAccount[]; now: number };
-export const LEDGER_REASONS: Record<string, string> = { rename: 'Đổi tên HLV', admin: 'Admin nạp', admin_old: 'Admin nạp (trước reset)', daily: 'Quà ngày', shop: 'Mua gói', event: 'Chơi sự kiện', event_jar: 'Hũ sự kiện', jackpot: 'Jackpot', gift: 'Gift code', admin_gift: 'Admin tặng quà', admin_deduct: 'Admin trừ FC', reset: 'Admin reset tài khoản', topup_bonus: 'Khuyến mãi nạp', topup_milestone: 'Quà mốc nạp', dcss: 'Đường chuyền siêu sao', goat: 'G.O.A.T · quay ô', dcss_win: 'Thắng Đường chuyền siêu sao', tcss: 'Tuyển chọn siêu sao', tcss_win: 'Thắng Tuyển chọn siêu sao', pk_cup: 'Vô địch giải Penalty' };
+export const LEDGER_REASONS: Record<string, string> = { rename: 'Đổi tên HLV', admin: 'Admin nạp', admin_old: 'Admin nạp (trước reset)', daily: 'Quà ngày', shop: 'Mua gói', event: 'Chơi sự kiện', event_jar: 'Hũ sự kiện', jackpot: 'Jackpot', gift: 'Gift code', admin_gift: 'Admin tặng quà', admin_deduct: 'Admin trừ FC', reset: 'Admin reset tài khoản', topup_bonus: 'Khuyến mãi nạp', topup_milestone: 'Quà mốc nạp', dcss: 'Đường chuyền siêu sao', goat: 'G.O.A.T · quay ô', dcss_win: 'Thắng Đường chuyền siêu sao', tcss: 'Tuyển chọn siêu sao', tcss_win: 'Thắng Tuyển chọn siêu sao', tcdc: 'Thăng cấp đỉnh cao', tcdc_win: 'Thắng Thăng cấp đỉnh cao', pk_cup: 'Vô địch giải Penalty' };
 export type AdminStats = { summary: StatsSummary; days: StatsDay[]; players: StatsPlayer[]; now: number };
 // Bi Lắc (supabase/migrations/202611070005_fco_bilac.sql): quà {fc} / {bp} / {pack,count}; quà Giải Đặc Biệt / Phụ trả về {fc, jackpot}.
 export type BilacReward = EventReward | { fc: number; jackpot: 'special' | 'mini' } | { jackpot: 'special' | 'mini' };
@@ -203,6 +213,8 @@ const MESSAGES: Record<string, string> = {
   FCO_NOT_ENOUGH_FC: 'Không đủ FC.',
   FCO_GOLD_INVALID: 'Không chọn được CSA vàng này cho thẻ (chưa đủ cấp, sai mùa, sai nhóm GK hoặc trùng CSA khác).',
   FCO_GOLD_SLOT: 'Ô CSA vàng không hợp lệ.',
+  FCO_PICK_INVALID: 'Không chọn được chỉ số ẩn này cho thẻ (chưa đủ cấp hoặc sai nhóm thủ môn).',
+  FCO_PICK_SLOT: 'Ô chỉ số ẩn không hợp lệ.',
   FCO_NAME_LENGTH: 'Tên HLV cần từ 3 đến 24 ký tự.',
   FCO_NAME_CHARS: 'Tên HLV chỉ dùng chữ, số, dấu cách, dấu chấm, gạch ngang và gạch dưới.',
   FCO_NAME_RESERVED: 'Tên này không được dùng (dễ nhầm với admin / hỗ trợ).',
@@ -212,6 +224,9 @@ const MESSAGES: Record<string, string> = {
   FCO_NOT_ENOUGH_STP: 'Không đủ Star Point.',
   FCO_BAD_CLUB: 'Logo CLB không hợp lệ.',
   FCO_RANKED_TEAM: 'Bộ đội hình đang dùng chưa đủ 11 cầu thủ.',
+  FCO_RANKED_BANNED: 'Có thẻ thuộc mùa bị cấm hoặc chưa rõ mùa. Hãy chọn lại cầu thủ.',
+  FCO_RANKED_WEEK_CHANGED: 'Đã sang tuần mới. Hãy kiểm tra lại danh sách mùa bị cấm trước khi tìm trận.',
+  FCO_RANKED_BANS_UNAVAILABLE: 'Máy chủ chưa có đủ 20 mùa thẻ. Vui lòng thử lại sau.',
   FCO_RANKED_CARD: 'Đội hình có thẻ không còn trong kho. Hãy kiểm tra lại Đội hình.',
   FCO_RANKED_WAGE: 'Đội hình vượt mức lương 400. Hãy giảm lương đội hình ở mục Đội hình rồi đá GLXH.',
   FCO_RANKED_TOO_FAST: 'Đợi vài giây rồi đá trận tiếp theo.',
@@ -298,6 +313,7 @@ const MESSAGES: Record<string, string> = {
   FCO_ACCOUNT_LOCKED: ACCOUNT_LOCKED_MESSAGE,
   FCO_OTHER_DEVICE: OTHER_DEVICE_MESSAGE,
   FCO_BAD_AMOUNT: 'Số FC không hợp lệ.',
+  FCO_BAD_UPGRADE_RATE: 'Tỉ lệ đập thẻ phải từ 0 đến 100%, tối đa 2 số lẻ, và chỉ chỉnh được từ +14 trở lên.',
   FCO_LEDGER_NOT_FOUND: 'Không tìm thấy dòng sổ cái này.',
   FCO_LEDGER_NOT_ADMIN_CREDIT: 'Chỉ đổi được lần cộng FC do admin thực hiện.',
   // Kho thẻ trên máy chủ (202611100013_fco_inventory_server.sql). Mã dài đứng trước mã là phần con của nó.
@@ -327,6 +343,9 @@ const MESSAGES: Record<string, string> = {
   FCO_DCSS_DRAFT_PLAYER: 'Có cầu thủ không thuộc danh sách mùa & cấp thẻ áp dụng.',
   FCO_DCSS_DRAFT_PRICE: 'Có cầu thủ chưa có giá thị trường, hãy chọn người khác.',
   FCO_DCSS_DRAFT_CAP: 'Tổng giá trị nhóm cầu thủ vượt 10.000M BP (giá vừa thay đổi?). Hãy bớt cầu thủ đắt.',
+  FCO_TCDC_BAD_LUCK: 'Thẻ khí vận: hãy bấm chọn 1 ô quà trên bàn để loại.',
+  FCO_TCDC_NO_BADGE: 'Bạn chưa có Huy Hiệu Thăng Cấp Đỉnh Cao (quà Shop mốc 9.100 điểm).',
+  FCO_TCDC_DRAFT_CAP: 'Tổng giá trị nhóm cầu thủ vượt 300M BP (giá vừa thay đổi?). Hãy bớt cầu thủ đắt.',
   FCO_TCSS_BAD_LUCK: 'Thẻ khí vận: chọn đúng 2 cầu thủ khác nhau để loại.',
   FCO_TCSS_PENDING: 'Bạn còn 2 bộ quà Thẻ cơ hội chưa chọn — chọn 1 bộ rồi chơi tiếp.',
   FCO_TCSS_NO_PENDING: 'Không có bộ quà nào đang chờ chọn.',
@@ -348,7 +367,20 @@ const MESSAGES: Record<string, string> = {
   FCO_CHOOSE_PACK: 'Đây là gói chỉ định: hãy chọn cầu thủ muốn nhận.',
   FCO_NOT_ENOUGH_PACKS: 'Không còn đủ gói trong kho.',
   FCO_BAD_DRAFT: 'Danh sách cầu thủ đã chọn không hợp lệ.',
-  FCO_BAD_TARGET: 'Chọn thẻ chính có cấp cộng dưới +13.',
+  // Quản lý tỷ lệ mở thẻ (202612240009_fco_pack_odds.sql).
+  FCO_ODDS_REQUEST: 'Yêu cầu mở gói không hợp lệ. Hãy tải lại trang rồi mở lại.',
+  FCO_ODDS_CONFLICT: 'Gói này vừa có phiên bản mới (tab khác hoặc admin khác xuất bản). Hãy tải lại gói rồi xuất bản lại.',
+  FCO_ODDS_PACK_KIND: 'Chỉ cấu hình được gói rút ngẫu nhiên đang có trên máy chủ (không phải gói chỉ định hay phiếu).',
+  FCO_ODDS_TOTAL: 'Tổng tỷ lệ không đúng 100%.',
+  FCO_ODDS_NEGATIVE: 'Có tỷ lệ hoặc trọng số bằng 0, âm hoặc không phải số nguyên hợp lệ.',
+  FCO_ODDS_EMPTY_GROUP: 'Có nhóm tỷ lệ không có cầu thủ nào, hoặc danh sách thẻ trống / quá dài.',
+  FCO_ODDS_REPEATED_CARD: 'Có thẻ xuất hiện hai lần trong cấu hình.',
+  FCO_ODDS_BAD_CARD: 'Có thẻ không khớp dữ liệu máy chủ (mã thẻ, cấp hoặc OVR). Hãy Đồng bộ dữ liệu ở Kho thẻ rồi thử lại.',
+  FCO_ODDS_BAD_BP: 'Có thẻ thiếu giá BP hoặc giá khác bảng giá trên máy chủ. Hãy Đồng bộ dữ liệu ở Kho thẻ rồi thử lại.',
+  FCO_ODDS_NO_VERSION: 'Không tìm thấy phiên bản cấu hình này.',
+  FCO_ODDS_INVALID: 'Cấu hình tỷ lệ không hợp lệ.',
+  FCO_ODDS_BROKEN: 'Cấu hình tỷ lệ của gói này đang lỗi, gói chưa bị trừ. Hãy báo admin.',
+  FCO_BAD_TARGET: 'Chọn thẻ chính có cấp cộng dưới +16.',
   FCO_BAD_MATERIALS: 'Cần chọn từ 1 đến 5 thẻ nguyên liệu khác nhau.',
   FCO_MATERIAL_MISSING: 'Nguyên liệu không còn trong kho.',
   FCO_MATERIAL_LOCKED: 'Có thẻ nguyên liệu đang bị khóa.',
@@ -373,6 +405,8 @@ const MESSAGES: Record<string, string> = {
   FCO_LUXURY_ONLY: 'Hiệu ứng này chỉ dành cho tài khoản Luxury.',
   FCO_ROYAL_ONLY: 'Hiệu ứng này độc quyền hạng Royal (nạp đủ 100.000 FC).',
   FCO_SUPREME_ONLY: 'Hiệu ứng này độc quyền hạng Supreme (nạp đủ 200.000 FC).',
+  FCO_IMPERIAL_ONLY: 'Hiệu ứng này độc quyền hạng Imperial (nạp đủ 500.000 FC).',
+  FCO_PROTECT_DAILY_LIMIT: 'Bạn đã dùng hết lượt bảo vệ nâng cấp bằng BP hôm nay. Hạng tài khoản càng cao càng nhiều lượt (Premium +10 … Imperial +60); lượt đặt lại lúc 0h.',
   FCO_BAD_EFFECT: 'Hiệu ứng không hợp lệ.',
   FCO_BAD_PRICE: 'Giá đặt phải nằm trong ±10% giá thị trường. Giá có thể vừa đổi kỳ, hãy mở lại cửa sổ.',
   FCO_NO_SYSTEM_SALE: 'Hệ thống không bán thẻ này: chỉ mua được từ người chơi khác (đặt mua trên TTCN).',
@@ -387,6 +421,8 @@ const MESSAGES: Record<string, string> = {
 export const MISSING_FUNCTION = 'Máy chủ chưa cài chức năng này (admin cần chạy migration Supabase mới nhất).';
 export function walletMessage(error: unknown) {
   const text = error instanceof Error ? error.message : typeof error === 'object' && error && 'message' in error ? String((error as { message: unknown }).message) : String(error);
+  const unique = text.match(/FCO_ODDS_UNIQUE_LEFT (\d+)/);
+  if (unique) return `Gói này cam kết không ra thẻ trùng và chỉ còn ${unique[1]} thẻ bạn chưa nhận trong vòng này. Hãy mở tối đa ${unique[1]} gói.`;
   const code = Object.keys(MESSAGES).find(key => text.includes(key));
   if (code) return MESSAGES[code];
   if (/PGRST202|Could not find the function/i.test(text)) return MISSING_FUNCTION;
@@ -400,5 +436,5 @@ export function walletMessage(error: unknown) {
 export function applyWallet(state: Save, wallet: Wallet, today = dayKey()): Save {
   const event = eventState(state, today);
   const daily = wallet.dailyClaimed ? today : state.daily === today ? '' : state.daily;
-  return { ...state, fc: wallet.fc, ...(wallet.stp !== undefined ? { stp: wallet.stp } : {}), ...(wallet.tier ? { premiumUntil: wallet.tier === 'premium' ? wallet.tierUntil ?? TIER_FOREVER : null, luxuryUntil: wallet.tier === 'luxury' ? wallet.tierUntil ?? TIER_FOREVER : null, royal: wallet.tier === 'royal' || wallet.tier === 'supreme', supreme: wallet.tier === 'supreme' } : {}), daily, ...(wallet.membership ? { membership: wallet.membership } : {}), event: { ...event, day: today, points: wallet.event.points, free: wallet.event.free, paid: wallet.event.paid, missions: [...wallet.event.missions] } };
+  return { ...state, fc: wallet.fc, ...(wallet.stp !== undefined ? { stp: wallet.stp } : {}), ...(wallet.tier ? { premiumUntil: wallet.tier === 'premium' ? wallet.tierUntil ?? TIER_FOREVER : null, luxuryUntil: wallet.tier === 'luxury' ? wallet.tierUntil ?? TIER_FOREVER : null, royal: wallet.tier === 'royal' || wallet.tier === 'supreme' || wallet.tier === 'imperial', supreme: wallet.tier === 'supreme' || wallet.tier === 'imperial', imperial: wallet.tier === 'imperial' } : {}), daily, ...(wallet.membership ? { membership: wallet.membership } : {}), event: { ...event, day: today, points: wallet.event.points, free: wallet.event.free, paid: wallet.event.paid, missions: [...wallet.event.missions] } };
 }

@@ -31,9 +31,9 @@
 /* Bảng mật khẩu cấp 2 sau intro (ảnh mẫu kiểu FC Online): nền tối, khung sáng 2 cột, ô số 5×2. */
 .pin-screen{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:16px;background:radial-gradient(ellipse at center,#1b1e22 0%,#08090b 75%);font-family:"Be Vietnam Pro",system-ui,sans-serif;overflow:auto}
 .intro-press{position:fixed;inset:0;z-index:10001;display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(11vh,calc(env(safe-area-inset-bottom) + 24px));cursor:pointer}.intro-press>span{padding:12px 30px;border-radius:999px;background:rgba(0,0,0,.66);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:clamp(16px,2.3vw,24px);font-weight:700;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 6px 24px rgba(0,0,0,.45);animation:intro-press 1.6s ease-in-out infinite}
-@keyframes intro-press{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes intro-press{0%,100%{opacity:1}50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.intro-press>span{animation:none}}
-.pin-screen.has-video{background:transparent}
+.pin-screen.has-video{background:rgba(5,12,32,.58)}/* khung cuối intro BLUE LOCK nền trắng, bảng cũng sáng → phủ tối để nổi bảng */
 /* Logo TFC VIP đang tải ~3 giây sau intro khi vừa đăng nhập / đăng ký: đúng chỗ dòng "Nhấn phím bất kì" (cùng khoảng cách đáy với .intro-press),
    không phủ tối cả màn; quầng tối mờ sau logo cho dễ nhìn trên khung cuối video. */
 .logo-load{position:fixed;inset:0;z-index:10001;display:flex;align-items:flex-end;justify-content:center;padding-bottom:max(11vh,calc(env(safe-area-inset-bottom) + 24px));pointer-events:none;animation:logo-load-in .35s ease-out}

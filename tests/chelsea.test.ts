@@ -1,3 +1,4 @@
+import { sourceOvr } from '../src/season-ovr.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -20,7 +21,7 @@ test('Mùa CA có đủ ảnh gói, hầm, huy hiệu mùa và nhãn', () => {
   assert.equal(seasons.chelsea, 'CHELSEA');
   assert.equal(seasonShort('chelsea'), 'CHELSEA');
   assert.deepEqual(base.weights, TIERS.map(t => t === 'chelsea' ? 100 : 0));
-  assert.equal(base.range, '100–106');
+  assert.equal(base.range, '114–120');
   for (const path of [base.back, base.tunnel, '/assets/seasons/chelsea.webp']) assert.ok(path && existsSync(`public${path}`), path);
 });
 
@@ -31,7 +32,7 @@ test('17 thẻ CA khớp danh sách (thứ tự ảnh, OVR, vị trí, lương, 
   assert.deepEqual([roster[0].id, roster.at(-1)!.id], [3942, 3958]);
   for (const [i, p] of roster.entries()) {
     const [name, rating, pos, wage, flag, club] = source[i];
-    assert.deepEqual([p.name, p.ovr, p.pos, p.wage, p.flag, p.club], [name, Number(rating), pos, Number(wage), flag, club]);
+    assert.deepEqual([p.name, sourceOvr(p), p.pos, p.wage, p.flag, p.club], [name, Number(rating), pos, Number(wage), flag, club]);
     assert.ok(p.cardFace && existsSync(`public${p.cardFace}`), name);
     assert.equal(getTeamLogo(p), p.teamLogo, `logo Chelsea ${name}`);
     assert.notEqual(flagImageUrl(p.flag), flagImageUrl('unknown'), name);

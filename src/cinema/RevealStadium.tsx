@@ -1,8 +1,12 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { asset } from '../asset';
 import type { FlameTone } from './flames';
-import './pack-flames.css';
+import FlameJet, { type FlamePreset } from '../FlameJet';
+import StagePyro from './StagePyro';
+import { isTouchPhone } from '../device';
+import { STAGE_STILL, STAGE_WIDE } from './openVideos';
+import { paintStageWall } from './stageWall';
 import './reveal-stadium.css';
 
 // Phông nền sân vận động của màn hiện thẻ, vẽ trong hộp 16:9 (viewBox 1600 × 900) phủ kín màn hình: trời đêm có pháo hoa hạt sáng,
@@ -35,8 +39,37 @@ const FIREWORKS = [
   { x: 50, y: 12, s: 13, img: 0, d: 3 },
 ];
 
-export default function RevealStadium({ fireworks = 'gold' }: { fireworks?: FireworkTone }) {
-  return <div className="reveal-stadium" aria-hidden="true">
+// plate (bố cục màn rộng): phông sân khấu dựng bằng Blender thay ảnh SVG + mặt sân — sân cỏ, tường LED cong 10 tấm, giàn vòm và đèn quét; đường chân trời
+// ở 79% chiều cao khung, khớp đáy màn LED (reveal-layout.css). Máy đủ mạnh phát video (vòng lặp 6 s), máy khác dùng ảnh tĩnh vẽ sẵn vào canvas.
+// wall: ảnh nền mùa thẻ ghép lên mặt tường LED (stageWall.ts), accent: màu viền sáng. Pháo hoa và bụi sáng vẫn phủ bên trên.
+// jets (thẻ chính từ 1M: lửa cam, từ 100M bạc, từ 1B tím): hai cột lửa đứng trước hai đầu tường (FlameJet, canvas) + 4 ống phun tia trên mép tường.
+// Máy phát video thì pháo hoa là hạt vẽ trên canvas (StagePyro); máy khác giữ pháo hoa ảnh tĩnh. paused: màn kết quả còn ẩn (dựng sẵn trong lúc bay hầm).
+const JET_PRESET: Record<FlameTone, FlamePreset> = { red: 'orange_gold', silver: 'silver', purple: 'platinum' };
+type Props = { fireworks?: FireworkTone; video?: string; plate?: boolean; wall?: string; accent?: string; jets?: FlameTone | null; paused?: boolean; reduced?: boolean };
+export default function RevealStadium({ fireworks = 'gold', video, plate, wall, accent = '#4f8dff', jets, paused = false, reduced = false }: Props) {
+  const pyro = !!plate && !!video && !reduced;
+  const wallRef = useRef<HTMLCanvasElement>(null), [wallOn, setWallOn] = useState(false);
+  useEffect(() => {
+    if (!plate) return;
+    let alive = true;
+    setWallOn(false);
+    void paintStageWall({ art: wall, accent, plate: video ? undefined : STAGE_STILL, small: isTouchPhone() }).then(painted => {
+      const canvas = wallRef.current, ctx = canvas?.getContext('2d');
+      if (!alive || !painted || !canvas || !ctx) return;
+      canvas.width = painted.width; canvas.height = painted.height;
+      ctx.drawImage(painted, 0, 0);
+      setWallOn(true);
+    });
+    return () => { alive = false; };
+  }, [plate, video, wall, accent]);
+  return <div className={`reveal-stadium${plate ? ' has-plate' : ''}${plate && video ? ' has-video' : ''}`} aria-hidden="true">
+    {plate && <div className="rs-box">
+      {video && !reduced && <img className="rs-wide" src={STAGE_WIDE} alt="" decoding="async" draggable={false}/>}
+      {video && <video className="rs-plate" src={video} muted loop autoPlay playsInline preload="auto" disablePictureInPicture/>}
+      <canvas ref={wallRef} className={`rs-wall${wallOn ? ' is-on' : ''}`}/>
+      {pyro && <StagePyro tone={jets === 'purple' ? 'purple' : fireworks} accent={accent} fountains={!!jets} paused={paused}/>}
+      {jets && !reduced && (['left', 'right'] as const).map(side => <div key={side} className={`rs-jet ${side} tone-${jets}`}><FlameJet className="rs-jet-flame" preset={JET_PRESET[jets]} paused={paused}/><i/></div>)}
+    </div>}
     <div className="rs-world">
       <svg className="rs-art" viewBox={`0 0 ${W} 900`} preserveAspectRatio="none">
         <defs>
@@ -82,7 +115,7 @@ export default function RevealStadium({ fireworks = 'gold' }: { fireworks?: Fire
       {/* Bụi sáng lơ lửng trôi chậm lên. */}
       <i className="rs-sparkles"/>
       {/* Pháo hoa hạt sáng vàng đồng (bạc khi thẻ chính từ 100M) / trắng. */}
-      {FIREWORKS.map((f, i) => <i key={i} className="rs-firework" style={{ left: `${f.x}%`, top: `${f.y}%`, '--s': `${f.s}%`, '--d': `${f.d}s`, backgroundImage: `url("${f.img < 0 ? FIREWORK_ART.white : FIREWORK_ART[fireworks][f.img]}")` } as CSSProperties}/>)}
+      {!pyro && FIREWORKS.map((f, i) => <i key={i} className="rs-firework" style={{ left: `${f.x}%`, top: `${f.y}%`, '--s': `${f.s}%`, '--d': `${f.d}s`, backgroundImage: `url("${f.img < 0 ? FIREWORK_ART.white : FIREWORK_ART[fireworks][f.img]}")` } as CSSProperties}/>)}
     </div>
   </div>;
 }
@@ -101,65 +134,5 @@ export function RevealGround() {
     <i className="rg-turf"><svg viewBox="0 0 1600 900" preserveAspectRatio="none">{TURF_BANDS.map(p => <polygon key={p} points={p}/>)}</svg></i>
     <div className="rg-boards">{Array.from({ length: 9 }, (_, i) => <span key={i}>The Club is Yours</span>)}</div>
     {['l1', 'l2', 'r1', 'r2'].map(k => <i key={k} className={`rg-truss rg-truss-${k}`}><b/><s/><s/></i>)}
-  </div>;
-}
-
-// Máy phun hai bên màn LED (thẻ chính từ 1M lửa thường, từ 100M lửa bạc, từ 1B lửa tím): phía ngoài là máy phun lửa (luồng lửa như trong hầm, phun thẳng lên),
-// phía trong là máy phun tia (như lúc đập thẻ thành công). Nằm trong khung màn LED nên cỡ theo chiều cao màn (cqh); chỉ hoạt cảnh transform / opacity.
-// Hoạt cảnh chạy bằng Web Animations API, không dùng @keyframes CSS: CSS animation phát sự kiện animationiteration mỗi vòng lặp
-// (React nghe ở gốc), hơn trăm tia chu kỳ ngắn khiến luồng chính phải dựng khung và tính lại style gần như mỗi khung hình.
-const FLAME_CYCLE = 700, SMOKE_CYCLE = 1600;
-const PUFFS = Array.from({ length: 26 }, (_, i) => ({ s: 40 + (i * 37) % 30, delay: -i * FLAME_CYCLE / 26, alt: i % 3 === 1 }));
-const SMOKES = Array.from({ length: 4 }, (_, i) => ({ delay: -i * SMOKE_CYCLE / 4 }));
-const SPARKS = Array.from({ length: 40 }, (_, i) => ({ a: -8 + (i * 29) % 11, h: 40 + (i * 41) % 60, t: 800 + (i * 17) % 7 * 100, delay: -(i * 47) % 1400, s: 14 + (i * 23) % 26 }));
-// Cột lửa đứng: cụm lửa bay gần đều (chỉ chậm dần nhẹ) để chân cột dày như ngọn, không đứt khúc giữa lõi sáng và đám lửa.
-const PUFF_EASE = 'cubic-bezier(.3,.4,.5,1)', SPARK_EASE = 'cubic-bezier(.2,.6,.5,1)';
-
-function startJets(root: HTMLElement) {
-  const loop = (el: Element | null | undefined, keyframes: Keyframe[], duration: number, delay = 0, alternate = false, easing = 'linear') =>
-    el?.animate(keyframes, { duration, delay, easing, iterations: Infinity, direction: alternate ? 'alternate' : 'normal' });
-  const running: (Animation | undefined)[] = [];
-  root.querySelectorAll('.rj-flame').forEach(jet => {
-    running.push(loop(jet.querySelector('.pf-glow'), [{ opacity: .72 }, { opacity: 1 }], 120, 0, true, 'ease-in-out'));
-    running.push(loop(jet.querySelector('.pf-core'), [{ transform: 'scaleX(.88) scaleY(.9)', opacity: .6 }, { transform: 'scaleX(1.06) scaleY(1.08)', opacity: .78 }], 90, 0, true, 'ease-in-out'));
-    // Cụm lửa bay dọc trục phun một đoạn bằng 0,8 chiều dài khung; tính theo % cỡ chính cụm lửa để không phụ thuộc kích thước màn.
-    jet.querySelectorAll('i').forEach((puff, i) => {
-      const { s, delay, alt } = PUFFS[i], dist = 152 / s * 100;
-      running.push(loop(puff, [
-        { offset: 0, opacity: .85, transform: 'translate(0,0) scale(.32) rotate(0deg)', easing: PUFF_EASE },
-        { offset: .1, opacity: 1, easing: PUFF_EASE }, { offset: .5, opacity: .9, easing: PUFF_EASE }, { offset: .82, opacity: .35, easing: PUFF_EASE },
-        { offset: 1, opacity: 0, transform: alt ? `translate(${dist}%,${-dist * .12}%) scale(.95) rotate(-40deg)` : `translate(${dist}%,${-dist * .08}%) scale(.85) rotate(45deg)` },
-      ], FLAME_CYCLE, delay));
-    });
-    jet.querySelectorAll('s').forEach((smoke, i) => running.push(loop(smoke, [
-      { offset: 0, opacity: 0, transform: 'translate(0,0) scale(.5)' }, { offset: .25, opacity: .2 }, { offset: 1, opacity: 0, transform: 'translate(30%,-75%) scale(1.6)' },
-    ], SMOKE_CYCLE, SMOKES[i].delay, false, 'ease-out')));
-  });
-  root.querySelectorAll('.rj-spark').forEach(fountain => {
-    running.push(loop(fountain.querySelector('b'), [{ transform: 'scaleY(.9)', opacity: .8 }, { transform: 'scaleY(1.06)', opacity: 1 }], 140, 0, true, 'ease-in-out'));
-    // Mỗi tia là một khung cao đúng quãng bay (vệt sáng vẽ ở đáy khung): bay lên -100% chiều cao chính nó.
-    fountain.querySelectorAll('i').forEach((spark, i) => {
-      const { a, t, delay } = SPARKS[i];
-      running.push(loop(spark, [
-        { offset: 0, opacity: 1, transform: `rotate(${a}deg) translateY(0%)`, easing: SPARK_EASE }, { offset: .7, opacity: .9, easing: SPARK_EASE },
-        { offset: 1, opacity: 0, transform: `rotate(${a}deg) translateY(-100%)` },
-      ], t, delay));
-    });
-  });
-  return () => running.forEach(animation => animation?.cancel());
-}
-
-export function RevealJets({ tone }: { tone: FlameTone }) {
-  const root = useRef<HTMLDivElement>(null);
-  useEffect(() => root.current && !matchMedia('(prefers-reduced-motion: reduce)').matches ? startJets(root.current) : undefined, []);
-  return <div ref={root} className={`reveal-jets pack-flames is-on tone-${tone}`} aria-hidden="true">
-    {(['left', 'right'] as const).map(side => <div key={`flame-${side}`} className={`pf-jet rj-flame ${side}`}>
-      <b className="pf-glow"/><b className="pf-core"/>
-      {PUFFS.map((puff, i) => <i key={i} style={{ '--s': puff.s } as CSSProperties}/>)}
-      {SMOKES.map((_, i) => <s key={i}/>)}
-    </div>)}
-    {(['left', 'right'] as const).map(side => <div key={`spark-${side}`} className={`rj-spark ${side}`}><b/>
-      {SPARKS.map((spark, i) => <i key={i} style={{ '--h': `${spark.h}cqh`, '--s': `${spark.s}px` } as CSSProperties}/>)}
-    </div>)}
   </div>;
 }

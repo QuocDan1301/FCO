@@ -4,6 +4,7 @@ import { asset } from './asset';
 import PackImage from './PackImage';
 import { money } from './game';
 import { nameEffectClass } from './name-effects';
+import { ImperialCrown } from './imperial';
 import { clubLogoUrl } from './club-logo';
 import { findPack } from './event';
 import type { TopupRace } from './topup-race';
@@ -110,7 +111,7 @@ export default function TopupRaceBoard({ race: live, onClose, loadStage }: { rac
     <ol className="tr-list">
       {race.top.length ? race.top.map(r => <li key={r.rank} className={`${r.rank <= 3 ? `is-top${r.rank}` : ''}${r.mine ? ' is-mine' : ''}`}>
         <span className="tr-rank">{r.rank <= 3 ? <Crown size={14}/> : null}{r.rank}</span>
-        <span className="tr-name">{clubLogoUrl(r.club) && <img src={clubLogoUrl(r.club)!} alt=""/>}<span className={nameEffectClass(r.effect).trim() || undefined}>{r.name}</span>{r.mine && <em>Bạn</em>}</span>
+        <span className="tr-name">{clubLogoUrl(r.club) && <img src={clubLogoUrl(r.club)!} alt=""/>}<span className={nameEffectClass(r.effect).trim() || undefined}>{r.name}</span><ImperialCrown name={r.name}/>{r.mine && <em>Bạn</em>}</span>
         <span className="tr-amount">{formatPoints(r.points)}<small> điểm</small></span>
       </li>) : <li className="tr-empty">{race.upcoming ? 'Chặng này chưa bắt đầu.' : race.minPoints > 0 ? `Chưa có ai đạt ${formatPoints(race.minPoints)} điểm. Nạp FC để có tên trên bảng!` : 'Chưa có ai nạp. Nạp FC để có tên trên bảng!'}</li>}
     </ol>

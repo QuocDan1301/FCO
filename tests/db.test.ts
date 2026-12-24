@@ -114,8 +114,8 @@ test('DB hệ thống không bán: 202612100027_fco_db_no_system_sale.sql đặt
 });
 // Người dùng 2026-12-12: "Thêm csa vàng tự chọn cho mức thẻ +5 và +7 cho mùa DB" → 3 ô +5 / +7 / +11 như MY (202612120004_fco_gold_db.sql).
 test('DB: ô CSA vàng tự chọn +5 và +7 (ngoài ô +11 chung), mở theo cấp thẻ, máy chủ có DB ở cả ô 5 và ô 7', () => {
-  assert.deepEqual(goldSlotsFor('db'), ['5', '7', '11']);
-  assert.deepEqual(goldSlotsFor('my'), ['5', '7', '11'], 'MY giữ nguyên');
+  assert.deepEqual(goldSlotsFor('db'), ['5', '7', '11', '14']);
+  assert.deepEqual(goldSlotsFor('my'), ['5', '7', '11', '14'], 'MY giữ nguyên');
   assert.deepEqual([4, 5, 6, 7, 11].map(lv => (['5', '7', '11'] as const).filter(s => goldSlotOpen('db', lv, s))), [[], ['5'], ['5'], ['5', '7'], ['5', '7', '11']]);
   const sql = readFileSync('supabase/migrations/202612120004_fco_gold_db.sql', 'utf8');
   assert.match(sql, /k = '7' and \(lv < 7 or coalesce\(season, ''\) not in \([^)]*'DB'\)\)/);

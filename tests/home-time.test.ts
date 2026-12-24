@@ -24,9 +24,9 @@ test('hẹn giờ đổi nền rơi đúng mốc 06:00 / 18:00 kế tiếp', () 
 
 test('trang chủ gắn ảnh ngày / đêm và tự đổi khi đang mở', () => {
   const css = readFileSync('src/home.css', 'utf8'), app = readFileSync('src/App.tsx', 'utf8'), hook = readFileSync('src/home-time.ts', 'utf8');
-  assert.match(css, /\.view-packs \.stadium\{[^}]*url\(\/assets\/home-kame-bg\.webp\)/);
-  assert.match(css, /\.view-packs \.stadium\.night\{[^}]*url\(\/assets\/home-kame-night-bg\.webp\)/);
-  assert.ok(existsSync('public/assets/home-kame-bg.webp') && existsSync('public/assets/home-kame-night-bg.webp'));
+  assert.match(css, /\.view-packs \.stadium\{[^}]*url\(\/assets\/home-xmas-bg\.webp\)/);
+  assert.match(css, /\.view-packs \.stadium\.night\{[^}]*url\(\/assets\/home-xmas-night-bg\.webp\)/);
+  assert.ok(existsSync('public/assets/home-xmas-bg.webp') && existsSync('public/assets/home-xmas-night-bg.webp'));
   assert.match(app, /<Stadium reduced=\{save\.reduced\} night=\{homeNight\}\/>/);
   assert.match(app, /const homeNight = useHomeNight\(\);/);
   assert.match(hook, /setTimeout\(sync, msToHomeSwitch\(\) \+ 1000\)/);

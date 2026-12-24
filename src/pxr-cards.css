@@ -19,5 +19,5 @@
 .secondary-player>.player-card.season-pxr{width:73%}
 .secondary-player:has(>.player-card.season-pxr){flex-basis:calc(var(--secondary-card-width) * .73)}
 .secondary-player:has(>.player-card.season-pxr)>.player-card{width:100%}
-.season-pxr .card-serial{position:absolute;left:31%;top:24.5%;z-index:4;transform:translateX(-50%);padding:0 .2em;background:none;color:#ffd880;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-style:italic;font-weight:800;font-size:5.2cqw;line-height:1.1;letter-spacing:.02em;text-shadow:0 0 .2em #1e0602,0 .04em .1em #000c;white-space:nowrap;pointer-events:auto}
+.season-pxr .card-serial{position:absolute;left:auto;right:27%;top:24.5%;z-index:4;transform:none;padding:0 .2em;background:none;color:#ffd880;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-style:italic;font-weight:800;font-size:5.2cqw;line-height:1.1;letter-spacing:.02em;text-shadow:0 0 .2em #1e0602,0 .04em .1em #000c;white-space:nowrap;pointer-events:auto}
 .season-pxr .card-serial::after{content:"";position:absolute;left:-.25em;right:-.25em;bottom:-.06em;height:.08em;border-radius:1px;background:linear-gradient(90deg,transparent,currentColor 18% 82%,transparent);box-shadow:0 1px 0 #ffffff59;opacity:.85}

@@ -1,3 +1,4 @@
+import { clubFullName } from './club-names';
 // Team color (độ ăn ý) cho đội hình đá chính, kiểu FC Online. Module thuần: không đọc bản lưu / dữ liệu game, chỉ nhận danh sách cầu thủ + cấu hình.
 //
 // Ghép nhóm và cộng dồn:
@@ -104,7 +105,7 @@ const UPGRADE_COLORS: { id: string; name: string; minLevel: number; tiers: [numb
 ];
 export const upgradeColorName = (minLevel: number) => UPGRADE_COLORS.find(c => c.minLevel === minLevel)?.name ?? `Cấp +${minLevel}`;
 // Tên hiển thị của một team color: "QG Brazil cấp 1", "Vàng cấp 2".
-export const teamColorName = (c: Pick<AppliedBuff, 'kind' | 'key' | 'tier' | 'minLevel'>) => c.kind === 'lineup' ? 'Vào đội hình' : `${c.kind === 'upgrade' ? upgradeColorName(c.minLevel!) : `${c.kind === 'club' ? 'CLB' : c.kind === 'season' ? 'Mùa' : 'QG'} ${c.key}`} cấp ${c.tier}`;
+export const teamColorName = (c: Pick<AppliedBuff, 'kind' | 'key' | 'tier' | 'minLevel'>) => c.kind === 'lineup' ? 'Vào đội hình' : `${c.kind === 'upgrade' ? upgradeColorName(c.minLevel!) : `${c.kind === 'club' ? 'CLB' : c.kind === 'season' ? 'Mùa' : 'QG'} ${c.kind === 'club' ? clubFullName(c.key) : c.key}`} cấp ${c.tier}`;
 export const DEFAULT_TEAM_COLOR_CONFIG: TeamColorConfig = {
   maxPlayers: 11,
   club: tiers(['passing', 'dribbling']),

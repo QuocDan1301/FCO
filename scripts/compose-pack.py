@@ -86,7 +86,17 @@ SEASONS = {
                 # lift = (đa giác áo đấu trong ảnh gốc, dy): tách áo, vá nền chỗ cũ rồi dán áo cao lên dy px.
                 room=.5, lift=([(375, 545), (505, 545), (565, 562), (605, 588), (632, 650), (655, 720), (652, 756), (592, 764), (590, 988),
                                 (308, 988), (305, 764), (236, 754), (226, 715), (252, 645), (282, 585), (318, 562)], -24)),
+    # BLUE LOCK (2026-12-23, ảnh gói người dùng gửi 492×616 nền trong suốt, cắt sát ×2 → bluelock-back.png 924×1152, scripts/import-bluelock.py): tiêu đề một dòng
+    # BLUE LOCK chữ bạc dưới sợi xích; nhãn mùa ô chữ nhật góc dưới trái; gai thép thò ra ngoài khiên và đáy khiên nhọn nên card= là hộp TRONG viền khiên.
+    'bluelock': dict(art='bluelock-back.png', card=(165, 200, 760, 880), badge=(182, 764, 296, 842), plate=(628, 742, 752, 866), title=[(246, 264, 654, 372)], shadow=10, room=.52,
+                     ink=lambda r, g, b: (r > 115) & (g > 125) & (b > 140)),
     'ml': dict(art='ml-back.png', shadow=10, badge=(68, 956, 206, 1090), title=[(120, 122, 632, 222), (170, 224, 582, 326)], ink=lambda r, g, b: (r > 190) & (g > 160) & (b > 100)),
+    # 25UCL: ảnh gói người dùng gửi 642×1000 nền trong suốt (2026-12-22, cắt sát ×2 → ucl25-back.png 1222×1938). Tiêu đề một dòng "25 UCL" chữ trắng; nhãn 25 góc dưới trái.
+    'ucl25': dict(art='ucl25-back.png', badge=(84, 1600, 254, 1736), title=[(390, 290, 840, 446)], ink=lambda r, g, b: (r > 200) & (g > 200) & (b > 200)),
+    # FAC: ảnh gói người dùng gửi 639×983 (2026-12-22, cắt sát ×2 → fac-back.png 1216×1904). Tiêu đề FAC chữ trắng; nhãn FAC góc dưới trái.
+    'fac': dict(art='fac-back.png', badge=(86, 1578, 250, 1710), title=[(488, 294, 728, 422)], ink=lambda r, g, b: (r > 200) & (g > 200) & (b > 200)),
+    # 26TY-N: ảnh gói người dùng gửi 741×1133 (2026-12-22, cắt sát → ty26n-back.png 710×1102). Tiêu đề 26 TOTY NOMINEE chữ bạc; nhãn 26TY góc dưới trái.
+    'ty26n': dict(art='ty26n-back.png', badge=(50, 910, 152, 990), title=[(74, 180, 637, 258)], ink=lambda r, g, b: (r > 175) & (g > 185) & (b > 190)),
     'ty26': dict(art='ty26-back.png', badge=(58, 1042, 172, 1134), title=[(255, 203, 556, 294)], ink=lambda r, g, b: (r > 200) & (g > 180) & (b > 130)),
     'ts25': dict(art='ts25-back.png', badge=(52, 1005, 163, 1093), title=[(148, 122, 632, 172), (232, 190, 557, 270)], ink=lambda r, g, b: (r > 200) & (g > 180) & (b > 130)),
     'dr': dict(art='dr-back.png', shadow=34, badge=(220, 1950, 470, 2160), title=[(300, 260, 1400, 430), (650, 430, 1060, 690)], ink=lambda r, g, b: ((np.minimum(np.minimum(r, g), b) > 195) & (r - b > 8)) | ((r > 150) & (r - b > 30) & (g > r * .72))),  # chữ kem trên → vàng nâu dưới (ảnh gói người dùng gửi 2026-12-01)
@@ -122,7 +132,7 @@ SEASONS = {
 KEEP_TITLES = {'stellar': '26 TOTS', 'origin': 'NUMBER 7', 'amb': 'FC AMBASSADOR', 'eternal': 'THE MOMENT', 'prime': 'INFINITE PRIME',
                'vietnam': 'VIET NAM', 'prm': 'PRIME', 'mdl': 'MEDALIST', 'uc': 'UC', 'wg': 'WG', 'ut': 'UT', 'cu': 'CU', 'gru': 'GRU', 'rtn': 'RTN', 'dc': 'DC', 'cc': 'CC', 'bld': 'BEST LEGENDS', 'wb': 'WONDERBOYS', 'spt': 'SPARTAN', 'bdo': 'BALLON D’OR', 'hw23': '23 HARD WORKER', 'ep24': '24 ENERGETIC PLAYER', 'ptg': 'PATH TO GLORY',
                'le': 'LEGEND OF EUROPA', 'hg': 'HOME GROWN', 'spl': 'SPOTLIGHT', 'ln': 'LEGENDARY NUMBERS', 'fa': 'FREE AGENT', 'lol': 'LEGEND OF THE LOAN',
-               'hr24': '24 HEROES', 'chelsea': 'AMBASSADOR CHELSEA FC', 'hr26': '26 HEROES', 'ld': 'LAST DANCE', 'ws': 'WINNING STREAK', 'el': 'ETERNAL LEGENDS', 'tsubasa': 'CAPTAIN TSUBASA', 'ch': 'CONTINENTAL HEROES', 'naruto': 'NARUTO SHIPPUDEN', 'dcb': 'DRAMATIC COMEBACKS', 'dr': 'DERBY RIVALS', 'ts25': '25 TEAM OF THE SEASON', 'ty26': '26 TEAM OF THE YEAR', 'ml': 'MYTHICAL LEGEND', 'my': 'MYTHIC MY', 'db': 'DRAGON BALL', 'tkl': 'THREE KINGDOMS LEGEND', 'cap': 'CAPTAIN CLASS', 'boe21': 'BEST OF EUROPE 21', 'btb': 'BACK TO BACK', 'ebs': 'EUROPEAN BEST STARS', 'juventus': 'AMBASSADOR JUVENTUS', 'jnm': 'JOURNEYMAN', 'hr25': '25 HEROES', 'up26': '26 UP', 'live': 'LIVE', 'pxr': 'PHOENIX RISING'}
+               'hr24': '24 HEROES', 'chelsea': 'AMBASSADOR CHELSEA FC', 'hr26': '26 HEROES', 'ld': 'LAST DANCE', 'ws': 'WINNING STREAK', 'el': 'ETERNAL LEGENDS', 'tsubasa': 'CAPTAIN TSUBASA', 'ch': 'CONTINENTAL HEROES', 'naruto': 'NARUTO SHIPPUDEN', 'dcb': 'DRAMATIC COMEBACKS', 'dr': 'DERBY RIVALS', 'ts25': '25 TEAM OF THE SEASON', 'ty26': '26 TEAM OF THE YEAR', 'ucl25': '25 UCL', 'fac': 'FAC', 'ty26n': '26 TOTY NOMINEE', 'ml': 'MYTHICAL LEGEND', 'my': 'MYTHIC MY', 'db': 'DRAGON BALL', 'tkl': 'THREE KINGDOMS LEGEND', 'cap': 'CAPTAIN CLASS', 'boe21': 'BEST OF EUROPE 21', 'btb': 'BACK TO BACK', 'ebs': 'EUROPEAN BEST STARS', 'juventus': 'AMBASSADOR JUVENTUS', 'jnm': 'JOURNEYMAN', 'hr25': '25 HEROES', 'up26': '26 UP', 'live': 'LIVE', 'pxr': 'PHOENIX RISING', 'bluelock': 'BLUE LOCK'}
 
 # Góc OVR theo khung thẻ (tỉ lệ trong hộp bao của thẻ, đo từ mẫu): mép chéo đi từ mép phải ở 57% chiều cao xuống 34% bề ngang ở đáy.
 PANEL_LINE = ((1.0, .569), (.338, .973))

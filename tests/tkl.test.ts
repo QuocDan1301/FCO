@@ -1,3 +1,4 @@
+import { sourceOvr } from '../src/season-ovr.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -32,7 +33,7 @@ test('5 thẻ TKL khớp scripts/data/tkl.csv, có ảnh, giá tăng theo cấp,
   const sql = readFileSync('supabase/migrations/202611260001_fco_season_tkl.sql', 'utf8');
   roster.forEach((p, i) => {
     const [id, name, o, pos, wage, nation, flag, club] = rows[i];
-    assert.deepEqual([p.id, p.name, p.ovr, p.pos, p.wage, p.nation, p.flag, p.club], [Number(id), name, Number(o), pos, Number(wage), nation, flag, club]);
+    assert.deepEqual([p.id, p.name, sourceOvr(p), p.pos, p.wage, p.nation, p.flag, p.club], [Number(id), name, Number(o), pos, Number(wage), nation, flag, club]);
     assert.ok(p.cardFace && existsSync(`public${p.cardFace.replace(/^\/FCO/, '')}`), name);
     assert.match(emblemLogo(p)!, /\/assets\/tkl-team\.webp$/);
     const prices = Array.from({ length: 13 }, (_, j) => marketQuote({ playerId: p.id, level: j + 1 }).price);

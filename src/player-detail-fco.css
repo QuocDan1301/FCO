@@ -1,0 +1,119 @@
+/* FCO reference: 1146 x 771, a 467px profile and a 431px statistics column.
+   The standard sheet is independent of the illustrated season frames. */
+.pd-name-line{display:flex;align-items:center;gap:6px;min-width:0}
+.pd-name-line .pd-name-wrap{flex:1;min-width:0}
+.pd-favorite{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:0;background:#515654;color:#fff;cursor:pointer}
+.pd-favorite[aria-pressed=true]{color:#ffcb43}
+.pd-modal .pd-side-footer{display:flex;flex-direction:column;align-items:flex-end;gap:10px;margin-top:auto;padding-top:14px}
+.pd-side-footer>small{font-size:12px;color:#7b7c76}
+.pd-modal .pd-compare-button{display:flex;align-items:center;justify-content:center;gap:16px;min-height:40px;padding:6px 22px;border:0;border-radius:24px!important;background:#505653;color:#fff;font-family:var(--display);font-size:18px;font-weight:600;cursor:pointer}
+.pd-compare-button:disabled{opacity:.5;cursor:default}
+.pd-compare{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1}
+.pd-compare>label{font-size:14px;color:#74766f}
+.pd-compare select{width:100%;min-height:36px;border:1px solid #ccc;background:#f3f3ee;color:#222;font:inherit;font-size:16px;padding:4px 8px}
+.pd-compare-head,.pd-compare-stats li{display:grid;grid-template-columns:minmax(90px,1.25fr) repeat(2,minmax(65px,1fr)) 35px;align-items:center;gap:8px}
+.pd-compare-head{min-height:44px;font-size:14px;color:#74766f}
+.pd-compare-head b{text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#333}
+.pd-compare-head small{display:block;font-size:12px;color:#74766f}
+.pd-compare-stats{list-style:none;overflow-y:auto;min-height:0;max-height:420px;margin:0;padding:0 4px 0 0}
+.pd-compare-stats li{min-height:37px;border-bottom:1px solid #0002;font-size:16px;color:#74766f}
+.pd-compare-stats b{text-align:right;font-family:var(--display);font-size:21px}
+.pd-compare-stats i{font-size:13px;font-style:normal;text-align:right;color:#777}
+.pd-compare-stats .is-better{color:#16834d}.pd-compare-stats .is-worse{color:#c82933}
+.pd-modal.pd-fco .modal-panel{zoom:var(--pd-fco-scale,1);width:1146px;max-width:none;height:771px;max-height:none;padding:0;overflow:hidden;background:#fbfbf7;border:0;box-shadow:0 20px 80px #0006}
+.pd-modal.pd-fco .pd{height:100%;color:#252825}
+.pd-modal.pd-fco .pd-bar{flex:none;height:76px;padding:18px 70px 12px 78px;box-sizing:border-box}
+.pd-modal.pd-fco .pd-bar h2{top:0;font-size:23px;line-height:1.2}
+.pd-modal.pd-fco .pd-bar .icon-button{position:absolute;top:18px;right:62px;width:42px;height:42px;background:none;color:#252825}
+.pd-modal.pd-fco .pd-bar .icon-button svg{width:34px;height:34px;stroke-width:1.4}
+.pd-modal.pd-fco .pd-body{flex:1;min-height:0;grid-template-columns:467px 431px;gap:76px;padding:8px 96px 20px 76px;box-sizing:border-box}
+.pd-modal.pd-fco .pd-left{gap:0;min-height:0;padding:0}
+.pd-modal.pd-fco .pd-id{display:block;min-height:148px;height:148px;flex:none;overflow:visible}
+.pd-modal.pd-fco .pd-id-text{top:0;gap:6px}
+.pd-modal.pd-fco .pd-name-line{width:318px;height:38px}
+.pd-modal.pd-fco .pd-name-wrap{margin:0}
+.pd-modal.pd-fco .pd-name{height:38px;box-sizing:border-box;gap:8px;margin:0;padding:0 8px;background:#f0f0eb;min-width:0}
+.pd-modal.pd-fco .pd-name strong{font-size:26px;line-height:38px}
+.pd-modal.pd-fco .pd-name .squad-season{display:inline-flex;font-size:13px;flex:none}
+.pd-modal.pd-fco .pd-favorite{width:33px;height:33px}
+.pd-modal.pd-fco .pd-main{top:0;margin:0;gap:6px;line-height:1;height:35px}
+.pd-modal.pd-fco .pd-main i{font-size:20px}.pd-modal.pd-fco .pd-main b{font-size:32px}
+.pd-modal.pd-fco .pd-meta{font-size:19px;line-height:1.25;gap:3px;color:#7b7d76}
+.pd-modal.pd-fco .pd-meta-club{margin-top:2px;max-width:320px}
+.pd-modal.pd-fco .pd-meta:not(.pd-meta-club){top:0;min-height:30px;letter-spacing:-.3px}
+.pd-modal.pd-fco .pd-meta>i{margin:0 4px;height:15px;background:#d7d8d1}
+.pd-modal.pd-fco .pd-meta img{height:17px}
+.pd-modal.pd-fco .pd-meta .squad-wage{width:26px;height:27px;font-size:14px}
+.pd-modal.pd-fco .pd-feet{margin-left:7px;gap:2px}.pd-modal.pd-fco .pd-foot{width:16px;height:31px}
+.pd-modal.pd-fco .pd-mini{position:absolute;top:0;right:24px;width:154px;height:148px;transform:none}
+.pd-modal.pd-fco .pd-mini img{max-height:100%;max-width:100%;object-fit:contain}
+.pd-modal.pd-fco .pd-mini.is-card img{object-fit:cover;object-position:50% 18%}
+.pd-modal.pd-fco .pd-emblem{width:42px;height:42px;right:0;top:3px}
+.pd-modal.pd-fco .pd-pickers{margin:0;padding:2px 0 4px;gap:3px;flex:none;height:36px;box-sizing:border-box}
+.pd-modal.pd-fco .pd-pickers .lvp{width:117px;flex:none;margin:0}
+.pd-modal.pd-fco .pd-pickers .lvp-current{width:100%;justify-content:space-between}
+.pd-modal.pd-fco .pd-pickers .lvp,.pd-modal.pd-fco .pd-pickers .lvp-current,.pd-modal.pd-fco .pd-drop,.pd-modal.pd-fco .pd-select{height:30px;min-height:30px}
+.pd-modal.pd-fco .pd-select-train{width:114px;flex:none}
+.pd-modal.pd-fco .pd-select-tc{flex:1}
+.pd-modal.pd-fco .pd-sum{height:65px;box-sizing:border-box;flex:none;margin:1px -14px 0 -76px;padding:6px 14px 6px 76px;background:#dedfd8}
+.pd-modal.pd-fco .pd-sum span{font-size:16px;line-height:20px;color:#85877e}
+.pd-modal.pd-fco .pd-sum b{font-size:32px;line-height:32px;-webkit-text-stroke:0}
+.pd-modal.pd-fco .pd-tabs{flex:none;align-self:flex-start;max-width:100%;background:#dedfd8;gap:0;padding:0}
+.pd-modal.pd-fco .pd-tabs button{height:29px;min-width:0;padding:0 17px;font-family:var(--display);font-size:17px;line-height:29px;color:#62665e;white-space:nowrap}
+.pd-modal.pd-fco .pd-tabs button[aria-selected=true]{background:#30322f;color:white}
+.pd-modal.pd-fco .pd-left>.pd-tabs{margin:22px 0 3px}
+.pd-modal.pd-fco .pd-left>.pd-tabs button{min-width:111px;padding:0 12px}
+.pd-modal.pd-fco .pd-info>div{min-height:37px;gap:10px;border-bottom-color:#d5d6cf}
+.pd-modal.pd-fco .pd-info dt{font-size:17px;color:#85877f;line-height:1.25}
+.pd-modal.pd-fco .pd-info dd{font-size:18px;gap:5px;line-height:1.2}
+.pd-modal.pd-fco .pd-info>div:last-child{border-bottom:0}
+.pd-modal.pd-fco .pd-stars svg{width:25px;height:25px}
+.pd-modal.pd-fco .pd-info-icons{min-height:52px;padding:4px 0;box-sizing:border-box;align-items:center}
+.pd-modal.pd-fco .pd-info-icons dt{flex:1}.pd-modal.pd-fco .pd-info-icons dd{max-width:76%;gap:4px}
+.pd-modal.pd-fco .pd-info-icons dd img,.pd-modal.pd-fco .pd-slot svg{width:38px;height:42px;object-fit:contain}
+.pd-modal.pd-fco .pd-info-set{font-size:13px}
+.pd-modal.pd-fco .pd-right{margin-top:41px;min-height:0;gap:14px}
+.pd-modal.pd-fco .pd-right>.pd-tabs button{padding:0 16px}
+.pd-modal.pd-fco .pd-stats{max-height:481px;min-height:0;flex:1;align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#c6c8be transparent;padding:0 3px 0 0}
+.pd-modal.pd-fco .pd-stats li{height:37px;min-height:37px;box-sizing:border-box;padding:0;align-items:center;border-bottom-color:#d5d6cf}
+.pd-modal.pd-fco .pd-stats li>span{font-size:18px;color:#85877f}
+.pd-modal.pd-fco .pd-stats b{font-size:24px;line-height:1;-webkit-text-stroke:0}
+.pd-modal.pd-fco .pd-stats i:empty{display:none}
+.pd-modal.pd-fco .pd-stats li{grid-template-columns:minmax(0,1fr) auto auto;gap:8px}
+.pd-modal.pd-fco .pd-stats i{font-size:13px}
+.pd-modal.pd-fco .pd-roles{flex:1;max-height:481px;min-height:0}
+.pd-modal.pd-fco .pd-side-footer{padding-top:0;gap:8px}
+.pd-modal.pd-fco .modal-panel .pd-compare-button{border-radius:24px!important}
+.pd-modal.pd-fco .pd-price,.pd-modal.pd-fco .pd-career,.pd-modal.pd-fco .pd-goldx-view{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-top:10px}
+.pd-modal.pd-fco .pd-compare{max-height:481px}
+.pd-modal.pd-fco :is(button,select):focus-visible{outline:2px solid #b18c26;outline-offset:2px}
+/* Standalone portrait browsers use a readable stacked sheet; the game's
+   existing landscape fit and rotation gate continue to apply on touch devices. */
+@media(max-width:620px) and (orientation:portrait){
+ .pd-modal.pd-fco .modal-panel{zoom:1;width:calc(100vw - 20px);height:auto;max-height:calc(100dvh - 20px);overflow:auto}
+ .pd-modal.pd-fco .pd{height:auto}
+ .pd-modal.pd-fco .pd-bar{height:60px;padding:12px 20px}
+ .pd-modal.pd-fco .pd-bar .icon-button{top:9px;right:10px}
+ .pd-modal.pd-fco .pd-body{display:flex;flex-direction:column;gap:20px;padding:8px 20px 20px}
+ .pd-modal.pd-fco .pd-name-line{width:75%}
+ .pd-modal.pd-fco .pd-name strong{font-size:22px}
+ .pd-modal.pd-fco .pd-meta{font-size:15px}
+ .pd-modal.pd-fco .pd-mini{right:0;width:110px}
+ .pd-modal.pd-fco .pd-emblem{width:30px;height:30px;top:-8px}
+ .pd-modal.pd-fco .pd-pickers .lvp{width:23%}.pd-modal.pd-fco .pd-select-train{width:23%}
+ .pd-modal.pd-fco .pd-sum{margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px}
+ .pd-modal.pd-fco .pd-sum span{font-size:13px}.pd-modal.pd-fco .pd-sum b{font-size:25px}
+ .pd-modal.pd-fco .pd-info dt{font-size:15px}.pd-modal.pd-fco .pd-info dd{font-size:16px}
+ .pd-modal.pd-fco .pd-info-icons dd img,.pd-modal.pd-fco .pd-slot svg{width:28px;height:32px}
+ .pd-modal.pd-fco .pd-info-set{display:none}
+ .pd-modal.pd-fco .pd-left>.pd-tabs button{min-width:0;flex:1}
+ .pd-modal.pd-fco .pd-right{margin-top:0}
+ .pd-modal.pd-fco .pd-tabs button,.pd-modal.pd-fco .pd-right>.pd-tabs button{font-size:15px;padding:0 10px}
+ .pd-modal.pd-fco .pd-stats{max-height:481px;flex:auto}
+ .pd-modal.pd-fco .pd-side-footer{margin-top:12px}
+ .pd-modal.pd-fco .pd-compare{height:481px}
+}
+
+/* The role OVR precedes its component attributes, as in the FCO reference. */
+.pd-modal .pd-stats li.pd-position-total>span{font-family:var(--display);font-size:24px;font-weight:700}
+.pd-modal .pd-stats .pd-position-total>.pos-fw{color:#d62839}.pd-modal .pd-stats .pd-position-total>.pos-mf{color:#1c9c52}.pd-modal .pd-stats .pd-position-total>.pos-df{color:#1f78c9}.pd-modal .pd-stats .pd-position-total>.pos-gk{color:#b88100}

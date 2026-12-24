@@ -182,14 +182,18 @@
 .view-packs .hero .hero-cards:has(.season-db){scale:.96}
 .view-packs .hero-cards:has(.season-db) .card-pedestal{top:calc(47% + var(--fw) * .6)}
 .view-packs .hero-cards:has(.season-db) .hero-card-back:not(:hover){opacity:.92;filter:brightness(.86)}
+/* Thẻ BLUE LOCK (504×756, có mảnh vỡ bay quanh khung): thu cụm thẻ để thẻ trái không lấn chữ menu và bệ đỡ không bị thanh menu dưới che ở màn
+   thấp; bệ đỡ nâng lên ngang mũi nhọn chân thẻ; thẻ nền gần đặc, để trong suốt thì khán đài lộ xuyên qua cầu thủ. */
+.view-packs .hero .hero-cards:has(.season-bluelock){scale:1.06}
+.view-packs .hero-cards:has(.season-bluelock) .card-pedestal{top:calc(47% + var(--fw) * .5)}
+.view-packs .hero-cards:has(.season-bluelock) .hero-card-back:not(:hover){opacity:.95;filter:brightness(.8)}
 .view-packs .hero-modes-wrap{position:relative;z-index:4}
-/* Nền trang chủ: sân bóng bên bờ biển + nhà hồng mái đỏ người dùng gửi 2026-12-09 (gốc 2720x1530, thu còn 1920x1080,
-   public/assets/home-kame-bg.webp; ảnh cũ home-konoha-bg.webp đã bỏ). Neo dọc 65% để màn thấp (điện thoại ngang) cắt bớt trời chứ
-   không cắt sân và ngôi nhà; ảnh ban ngày nên vẫn bỏ tia sáng và sương. */
-.view-packs .stadium{background:#1b5fb0 url(/assets/home-kame-bg.webp) center 65%/cover no-repeat}
-/* 18:00–05:59 (giờ trên máy người chơi, src/home-time.ts): cùng cảnh đó ban đêm có trăng + đèn sân, người dùng gửi 2026-12-09
-   (public/assets/home-kame-night-bg.webp, cùng cỡ và cùng bố cục nên neo y như ảnh ngày). */
-.view-packs .stadium.night{background-color:#0b1430;background-image:url(/assets/home-kame-night-bg.webp)}
+/* Nền trang chủ: sân trong nhà vòm trang trí Giáng sinh người dùng gửi 2026-12-24 (scripts/make-home-bg-xmas.py, 1920x1080; thay
+   nền BLUE LOCK, bản cũ ở D:/FCOvv-tmp/home-bg-bluelock). Neo dọc 65% để màn thấp (điện thoại ngang) cắt bớt mái chứ không cắt sân; ảnh có sẵn đèn nên bỏ tia sáng và sương. */
+.view-packs .stadium{background:#1c2733 url(/assets/home-xmas-bg.webp) center 65%/cover no-repeat}
+/* 18:00–05:59 (giờ trên máy người chơi, src/home-time.ts): cùng cảnh đó, trời đêm qua mái kính, người dùng gửi 2026-12-24
+   (public/assets/home-xmas-night-bg.webp, cùng cỡ và cùng bố cục nên neo y như ảnh ngày). */
+.view-packs .stadium.night{background-color:#0e151f;background-image:url(/assets/home-xmas-night-bg.webp)}
 .view-packs .stadium-structure,.view-packs .light-beam,.view-packs .stadium-fog{display:none}
 .view-packs .stadium-vignette{opacity:.45}
 /* Thanh menu dưới dùng chung hiệu ứng màu với thanh bar tím trên cùng: nền loang, hai đầu mờ dần 120px, theo màu hiệu ứng avatar / tên (Premium, Luxury) và vệt sáng lướt.

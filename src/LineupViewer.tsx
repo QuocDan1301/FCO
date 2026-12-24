@@ -11,6 +11,7 @@ import { publicLineupState } from './public-lineup';
 import { cleanFaces } from './portraits';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 import { isNameEffect, nameEffectClass } from './name-effects';
+import { ImperialCrown } from './imperial';
 import { clubLogoUrl } from './club-logo';
 import './lineup-viewer.css';
 
@@ -87,7 +88,7 @@ export default function LineupViewer({ board, rank, name, load, levelBadge, onCl
     <section className="lv-panel" role="dialog" aria-modal="true" aria-label={`Đội hình của ${title}`}>
       <header className="lv-head">
         {logo ? <img className="lv-club" src={logo} alt=""/> : <Shield className="lv-club" aria-hidden="true"/>}
-        <div className="lv-title"><h2><span className={fx || undefined}>{title}</span>{view?.mine && <em>Bạn</em>}</h2><p>Đội hình đang dùng{team ? ` · ${team.set.formation}` : ''}</p></div>
+        <div className="lv-title"><h2><span className={fx || undefined}>{title}</span><ImperialCrown name={title}/>{view?.mine && <em>Bạn</em>}</h2><p>Đội hình đang dùng{team ? ` · ${team.set.formation}` : ''}</p></div>
         {team && filled > 0 && <dl className="lv-stats">
           <div><dt>OVR đội</dt><dd>{team.summary.ovr || '—'}</dd></div>
           <div><dt>Giá trị ĐH</dt><dd>{money(team.summary.value)}</dd></div>

@@ -1,0 +1,362 @@
+spid|name|ovr|pos|wage|flag|club|nation|gold|height|weight|birth|skill|left|right|league|club_src
+856234378|D. Rice|124|CM|28|EN|Arsenal|Anh|59|188|80|14.1.1999|3|3|5|pl|Arsenal
+856220901|David Raya|124|GK|26|ES|Arsenal|Tây Ban Nha|60|183|75|15.9.1995|1|3|5|pl|Arsenal
+856272834|João Neves|124|CM|27|PT|Paris|Bồ Đào Nha||174|66|27.9.2004|3|4|5|ligue1|Paris Saint-Germain
+856247635|K. Kvaratskhelia|124|LW|30|GE|Paris|Georgia|63|183|70|12.2.2001|5|5|5|ligue1|Paris Saint-Germain
+856255253|Vitinha|124|CM|29|PT|Paris|Bồ Đào Nha|59|172|64|13.2.2000|4|3|5|ligue1|Paris Saint-Germain
+856202126|H. Kane|123|ST|31|EN|Bayern|Anh|51|188|86|28.7.1993|3|5|5|bundesliga|FC Bayern München
+856241084|L. Díaz|123|LW|29|CO|Bayern|Colombia||180|73|13.1.1997|4|4|5|bundesliga|FC Bayern München
+856232580|Gabriel|122|CB|29|BR|Arsenal|Brazil|62|190|87|19.12.1997|2|5|2|pl|Arsenal
+856246191|J. Alvarez|122|CF|30|AR|Atlético|Argentina|50|170|71|31.1.2000|4|5|5|laliga|Atlético de Madrid
+856231747|K. Mbappé|122|ST|31|FR|Madrid|Pháp|52|182|81|20.12.1998|5|4|5|laliga|Real Madrid
+856277643|Lamine Yamal|122|RW|29|ES|Barcelona|Tây Ban Nha|63|180|72|13.7.2007|4|5|3|laliga|FC Barcelona
+856247827|M. Olise|122|RW|29|FR|Bayern|Pháp||184|73|12.12.2001|4|5|3|bundesliga|FC Bayern München
+856271421|D. Doué|120|RW|27|FR|Paris|Pháp||181|79|3.6.2005|5|4|5|ligue1|Paris Saint-Germain
+856236772|D. Szoboszlai|120|CAM|29|HU|Liverpool|Hungary|59|186|74|25.10.2000|4|4|5|pl|Liverpool
+856239085|E. Haaland|120|ST|31|NO|Manchester Xanh|Na Uy|51|195|94|21.7.2000|3|5|4|pl|Manchester City
+856277179|Fermín|120|CAM|27|ES|Barcelona|Tây Ban Nha||174|64|11.5.2003|3|4|5|laliga|FC Barcelona
+856192119|T. Courtois|120|GK|26|BE|Madrid|Bỉ|57|200|96|11.5.1992|1|5|3|laliga|Real Madrid
+856246669|B. Saka|119|RW|28|EN|Arsenal|Anh|52|178|65|5.9.2001|4|5|4|pl|Arsenal
+856256630|F. Wirtz|119|CAM|29|DE|Liverpool|Đức||177|71|3.5.2003|4|4|5|pl|Liverpool
+856246420|J. Doku|119|LW|28|BE|Manchester Xanh|Bỉ|63|173|66|27.5.2002|4|4|5|pl|Manchester City
+856078063|L. Karl|119|CAM|28|DE|Bayern|Đức||168|67|22.2.2008|4|5|3|bundesliga|FC Bayern München
+856252145|Nuno Mendes|119|LB|28|PT|Paris|Bồ Đào Nha|54|180|70|19.6.2002|3|5|4|ligue1|Paris Saint-Germain
+856226300|U. Çakır|119|GK|25|TR|Galatasaray|Thổ Nhĩ Kỳ||191|82|5.4.1996|1|3|5|superlig|Galatasaray SK
+856232293|V. Osimhen|119|ST|30|NG|Galatasaray|Nigeria|51|186|77|29.12.1998|3|4|5|superlig|Galatasaray SK
+856256196|W. Pacho|119|CB|27|EC|Paris|Ecuador||188|81|16.10.2001|2|5|3|ligue1|Paris Saint-Germain
+856243715|W. Saliba|119|CB|27|FR|Arsenal|Pháp|54|192|92|24.3.2001|3|3|5|pl|Arsenal
+856248148|Zubimendi|119|CDM|28|ES|Arsenal|Tây Ban Nha|59|181|74|2.2.1999|3|4|5|pl|Arsenal
+856242964|A. Gordon|118|LW|29|EN|Barcelona|Anh|51|183|72|24.2.2001|3|4|5|laliga|FC Barcelona
+856194765|A. Griezmann|118|CF|27|FR|Orlando City|Pháp|51|176|73|21.3.1991|4|5|4|mls|Orlando City Soccer Club
+856264309|A. Güler|118|CAM|26|TR|Madrid|Thổ Nhĩ Kỳ|59|175|70|25.2.2005|4|5|3|laliga|Real Madrid
+856241637|A. Tchouaméni|118|CDM|28|FR|Madrid|Pháp|62|188|82|27.1.2000|3|3|5|laliga|Real Madrid
+856251470|C. De Ketelaere|118|CAM|29|BE|Atalanta|Bỉ|59|192|74|10.3.2001|4|5|4|seriea|Bergamo Calcio
+856251566|Gabriel Martinelli|118|LW|30|BR|Al Hilal|Brazil|52|178|75|18.6.2001|4|4|5|rsl|Al Hilal
+856210035|Grimaldo|118|LWB|28|ES|Atlético|Tây Ban Nha|53|171|68|20.9.1995|4|5|2|laliga|Atlético de Madrid
+856234742|H. Barnes|118|RW|29|EN|Newcastle|Anh||182|72|9.12.1997|3|5|5|pl|Newcastle United
+856251517|J. Gvardiol|118|CB|29|HR|Manchester Xanh|Croatia|64|185|80|23.1.2002|3|5|5|pl|Manchester City
+856233848|J. Hauge|118|LW|28|NO|Bodø/Glimt|Na Uy||184|70|12.10.1999|4|4|5||FK Bodø/Glimt
+856212622|J. Kimmich|118|CDM|26|DE|Bayern|Đức|59|177|75|8.2.1995|3|5|5|bundesliga|FC Bayern München
+856231478|L. Martínez|118|ST|29|AR|Inter|Argentina|51|174|72|22.8.1997|4|5|5|seriea|Lombardia FC
+856256079|M. Caicedo|118|CDM|28|EC|Chelsea|Ecuador|53|178|73|2.11.2001|3|3|5|pl|Chelsea
+856231677|M. Rashford|118|LW|30|EN|Manchester Đỏ|Anh|52|188|80|31.10.1997|5|4|5|pl|Manchester United
+856226161|Marcos Llorente|118|RB|29|ES|Atlético|Tây Ban Nha|50|184|74|30.1.1995|3|5|5|laliga|Atlético de Madrid
+856251854|Pedri|118|CM|29|ES|Barcelona|Tây Ban Nha|59|174|60|25.11.2002|4|5|5|laliga|FC Barcelona
+856243576|Pedro Porro|118|RB|27|ES|Tottenham|Tây Ban Nha||173|69|13.9.1999|3|3|5|pl|Tottenham Hotspur
+856206113|S. Gnabry|118|LW|29|DE|Bayern|Đức||176|77|14.7.1995|4|5|5|bundesliga|FC Bayern München
+856244778|Trincão|118|CAM|28|PT|Al Ahli|Bồ Đào Nha||184|74|29.12.1999|4|5|3|rsl|Al Ahli
+856203376|V. van Dijk|118|CB|30|NL|Liverpool|Hà Lan|64|195|92|8.7.1991|3|3|5|pl|Liverpool
+856238794|Vini Jr.|118|LW|28|BR|Madrid|Brazil|63|176|73|12.7.2000|5|4|5|laliga|Real Madrid
+856237383|A. Bastoni|117|CB|28|IT|Inter|Ý|59|190|75|13.4.1999|2|5|3|seriea|Lombardia FC
+856246863|F. Nmecha|117|CM|29|DE|Dortmund|Đức||194|80|10.10.2000|4|3|5|bundesliga|Borussia Dortmund
+856226271|Fabián Ruiz|117|CM|27|ES|Paris|Tây Ban Nha||189|70|3.4.1996|4|5|4|ligue1|Paris Saint-Germain
+856208128|H. Çalhanoğlu|117|CDM|29|TR|Inter|Thổ Nhĩ Kỳ|59|178|69|8.2.1994|4|5|5|seriea|Lombardia FC
+856252371|J. Bellingham|117|CAM|28|EN|Madrid|Anh|59|186|75|29.6.2003|4|5|5|laliga|Real Madrid
+856277954|K. Yıldız|117|LW|29|TR|Juventus|Thổ Nhĩ Kỳ|63|185|75|4.5.2005|3|5|5|seriea|Juventus FC
+856252154|M. Carnesecchi|117|GK|26|IT|Atalanta|Ý||191|83|1.7.2000|1|3|5|seriea|Bergamo Calcio
+856207865|Marquinhos|117|CB|27|BR|Paris|Brazil|54|183|75|14.5.1994|3|3|5|ligue1|Paris Saint-Germain
+856222389|N. Haikin|117|GK|25|RU|Bodø/Glimt|Nga|57|185|74|11.7.1995|1|2|5||FK Bodø/Glimt
+856231443|O. Dembélé|117|RW|23|FR|Paris|Pháp|52|178|67|15.5.1997|5|5|5|ligue1|Paris Saint-Germain
+856237692|P. Foden|117|CAM|28|EN|Manchester Xanh|Anh||171|70|28.5.2000|4|5|4|pl|Manchester City
+856275298|A. Pavlović|116|CDM|25|DE|Bayern|Đức|55|188|75|3.5.2004|3|4|5|bundesliga|FC Bayern München
+856232488|C. Romero|116|CB|28|AR|Atlético|Argentina|54|185|79|27.4.1998|3|2|5|laliga|Atlético de Madrid
+856278349|D. Huijsen|116|CB|26|ES|Madrid|Tây Ban Nha||196|86|14.4.2005|3|5|5|laliga|Real Madrid
+856076687|Estêvão|116|RW|28|BR|Chelsea|Brazil|63|176|70|24.4.2007|4|5|3|pl|Chelsea
+856230621|G. Donnarumma|116|GK|25|IT|Manchester Xanh|Ý||196|90|25.2.1999|1|3|5|pl|Manchester City
+856240091|G. Vicario|116|GK|26|IT|Juventus|Ý|57|194|76|7.10.1996|1|4|5|seriea|Juventus FC
+856200155|H. Vanaken|116|CAM|28|BE|Club Brugge|Bỉ|59|195|77|24.8.1992|4|5|5||Club Brugge
+856222492|Leroy Sané|116|RW|28|DE|Galatasaray|Đức|63|183|80|11.1.1996|4|5|3|superlig|Galatasaray SK
+856203841|N. Pope|116|GK|26|EN|Newcastle|Anh|60|199|90|19.4.1992|1|3|5|pl|Newcastle United
+856251570|R. Cherki|116|RW|28|FR|Manchester Xanh|Pháp||177|71|17.8.2003|5|5|5|pl|Manchester City
+856238744|W. McKennie|116|RM|28|US|Juventus|Mỹ||183|84|28.8.1998|3|3|5|seriea|Juventus FC
+856216267|A. Robertson|115|LB|27|SC|Tottenham|Scotland||178|64|11.3.1994|3|5|2|pl|Tottenham Hotspur
+856264652|B. Barcola|115|LW|27|FR|Liverpool|Pháp|63|188|70|2.9.2002|4|3|5|pl|Liverpool
+856247851|Bruno Guimarães|115|CM|27|BR|Arsenal|Brazil|59|182|74|16.11.1997|3|3|5|pl|Arsenal
+856242516|C. Gakpo|115|LW|28|NL|Liverpool|Hà Lan||193|76|7.5.1999|4|4|5|pl|Liverpool
+856233096|D. Dumfries|115|RWB|27|NL|Madrid|Hà Lan||188|80|18.4.1996|2|3|5|laliga|Real Madrid
+856226268|F. Dimarco|115|LWB|27|IT|Inter|Ý||175|76|10.11.1997|3|5|4|seriea|Lombardia FC
+856239053|F. Valverde|115|CM|27|UY|Madrid|Uruguay|59|182|78|22.7.1998|4|4|5|laliga|Real Madrid
+856257289|H. Ekitiké|115|ST|26|FR|Liverpool|Pháp|51|190|76|20.6.2002|4|3|5|pl|Liverpool
+856251805|J. Timber|115|RB|28|NL|Arsenal|Hà Lan||179|78|17.6.2001|3|3|5|pl|Arsenal
+856251852|K. Adeyemi|115|CF|28|DE|Barcelona|Đức|63|180|77|18.1.2002|4|5|4|laliga|FC Barcelona
+856212811|M. Lemina|115|CDM|27|GA|Galatasaray|Gabon|56|184|85|1.9.1993|4|4|5|superlig|Galatasaray SK
+856264453|M. van de Ven|115|CB|28|NL|Tottenham|Hà Lan|63|193|86|19.4.2001|3|5|3|pl|Tottenham Hotspur
+856222665|M. Ødegaard|115|CAM|27|NO|Arsenal|Na Uy|59|178|68|17.12.1998|5|5|3|pl|Arsenal
+856254796|N. Madueke|115|RW|28|EN|Arsenal|Anh|63|182|75|10.3.2002|4|5|4|pl|Arsenal
+856239364|P. Köhn|115|GK|25|CH|Monaco|Thụy Sĩ||190|80|2.4.1998|1|2|5|ligue1|AS Monaco
+856210385|Rui Silva|115|GK|24|PT|Sporting|Bồ Đào Nha|57|191|91|7.2.1994|1|5|3||Sporting CP
+856215441|S. Guirassy|115|ST|28|GN|Dortmund|Guinea|51|187|82|12.3.1996|3|4|5|bundesliga|Borussia Dortmund
+856241651|V. Gyökeres|115|ST|28|SE|Arsenal|Thụy Điển|51|189|94|4.6.1998|3|4|5|pl|Arsenal
+856241736|Y. Bisseck|115|CB|27|DE|Inter|Đức||196|83|29.11.2000|2|3|5|seriea|Lombardia FC
+856177683|Y. Sommer|115|GK|25|CH|Club Brugge|Thụy Sĩ||183|79|17.12.1988|1|4|5||Club Brugge
+856259075|Yan Couto|115|RWB|27|BR|Como|Brazil|53|168|60|3.6.2002|4|3|5|seriea|Como 1907
+856230899|A. Lookman|114|CF|26|NG|Atlético|Nigeria||174|71|20.10.1997|4|4|5|laliga|Atlético de Madrid
+856250753|A. Trubin|114|GK|24|UA|Benfica|Ukraine||199|86|1.8.2001|1|2|5||SL Benfica
+856212831|Alisson|114|GK|25|BR|Liverpool|Brazil|60|193|91|2.10.1992|1|3|5|pl|Liverpool
+856198032|D. Burn|114|CB|27|EN|Newcastle|Anh|64|201|104|9.5.1992|2|5|3|pl|Newcastle United
+856247103|D. Hancko|114|CB|25|SK|Atlético|Slovakia|54|188|82|13.12.1997|3|5|3|laliga|Atlético de Madrid
+856246430|D. Vlahović|114|ST|27|RS|Beşiktaş|Serbia|51|190|88|28.1.2000|3|5|4|superlig|Beşiktaş JK
+856266872|F. Gatti|114|CB|27|IT|Juventus|Ý|62|190|80|24.6.1998|2|3|5|seriea|Juventus FC
+856261050|Francisco Conceição|114|RW|26|PT|Juventus|Bồ Đào Nha|63|168|61|14.12.2002|4|5|3|seriea|Juventus FC
+856074462|Gerard Martín|114|LB|25|ES|Barcelona|Tây Ban Nha||186|76|26.2.2002|3|5|3|laliga|FC Barcelona
+856237678|I. Konaté|114|CB|25|FR|Madrid|Pháp|64|194|95|25.5.1999|3|3|5|laliga|Real Madrid
+856212194|J. Brandt|114|CAM|28|DE|Ajax|Đức||185|83|2.5.1996|4|5|5||Ajax
+856241486|J. Koundé|114|RB|28|FR|Barcelona|Pháp|54|181|84|12.11.1998|3|3|5|laliga|FC Barcelona
+856225375|K. Laimer|114|RB|27|AT|Bayern|Áo|54|180|72|27.5.1997|3|3|5|bundesliga|FC Bayern München
+856186345|K. Trippier|114|RB|28|EN|Wolves|Anh|53|173|71|19.9.1990|3|4|5|pl|Wolverhampton Wanderers
+856207421|L. Trossard|114|LW|29|BE|Beşiktaş|Bỉ||172|67|4.12.1994|4|5|5|superlig|Beşiktaş JK
+856244669|M. Hjulmand|114|CDM|24|DK|Atlético|Đan Mạch||185|78|25.6.1999|3|3|5|laliga|Atlético de Madrid
+856228093|M. Thuram|114|ST|27|FR|Inter|Pháp|64|192|90|6.8.1997|3|4|5|seriea|Lombardia FC
+856225193|Mikel Merino|114|CM|27|ES|Arsenal|Tây Ban Nha|64|189|83|22.6.1996|3|5|3|pl|Arsenal
+856222227|P. Berg|114|CDM|26|NO|Bodø/Glimt|Na Uy||177|74|24.11.1997|3|3|5||FK Bodø/Glimt
+856272449|Pablo Barrios|114|CM|27|ES|Atlético|Tây Ban Nha||183|75|15.6.2003|3|4|5|laliga|Atlético de Madrid
+856257711|R. Calafiori|114|LB|26|IT|Arsenal|Ý||188|86|19.5.2002|3|5|4|pl|Arsenal
+856238074|R. James|114|CDM|26|EN|Chelsea|Anh||180|91|8.12.1999|3|4|5|pl|Chelsea
+856233419|Raphinha|114|RW|25|BR|Barcelona|Brazil|63|176|68|14.12.1996|4|5|4|laliga|FC Barcelona
+856243812|Rodrygo|114|RW|27|BR|Madrid|Brazil||174|64|9.1.2001|4|4|5|laliga|Real Madrid
+856239818|Rúben Dias|114|CB|28|PT|Manchester Xanh|Bồ Đào Nha|56|187|82|14.5.1997|3|4|5|pl|Manchester City
+856251809|S. Botman|114|CB|27|NL|Newcastle|Hà Lan||193|81|12.1.2000|2|5|3|pl|Newcastle United
+856245367|X. Simons|114|CAM|26|NL|Tottenham|Hà Lan|59|179|58|21.4.2003|4|3|5|pl|Tottenham Hotspur
+856268889|Álvaro Carreras|114|LB|26|ES|Madrid|Tây Ban Nha|53|186|75|23.3.2003|3|5|4|laliga|Real Madrid
+856266866|Éderson|114|CM|26|BR|Atalanta|Brazil|53|183|83|7.7.1999|3|3|5|seriea|Bergamo Calcio
+856220793|D. Sánchez|113|CB|26|CO|Galatasaray|Colombia|64|187|81|12.6.1996|2|3|5|superlig|Galatasaray SK
+856229558|D. Upamecano|113|CB|25|FR|Bayern|Pháp|53|186|90|27.10.1998|3|3|5|bundesliga|FC Bayern München
+856247090|E. Fernández|113|CM|26|AR|Manchester Xanh|Argentina|59|178|76|17.1.2001|3|4|5|pl|Manchester City
+856279044|Geovany Quenda|113|RW|27|PT|Chelsea|Bồ Đào Nha||172|71|30.4.2007|4|5|4|pl|Chelsea
+856253396|Giuliano|113|RW|27|AR|Atlético|Argentina|63|174|75|18.12.2002|3|3|5|laliga|Atlético de Madrid
+856216460|J. Giménez|113|CB|27|UY|Deportivo|Uruguay|64|185|77|20.1.1995|2|3|5||RC Deportivo
+856259532|Joan García|113|GK|24|ES|Barcelona|Tây Ban Nha|60|193|85|4.5.2001|1|3|5|laliga|FC Barcelona
+856243780|Lee Kang In|113|RW|26|KR|Atlético|Hàn Quốc||173|66|19.2.2001|4|5|3|laliga|Atlético de Madrid
+856264862|M. Akliouche|113|RW|26|FR|Paris|Pháp||183|63|25.2.2002|4|5|3|ligue1|Paris Saint-Germain
+856254817|M. Araújo|113|LB|25|UY|Sporting|Uruguay|54|177|75|15.2.2000|4|5|3||Sporting CP
+856211738|M. Flekken|113|GK|24|NL|Leverkusen|Hà Lan||195|87|13.6.1993|1|4|5|bundesliga|Bayer 04 Leverkusen
+856245155|M. Kudus|113|RW|27|GH|Tottenham|Ghana|63|177|70|2.8.2000|4|5|4|pl|Tottenham Hotspur
+856278773|M. Lewis-Skelly|113|LB|26|EN|Arsenal|Anh||178|72|26.9.2006|3|5|3|pl|Arsenal
+856209331|M. Salah|113|RW|27|EG|Trabzonspor|Ai Cập|52|175|72|15.6.1992|4|5|4|superlig|Trabzonspor
+856257265|Matheus Silva|113|RB|26|BR|Qarabağ|Brazil|53|182|73|3.10.1997|3|3|5||Qarabağ FK
+856259197|N. Jackson|113|ST|26|SN|Aston Villa|Senegal||187|78|20.6.2001|3|3|5|pl|Aston Villa
+856277427|N. O'Reilly|113|LB|27|EN|Manchester Xanh|Anh|53|193|77|21.3.2005|3|5|2|pl|Manchester City
+856247819|N. Schlotterbeck|113|CB|26|DE|Dortmund|Đức|59|191|86|1.12.1999|3|5|3|bundesliga|Borussia Dortmund
+856229391|Palhinha|113|CDM|27|PT|Benfica|Bồ Đào Nha|53|190|83|9.7.1995|2|4|5||SL Benfica
+856242641|R. Aït-Nouri|113|LB|26|DZ|Manchester Xanh|Algeria|63|180|70|6.6.2001|5|5|4|pl|Manchester City
+856246104|R. Gravenberch|113|CDM|26|NL|Liverpool|Hà Lan||190|77|16.5.2002|4|4|5|pl|Liverpool
+856237679|R. Kolo Muani|113|ST|27|FR|Juventus|Pháp|50|187|73|5.12.1998|4|4|5|seriea|Juventus FC
+856252802|W. Singo|113|RB|27|CI|Galatasaray|Bờ Biển Ngà|54|190|79|25.12.2000|3|3|5|superlig|Galatasaray SK
+856240130|Éder Militão|113|CB|27|BR|Madrid|Brazil|62|186|78|18.1.1998|3|3|5|laliga|Real Madrid
+856239837|A. Mac Allister|112|CM|26|AR|Liverpool|Argentina||176|72|24.12.1998|3|3|5|pl|Liverpool
+856228813|Aleix García|112|CM|26|ES|Leverkusen|Tây Ban Nha||173|68|28.6.1997|3|3|5|bundesliga|Bayer 04 Leverkusen
+856277426|Carlos Forbs|112|RW|26|PT|Club Brugge|Bồ Đào Nha|63|169|58|19.3.2004|3|5|2||Club Brugge
+856243686|Chiquinho|112|CAM|26|PT|Olympiacos|Bồ Đào Nha||175|66|19.7.1995|4|3|5||Olympiacos FC
+856246871|E. Barrenechea|112|CDM|26|AR|Benfica|Argentina|53|186|81|22.5.2001|3|3|5||SL Benfica
+856248243|E. Camavinga|112|CDM|27|FR|Madrid|Pháp|59|185|77|10.11.2002|4|5|3|laliga|Real Madrid
+856235794|E. Eze|112|CAM|26|EN|Arsenal|Anh||178|67|29.6.1998|4|4|5|pl|Arsenal
+856247463|F. Balogun|112|ST|26|US|Monaco|Mỹ|52|178|66|3.7.2001|3|5|5|ligue1|AS Monaco
+856229891|J. Ryerson|112|RWB|26|NO|Dortmund|Na Uy|54|183|82|17.11.1997|3|4|5|bundesliga|Borussia Dortmund
+856250955|J. Stanišić|112|LB|25|HR|Bayern|Croatia||187|77|2.4.2000|2|4|5|bundesliga|FC Bayern München
+856231512|L. Kelly|112|CB|26|EN|Juventus|Anh|56|190|86|6.10.1998|3|5|3|seriea|Juventus FC
+856235840|M. Di Gregorio|112|GK|23|IT|Bournemouth|Ý|57|187|82|27.7.1997|1|3|5|pl|AFC Bournemouth
+856224232|N. Barella|112|CM|26|IT|Inter|Ý|53|175|68|7.2.1997|3|4|5|seriea|Lombardia FC
+856222263|N. Jackers|112|GK|24|BE|Club Brugge|Bỉ||187|72|5.9.1997|1|2|5||Club Brugge
+856192366|N. Otamendi|112|CB|26|AR|River Plate|Argentina|64|183|78|12.2.1988|2|3|5||River Plate
+856234236|P. Schick|112|ST|27|CZ|Leverkusen|Séc|64|191|87|24.1.1996|3|5|3|bundesliga|Bayer 04 Leverkusen
+856210406|P. Zieliński|112|CM|27|PL|Inter|Ba Lan||180|75|20.5.1994|4|5|5|seriea|Lombardia FC
+856270579|W. Odobert|112|LW|26|FR|Tottenham|Pháp||182|75|28.11.2004|3|4|5|pl|Tottenham Hotspur
+856229905|A. Bardakcı|111|CB|25|TR|Galatasaray|Thổ Nhĩ Kỳ|56|185|80|7.9.1994|2|5|2|superlig|Galatasaray SK
+856258966|A. Cambiaso|111|LM|25|IT|Juventus|Ý||182|77|20.2.2000|3|5|5|seriea|Juventus FC
+856243586|A. El Kaabi|111|ST|25|MA|Olympiacos|Ma-rốc|51|182|76|25.6.1993|3|5|3||Olympiacos FC
+856216549|A. Sørloth|111|ST|25|NO|Atlético|Na Uy|64|196|90|5.12.1995|3|5|4|laliga|Atlético de Madrid
+856232440|Caio Henrique|111|LB|25|BR|Ajax|Brazil||178|70|31.7.1997|3|5|2||Ajax
+856258648|Carlos Augusto|111|LWB|25|BR|Inter|Brazil||184|78|7.1.1999|3|5|4|seriea|Lombardia FC
+856259716|D. Svensson|111|LWB|25|SE|Dortmund|Thụy Điển|55|178|72|12.2.2002|3|5|4|bundesliga|Borussia Dortmund
+856244260|Dani Olmo|111|CAM|25|ES|Barcelona|Tây Ban Nha||179|72|7.5.1998|4|4|5|laliga|FC Barcelona
+856277327|F. Esposito|111|ST|25|IT|Inter|Ý||191|83|28.6.2005|3|3|5|seriea|Lombardia FC
+856268375|F. Sjøvold|111|RB|25|NO|Bodø/Glimt|Na Uy|54|168|62|17.8.2003|2|4|5||FK Bodø/Glimt
+856241461|Ferran Torres|111|ST|25|ES|Paris|Tây Ban Nha|50|184|80|29.2.2000|4|4|5|ligue1|Paris Saint-Germain
+856243203|K. Høgh|111|ST|25|DK|Celtic|Đan Mạch|64|186|77|6.12.2000|2|3|5||Celtic
+856245253|L. Barreiro|111|CM|25|LU|Benfica|Luxembourg|55|174|67|3.1.2000|3|4|5||SL Benfica
+856072866|Leandro Andrade|111|RW|25|CV|Qarabağ|Cabo Verde||176|70|24.9.1999|3|4|5||Qarabağ FK
+856279700|M. Coulibaly|111|CDM|25|FR|Monaco|Pháp||179|67|21.4.2004|3|5|2|ligue1|AS Monaco
+856167495|M. Neuer|111|GK|23|DE|Bayern|Đức||193|93|27.3.1986|1|4|5|bundesliga|FC Bayern München
+856204923|M. Sabitzer|111|CM|26|AT|Dortmund|Áo||178|76|17.3.1994|3|4|5|bundesliga|Borussia Dortmund
+856244915|M. Salisu|111|CB|25|GH|Monaco|Ghana|62|191|85|17.4.1999|2|5|3|ligue1|AS Monaco
+856253124|Matheus Nunes|111|RB|26|PT|Manchester Xanh|Bồ Đào Nha||184|78|27.8.1998|4|3|5|pl|Manchester City
+856254022|N. Woltemade|111|ST|26|DE|Juventus|Đức||198|90|14.2.2002|4|3|5|seriea|Juventus FC
+856255069|Nico González|111|CDM|25|ES|Newcastle|Tây Ban Nha||188|88|3.1.2002|3|3|5|pl|Newcastle United
+856278046|Pau Cubarsí|111|CB|25|ES|Barcelona|Tây Ban Nha|64|183|79|22.1.2007|2|4|5|laliga|FC Barcelona
+856224196|R. Bensebaini|111|CB|25|DZ|Dortmund|Algeria||187|82|16.4.1995|3|5|4|bundesliga|Borussia Dortmund
+856227535|R. Bentancur|111|CDM|26|UY|Tottenham|Uruguay||187|72|25.6.1997|3|4|5|pl|Tottenham Hotspur
+856231943|Richarlison|111|ST|26|BR|Tottenham|Brazil|51|184|83|10.5.1997|4|5|5|pl|Tottenham Hotspur
+856228789|Robert Sánchez|111|GK|24|ES|Como|Tây Ban Nha||197|90|18.11.1997|1|4|5|seriea|Como 1907
+856231866|Rodri|111|CDM|25|ES|Barcelona|Tây Ban Nha|59|190|82|22.6.1996|4|4|5|laliga|FC Barcelona
+856241096|S. Tonali|111|CDM|26|IT|Tottenham|Ý|55|181|79|8.5.2000|3|4|5|pl|Tottenham Hotspur
+856226627|T. Minamino|111|CAM|25|JP|Monaco|Nhật Bản||172|67|16.1.1995|3|4|5|ligue1|AS Monaco
+856277031|A. Khusanov|110|CB|25|UZ|Manchester Xanh|Uzbekistan|56|186|84|29.2.2004|2|3|5|pl|Manchester City
+856256948|C. Tzolis|110|LW|25|GR|Arsenal|Hy Lạp|52|179|73|30.1.2002|4|4|5|pl|Arsenal
+856239231|Cucurella|110|LB|26|ES|Madrid|Tây Ban Nha|53|174|66|22.7.1998|3|5|3|laliga|Real Madrid
+856259583|D. Udogie|110|LB|25|IT|Tottenham|Ý|53|186|73|28.11.2002|3|5|4|pl|Tottenham Hotspur
+856192883|H. Mkhitaryan|110|CM|26|AM|Inter|Armenia||177|75|21.1.1989|4|5|5|seriea|Lombardia FC
+856275029|I. Maza|110|CAM|25|DZ|Leverkusen|Algeria||180|70|24.11.2005|4|3|5|bundesliga|Bayer 04 Leverkusen
+856266032|J. Gittens|110|LW|25|EN|Chelsea|Anh|63|179|77|8.8.2004|4|4|5|pl|Chelsea
+856203574|J. Stones|110|CB|26|EN|Inter|Anh||188|80|28.5.1994|3|4|5|seriea|Lombardia FC
+856245211|J. Teze|110|CDM|24|NL|Monaco|Hà Lan||183|68|30.9.1999|2|3|5|ligue1|AS Monaco
+856236420|Kady|110|CAM|25|BR|Qarabağ|Brazil||173|68|2.5.1996|3|5|2||Qarabağ FK
+856255106|L. Badé|110|CB|25|FR|Leverkusen|Pháp|62|191|89|11.4.2000|2|3|5|bundesliga|Bayer 04 Leverkusen
+856243580|L. Openda|110|ST|26|BE|Lyon|Bỉ||175|79|16.2.2000|3|5|5|ligue1|Olympique Lyonnais
+856222077|M. Locatelli|110|CDM|25|IT|Juventus|Ý|53|185|75|8.1.1998|3|4|5|seriea|Juventus FC
+856256261|M. Thiaw|110|CB|27|DE|Newcastle|Đức|64|194|89|8.8.2001|2|4|5|pl|Newcastle United
+856270531|O. Diomande|110|CB|25|CI|Nottingham Forest|Bờ Biển Ngà|56|190|93|4.12.2003|3|3|5|pl|Nottingham Forest
+856255654|P. Kalulu|110|CB|24|FR|Juventus|Pháp||182|80|5.6.2000|2|3|5|seriea|Juventus FC
+856240950|Pedro Gonçalves|110|LW|25|PT|Fiorentina|Bồ Đào Nha||173|78|28.6.1998|4|4|5|seriea|ACF Fiorentina
+856209889|R. Guerreiro|110|LB|25|PT|Bayern|Bồ Đào Nha||170|71|22.12.1993|4|5|2|bundesliga|FC Bayern München
+856262881|R. Ríos|110|CM|25|CO|Al Ittihad|Colombia||187|77|2.6.2000|3|3|5|rsl|Al Ittihad
+856070004|S. Mayulu|110|CAM|25|FR|Paris|Pháp||183|69|17.5.2006|3|5|5|ligue1|Paris Saint-Germain
+856226229|T. Kehrer|110|CB|26|DE|Ajax|Đức||186|76|21.9.1996|2|5|5||Ajax
+856240638|T. Reijnders|110|CAM|25|NL|Al Qadsiah|Hà Lan||185|73|29.7.1998|4|4|5|rsl|Al Qadsiah
+856263781|Vanderson|110|RB|25|BR|Monaco|Brazil||173|74|21.6.2001|3|3|5|ligue1|AS Monaco
+856229476|W. Anton|110|CB|25|DE|Dortmund|Đức||189|86|20.7.1996|3|3|5|bundesliga|Borussia Dortmund
+856270673|W. Zaïre-Emery|110|CM|24|FR|Paris|Pháp|55|178|68|8.3.2006|4|3|5|ligue1|Paris Saint-Germain
+856257345|A. Dedić|109|RB|24|BA|Newcastle|Bosnia và Herzegovina||180|74|18.8.2002|3|4|5|pl|Newcastle United
+856270208|A. Gray|109|CDM|25|EN|Tottenham|Anh||187|70|12.3.2006|2|4|5|pl|Tottenham Hotspur
+856208165|B. Djimsiti|109|CB|26|AL|Al Diriyah|Albania|64|190|83|19.2.1993|2|3|5||Al Diriyah
+856263578|Balde|109|LB|24|ES|Barcelona|Tây Ban Nha|63|175|69|18.10.2003|3|5|4|laliga|FC Barcelona
+856218667|Bernardo Silva|109|CAM|26|PT|Madrid|Bồ Đào Nha||173|65|10.8.1994|4|5|3|laliga|Real Madrid
+856231410|Brahim|109|RW|24|MA|Madrid|Ma-rốc||170|68|3.8.1999|4|5|5|laliga|Real Madrid
+856259356|C. Chukwuemeka|109|CAM|24|EN|Dortmund|Anh||187|77|20.10.2003|4|3|5|bundesliga|Borussia Dortmund
+856081724|C. Durán|109|ST|24|CO|Celtic|Colombia|52|178|72|1.2.2002|3|5|2||Celtic
+856225539|D. Solanke|109|ST|24|EN|Tottenham|Anh|50|187|80|14.9.1997|3|4|5|pl|Tottenham Hotspur
+856199845|F. Acerbi|109|CB|24|IT|Inter|Ý||192|88|10.2.1988|3|5|3|seriea|Lombardia FC
+856268802|F. Miretti|109|CM|24|IT|Beşiktaş|Ý||180|72|3.8.2003|3|4|5|superlig|Beşiktaş JK
+856235073|G. Kobel|109|GK|22|CH|Dortmund|Thụy Sĩ||195|88|6.12.1997|1|3|5|bundesliga|Borussia Dortmund
+856230666|Gabriel Jesus|109|ST|25|BR|Barcelona|Brazil|50|175|73|3.4.1997|4|4|5|laliga|FC Barcelona
+856266097|Geny Catamo|109|RW|24|MZ|Sporting|Mozambique|63|173|71|26.1.2001|4|5|3||Sporting CP
+856257179|Gonçalo Inácio|109|CB|22|PT|Sporting|Bồ Đào Nha|64|185|81|25.8.2001|2|5|2||Sporting CP
+856242162|H. Evjen|109|CM|24|NO|Bodø/Glimt|Na Uy||178|68|14.2.2000|4|5|3||FK Bodø/Glimt
+856228238|J. Gundersen|109|CB|22|NO|Bodø/Glimt|Na Uy||186|82|2.4.1996|2|4|5||FK Bodø/Glimt
+856273651|J. Quansah|109|CB|25|EN|Leverkusen|Anh||190|80|28.1.2003|2|3|5|bundesliga|Bayer 04 Leverkusen
+856237985|K. Danso|109|CB|25|AT|Sunderland|Áo||190|85|19.9.1998|3|3|5|pl|Sunderland
+856247246|K. Thuram|109|CM|25|FR|Juventus|Pháp||192|80|26.3.2001|3|3|5|seriea|Juventus FC
+856258239|M. Kochalski|109|GK|22|PL|Wieczysta Kraków|Ba Lan|57|190|88|25.7.2000|1|2|5||KS Wieczysta Kraków
+856266895|N. Tresoldi|109|ST|25|DE|Club Brugge|Đức|51|183|77|20.8.2004|3|4|5||Club Brugge
+856242623|O. Bjørtuft|109|CB|24|NO|Bodø/Glimt|Na Uy||188|80|19.12.1998|2|3|5||FK Bodø/Glimt
+856258892|O. Blomberg|109|RW|24|NO|Bodø/Glimt|Na Uy||177|71|12.6.2000|3|3|5||FK Bodø/Glimt
+856246875|O. Kossounou|109|CB|25|CI|Atalanta|Bờ Biển Ngà||191|79|4.1.2001|2|3|5|seriea|Bergamo Calcio
+856271135|Pedro Bicalho|109|CDM|24|BR|Qarabağ|Brazil||180|76|23.4.2001|2|3|5||Qarabağ FK
+856266039|Pubill|109|CB|23|ES|Atlético|Tây Ban Nha||190|86|20.6.2003|2|3|5|laliga|Atlético de Madrid
+856233486|R. Le Normand|109|CB|23|ES|Atlético|Tây Ban Nha|64|187|80|11.11.1996|2|3|5|laliga|Atlético de Madrid
+856212091|Rodinei|109|RB|24|BR|Olympiacos|Brazil||177|70|29.1.1992|3|3|5||Olympiacos FC
+856277252|S. Dahl|109|LB|24|SE|Benfica|Thụy Điển|54|171|68|4.3.2003|3|5|3||SL Benfica
+856266096|Tomás Araújo|109|CB|24|PT|Benfica|Bồ Đào Nha|54|187|81|16.5.2002|3|2|5||SL Benfica
+856248695|W. Fofana|109|CB|25|FR|Chelsea|Pháp||185|84|17.12.2000|2|3|5|pl|Chelsea
+856264298|C. Bradley|108|RB|24|NI|Liverpool|Bắc Ireland||181|75|9.7.2003|3|3|5|pl|Liverpool
+856257534|C. Palmer|108|RW|25|EN|Chelsea|Anh||185|76|6.5.2002|4|5|3|pl|Chelsea
+856216150|D. Zappacosta|108|RWB|25|IT|Atalanta|Ý||182|70|11.6.1992|3|3|5|seriea|Bergamo Calcio
+856231913|F. Aursnes|108|RM|24|NO|Benfica|Na Uy||179|71|10.12.1995|3|3|5||SL Benfica
+856279173|F. Mastantuono|108|RW|25|AR|Fiorentina|Argentina||178|74|14.8.2007|3|5|3|seriea|ACF Fiorentina
+856228702|F. de Jong|108|CM|24|NL|Barcelona|Hà Lan||181|74|12.5.1997|4|3|5|laliga|FC Barcelona
+856266253|Fresneda|108|RB|24|ES|Sporting|Tây Ban Nha||181|79|20.9.2004|3|4|5||Sporting CP
+856259913|G. Sudakov|108|LM|24|UA|Benfica|Ukraine||177|68|1.9.2002|3|4|5||SL Benfica
+856227055|Gelson Martins|108|RW|24|PT|Olympiacos|Bồ Đào Nha||170|74|11.5.1995|5|3|5||Olympiacos FC
+856252293|Ismail Jakobs|108|LB|24|SN|Galatasaray|Senegal||184|75|17.8.1999|3|5|3|superlig|Galatasaray SK
+856256790|J. Musiala|108|CAM|24|DE|Bayern|Đức||184|72|26.2.2003|5|5|5|bundesliga|FC Bayern München
+856200389|J. Oblak|108|GK|22|SI|Atlético|Slovenia||188|87|7.1.1993|1|3|5|laliga|Atlético de Madrid
+856071305|J. Seys|108|LB|24|BE|Club Brugge|Bỉ||178|63|28.3.2005|2|5|4||Club Brugge
+856213331|J. Tah|108|CB|26|DE|Bayern|Đức|53|195|94|11.2.1996|2|4|5|bundesliga|FC Bayern München
+856223334|Joelinton|108|CM|26|BR|Newcastle|Brazil|56|186|81|14.8.1996|3|4|5|pl|Newcastle United
+856072874|K. Medina|108|CB|24|CO|Qarabağ|Colombia|54|184|80|9.3.1993|2|5|3||Qarabağ FK
+856193747|Koke|108|CM|24|ES|Atlético|Tây Ban Nha|55|176|77|8.1.1992|3|4|5|laliga|Atlético de Madrid
+856274246|L. Miley|108|CM|24|EN|Newcastle|Anh||193|80|1.5.2006|3|4|5|pl|Newcastle United
+856257368|L. Pirola|108|CB|24|IT|Olympiacos|Ý|54|185|79|20.2.2002|2|5|3||Olympiacos FC
+856256115|L. Samardžić|108|CAM|24|RS|Atalanta|Serbia||184|70|24.2.2002|4|5|3|seriea|Bergamo Calcio
+856223959|L. Torreira|108|CDM|23|UY|Galatasaray|Uruguay|54|166|60|11.2.1996|3|3|5|superlig|Galatasaray SK
+856229237|M. Akanji|108|CB|24|CH|Inter|Thụy Sĩ||186|91|19.7.1995|2|4|5|seriea|Lombardia FC
+856259307|M. Gusto|108|RB|23|FR|Chelsea|Pháp|54|178|74|19.5.2003|3|3|5|pl|Chelsea
+856234984|M. Janković|108|CDM|24|ME|Qarabağ|Montenegro||172|65|9.7.1995|3|3|5||Qarabağ FK
+856223273|M. Pašalić|108|CM|24|HR|Atalanta|Croatia||188|77|9.2.1995|4|4|5|seriea|Bergamo Calcio
+856259584|M. Ruggeri|108|LB|22|IT|Aston Villa|Ý|54|187|69|11.7.2002|3|5|3|pl|Aston Villa
+856262880|R. Onyedika|108|CDM|24|NG|Eintracht Frankfurt|Nigeria|56|184|79|19.4.2001|2|3|5|bundesliga|Eintracht Frankfurt
+856225077|S. Fet|108|CM|23|NO|Bodø/Glimt|Na Uy|55|177|74|17.1.1997|2|4|5||FK Bodø/Glimt
+856270409|Sávio|108|LW|25|BR|Tottenham|Brazil|63|176|71|10.4.2004|4|5|2|pl|Tottenham Hotspur
+856240679|T. Koopmeiners|108|CDM|24|NL|Juventus|Hà Lan||183|77|28.2.1998|3|5|3|seriea|Juventus FC
+856259565|Y. Bonny|108|ST|24|FR|Inter|Pháp||189|86|25.10.2003|4|3|5|seriea|Lombardia FC
+856186942|İ. Gündoğan|108|CAM|25|DE|Galatasaray|Đức|59|180|80|24.10.1990|4|4|5|superlig|Galatasaray SK
+856268438|A. Garnacho|107|LW|24|AR|Aston Villa|Argentina|50|180|72|1.7.2004|3|4|5|pl|Aston Villa
+856225663|A. Golovin|107|LM|24|RU|Monaco|Nga|56|178|69|30.5.1996|4|4|5|ligue1|AS Monaco
+856238216|C. Gallagher|107|CM|24|EN|Tottenham|Anh|55|182|77|6.2.2000|3|4|5|pl|Tottenham Hotspur
+856242434|C. Jones|107|CM|24|EN|Inter|Anh||185|75|30.1.2001|4|4|5|seriea|Lombardia FC
+856222509|Dani Ceballos|107|CM|24|ES|Real Betis|Tây Ban Nha||179|70|7.8.1996|4|3|5|laliga|Real Betis Balompié
+856226766|Daniel Podence|107|LW|24|PT|Al Shabab|Bồ Đào Nha|56|165|58|21.10.1995|4|4|5|rsl|Al Shabab
+856247263|E. Tapsoba|107|CB|22|BF|Leverkusen|Burkina Faso|62|192|84|2.2.1999|3|4|5|bundesliga|Bayer 04 Leverkusen
+856233800|F. Bjørkan|107|LB|22|NO|Bodø/Glimt|Na Uy|54|180|73|21.8.1998|3|5|3||FK Bodø/Glimt
+856252037|Fábio Silva|107|ST|24|PT|Dortmund|Bồ Đào Nha||185|75|19.7.2002|4|3|5|bundesliga|Borussia Dortmund
+856226710|G. Scamacca|107|ST|26|IT|Atalanta|Ý|51|196|85|1.1.1999|3|3|5|seriea|Bergamo Calcio
+856256903|Gonçalo Ramos|107|ST|25|PT|Milano|Bồ Đào Nha|51|185|82|20.6.2001|3|4|5|seriea|Milano FC
+856259031|L. Delap|107|ST|24|EN|Nottingham Forest|Anh||186|90|8.2.2003|2|4|5|pl|Nottingham Forest
+856266127|L. Hall|107|LB|23|EN|Newcastle|Anh|54|179|71|8.9.2004|2|5|3|pl|Newcastle United
+856276278|P. Sučić|107|CM|24|HR|Inter|Croatia|55|183|76|25.10.2003|3|4|5|seriea|Lombardia FC
+856238616|Pedro Neto|107|RW|25|PT|Chelsea|Bồ Đào Nha|63|174|62|9.3.2000|4|5|4|pl|Chelsea
+856234824|Y. Wissa|107|ST|23|CD|Newcastle|CHDC Congo||176|74|3.9.1996|3|4|5|pl|Newcastle United
+856212934|A. Zoubir|106|LW|23|FR|Qarabağ|Pháp||180|75|5.12.1991|3|4|5||Qarabağ FK
+856276093|E. Addai|106|LW|23|GH|OH Leuven|Ghana||173|65|1.8.2001|3|3|5||Oud-Heverlee Leuven
+856074483|H. Ahanor|106|CB|23|IT|Crystal Palace|Ý||184|79|23.2.2008|2|5|3|pl|Crystal Palace
+856270964|Jobe Bellingham|106|CM|23|EN|Dortmund|Anh||191|75|23.9.2005|3|3|5|bundesliga|Borussia Dortmund
+856253149|J. Frimpong|106|RB|23|NL|Liverpool|Hà Lan||172|65|10.12.2000|4|3|5|pl|Liverpool
+856251752|L. Chevalier|106|GK|20|FR|Paris|Pháp||189|84|6.11.2001|1|3|5|ligue1|Paris Saint-Germain
+856273018|Andrey Santos|105|CM|22|BR|Manchester Đỏ|Brazil||180|75|3.5.2004|3|3|5|pl|Manchester United
+856263205|B. Yılmaz|105|LW|23|TR|Galatasaray|Thổ Nhĩ Kỳ|63|186|80|23.5.2000|4|3|5|superlig|Galatasaray SK
+856073884|C. Mouzakitis|105|CM|23|GR|Hull City|Hy Lạp||175|67|25.12.2006|3|5|3|efl|Hull City
+856243702|D. Spence|105|RB|23|EN|Inter|Anh||184|71|9.8.2000|4|3|5|seriea|Lombardia FC
+856245037|Eric García|105|CB|24|ES|Barcelona|Tây Ban Nha||182|76|9.1.2001|2|3|5|laliga|FC Barcelona
+856242287|F. Ortega|105|LB|22|AR|River Plate|Argentina||176|75|19.3.1999|3|5|3||River Plate
+856270571|Gabriel Sara|105|CM|23|BR|Galatasaray|Brazil||177|79|26.6.1999|4|5|4|superlig|Galatasaray SK
+856243630|J. David|105|ST|23|CA|Atlético|Canada|51|178|81|14.1.2000|3|5|5|laliga|Atlético de Madrid
+856268611|J. Ordoñez|105|CB|23|EC|Club Brugge|Ecuador||188|80|21.4.2004|3|3|5||Club Brugge
+856275050|K. Sabbe|105|RB|22|BE|Club Brugge|Bỉ||172|68|26.1.2005|2|3|5||Club Brugge
+856237086|Kim Min Jae|105|CB|23|KR|Bayern|Hàn Quốc|54|190|81|15.11.1996|3|3|5|bundesliga|FC Bayern München
+856254117|M. Beier|105|ST|22|DE|Dortmund|Đức|51|185|72|17.10.2002|3|4|5|bundesliga|Borussia Dortmund
+856241788|M. Taremi|105|ST|23|IR|Olympiacos|Iran|51|187|83|18.7.1992|4|4|5||Olympiacos FC
+856208461|M. de Roon|105|CDM|24|NL|Roma|Hà Lan||186|76|29.3.1991|3|3|5|seriea|AS Roma
+856240690|N. González|105|LW|22|AR|Juventus|Argentina||180|72|6.4.1998|4|5|2|seriea|Juventus FC
+856239380|N. Lang|105|LW|23|NL|Napoli|Hà Lan||179|69|17.6.1999|5|4|5|seriea|SSC Napoli
+856233084|N. Molina|105|RB|22|AR|Roma|Argentina||175|70|6.4.1998|3|3|5|seriea|AS Roma
+856259868|P. Sarr|105|CM|22|SN|Juventus|Senegal||184|70|14.9.2002|2|3|5|seriea|Juventus FC
+856188545|R. Lewandowski|105|ST|24|PL|Chicago Fire|Ba Lan|51|186|81|21.8.1988|4|5|5|mls|Chicago Fire Football Club
+856234171|R. Sallai|105|RB|23|HU|Galatasaray|Hungary||183|79|22.5.1997|4|4|5|superlig|Galatasaray SK
+856229188|V. Pavlidis|105|ST|22|GR|Benfica|Hy Lạp|52|186|80|21.11.1998|3|5|5||SL Benfica
+856234396|A. Davies|104|LB|22|CA|Bayern|Canada|54|185|77|2.11.2000|4|5|4|bundesliga|FC Bayern München
+856270086|António Silva|104|CB|22|PT|Bournemouth|Bồ Đào Nha||187|82|30.10.2003|2|2|5|pl|AFC Bournemouth
+856212204|B. Mechele|104|CB|22|BE|Club Brugge|Bỉ||190|80|28.1.1993|2|4|5||Club Brugge
+856262621|G. Mamardashvili|104|GK|19|GE|Liverpool|Georgia||199|88|29.9.2000|1|5|3|pl|Liverpool
+856258781|I. Zabarnyi|104|CB|21|UA|Paris|Ukraine|62|189|80|1.9.2002|2|3|5|ligue1|Paris Saint-Germain
+856273933|K. Ouattara|104|LWB|21|FR|Beşiktaş|Pháp||176|73|14.10.2004|3|5|2|superlig|Beşiktaş JK
+856260908|M. Kerkez|104|LB|21|HU|Liverpool|Hungary|53|180|71|7.11.2003|3|5|3|pl|Liverpool
+856234986|P. Retsos|104|CB|22|GR|Olympiacos|Hy Lạp||184|79|9.8.1998|2|3|5||Olympiacos FC
+856222104|T. Adarabioyo|104|CB|22|EN|Tottenham|Anh|62|197|80|24.9.1997|2|3|5|pl|Tottenham Hotspur
+856263765|T. Bischof|104|LB|21|DE|Bayern|Đức|53|176|66|28.6.2005|3|5|3|bundesliga|FC Bayern München
+856230918|T. Chalobah|104|CB|23|EN|Como|Anh||192|75|5.7.1999|3|3|5|seriea|Como 1907
+856257279|Álex Baena|104|LW|22|ES|Atlético|Tây Ban Nha||175|70|20.7.2001|3|4|5|laliga|Atlético de Madrid
+856233731|A. Isak|103|ST|23|SE|Liverpool|Thụy Điển||192|77|21.9.1999|4|5|5|pl|Liverpool
+856205452|A. Rüdiger|103|CB|21|DE|Madrid|Đức||190|86|3.3.1993|2|3|5|laliga|Real Madrid
+856278318|A. Stanković|103|CDM|21|RS|Inter|Serbia||185|80|3.8.2005|3|3|5|seriea|Lombardia FC
+856275028|Arthur Augusto|103|RWB|21|BR|Bremen|Brazil||174|69|1.3.2003|4|3|5|bundesliga|SV Werder Bremen
+856076416|C. Kofane|103|ST|22|CM|Leverkusen|Cameroon||189|68|26.7.2006|3|3|5|bundesliga|Bayer 04 Leverkusen
+856072869|E. Cafarquliyev|103|LB|21|AZ|Qarabağ|Azerbaijan||180|77|26.10.2000|3|5|3||Qarabağ FK
+856264219|E. Poku|103|RW|23|NL|Beşiktaş|Hà Lan|63|173|63|28.1.2004|3|5|5|superlig|Beşiktaş JK
+856259586|H. Siquet|103|RB|21|BE|Club Brugge|Bỉ||180|70|9.7.2002|3|4|5||Club Brugge
+856210514|João Cancelo|103|RB|21|PT|Barcelona|Bồ Đào Nha||182|74|27.5.1994|4|4|5|laliga|FC Barcelona
+856075150|João Simões|103|CM|22|PT|Sporting|Bồ Đào Nha||175|71|6.1.2007|3|5|3||Sporting CP
+856272926|L. Bergvall|103|CM|22|SE|Tottenham|Thụy Điển||187|74|2.2.2006|3|3|5|pl|Tottenham Hotspur
+856247229|R. Bellanova|103|RWB|22|IT|Atalanta|Ý||188|82|17.5.2000|3|3|5|seriea|Bergamo Calcio
+856256598|S. Auklend|103|RW|22|NO|Bodø/Glimt|Na Uy||172|67|10.6.2003|3|2|5||FK Bodø/Glimt
+856255971|S. Hezze|103|CDM|22|AR|Olympiacos|Argentina||182|77|22.10.2001|3|3|5||Olympiacos FC
+856241236|A. Semenyo|102|RW|22|GH|Manchester Xanh|Ghana||185|79|7.1.2000|3|5|5|pl|Manchester City
+856072871|B. Mustafazada|102|CB|21|AZ|Qarabağ|Azerbaijan|62|190|82|7.2.1997|2|3|5||Qarabağ FK
+856239580|Bremer|102|CB|20|BR|Juventus|Brazil||187|84|18.3.1997|2|2|5|seriea|Juventus FC
+856260697|I. Hien|102|CB|23|SE|Atalanta|Thụy Điển||191|88|13.1.1999|2|3|5|seriea|Bergamo Calcio
+856252042|João Pedro|102|ST|22|BR|Chelsea|Brazil|51|188|82|26.9.2001|4|4|5|pl|Chelsea
+856252552|K. Tzolakis|102|GK|18|GR|Hull City|Hy Lạp||194|80|8.11.2002|1|3|5|efl|Hull City
+856072754|Luis Guilherme|102|LW|21|BR|Sporting|Brazil||175|71|9.2.2006|4|5|4||Sporting CP
+856241159|M. Guéhi|102|CB|21|EN|Manchester Xanh|Anh|53|182|80|13.7.2000|3|5|5|pl|Manchester City
+856253163|R. Araujo|102|CB|22|UY|Liverpool|Uruguay|64|188|79|7.3.1999|3|3|5|pl|Liverpool
+856256853|M. Tillman|101|CAM|22|US|Leverkusen|Mỹ||187|71|28.5.2002|4|3|5|bundesliga|Bayer 04 Leverkusen
+856074574|L. Bernasconi|100|LWB|21|IT|Atalanta|Ý||190|72|16.11.2003|3|5|3|seriea|Bergamo Calcio
+856277839|N. Krstović|100|ST|22|ME|Atalanta|Montenegro||185|83|5.4.2000|2|4|5|seriea|Bergamo Calcio

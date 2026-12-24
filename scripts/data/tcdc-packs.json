@@ -1,0 +1,1771 @@
+[
+ {
+  "id": "td-1-1",
+  "seasons": [
+   "eternal"
+  ],
+  "lv": [
+   1,
+   1
+  ],
+  "excel": "Gói ICON The Moment",
+  "kind": "prize"
+ },
+ {
+  "id": "td-1-3",
+  "seasons": [
+   "dcb"
+  ],
+  "lv": [
+   7,
+   8
+  ],
+  "excel": "Gói DCB All (7~8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-1-5",
+  "seasons": [
+   "bdo",
+   "bld",
+   "gru",
+   "cu"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "min": 112,
+  "excel": "Gói BDO, BLD, GRU, CU 112+ (+9)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-1-7",
+  "seasons": [
+   "dr",
+   "up26",
+   "uc",
+   "spt",
+   "ptg"
+  ],
+  "lv": [
+   5,
+   6
+  ],
+  "min": 111,
+  "excel": "Gói DR, 26UP, UC, SPT, PTG 111+ (5~6)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-2-1",
+  "seasons": [
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "choose": 20,
+  "excel": "Gói WB chỉ định 20 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-2-3",
+  "seasons": [
+   "dcb",
+   "le",
+   "origin",
+   "wb",
+   "bld",
+   "bdo",
+   "hr25"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "min": 111,
+  "excel": "Gói DCB, LE, No.7, WB, BLD, BDO, 25HR 111+ (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-2-5",
+  "seasons": [
+   "bdo",
+   "bld",
+   "gru",
+   "cu",
+   "ep24"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "top": 175,
+  "excel": "BDO, BLD, GRU, CU, 24EP Top Price 175 (+9)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-2-7",
+  "seasons": [
+   "dr",
+   "up26",
+   "uc",
+   "spt",
+   "ptg"
+  ],
+  "lv": [
+   5,
+   6
+  ],
+  "min": 115,
+  "excel": "Gói DR, 26UP, UC, SPT, PTG 115+ (5~6)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-3-3",
+  "seasons": [
+   "dcb",
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 350,
+  "excel": "DCB, NO.7, LE, WB Top Price 350 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-3-5",
+  "seasons": [
+   "le",
+   "wb",
+   "bdo",
+   "bld"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 175,
+  "excel": "LE, WB, BDO, BLD Top Price 175 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-3-7",
+  "seasons": [
+   "dr",
+   "up26",
+   "uc"
+  ],
+  "lv": [
+   5,
+   6
+  ],
+  "min": 117,
+  "excel": "Gói DR, 26UP, UC 117+ (5~6)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-4-1",
+  "seasons": [
+   "le"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "choose": 25,
+  "excel": "Gói LE chỉ định 25 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-4-3",
+  "seasons": [
+   "dcb",
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 300,
+  "excel": "DCB, NO.7, LE, WB Top Price 300 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-4-5",
+  "seasons": [
+   "le",
+   "wb",
+   "bdo",
+   "bld",
+   "gru",
+   "cu"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 150,
+  "excel": "LE, WB, BDO, BLD, GRU, CU Top Price 150 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-4-7",
+  "seasons": [
+   "bdo",
+   "bld",
+   "gru",
+   "cu"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "top": 150,
+  "excel": "BDO, BLD, GRU, CU Top Price 150 (+9)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-5-1",
+  "seasons": [
+   "origin"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "choose": 20,
+  "excel": "Gói No.7 chỉ định 20 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-5-3",
+  "seasons": [
+   "dcb",
+   "origin"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "excel": "Gói DCB, NO.7 All (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-5-5",
+  "seasons": [
+   "le",
+   "wb",
+   "bdo"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 125,
+  "excel": "LE, WB, BDO Top Price 125 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-5-7",
+  "seasons": [
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 200,
+  "excel": "NO.7, LE, WB Top Price 200 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-6-1",
+  "seasons": [
+   "cu",
+   "ut"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 114,
+  "excel": "Gói CU, UT 114+ (+10)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-6-3",
+  "seasons": [
+   "dcb",
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "min": 114,
+  "excel": "Gói DCB, NO.7, LE, WB 114+ (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-6-5",
+  "seasons": [
+   "le",
+   "wb",
+   "bdo",
+   "bld",
+   "gru",
+   "cu"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "min": 115,
+  "excel": "Gói LE, WB, BDO, BLD, GRU, CU 115+ (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-6-7",
+  "seasons": [
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 175,
+  "excel": "NO.7, LE, WB Top Price 175 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-7-1",
+  "seasons": [
+   "bdo"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "choose": 15,
+  "excel": "Gói BDO chỉ định 15 (+9)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-7-3",
+  "seasons": [
+   "dcb",
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 250,
+  "excel": "DCB, NO.7, LE, WB Top Price 250 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-7-5",
+  "seasons": [
+   "gru",
+   "cu",
+   "ep24"
+  ],
+  "lv": [
+   9,
+   10
+  ],
+  "min": 109,
+  "excel": "Gói GRU, CU, 24EP 109+ (9~10)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-7-7",
+  "seasons": [
+   "dcb",
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 275,
+  "excel": "DCB, NO.7, LE, WB Top Price 275 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-8-1",
+  "seasons": [
+   "dcb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "choose": 50,
+  "excel": "Gói DCB chỉ định 50 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-8-3",
+  "seasons": [
+   "dcb",
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "min": 115,
+  "excel": "Gói DCB, NO.7, LE, WB 115+ (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-8-5",
+  "seasons": [
+   "dcb",
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 225,
+  "excel": "DCB, NO.7, LE, WB Top Price 225 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-8-7",
+  "seasons": [
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 150,
+  "excel": "NO.7, LE, WB Top Price 150 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "tdm-lv2",
+  "seasons": [
+   "dr",
+   "up26",
+   "uc"
+  ],
+  "lv": [
+   6,
+   6
+  ],
+  "min": 120,
+  "excel": "Gói DR, 26UP, UC 120+ (+6)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-lv3",
+  "seasons": [
+   "bld",
+   "gru",
+   "cu"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "top": 100,
+  "excel": "BLD, GRU, CU Top Price 100 (+9)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-lv4",
+  "seasons": [
+   "cc"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "min": 106,
+  "excel": "Gói CC 106+ (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-lv5",
+  "seasons": [
+   "cu",
+   "ut",
+   "mdl"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 109,
+  "excel": "Gói CU, UT, MDL 109+ (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-lv6",
+  "seasons": [
+   "dcb",
+   "origin"
+  ],
+  "lv": [
+   6,
+   8
+  ],
+  "min": 114,
+  "excel": "Gói DCB, NO.7 114+ (6~8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-lv7",
+  "seasons": [
+   "bdo",
+   "bld",
+   "gru",
+   "cu",
+   "ep24"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "top": 100,
+  "excel": "BDO, BLD, GRU, CU, 24EP Top Price 100 (+9)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-lv8",
+  "seasons": [
+   "dcb",
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 200,
+  "excel": "DCB, NO.7, LE, WB Top Price 200 (+8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-1",
+  "seasons": [
+   "dcb",
+   "le",
+   "origin",
+   "wb",
+   "bld",
+   "bdo",
+   "hr25",
+   "gru",
+   "cu"
+  ],
+  "lv": [
+   6,
+   8
+  ],
+  "min": 107,
+  "excel": "Gói DCB, LE, No.7, WB, BLD, BDO, 25HR, GRU, CU 107+ (6~8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-10",
+  "seasons": [
+   "dr",
+   "up26",
+   "uc"
+  ],
+  "lv": [
+   5,
+   6
+  ],
+  "excel": "Gói DR, 26UP, UC All (5~6)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-25",
+  "seasons": [
+   "bld",
+   "gru",
+   "cu"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "min": 111,
+  "excel": "Gói BLD, GRU, CU 111+ (+9)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-50",
+  "seasons": [
+   "dr",
+   "up26",
+   "uc"
+  ],
+  "lv": [
+   5,
+   6
+  ],
+  "min": 121,
+  "excel": "Gói DR, 26UP, UC 121+ (5~6)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-75",
+  "seasons": [
+   "hw23",
+   "amb",
+   "cc"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "top": 175,
+  "excel": "23HW, FCA, CC Top Price 175 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-100-1",
+  "seasons": [
+   "bdo",
+   "bld",
+   "gru",
+   "cu"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "top": 90,
+  "excel": "BDO, BLD, GRU, CU Top Price 90 (+9)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-100-2",
+  "seasons": [
+   "cu"
+  ],
+  "lv": [
+   9,
+   10
+  ],
+  "min": 110,
+  "excel": "Gói CU 110+ (9~10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-100-3",
+  "seasons": [
+   "jnm"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "excel": "Gói JNM All (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-150-1",
+  "seasons": [
+   "cu"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 105,
+  "excel": "Gói CU 105+ (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-150-2",
+  "seasons": [
+   "juventus"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "min": 106,
+  "excel": "Gói JVA 106+ (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-150-3",
+  "seasons": [
+   "dr"
+  ],
+  "lv": [
+   6,
+   6
+  ],
+  "min": 121,
+  "excel": "Gói DR 121+ (+6)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-200-1",
+  "seasons": [
+   "ln"
+  ],
+  "lv": [
+   11,
+   12
+  ],
+  "excel": "Gói LN All (11~12)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-200-2",
+  "seasons": [
+   "gru",
+   "cu"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 110,
+  "excel": "Gói GRU, CU 110+ (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-200-3",
+  "seasons": [
+   "up26",
+   "uc"
+  ],
+  "lv": [
+   6,
+   6
+  ],
+  "min": 123,
+  "excel": "Gói 26UP, UC 123+ (+6)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-250-1",
+  "seasons": [
+   "prm"
+  ],
+  "lv": [
+   6,
+   7
+  ],
+  "min": 107,
+  "excel": "Gói PRIME 107+ (6~7)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-250-2",
+  "seasons": [
+   "cu"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 110,
+  "excel": "Gói CU 110+ (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-250-3",
+  "seasons": [
+   "hw23",
+   "cc",
+   "hg"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "min": 108,
+  "excel": "Gói 23HW, CC, HG 108+ (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-300-1",
+  "seasons": [
+   "gru",
+   "cu",
+   "ep24"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 111,
+  "excel": "Gói GRU, CU, 24EP 111+ (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-300-2",
+  "seasons": [
+   "cc"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "choose": 80,
+  "excel": "Gói CC chỉ định 80 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-300-3",
+  "seasons": [
+   "hr24"
+  ],
+  "lv": [
+   10,
+   11
+  ],
+  "min": 110,
+  "excel": "Gói 24HR 110+ (10~11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-350-1",
+  "seasons": [
+   "hw23"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "choose": 40,
+  "excel": "Gói HW chỉ định 40 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-350-2",
+  "seasons": [
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 100,
+  "excel": "NO.7, LE, WB Top Price 100 (+8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-350-3",
+  "seasons": [
+   "bdo",
+   "bld",
+   "gru",
+   "cu",
+   "ut"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "top": 100,
+  "excel": "BDO, BLD, GRU, CU, UT Top Price 100 (+9)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-400-1",
+  "seasons": [
+   "dcb",
+   "origin"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "min": 111,
+  "excel": "Gói DCB, NO.7 111+ (+8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-400-2",
+  "seasons": [
+   "jnm"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "choose": 30,
+  "excel": "Gói JNM chỉ định 30 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-400-3",
+  "seasons": [
+   "uc"
+  ],
+  "lv": [
+   6,
+   6
+  ],
+  "choose": 50,
+  "excel": "Gói UC chỉ định 50 (+6)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-450-1",
+  "seasons": [
+   "dc"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "min": 106,
+  "excel": "Gói DC 106+ (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-450-2",
+  "seasons": [
+   "cu",
+   "ut"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 111,
+  "excel": "Gói CU, UT 111+ (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-450-3",
+  "seasons": [
+   "dr"
+  ],
+  "lv": [
+   6,
+   6
+  ],
+  "choose": 30,
+  "excel": "Gói DR chỉ định 30 (+6)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-500-1",
+  "seasons": [
+   "amb"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "excel": "Gói FCA All (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-500-2",
+  "seasons": [
+   "dcb",
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 175,
+  "excel": "DCB, NO.7, LE, WB Top Price 175 (+8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-500-3",
+  "seasons": [
+   "cu",
+   "ep24",
+   "ut"
+  ],
+  "lv": [
+   9,
+   10
+  ],
+  "min": 113,
+  "excel": "Gói CU, 24EP, UT 113+ (9~10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-650-1",
+  "seasons": [
+   "ln",
+   "spl",
+   "fa",
+   "lol"
+  ],
+  "lv": [
+   12,
+   12
+  ],
+  "min": 104,
+  "excel": "Gói LN, SPL, FA, LOL 104+ (+12)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-650-2",
+  "seasons": [
+   "cu",
+   "ep24",
+   "ut",
+   "mdl",
+   "dc"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "top": 325,
+  "excel": "CU, 24EP, UT, MDL, DC Top Price 325 (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-650-3",
+  "seasons": [
+   "dcb"
+  ],
+  "lv": [
+   6,
+   8
+  ],
+  "min": 114,
+  "excel": "Gói DCB 114+ (6~8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-700-1",
+  "seasons": [
+   "gru"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "choose": 100,
+  "excel": "Gói GRU chỉ định 100 (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-700-2",
+  "seasons": [
+   "hw23",
+   "amb",
+   "cc"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "top": 100,
+  "excel": "23HW, FCA, CC Top Price 100 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-700-3",
+  "seasons": [
+   "dcb",
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 150,
+  "excel": "DCB, NO.7, LE, WB Top Price 150 (+8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-750-1",
+  "seasons": [
+   "uc"
+  ],
+  "lv": [
+   6,
+   6
+  ],
+  "choose": 30,
+  "excel": "Gói UC chỉ định 30 (+6)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-750-2",
+  "seasons": [
+   "gru",
+   "cu"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 112,
+  "excel": "Gói GRU, CU 112+ (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-750-3",
+  "seasons": [
+   "rtn"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "choose": 20,
+  "excel": "Gói RTN chỉ định 20 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-800-1",
+  "seasons": [
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 70,
+  "excel": "NO.7, LE, WB Top Price 70 (+8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-800-2",
+  "seasons": [
+   "ep24"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 114,
+  "excel": "Gói 24EP 114+ (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-800-3",
+  "seasons": [
+   "ts25"
+  ],
+  "lv": [
+   7,
+   7
+  ],
+  "choose": 40,
+  "excel": "Gói 25TS chỉ định 40 (+7)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-850-1",
+  "seasons": [
+   "dc",
+   "hw23",
+   "cc"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "top": 200,
+  "excel": "DC, 23HW, CC Top Price 200 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-850-2",
+  "seasons": [
+   "cu"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 111,
+  "excel": "Gói CU 111+ (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-850-3",
+  "seasons": [
+   "dcb",
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 125,
+  "excel": "DCB, NO.7, LE, WB Top Price 125 (+8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-900-1",
+  "seasons": [
+   "ln",
+   "spl",
+   "fa",
+   "lol"
+  ],
+  "lv": [
+   11,
+   12
+  ],
+  "min": 106,
+  "excel": "Gói LN, SPL, FA, LOL 106+ (11~12)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-900-2",
+  "seasons": [
+   "cu",
+   "ut"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 112,
+  "excel": "Gói CU, UT 112+ (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-900-3",
+  "seasons": [
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 50,
+  "excel": "NO.7, LE, WB Top Price 50 (+8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-950-1",
+  "seasons": [
+   "cu",
+   "ep24",
+   "ut",
+   "mdl",
+   "dc"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "top": 225,
+  "excel": "CU, 24EP, UT, MDL, DC Top Price 225 (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-950-2",
+  "seasons": [
+   "dc",
+   "hw23",
+   "cc"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "top": 175,
+  "excel": "DC, 23HW, CC Top Price 175 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-950-3",
+  "seasons": [
+   "dcb",
+   "origin"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "min": 114,
+  "excel": "Gói DCB, NO.7 114+ (+8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-1000-1",
+  "seasons": [
+   "gru",
+   "cu",
+   "ut",
+   "mdl"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 113,
+  "excel": "Gói GRU, CU, UT, MDL 113+ (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-1000-2",
+  "seasons": [
+   "hg"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "choose": 30,
+  "excel": "Gói HG chỉ định 30 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-1000-3",
+  "seasons": [
+   "ut"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "choose": 100,
+  "excel": "Gói UT chỉ định 100 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-1100-1",
+  "seasons": [
+   "dcb",
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 80,
+  "excel": "DCB, NO.7, LE, WB Top Price 80 (+8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-1100-2",
+  "seasons": [
+   "cc"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "choose": 40,
+  "excel": "Gói CC chỉ định 40 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-1100-3",
+  "seasons": [
+   "ch"
+  ],
+  "lv": [
+   7,
+   7
+  ],
+  "choose": 30,
+  "excel": "Gói CH chỉ định 30 (+7)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-1200-1",
+  "seasons": [
+   "gru",
+   "cu",
+   "ep24"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 114,
+  "excel": "Gói GRU, CU, 24EP 114+ (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-1200-2",
+  "seasons": [
+   "dcb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "min": 112,
+  "excel": "Gói DCB 112+ (+8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-1200-3",
+  "seasons": [
+   "ut"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "choose": 80,
+  "excel": "Gói UT chỉ định 80 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s1",
+  "seasons": [
+   "ut"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "choose": 60,
+  "excel": "Gói UT chỉ định 60 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s2",
+  "seasons": [
+   "dcb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "min": 114,
+  "excel": "Gói DCB 114+ (+8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s3",
+  "seasons": [
+   "cu"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "choose": 100,
+  "excel": "Gói CU chỉ định 100 (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s4",
+  "seasons": [
+   "jnm"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "choose": 20,
+  "excel": "Gói JNM chỉ định 20 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s5",
+  "seasons": [
+   "eternal"
+  ],
+  "lv": [
+   1,
+   1
+  ],
+  "min": 122,
+  "excel": "Gói ICON The Moment 122+",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s6",
+  "seasons": [
+   "gru"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "choose": 40,
+  "excel": "Gói GRU chỉ định 40 (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s8",
+  "seasons": [
+   "cu"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "min": 114,
+  "excel": "Gói CU 114+ (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s9",
+  "seasons": [
+   "ut"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "choose": 40,
+  "excel": "Gói UT chỉ định 40 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s10",
+  "seasons": [
+   "cc"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "choose": 30,
+  "excel": "Gói CC chỉ định 30 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s11",
+  "seasons": [
+   "dc"
+  ],
+  "lv": [
+   11,
+   11
+  ],
+  "choose": 50,
+  "excel": "Gói DC chỉ định 50 (+11)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s12",
+  "seasons": [
+   "cu"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "choose": 50,
+  "excel": "Gói CU chỉ định 50 (+10)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s13",
+  "seasons": [
+   "wb"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "choose": 30,
+  "excel": "Gói WB chỉ định 30 (+9)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s14",
+  "seasons": [
+   "le"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "choose": 30,
+  "excel": "Gói LE chỉ định 30 (+9)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s15",
+  "seasons": [
+   "origin"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "min": 116,
+  "excel": "Gói NO.7 116+ (+9)",
+  "kind": "milestone"
+ },
+ {
+  "id": "tdm-s16",
+  "seasons": [
+   "dcb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "choose": 30,
+  "excel": "Gói DCB chỉ định 30 (+8)",
+  "kind": "milestone"
+ },
+ {
+  "id": "td-gift-2",
+  "seasons": [
+   "bld",
+   "gru",
+   "cu"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "top": 275,
+  "excel": "BLD, GRU, CU Top Price 275 (+9)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-gift-3",
+  "seasons": [
+   "cu"
+  ],
+  "lv": [
+   10,
+   10
+  ],
+  "excel": "Gói CU All (+10)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-gift-4",
+  "seasons": [
+   "up26",
+   "uc"
+  ],
+  "lv": [
+   5,
+   5
+  ],
+  "min": 119,
+  "excel": "Gói 26UP, UC 119+ (+5)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-gift-5",
+  "seasons": [
+   "origin",
+   "le",
+   "wb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "top": 50,
+  "excel": "NO.7, LE, WB Top Price 50 (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-gift-7",
+  "seasons": [
+   "gru",
+   "cu",
+   "ep24",
+   "ut"
+  ],
+  "lv": [
+   9,
+   9
+  ],
+  "top": 350,
+  "excel": "GRU, CU, 24EP, UT Top Price 350 (+9)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-gift-8",
+  "seasons": [
+   "bdo",
+   "bld",
+   "gru",
+   "cu"
+  ],
+  "lv": [
+   8,
+   9
+  ],
+  "min": 113,
+  "excel": "Gói BDO, BLD, GRU, CU 113+ (8~9)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-gift-9",
+  "seasons": [
+   "dcb"
+  ],
+  "lv": [
+   8,
+   8
+  ],
+  "min": 111,
+  "excel": "Gói DCB 111+ (+8)",
+  "kind": "prize"
+ },
+ {
+  "id": "td-gift-10",
+  "seasons": [
+   "dr",
+   "up26",
+   "uc"
+  ],
+  "lv": [
+   5,
+   5
+  ],
+  "min": 117,
+  "excel": "Gói DR, 26UP, UC 117+ (+5)",
+  "kind": "prize"
+ }
+]

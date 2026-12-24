@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ChevronDown, ChevronUp, X } from 'lucide-react';
 import { getPlayer, money, ovr } from './game';
 import type { Card, Save, Tier } from './game';
-import { MAX_BULK_SELL, MARKET_FEE_PERCENT, SELL_BAND_PERCENT, marketNow, premiumActive, priceAt, saleFee, saleTaxPercent, sellRange, taxFor, voucherHelps, isTradeLocked, TRADE_LOCKED } from './market';
+import { MAX_BULK_SELL, MARKET_FEE_PERCENT, SELL_BAND_PERCENT, marketNow, premiumActive, priceAt, saleFee, saleTaxPercent, sellRange, isOldCard, systemPays, taxFor, voucherHelps, isTradeLocked, TRADE_LOCKED } from './market';
 import type { SellItem } from './market';
 import { voucherCount, voucherLevels } from './stp';
 import type { TaxVoucher } from './stp';
@@ -102,15 +102,17 @@ export default function SellDialog({ save, initial, free, renderCard, levelBadge
   const pick = (next: Card) => { setUid(next.uid); setCount(1); const r = sellRange(next); setPriceText(r ? full(r.price) : ''); setTab('single'); };
   const typedPrice = Number(priceText.replace(/\D/g, '')) || 0;
   // Bán cho hệ thống: luôn theo giá tham chiếu, không tự đặt giá.
-  const price = toSystem && range ? range.price : typedPrice;
+  // Thẻ có từ trước khi mùa nâng OVR: chỉ bán cho hệ thống theo giá cũ (máy chủ chặn khớp với người chơi, 202612230003).
+  const oldCard = !!card && isOldCard(card);
+  const price = (toSystem || oldCard) && range ? range.price : typedPrice;
   const priceOk = !!range && price >= range.min && price <= range.max;
   // Thẻ giống hệt (cùng cầu thủ + cấp, chưa khóa, không nằm trong đội hình riêng) bán cùng giá; thẻ đang chọn luôn tính.
-  const twins = card ? [card, ...save.cards.filter(c => c.uid !== card.uid && c.playerId === card.playerId && c.level === card.level && !locked.has(c.uid) && !squad.has(c.uid))] : [];
+  const twins = card ? [card, ...save.cards.filter(c => c.uid !== card.uid && c.playerId === card.playerId && c.level === card.level && isOldCard(c) === oldCard && !locked.has(c.uid) && !squad.has(c.uid))] : [];
   const sellable = card && !locked.has(card.uid) && !isTradeLocked(card) ? twins.length : 0;
   const selling = twins.slice(0, count);
   const sellingFees = selling.length * saleFee(price, taxPercent);
   // Không có người đặt mua thì hệ thống trả tối đa giá tham chiếu (202611270001): treo cao hơn thì báo số BP thực nhận theo giá tham chiếu.
-  const sysPrice = range ? Math.min(price, range.price) : price;
+  const sysPrice = card && range ? systemPays(card, price) : price;
   const sysNet = sysPrice * selling.length - selling.length * saleFee(sysPrice, taxPercent);
   const view = card && range ? marketView(card, range.price) : null;
   const [depth, setDepth] = useState<MarketDepth | null>(null);
@@ -134,7 +136,8 @@ export default function SellDialog({ save, initial, free, renderCard, levelBadge
     }
     asks.sort((x, y) => x.price - y.price);
     return { bids: pad([...(depth?.bids ?? [])].sort((x, y) => x.price - y.price).slice(-BOOK_ROWS), true), asks: pad(asks, false) };
-  }, [listing, depth, view]);  // Bấm vào một mức giá (giá tối thiểu / tối đa, dòng sổ lệnh) → ô Giá lấy mức đó, kẹp trong khung ±10%.
+  }, [listing, depth, view]);
+  // Bấm vào một mức giá (giá tối thiểu / tối đa, dòng sổ lệnh) → ô Giá lấy mức đó, kẹp trong khung ±10%.
   const pickPrice = (value: number) => { if (range) setPriceText(full(Math.min(range.max, Math.max(range.min, value)))); };
   const clampPrice = () => { if (!range) return; setPriceText(full(Math.min(range.max, Math.max(range.min, price || range.price)))); };
   const step = (dir: 1 | -1) => { if (!range) return; const unit = Math.max(1, Math.round(range.price / 100)); setPriceText(full(Math.min(range.max, Math.max(range.min, (price || range.price) + dir * unit)))); };
@@ -166,17 +169,20 @@ export default function SellDialog({ save, initial, free, renderCard, levelBadge
   // Giá phù hợp: có người đặt mua cao hơn / bằng giá bán thấp nhất thì lấy giá đặt mua (khớp ngay), không thì theo giá bán thấp nhất
   // trên chợ; chưa có ai thì giá tham chiếu. Luôn trong khung ±10% máy chủ chấp nhận.
   const priceFor = ({ card: c, range: r }: { card: Card; range: NonNullable<ReturnType<typeof sellRange>> }) => {
-    if (toSystem) return r.price;
+    if (toSystem || isOldCard(c)) return r.price;
     if (mode === 'min') return r.min;
     if (mode === 'max') return r.max;
     const q = quotes.get(`${c.playerId}:${c.level}`);
     const market = q ? (q.bid != null && (q.ask == null || q.bid >= q.ask) ? q.bid : q.ask ?? r.price) : r.price;
     return Math.min(r.max, Math.max(r.min, market));
   };
+  // BP nhận được của một dòng: thẻ cũ của mùa vừa nâng OVR theo giá trước khi nâng.
+  const paysFor = (row: { card: Card; range: NonNullable<ReturnType<typeof sellRange>> }) => isOldCard(row.card) ? systemPays(row.card, priceFor(row)) : priceFor(row);
   const checkedSet = new Set(checked);
   const chosen = rows.filter(row => checkedSet.has(row.card.uid) && row.range && !row.reason);
-  const total = chosen.reduce((sum, row) => sum + priceFor({ card: row.card, range: row.range! }), 0);
-  const totalFee = chosen.reduce((sum, row) => sum + saleFee(priceFor({ card: row.card, range: row.range! }), taxPercent), 0);
+  const total = chosen.reduce((sum, row) => sum + paysFor({ card: row.card, range: row.range! }), 0);
+  const totalFee = chosen.reduce((sum, row) => sum + saleFee(paysFor({ card: row.card, range: row.range! }), taxPercent), 0);
+  const lowRows = chosen.filter(row => isOldCard(row.card)).length;
   const eligible = rows.filter(row => !row.reason);
   const allChecked = eligible.length > 0 && eligible.slice(0, MAX_BULK_SELL).every(row => checkedSet.has(row.card.uid));
   const toggle = (id: string) => setChecked(list => list.includes(id) ? list.filter(x => x !== id) : list.length >= MAX_BULK_SELL ? list : [...list, id]);
@@ -199,25 +205,25 @@ export default function SellDialog({ save, initial, free, renderCard, levelBadge
         <h3><b className={`squad-season season-tag-${p.tier}`}>{seasonShort(p.tier)}</b>{p.name}<img src={levelBadge(card.level)} alt={`+${card.level}`}/></h3>
         <div className="sd-book-table" role="table" aria-label={listing ? 'Sổ lệnh' : 'Sổ lệnh mô phỏng'}>
           <div className="sd-book-head" role="row"><span>Đang bán</span><span>Giá</span><span>Số lượng mua</span></div>
-          {book.bids.map((b, i) => <div key={`b${i}`} className="sd-book-row is-buy" role="row"><span/><span>{b ? <button className="sd-pick" onClick={() => pickPrice(b.price)} title="Đặt giá này">{money(b.price)}</button> : '-'}</span><span>{b ? b.count : ''}</span></div>)}
-          {book.asks.map((a, i) => <div key={`s${i}`} className="sd-book-row is-sell" role="row"><span>{a ? a.count : ''}</span><span>{a ? <button className="sd-pick" onClick={() => pickPrice(a.price)} title="Đặt giá này">{money(a.price)}</button> : '-'}</span><span/></div>)}
+          {book.bids.map((b, i) => <div key={`b${i}`} className="sd-book-row is-buy" role="row"><span/><span>{b ? <button className="sd-pick" onClick={() => pickPrice(b.price)} disabled={oldCard} title={oldCard ? undefined : 'Đặt giá này'}>{money(b.price)}</button> : '-'}</span><span>{b ? b.count : ''}</span></div>)}
+          {book.asks.map((a, i) => <div key={`s${i}`} className="sd-book-row is-sell" role="row"><span>{a ? a.count : ''}</span><span>{a ? <button className="sd-pick" onClick={() => pickPrice(a.price)} disabled={oldCard} title={oldCard ? undefined : 'Đặt giá này'}>{money(a.price)}</button> : '-'}</span><span/></div>)}
         </div>
       </section>
       <section className="sd-form">
         <dl className="sd-stats">
           <div><dt>Khối lượng giao dịch 2 giờ</dt><dd>{listing ? depth?.volume ?? 0 : view?.volume ?? 0}<small> lần</small></dd></div>
-          <div><dt>Giá tối thiểu</dt><dd>{range ? <button className="sd-pick" onClick={() => pickPrice(range.min)} title="Đặt giá tối thiểu">{money(range.min)}</button> : '—'}</dd></div>
-          <div><dt>Giá tối đa</dt><dd>{range ? <button className="sd-pick" onClick={() => pickPrice(range.max)} title="Đặt giá tối đa">{money(range.max)}</button> : '—'}</dd></div>
+          <div><dt>Giá tối thiểu</dt><dd>{range && !oldCard ? <button className="sd-pick" onClick={() => pickPrice(range.min)} title="Đặt giá tối thiểu">{money(range.min)}</button> : '—'}</dd></div>
+          <div><dt>Giá tối đa</dt><dd>{range && !oldCard ? <button className="sd-pick" onClick={() => pickPrice(range.max)} title="Đặt giá tối đa">{money(range.max)}</button> : '—'}</dd></div>
         </dl>
         <label className="sd-field"><span>Giá{toSystem && <small> (giá tham chiếu)</small>}</span>
-          <input inputMode="numeric" value={toSystem && range ? full(range.price) : priceText} readOnly={toSystem} disabled={!range} aria-invalid={!!range && !priceOk} onChange={e => setPriceText(e.target.value.replace(/\D/g, '') ? full(Number(e.target.value.replace(/\D/g, ''))) : '')} onBlur={clampPrice} onKeyDown={e => { if (e.key === 'ArrowUp') { e.preventDefault(); step(1); } if (e.key === 'ArrowDown') { e.preventDefault(); step(-1); } }}/>
+          <input inputMode="numeric" value={oldCard && range ? full(sysPrice) : toSystem && range ? full(range.price) : priceText} readOnly={toSystem || oldCard} disabled={!range} aria-invalid={!!range && !priceOk} onChange={e => setPriceText(e.target.value.replace(/\D/g, '') ? full(Number(e.target.value.replace(/\D/g, ''))) : '')} onBlur={clampPrice} onKeyDown={e => { if (e.key === 'ArrowUp') { e.preventDefault(); step(1); } if (e.key === 'ArrowDown') { e.preventDefault(); step(-1); } }}/>
         </label>
-        <p className={`sd-price-note ${range && !priceOk ? 'is-error' : ''}`}>{!range ? marketPriceMissing(card) : !priceOk ? `Giá phải từ ${money(range.min)} đến ${money(range.max)} (±${SELL_BAND_PERCENT}% giá thị trường)` : listing ? (sysPrice < price ? `${money(price)} · có người đặt mua giá này thì bán được ${money(price * selling.length)} BP; không thì hệ thống mua theo giá tham chiếu ${money(sysPrice)} · ${money(sysPrice * selling.length)} BP` : `${money(price)} · bán được ${money(price * selling.length)} BP`) : toSystem ? `Hệ thống mua ngay ${money(price)} · nhận ngay ${money(price * selling.length - sellingFees)} BP sau phí ${pctText(taxPercent)}%` : sysPrice < price ? `${money(price)} · có người đặt mua giá này thì nhận ${money(price * selling.length - sellingFees)} BP; không thì hệ thống mua theo giá tham chiếu ${money(sysPrice)} · nhận ${money(sysNet)} BP sau phí ${pctText(taxPercent)}%` : `${money(price)} · nhận ${money(price * selling.length - sellingFees)} BP sau phí ${pctText(taxPercent)}%`}</p>
+        <p className={`sd-price-note ${range && !priceOk ? 'is-error' : ''}`}>{!range ? marketPriceMissing(card) : !priceOk ? `Giá phải từ ${money(range.min)} đến ${money(range.max)} (±${SELL_BAND_PERCENT}% giá thị trường)` : oldCard ? <span className="sd-old-price">Thẻ có từ trước khi mùa này nâng OVR: chỉ bán cho hệ thống theo giá cũ, không giao dịch với người chơi. Bán được <b>{money(sysPrice * selling.length)} BP</b>, thuế trừ khi nhận.</span> : listing ? (sysPrice < price ? `${money(price)} · có người đặt mua giá này thì bán được ${money(price * selling.length)} BP; không thì hệ thống mua theo giá tham chiếu ${money(sysPrice)} · ${money(sysPrice * selling.length)} BP` : `${money(price)} · bán được ${money(price * selling.length)} BP`) : toSystem ? `Hệ thống mua ngay ${money(price)} · nhận ngay ${money(price * selling.length - sellingFees)} BP sau phí ${pctText(taxPercent)}%` : sysPrice < price ? `${money(price)} · có người đặt mua giá này thì nhận ${money(price * selling.length - sellingFees)} BP; không thì hệ thống mua theo giá tham chiếu ${money(sysPrice)} · nhận ${money(sysNet)} BP sau phí ${pctText(taxPercent)}%` : `${money(price)} · nhận ${money(price * selling.length - sellingFees)} BP sau phí ${pctText(taxPercent)}%`}</p>
         <div className="sd-row"><span>Số lượng bán</span><div className="sd-stepper"><b>{count}</b><span><button aria-label="Tăng số lượng" disabled={count >= sellable} onClick={() => setCount(c => Math.min(sellable, c + 1))}><ChevronUp size={14}/></button><button aria-label="Giảm số lượng" disabled={count <= 1} onClick={() => setCount(c => Math.max(1, c - 1))}><ChevronDown size={14}/></button></span></div></div>
         <div className="sd-row"><span>Số lượng có thể bán</span><b className="sd-big">{sellable}</b></div>
         {isTradeLocked(card) ? <p className="sd-price-note is-error">{TRADE_LOCKED}</p> : locked.has(card.uid) && <p className="sd-price-note is-error">Thẻ đang bị khóa. Mở khóa trước khi bán.</p>}
         {voucherPicker}
-        <div className="sd-actions"><button className="sd-sell" disabled={!priceOk || !sellable} onClick={sellSingle} title={listing ? SELL_HINT : undefined}>Bán cầu thủ</button><button className="sd-cancel" onClick={onClose}>Hủy</button></div>
+        <div className="sd-actions"><button className="sd-sell" disabled={!priceOk || !sellable} onClick={sellSingle} title={listing && !oldCard ? SELL_HINT : undefined}>Bán cầu thủ</button><button className="sd-cancel" onClick={onClose}>Hủy</button></div>
       </section>
     </div> : <div className="sd-empty"><p>Chọn một cầu thủ ở tab Bán hàng loạt (bấm vào tên) để bán lẻ với giá tự đặt.</p><button className="sd-cancel" onClick={() => setTab('bulk')}>Đến Bán hàng loạt</button></div>)
 
@@ -233,7 +239,7 @@ export default function SellDialog({ save, initial, free, renderCard, levelBadge
           <span className="squad-wage"><b>{pl.wage ?? 0}</b></span>
           <strong className="sd-ovr" style={ovrStyle(ovr(c))}>{ovr(c)}</strong>
           <span><img className="sd-level" src={levelBadge(c.level)} alt={`+${c.level}`}/></span>
-          <strong className="sd-price">{r && !reason ? money(priceFor({ card: c, range: r })) : '0'}</strong>
+          <strong className="sd-price">{r && !reason ? <span className={isOldCard(c) ? 'sd-old-price' : undefined} title={isOldCard(c) ? 'Thẻ có từ trước khi mùa nâng OVR: hệ thống mua theo giá cũ' : undefined}>{money(paysFor({ card: c, range: r }))}</span> : '0'}</strong>
         </div>; })}
         {!rows.length && <p className="sd-muted">Kho chưa có cầu thủ.</p>}
       </div>
@@ -241,9 +247,10 @@ export default function SellDialog({ save, initial, free, renderCard, levelBadge
         <div className="sd-bulk-sum">
           {!listing && <span className="sd-fee">Chi phí bán<i title={`Phí ${pctText(taxPercent)}% giá bán của mỗi thẻ`}>?</i><b>{money(totalFee)}</b></span>}
           {voucherPicker}
-            {!toSystem && <select value={mode} onChange={e => setMode(e.target.value as Mode)} aria-label="Mức giá bán hàng loạt">{MODES.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}</select>}
+          {!toSystem && <select value={mode} onChange={e => setMode(e.target.value as Mode)} aria-label="Mức giá bán hàng loạt">{MODES.map(m => <option key={m.id} value={m.id}>{m.label}</option>)}</select>}
           <span className="sd-total">Tổng giá trị<b>{money(total)}</b></span>
         </div>
+        {lowRows > 0 && <p className="sd-price-note"><span className="sd-old-price">{lowRows} thẻ có từ trước khi mùa nâng OVR: chỉ bán cho hệ thống theo giá cũ (giá màu đỏ).</span></p>}
         <div className="sd-actions">
           <span className="sd-count">{chosen.length} / {MAX_BULK_SELL}<i title={`Mỗi lần bán tối đa ${MAX_BULK_SELL} cầu thủ; thẻ khóa và thẻ chưa có giá không bán được; thẻ trong đội hình không hiện ở đây`}>?</i></span>
           <button className="sd-sell" disabled={!chosen.length} onClick={sellBulk} title={listing ? SELL_HINT : undefined}>Bán SL lớn cầu thủ</button><button className="sd-cancel" onClick={onClose}>Hủy</button>

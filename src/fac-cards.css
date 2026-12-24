@@ -1,0 +1,14 @@
+/* FAC (FOOTBALL ASSOCIATION CHAMPIONS): tạo bởi scripts/import-fac.py. Thẻ dựng từ khung trống + chân dung theo ảnh mẫu; OVR / tên / cấp vẽ bằng HTML. */
+.rarity-dot.fac{background:#1f9aa6}
+.player-card.face-art.season-fac{aspect-ratio:394/630}
+.player-card.face-art.season-fac>.face-art-img{filter:drop-shadow(0 0 5px #e08a4a40)}
+.season-fac .face-art-ovr{left:2.30%;top:15.71%;width:29.95%;height:11.43%;font-size:19.29cqw;color:#ffffff;background:none;transform:none;display:flex;align-items:center;justify-content:center;letter-spacing:-.02em;line-height:1;text-shadow:0 .03em .14em #02090c}
+.season-fac .face-art-level{left:3.71%;top:60.79%;width:27.13%;height:10.57%;transform:none;object-fit:fill}
+.season-fac{--name-size:10.15cqw;--name-color:#ffffff;--nx:26.89%;--nw:67.81%;--ny:80.50%}
+.season-fac .face-art-name{text-align:left;text-shadow:0 .05em .14em #000c}
+[data-tone=fac]{--shop-tone:#1f9aa6;--shop-tone2:#06222b}
+.season-tag-fac{color:#8fe0e6}
+.reveal-fac .reveal-panel{--led:#ffb27a;--led2:#04161c;border-color:#5fd0d866}
+.reveal-fac .reveal-stats dt{color:#ffffff}
+.reveal-fac .reveal-podium{background:linear-gradient(180deg,#17606c,#05161c);border-top-color:#e8a066}
+.reveal-fac .reveal-podium span{color:#ffffff}

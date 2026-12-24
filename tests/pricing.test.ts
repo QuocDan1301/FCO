@@ -37,7 +37,7 @@ test('Phôi: giảm giá sớm, +5 = 7.5 lần gốc, +8 giảm 45%, +9 đóng b
 });
 test('Bảo hiểm dùng OVR gốc ở đúng các ranh giới; chặn cấu hình sai và tràn số', () => {
   assert.deepEqual([92, 93, 100, 101].map(insuranceRate), [.95, .8, .8, .6]);
-  for (const level of [0, 14, 1.5, NaN]) assert.throws(() => calculatePrice(1000, level));
+  for (const level of [0, 17, 1.5, NaN]) assert.throws(() => calculatePrice(1000, level));
   assert.throws(() => calculatePrice(1000, 5, { group: 1, metaHeatPercent: 40 }));
   assert.throws(() => calculatePrice(Number.MAX_SAFE_INTEGER, 13));
 });

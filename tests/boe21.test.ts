@@ -1,3 +1,4 @@
+import { sourceOvr } from '../src/season-ovr.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -20,7 +21,7 @@ test('BOE21 season and published pack carry all supplied artwork', () => {
   assert.equal(seasons.boe21, 'BOE21');
   assert.equal(seasonShort('boe21'), 'E21');
   assert.deepEqual(base.weights, TIERS.map(t => t === 'boe21' ? 100 : 0));
-  assert.equal(base.range, '99–104');
+  assert.equal(base.range, '115–120');
   for (const path of [base.back, base.tunnel, '/assets/boe21-team.webp']) assert.ok(path && existsSync(`public${path}`));
 });
 
@@ -30,7 +31,7 @@ test('90 distinct BOE21 cards match screenshot order, OVR, wages and +1 prices',
   assert.equal(new Set(roster.map(p => p.cardFace)).size, 90);
   for (const [i, p] of roster.entries()) {
     const [name, rating, pos, wage, flag, club, price] = source[i];
-    assert.deepEqual([p.name, p.ovr, p.pos, p.wage, p.flag, p.club], [name, Number(rating), pos, Number(wage), flag, club]);
+    assert.deepEqual([p.name, sourceOvr(p), p.pos, p.wage, p.flag, p.club], [name, Number(rating), pos, Number(wage), flag, club]);
     assert.ok(p.cardFace && existsSync(`public${p.cardFace}`), name);
     assert.ok(existsSync(`public${getTeamLogo(p)}`), `crest ${name}`);
     assert.notEqual(flagImageUrl(p.flag), flagImageUrl('unknown'), name);

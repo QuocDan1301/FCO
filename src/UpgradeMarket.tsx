@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ChevronDown, ChevronUp, Menu, RefreshCw } from 'lucide-react';
 import { MAX_LEVEL, TIERS, getPlayer, money, ovr, players, seasons, upgradeInfo } from './game';
 import type { Card, Tier } from './game';
-import { marketQuote, SYSTEM_BUY_LEVEL } from './market';
+import { marketQuote, systemSaleMaxLevel, SYSTEM_BUY_LEVEL } from './market';
 import { asset } from './asset';
 import { posGroup, seasonShort } from './badges';
 import './upgrade-market.css';
@@ -30,7 +30,9 @@ function offers() {
   const list: Offer[] = [];
   // Mọi cấp +1 → +13 (người dùng 2026-11-17): Mua cầu thủ mở cửa sổ Đặt mua của chợ; Mua hàng loạt mua qua chợ nguồn rẻ nhất
   // (hệ thống bán +1 / hàng phôi, người chơi bán các cấp khác) không vượt giá tối đa mỗi thẻ.
-  for (const p of players) for (let level = 1; level <= MAX_LEVEL; level++) {
+  // Cầu thủ hệ thống không bán (mùa EL / TSUBASA / TKL / ML / MY / DB / PXR, ITM Messi / Ronaldo, thẻ riêng khóa giao dịch — hasSystemSale) không hiện ở đây (người dùng 2026-12-21).
+  // Nhóm giá 3 chỉ hiện tới +4, nhóm 1 / 2 tới +13: hệ thống không bán nhóm 3 từ +5 và mọi cầu thủ +14…+16 (người dùng 2026-12-22, systemSaleMaxLevel).
+  for (const p of players) for (let level = 1, top = Math.min(MAX_LEVEL, systemSaleMaxLevel(p.id)); level <= top; level++) {
     const price = marketQuote({ playerId: p.id, level }).price;
     if (price) list.push({ playerId: p.id, level, tier: p.tier, ovr: ovr({ playerId: p.id, level }), price });
   }

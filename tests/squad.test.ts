@@ -4,7 +4,7 @@ import { getPlayer, makeCard, ovr, players, upgrade, validateSave } from '../src
 import type { Save, Tier } from '../src/game.ts';
 import clubHistory from '../src/player-club-history.json';
 import { initialSave } from './stocked-save.ts';
-import { activeTeamColors, addToSquad, clearLineup, DEFAULT_FORMATION, FORMATIONS, getLineups, isLocked, lineupSlots, lineupSummary, moveSlot, optimizeLineup, placeCard, playerClubs, playerPenalty, playerPositions, positionPenalty, releaseCard, removeFromSquad, resetPositions, selectLineup, setFormation, setReserve, slotOvr, squadCards, squadSummary, teamColorBonuses, teamColorDetails, toggleLock, LINEUP_BONUS, zoneAt, SQUAD_LIMIT, SQUAD_RESERVE_MAX, SQUAD_SUBS_MAX, SQUAD_WAGE_CAP, XI } from '../src/squad.ts';
+import { activeTeamColors, addToSquad, clearLineup, DEFAULT_FORMATION, FORMATIONS, getLineups, isLocked, lineupSlots, lineupSummary, moveSlot, optimizeLineup, placeCard, playerClubs, playerPenalty, playerPositions, positionPenalty, releaseCard, removeFromSquad, resetPositions, selectLineup, setFormation, setReserve, slotOvr, squadCards, squadSummary, teamColorBonuses, teamColorDetails, toggleLock, LINEUP_BONUS, zoneAt, SQUAD_LIMIT, SQUAD_RESERVE_MAX, SQUAD_SUBS_MAX, SQUAD_WAGE_CAP, XI, samePersonKey } from '../src/squad.ts';
 import { sellPlayer } from '../src/market.ts';
 import { readFileSync } from 'node:fs';
 
@@ -189,7 +189,8 @@ test('Chặn thêm trùng thẻ, trùng cầu thủ, thẻ không có; cho phép
   assert.throws(() => addToSquad(state, a.uid), /đã có trong đội hình/);
   assert.throws(() => addToSquad(state, b.uid), /thẻ khác/);
   assert.throws(() => addToSquad(state, 'khong-co'), /không còn/);
-  const pricey = [...players].filter(p => p.pos !== 'GK').sort((x, y) => (y.wage ?? 0) - (x.wage ?? 0));
+  // Mỗi người một thẻ (2026-12-21: cùng cầu thủ khác mùa không vào chung đội hình) → lấy thẻ lương cao nhất của mỗi người.
+  const people = new Set<string>(), pricey = [...players].filter(p => p.pos !== 'GK').sort((x, y) => (y.wage ?? 0) - (x.wage ?? 0)).filter(p => !people.has(samePersonKey(p)) && !!people.add(samePersonKey(p)));
   const big = pricey.slice(0, SQUAD_LIMIT + 10).map(p => makeCard(p.id)), gk = makeCard(players.find(p => p.pos === 'GK')!.id);
   let full = { ...initialSave(), cards: [...big, gk] };
   // Người mới đăng ký luôn vào Dự bị (tối đa SQUAD_RESERVE_MAX = 32): người kế tiếp bị chặn.

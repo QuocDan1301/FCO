@@ -186,3 +186,52 @@ html.fx-cursor :is(input:not([type=checkbox]):not([type=radio]):not([type=range]
 .topbar .fx-astral.fx-avatar::after{background-image:url(/assets/supreme/bar-astral.svg)}
 .topbar .fx-inferno.fx-avatar::after{background-image:url(/assets/supreme/bar-inferno.svg)}
 .topbar .fx-abyss.fx-avatar::after{background-image:url(/assets/supreme/bar-abyss.svg)}
+
+/* ---- Hiệu ứng độc quyền IMPERIAL (fx-im, kèm fx-lux; hạng Imperial = nạp đủ 500.000 FC, migration 202612230004_fco_imperial.sql) ----
+   Khung lấy từ ảnh mẫu người dùng gửi 2026-12-23 ("Theo như mẫu này"): vòng vàng chạm khắc, rồng vàng bờm đỏ quấn quanh, vương miện nhung đỏ, hồng ngọc,
+   lửa — public/assets/imperial/frame-<id>.webp (scripts/make-imperial-frames.py tách nền, khoét lỗ avatar, đổi 4 màu). Rồng, móng, lửa lấn vào trong
+   vòng nên khung nằm TRÊN avatar. Hình học do script in ra: ảnh 644×780, avatar bán kính 178 tại tâm → 180,9% × 219,1%, lệch −40,51% / −59,55%.
+   Chuyển động: vòng ánh kim quay sát mép avatar, khung bồng bềnh + lửa bập bùng (độ sáng), quầng sáng thở. Tên: ánh kim nhiều lớp + vương miện
+   phía trước (crown.webp — chính vương miện nhung đỏ đính ngọc trai của khung, script cắt riêng từ ảnh mẫu; một ảnh cho cả 4 màu; vương miện ĐỨNG IM theo yêu cầu người dùng 2026-12-23, không gắn animation). Giảm chuyển động thì dừng chuyển động CSS. */
+.fx-im.fx-avatar{animation:fx-im-aura 3s ease-in-out infinite}
+.fx-im.fx-avatar::before{inset:-1.5px;padding:2.5px;background:conic-gradient(from 0deg,var(--fx-c),var(--fx-a),#fff,var(--fx-b),var(--fx-d),var(--fx-a),#fff,var(--fx-b),var(--fx-c));
+  filter:drop-shadow(0 0 4px var(--fx-glow));animation:fx-spin 2s linear infinite}
+.fx-im.fx-avatar::after{content:'';position:absolute;inset:auto;left:-40.51%;top:-59.55%;width:180.9%;height:219.1%;border-radius:0;box-shadow:none;pointer-events:none;z-index:1;
+  background:center/100% 100% no-repeat;filter:drop-shadow(0 0 6px var(--fx-dim)) drop-shadow(0 2px 2px #0008);animation:fx-im-float 3.6s ease-in-out infinite}
+.fx-kimlong.fx-avatar::after{background-image:url(/assets/imperial/frame-kimlong.webp)}
+.fx-xichlong.fx-avatar::after{background-image:url(/assets/imperial/frame-xichlong.webp)}
+.fx-thanhlong.fx-avatar::after{background-image:url(/assets/imperial/frame-thanhlong.webp)}
+.fx-tulong.fx-avatar::after{background-image:url(/assets/imperial/frame-tulong.webp)}
+.fx-im.fx-name{background:linear-gradient(100deg,var(--fx-c) 0%,var(--fx-a) 10%,#fff 17%,var(--fx-b) 26%,var(--fx-d) 40%,var(--fx-a) 50%,#fff 57%,var(--fx-b) 66%,var(--fx-c) 82%,var(--fx-a) 100%);
+  background-size:340% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;font-weight:800;
+  filter:drop-shadow(0 0 3px var(--fx-glow)) drop-shadow(0 0 13px color-mix(in srgb,var(--fx-glow) 85%,transparent)) drop-shadow(0 1px 0 #000b);animation:fx-shine 1.6s linear infinite}
+.fx-im.fx-name::before{content:'';display:inline-block;width:1.46em;height:1.08em;margin-right:.24em;vertical-align:-.17em;background:url(/assets/imperial/crown.webp) center/contain no-repeat;
+  filter:drop-shadow(0 0 3px #ffd75acc) drop-shadow(0 1px 0 #0009)}
+@keyframes fx-im-aura{0%,100%{box-shadow:0 0 0 2px color-mix(in srgb,var(--fx-a) 60%,transparent),0 0 18px var(--fx-glow),0 0 44px color-mix(in srgb,var(--fx-glow) 60%,transparent),inset 0 0 10px color-mix(in srgb,var(--fx-glow) 45%,transparent)}
+  50%{box-shadow:0 0 0 3px color-mix(in srgb,var(--fx-b) 80%,transparent),0 0 28px var(--fx-glow),0 0 66px color-mix(in srgb,var(--fx-glow) 80%,transparent),inset 0 0 14px color-mix(in srgb,var(--fx-glow) 60%,transparent)}}
+/* Màu quầng trong keyframes phải là màu thường (--fx-dim / --fx-glow): Chrome nội suy drop-shadow(color-mix(…)) qua màu SAI (khung tím loé viền xanh lá,
+   khung lam loé viền vàng) — người dùng báo "viền avt chuyển màu ko mượt" 2026-12-23. */
+@keyframes fx-im-float{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 0 5px var(--fx-dim)) drop-shadow(0 2px 2px #0008) brightness(1)}
+  50%{transform:translateY(-1.6%) scale(1.012);filter:drop-shadow(0 0 11px var(--fx-glow)) drop-shadow(0 2px 2px #0008) brightness(1.1)}}
+.fx-kimlong{--fx-a:#ffd75a;--fx-b:#fff8d6;--fx-c:#c98a1a;--fx-d:#ff7a2e;--fx-glow:rgba(255,201,74,.85);--fx-dim:rgba(255,201,74,.5)}
+.fx-xichlong{--fx-a:#ff5a3c;--fx-b:#ffe2a8;--fx-c:#b3161f;--fx-d:#ffc23a;--fx-glow:rgba(255,90,60,.85);--fx-dim:rgba(255,90,60,.5)}
+.fx-thanhlong{--fx-a:#5fd0ff;--fx-b:#e9fbff;--fx-c:#1b6fd6;--fx-d:#2fe0c4;--fx-glow:rgba(95,200,255,.85);--fx-dim:rgba(95,200,255,.5)}
+.fx-tulong{--fx-a:#b06bff;--fx-b:#ffe9a0;--fx-c:#5a1fb8;--fx-d:#ff7ad9;--fx-glow:rgba(180,123,255,.85);--fx-dim:rgba(180,123,255,.5)}
+.reduced-motion .fx-im.fx-avatar,.reduced-motion .fx-im.fx-avatar::before,.reduced-motion .fx-im.fx-avatar::after,.reduced-motion .fx-im.fx-name{animation:none}
+@media(prefers-reduced-motion:reduce){.fx-im.fx-avatar,.fx-im.fx-avatar::before,.fx-im.fx-avatar::after,.fx-im.fx-name{animation:none}}
+
+/* Lưới chọn: nhóm Imperial (thẻ nền đỏ thẫm – đen viền vàng ròng, nhãn IMPERIAL), chừa chỗ cho khung rồng quanh ô xem thử. */
+.profile-effect.is-imperial{position:relative;padding-top:48px;border-color:#ffd75a99;background:radial-gradient(120% 80% at 50% 0%,#4a1408 0%,#22100c 50%,#12100c 100%);box-shadow:inset 0 0 0 1px #ffd75a33,0 0 14px #ffb43c22}
+.profile-effect.is-imperial:hover:not(:disabled){border-color:#fff1a8;box-shadow:inset 0 0 0 1px #ffd75a66,0 0 18px #ffb43c55}
+.profile-effect.is-imperial .fx-preview{width:38px;height:38px;margin-bottom:24px}
+.profile-effect .fx-imperial-tag{z-index:3;background:linear-gradient(135deg,#fff8d6,#ffd75a 40%,#ff7a2e 75%,#a30f1e);color:#3a0a00;box-shadow:0 0 12px #ffc94acc;letter-spacing:.08em}
+.profile-effect-group.is-imperial{background:linear-gradient(90deg,#fff8d6,#ffd75a,#ff7a2e,#ff4a3c);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+/* Avatar thanh trên cùng nằm sát mép trên màn hình, mà vương miện nhô lên trên avatar ~60%: thu avatar còn 0,7 và hạ xuống để cả khung (vương miện → hồng ngọc)
+   nằm gọn dưới mép màn hình. Dùng translate / scale riêng lẻ để không đụng transform của nút. */
+.topbar .fx-im.fx-avatar{scale:.7;translate:0 27%}
+
+/* Huy hiệu vương miện cạnh tên HLV hạng Imperial (src/imperial.tsx) ở bảng xếp hạng / đội hình / tin LIVE. Tên đang dùng hiệu ứng Imperial
+   đã có vương miện phía trước nên ẩn huy hiệu để khỏi trùng. */
+.im-crown{display:inline-block;flex:none;width:1.38em;height:1.02em;margin-left:.3em;vertical-align:-.15em;background:url(/assets/imperial/crown.webp) center/contain no-repeat;
+  filter:drop-shadow(0 0 3px #ffc94acc) drop-shadow(0 1px 0 #0009)}
+.fx-im+.im-crown{display:none}

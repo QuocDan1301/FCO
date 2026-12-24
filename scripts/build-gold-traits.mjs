@@ -37,8 +37,9 @@ export function matchGold(cards, raw) {
 
 if (process.argv[2]) {
   const { players, ovr } = await import('../src/game.ts');
+  const { ovrBoost } = await import('../src/season-ovr.ts');   // dò theo OVR nguồn, chưa cộng SEASON_OVR_BOOST
   const raw = JSON.parse(readFileSync(process.argv[2], 'utf8'));
-  const cards = players.map(p => ({ id: p.id, name: p.name, tier: p.tier, ovr: ovr({ playerId: p.id, level: 1 }) }));
+  const cards = players.map(p => ({ id: p.id, name: p.name, tier: p.tier, ovr: ovr({ playerId: p.id, level: 1 }) - ovrBoost(p) }));
   const { names, cards: out, report } = matchGold(cards, raw);
   // Thẻ không có trên fifaaddict (mùa NARUTO…): gán tay ở scripts/data/gold-manual.json, ghép sau.
   Object.assign(out, JSON.parse(readFileSync('scripts/data/gold-manual.json', 'utf8')).cards);

@@ -4,7 +4,7 @@ import type { Player } from './game';
 // Người dùng 2026-11-25: thẻ mùa NARUTO thiếu thông tin nào (thể hình / chân, ngày sinh, sao kỹ thuật, danh tiếng, chỉ số ẩn thường, chân dung
 // không nền) thì lấy từ MÙA MỚI NHẤT của chính cầu thủ đó: thẻ cùng tên + quốc tịch có dữ liệu đó, không tính các thẻ trong chính những mùa này.
 // Mùa mới cần như vậy thì thêm vào FILL_FROM_LATEST.
-export const FILL_FROM_LATEST: ReadonlySet<string> = new Set(['naruto', 'dcb', 'tkl', 'dr', 'ts25', 'ty26', 'ml', 'my', 'db', 'pxr']);
+export const FILL_FROM_LATEST: ReadonlySet<string> = new Set(['naruto', 'dcb', 'tkl', 'dr', 'ts25', 'ty26', 'ml', 'my', 'db', 'pxr', 'ucl25', 'fac', 'ty26n', 'bluelock']);
 // Thẻ lẻ cũng lấy như vậy (thẻ bổ sung 2026-11-30 không có dữ liệu fifaaddict riêng; người dùng 2026-12-10: J. Mascherano mùa EL chưa có
 // thông tin): 4461 J. Mascherano EL, 4463 N. Vlašić 24EP (cùng người với thẻ mùa khác). KHÔNG thêm 4460 João Mário CH: thẻ João Mário
 // FA (3195) mang dữ liệu người sinh 2000 — có thể là cầu thủ trùng tên khác. Các thẻ này vẫn nằm trong danh sách nguồn của mùa mình.
@@ -15,7 +15,7 @@ export const SEASON_CODE: Readonly<Record<string, number>> = {
   eternal: 100, el: 112, cap: 252, ebs: 251, boe21: 253, chelsea: 254, btb: 256, fa: 264, lol: 265, ln: 268, spl: 270, hg: 283, rtn: 284,
   cc: 289, amb: 290, hw23: 291, live: 300, juventus: 801, dc: 802, hr24: 811, jnm: 813, ut: 814, ld: 818, mdl: 821, cu: 825, ep24: 826,
   bdo: 827, bld: 828, gru: 829, hr25: 835, wb: 836, prm: 838, le: 840, origin: 843, ch: 845, ws: 848, hr26: 858, wg: 861, ptg: 863,
-  prime: 865, stellar: 866, spt: 867, vietnam: 870, tsubasa: 871, uc: 877, up26: 878, dcb: 846, dr: 881, ts25: 844, ty26: 854,
+  prime: 865, stellar: 866, spt: 867, vietnam: 870, tsubasa: 871, uc: 877, up26: 878, dcb: 846, dr: 881, ts25: 844, ty26: 854, ucl25: 856, fac: 852, ty26n: 855,
 };
 
 let byId: Map<number, Player> | null = null;

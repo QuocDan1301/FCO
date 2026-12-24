@@ -18,11 +18,11 @@
 .market-preview.md .md-hi,.market-preview.md .md-lo{position:absolute;left:8px;font-size:11px;color:#c9ced6;text-shadow:0 1px 2px #000}
 .market-preview.md .md-hi{top:2px}.market-preview.md .md-lo{bottom:24px}
 .market-preview.md .md-days{position:absolute;left:0;right:0;bottom:0;height:18px;display:flex;justify-content:space-between;padding:0 2px;font-size:10px;color:#8b95a3}
-.market-preview.md .md-table{flex:0 1 auto;min-height:0;display:grid;grid-template-rows:auto repeat(13,minmax(18px,30px));border-radius:4px;overflow:hidden}
-.market-preview.md .md-row{display:grid;grid-template-columns:62px 40px minmax(0,1.3fr) 30px minmax(0,1.3fr) 30px;align-items:center;gap:6px;padding:0 8px;min-height:0;width:100%;border:0;background:transparent;color:#e4e8ed;font:inherit;font-size:13px;text-align:center;cursor:pointer}
+.market-preview.md .md-table{flex:1 1 0;min-height:0;display:block;border-radius:4px;overflow-x:hidden;overflow-y:auto;scrollbar-width:none;overscroll-behavior-y:contain;scroll-padding-top:30px}
+.market-preview.md .md-row{display:grid;grid-template-columns:62px 40px minmax(0,1.3fr) 30px minmax(0,1.3fr) 30px;align-items:center;gap:6px;padding:0 8px;min-height:32px;width:100%;border:0;background:transparent;color:#e4e8ed;font:inherit;font-size:13px;text-align:center;cursor:pointer}
 .market-preview.md .md-row:nth-child(odd):not(.md-head){background:#ffffff08}
 .market-preview.md .md-row:hover:not(.md-head){background:#ffffff14}
-.market-preview.md .md-head{background:#2a2f37;color:#a5afbc;font-size:11px;padding-top:5px;padding-bottom:5px;cursor:default}
+.market-preview.md .md-head{position:sticky;top:0;z-index:2;min-height:30px;background:#2a2f37;color:#a5afbc;font-size:11px;padding-top:5px;padding-bottom:5px;cursor:default}
 .market-preview.md .md-row.is-on{background:#f4f1ea!important;color:#16191d}
 .market-preview.md .md-lv{display:flex;align-items:center;justify-content:center;gap:4px}
 /* Kính lúp: xem Thông tin cầu thủ đúng cấp của dòng (người dùng 2026-12-01). */
@@ -31,7 +31,7 @@
 .md-row.is-on .md-zoom{background:#16191d1a;color:#16191d}
 .md-row.is-on .md-zoom:hover{background:#16191d33}
 .md-row:focus-visible{outline:2px solid #4f8dff;outline-offset:-2px}
-.md-lv img{height:16px;width:auto;display:block;margin:0}
+.market-preview.md .md-lv img{width:24.48px;height:15.3px;object-fit:contain;flex:none;display:block;margin:0}
 .market-preview.md .md-ovr{font-family:var(--display);font-size:15px;font-weight:700}
 .market-preview.md .md-buy{color:#ff6a3d;font-weight:700;text-align:right}
 .market-preview.md .md-row.is-on .md-buy{color:#e2461b}
@@ -75,3 +75,4 @@
 .mo-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;flex:1;padding:40px 16px;text-align:center;color:#a5afbc}.mo-empty small{max-width:520px;color:#7d8794}
 @media(max-width:1100px){.mo-row{grid-template-columns:24px 44px 46px minmax(120px,1.6fr) 44px 52px 40px minmax(80px,1fr) 86px 52px minmax(96px,.9fr);gap:8px;padding:0 10px;font-size:13px}.mo-row .market-face{width:44px;height:44px}.mo-ovr,.mo-price,.mo-count{font-size:16px}.mo-btn{min-width:0;padding:0 14px;font-size:13px}}
 @media(max-width:760px){.mo-row{grid-template-columns:22px 40px minmax(100px,1.6fr) 44px 36px 78px 36px minmax(84px,1fr);gap:6px}.mo-row>:nth-child(3),.mo-row>:nth-child(5),.mo-row>:nth-child(8){display:none}.mo-foot{flex-wrap:wrap;gap:8px}.mo-foot-gap{display:none}.mo-btn{flex:1 1 40%;height:36px}}
+.market-preview.md .md-table::-webkit-scrollbar{display:none;width:0;height:0}

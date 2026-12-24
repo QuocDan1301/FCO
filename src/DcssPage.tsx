@@ -1,3 +1,4 @@
+import { CardFaceImage } from './CardGeometry';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
@@ -382,7 +383,7 @@ function DcssRw({ reward, style, z }: { reward: DcssReward; style?: CSSPropertie
   else if ('bp' in reward) { kind = 'bp'; ar = .628; const label = shortBp(reward.bp); art = <><img src={asset('/assets/event/bp-card.webp')} alt="" draggable={false} decoding="async"/><b style={{ '--w': dcssTextEm(label) } as CSSProperties}>{label}</b></>; }
   else if ('voucher' in reward) { kind = 'voucher'; ar = .589; art = <VoucherCard pct={reward.voucher}/>; }
   else if ('card' in reward) { kind = 'card'; ar = 1; art = <img src={A(reward.card === 'chance' ? 'item-star.webp' : 'item-heart.webp')} alt="" draggable={false} decoding="async"/>; }
-  else if ('player' in reward) { kind = 'player'; ar = .932; art = <><img src={getPlayer({ playerId: reward.player })?.cardFace} alt="" draggable={false} decoding="async"/>
+  else if ('player' in reward) { kind = 'player'; ar = .932; art = <><CardFaceImage player={getPlayer({ playerId: reward.player })}/>
       {reward.level > 1 && <img className="dcss-rw-lv" src={asset(`/assets/levels-v2/lv-${reward.level}.webp`)} alt="" draggable={false} decoding="async"/>}</>; }
   else { kind = 'badge'; ar = .625; art = <img src={A('badge-card.webp')} alt="" draggable={false} decoding="async"/>; }
   return <span className={`dcss-rw is-${kind}`} style={{ ...style, '--ar': ar, ...(z === undefined ? {} : { '--z': z }) } as CSSProperties} tabIndex={0} aria-label={name}>

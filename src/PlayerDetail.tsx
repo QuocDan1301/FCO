@@ -3,23 +3,29 @@ import { physicalOf } from './physical';
 import { faceOf, personKey } from './portraits';
 import { ovrStyle } from './ovr-color';
 import type { ReactNode } from 'react';
-import { Check, X } from 'lucide-react';
+import { ArrowLeftRight, Check, Star, X } from 'lucide-react';
 import LevelPicker from './LevelPicker';
 import { getPlayer, money, ovr, players, seasons } from './game';
 import type { Card, Player } from './game';
 import { seasonShort } from './badges';
 import { LINEUP_BONUS, NOT_CLUBS, playerClubs, playerPositions, positionGroup, slotOvr } from './squad';
 import { PRICE_EPOCH, PRICE_PERIOD_MS, formatMarketPrice, marketNow, priceAt } from './market';
-import { playerStats, summaryStats } from './player-stats';
+import { summaryStats } from './player-stats';
+import { playerDetailStats, positionDetailStats } from './player-detail-stats';
 import { flagImageUrl } from './flags';
 import { goldSlotOpen, goldSlotsFor, goldTraitIcon, goldTraitName, goldTraitOf } from './gold-traits';
 import { careerOf } from './career';
+import { clubFullName, clubFullNames } from './club-names';
 import { emblemLogo } from './teamLogos';
-import { baseTraitDesc, baseTraitIcon, baseTraitName, extraOf } from './player-extra';
+import { baseTraitDesc, baseTraitIcon, baseTraitName, extraOf, traitLockIcon } from './player-extra';
 import type { GoldSlot } from './gold-traits';
 import GoldExtraPicker from './GoldExtraPicker';
+import TraitPicker, { pickIcon, pickName } from './TraitPicker';
+import { PICK_LEVEL, pickOpen } from './trait-picks';
+import type { PickSlot } from './trait-picks';
 import { SEASON_CODE } from './latest-season';
 import './player-detail.css';
+import './player-detail-fco.css';
 
 // Tên mùa đầy đủ trong danh sách đổi mùa ở thanh tên (kiểu FC Online, người dùng 2026-11-25).
 const SEASON_TITLES: Partial<Record<string, string>> = { origin: 'Number 7', stellar: '26 TOTS', eternal: 'ICON TM', prime: 'Infinite Prime', vietnam: 'Viet Nam', prm: 'Prime',
@@ -28,7 +34,7 @@ const SEASON_TITLES: Partial<Record<string, string>> = { origin: 'Number 7', ste
   spl: 'Spotlight', ln: 'Legendary Numbers', fa: 'Free Agent', lol: 'Legend of the Loan', cap: 'Captain Class', boe21: 'Best of Europe 21', btb: 'Back to Back',
   ebs: 'European Best Stars', juventus: 'Ambassador Juventus', jnm: 'Journeyman', hr25: '25 Heroes', up26: '26 Up', live: 'Live', hr24: '24 Heroes',
   chelsea: 'Ambassador Chelsea FC', hr26: '26 Heroes', ld: 'Last Dance', ws: 'Winning Streak', el: 'Eternal Legends', tsubasa: 'Captain Tsubasa', ch: 'Continental Heroes',
-  naruto: 'Naruto Shippuden', dcb: 'Dramatic Comebacks', tkl: 'Three Kingdoms Legend', dr: 'Derby Rivals', ts25: '25 Team of the Season', ty26: '26 Team of the Year', ml: 'Mythical Legend', my: 'Mythic', db: 'Dragon Ball', pxr: 'Phoenix Rising' };
+  naruto: 'Naruto Shippuden', dcb: 'Dramatic Comebacks', tkl: 'Three Kingdoms Legend', dr: 'Derby Rivals', ts25: '25 Team of the Season', ty26: '26 Team of the Year', ml: 'Mythical Legend', my: 'Mythic', db: 'Dragon Ball', pxr: 'Phoenix Rising', ucl25: '25 UEFA Champions League', fac: 'Football Association Champions', ty26n: '26 TOTY Nominee', bluelock: 'Blue Lock' };
 const seasonTitle = (tier: string) => SEASON_TITLES[tier] ?? seasons[tier as keyof typeof seasons] ?? tier;
 
 // Thanh tên: bấm mở danh sách mọi mùa của cùng cầu thủ (cùng tên + quốc tịch), mùa mới trước; chọn để xem thông tin mùa đó (chỉ xem, thẻ thật không đổi).
@@ -54,6 +60,10 @@ function SeasonSwitch({ player, versions, onPick }: { player: Player; versions: 
 
 type Props = {
   card: Card;
+  favorites?: readonly number[];
+  onFavorite?: (playerId: number) => void;
+  compareCards?: readonly Card[];
+  bonusOf?: (card: Card) => number;
   // Phần OVR cộng thêm (team color + đội hình riêng), giống trên thẻ.
   bonus?: number;
   maxLevel: number;
@@ -63,18 +73,22 @@ type Props = {
   onClose: () => void;
   // Miniface (ảnh mặt trên sân / dòng): lựa chọn hiện tại của cầu thủ này (null = mặc định) và hàm đổi. Không truyền = không cho đổi.
   miniface?: { value: string | null; onChoose: (value: string | null) => void };
-  // Tên bộ đội hình đang dùng (A / B / C), hiện cạnh các dòng đặc điểm bổ sung; không truyền = không hiện.
+  // Tên bộ đội hình đang dùng (A / B / C). Không còn hiện ở đâu từ 2026-12-21 (người dùng bỏ nhãn "Đội hình X" dòng Chỉ số ẩn mới); giữ prop cho App.
   lineupName?: string;
   // Cầu thủ thuộc bộ đội hình đang dùng: cấp độ ⑤ chính là +LINEUP_BONUS "vào đội hình" (người dùng 2026-11-24), nên mặc định ⑤ và bonus đã gồm trong `bonus`; còn lại ① (+0).
   inLineup?: boolean;
   // CSA vàng thêm (+7 / +11) của thẻ mình; không truyền = chỉ xem.
   onGold?: (slot: GoldSlot, trait: string | null) => Promise<void> | void;
+  // Chỉ số ẩn tự chọn xám (+5) / bạc (+8) của thẻ mình (src/trait-picks.ts); không truyền = chỉ xem, 3 ô khóa (TTCN).
+  onPick?: (slot: PickSlot, trait: number | null) => Promise<void> | void;
 };
 
 const DAY = 86_400_000, HISTORY_DAYS = 14;
+// Cỡ tối đa của bảng Thông tin cầu thủ (2026-12-21 phóng to 20%): khung riêng theo mùa .8332 → 1; khung thường từ 2026-12-23 bằng đúng khung riêng (rộng 1120).
+const PD_FRAME_MAX_ZOOM = 1, PD_MAX_ZOOM = PD_FRAME_MAX_ZOOM * 1120 / 1146;
 const dayLabel = (at: number) => new Date(at).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', day: 'numeric', month: 'numeric' });
 
-// Lịch sử giá: mỗi kỳ 5 giờ một điểm, 14 ngày gần nhất (không trước lúc bắt đầu giá dao động).
+// Lịch sử giá: mỗi kỳ giá (PRICE_PERIOD_HOURS giờ) một điểm, 14 ngày gần nhất (không trước lúc bắt đầu giá dao động).
 export function priceHistory(card: Pick<Card, 'playerId' | 'level'>, now = marketNow()) {
   const from = Math.max(PRICE_EPOCH, now - HISTORY_DAYS * DAY), out: { at: number; price: number }[] = [];
   for (let at = PRICE_EPOCH + Math.ceil((from - PRICE_EPOCH) / PRICE_PERIOD_MS) * PRICE_PERIOD_MS; at <= now; at += PRICE_PERIOD_MS) {
@@ -150,7 +164,7 @@ const ALL_ROLES = ROLE_SPOTS.map(x => x[0]);
 
 // Thông tin cầu thủ, bố cục kiểu FC Online (người dùng 2026-11-24): trái = tên / vị trí + OVR / CLB · quốc tịch · lương, mini face,
 // ô chọn mức cộng, dải 6 chỉ số tóm tắt, tab C.Số ẩn / Giá / Sự nghiệp CLB; phải = tab C.Số chung / Tất cả vị trí.
-export default function PlayerDetail({ card: owned, bonus: realBonus = 0, maxLevel, levelBadge, onClose, miniface, lineupName, inLineup, onGold }: Props) {
+export default function PlayerDetail({ card: owned, bonus: realBonus = 0, maxLevel, levelBadge, onClose, miniface, inLineup, onGold, onPick, favorites, onFavorite, compareCards = [], bonusOf }: Props) {
   // Đổi mức cộng để xem (OVR, chỉ số, giá theo cấp đó); thẻ thật không đổi.
   const [level, setLevel] = useState(owned.level);
   useEffect(() => setLevel(owned.level), [owned.uid, owned.level]);
@@ -176,9 +190,21 @@ export default function PlayerDetail({ card: owned, bonus: realBonus = 0, maxLev
     host.classList.toggle('pd-my', p.tier === 'my');   // MY: nền cẩm thạch hồng góc ngọc (người dùng 2026-12-06), cùng cách khung ITM
     host.classList.toggle('pd-db', p.tier === 'db');   // DB: nền giấy kem rồng thần + 7 viên ngọc rồng (người dùng 2026-12-09), cùng cách khung NARUTO
     host.classList.toggle('pd-pxr', p.tier === 'pxr');   // PXR: giấy kem viền đỏ, phượng hoàng hai góc (người dùng 2026-12-15)
-    const frameH = p.tier === 'prime' ? 753 : p.tier === 'tsubasa' || p.tier === 'el' ? 760 : p.tier === 'eternal' || p.tier === 'naruto' || p.tier === 'my' || p.tier === 'db' ? 751 : 0;
+    host.classList.toggle('pd-bl', p.tier === 'bluelock');   // BLUE LOCK: giấy xanh trắng viền thép neon, ổ khoá ngũ giác + xích (người dùng 2026-12-23), cùng cách khung PXR
+    const standard = !['prime', 'tsubasa', 'el', 'eternal', 'naruto', 'my', 'db', 'pxr', 'bluelock'].includes(p.tier);
+    host.classList.toggle('pd-fco', standard);
+    // Người dùng 2026-12-21 "phóng to khung thông tin lên 20%": cỡ tối đa 1 → 1,2 (khung thường) và .8332 → 1 (khung riêng IP / EL / ITM…); màn nhỏ vẫn thu vừa màn hình.
+    // Người dùng 2026-12-23: khung thường to hơn khung mùa có họa tiết → cỡ tối đa khung thường = 1120×753, bằng khung riêng (1120×751–760).
+    const fitStandard = () => host.style.setProperty('--pd-fco-scale', String(Math.min(PD_MAX_ZOOM, (window.innerWidth - 24) / 1146, (window.innerHeight - 24) / 771)));
+    if (standard) {
+      fitStandard(); window.addEventListener('resize', fitStandard);
+      return () => window.removeEventListener('resize', fitStandard);
+    }
+    const frameH = p.tier === 'prime' ? 753 : p.tier === 'tsubasa' || p.tier === 'el' ? 760 : p.tier === 'eternal' || p.tier === 'naruto' || p.tier === 'my' || p.tier === 'db' || p.tier === 'pxr' ? 751 : p.tier === 'bluelock' ? 847 : 0;
+    // BLUE LOCK: viền thép nằm NGOÀI bảng (~48 px mỗi phía) → tính cả viền khi thu vừa màn hình để viền không bị cắt; ổ khoá / gai chìa xa hơn thì chấp nhận bị cắt ở màn nhỏ.
+    const frameW = p.tier === 'bluelock' ? 1220 : 1120;
     if (!frameH) return;
-    const fit = () => host.style.setProperty('--pd-ip-zoom', String(Math.min(.8332, (window.innerWidth - 24) / 1120, (window.innerHeight - 24) / frameH)));
+    const fit = () => host.style.setProperty('--pd-ip-zoom', String(Math.min(PD_FRAME_MAX_ZOOM, (window.innerWidth - 24) / frameW, (window.innerHeight - 24) / frameH)));
     fit(); window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, [p.tier]);
@@ -195,11 +221,16 @@ export default function PlayerDetail({ card: owned, bonus: realBonus = 0, maxLev
   const [tab, setTab] = useState<'hidden' | 'price' | 'career'>('hidden');
   // Tab bên phải: 'stats' = C.Số chung, 'roles' = Tất cả vị trí, hoặc một vị trí sở trường (ST, RW…) = chỉ số khi đá vị trí đó.
   const [side, setSide] = useState<string>('stats');
+  const [compareUid, setCompareUid] = useState('');
+  const compareCard = compareCards.find(c => c.uid === compareUid) ?? compareCards.find(c => c.uid !== owned.uid) ?? compareCards[0];
+  const comparedPlayer = compareCard ? getPlayer(compareCard) : null;
+  const comparedStats = compareCard && comparedPlayer ? playerDetailStats(comparedPlayer, ovr(compareCard)) : [];
+  const comparedBonus = compareCard ? bonusOf?.(compareCard) ?? 0 : 0;
   const positions = playerPositions(p).slice(0, 3).map(pos => ({ pos, value: slotOvr(card, pos) + bonus }));
   const main = positions[0] ?? { pos: p.pos, value: ovr(card) + bonus };
-  const stats = useMemo(() => playerStats(p, ovr(card)), [p, card]);
-  // Chỉ số khi đá một vị trí sở trường (tab ST / RW…): tính theo OVR của vị trí đó.
-  const posStats = useMemo(() => playerStats(p, side === 'stats' || side === 'roles' ? ovr(card) : slotOvr(card, side)), [p, card, side]);
+  const stats = useMemo(() => playerDetailStats(p, ovr(card)), [p, card]);
+  // Tab vị trí: chọn các thành phần tương ứng, giữ nguyên giá trị ở C.Số chung.
+  const posStats = useMemo(() => positionDetailStats(p, ovr(card), side), [p, card, side]);
   const summary = useMemo(() => summaryStats(p, ovr(card)), [p, card]);
   const roles = useMemo(() => new Map(ALL_ROLES.map(pos => [pos, slotOvr(card, pos) + bonus])), [card, bonus]);
   const history = useMemo(() => priceHistory(card), [card]);
@@ -208,9 +239,20 @@ export default function PlayerDetail({ card: owned, bonus: realBonus = 0, maxLev
   const goldTrait = goldTraitOf(p.id), extra = extraOf(p.id);
   // Tự chọn CSA vàng thêm (ô +7 / +11 theo mùa thẻ, đổi miễn phí; người dùng 2026-11-24 "thêm tự chọn chỉ số ẩn vàng cho các mùa thẻ như trước"):
   // bấm ô trong dòng "HLV đào tạo đặc điểm bổ sung" mở bảng chọn; chỉ khi xem đúng cấp thật của thẻ mình (onGold có từ App).
-  const [goldOpen, setGoldOpen] = useState(false);
-  useEffect(() => setGoldOpen(false), [owned.uid]);
+  const [goldOpen, setGoldOpen] = useState<GoldSlot | null>(null);   // ô CSA vàng đang chọn (mỗi ô chọn riêng, người dùng 2026-12-21)
+  useEffect(() => setGoldOpen(null), [owned.uid]);
   const canPickGold = !!onGold && level === owned.level && !other;
+  // Dòng "Chỉ số ẩn mới" (người dùng 2026-12-21): 3 ô xám / bạc / vàng. Cầu thủ ở TTCN (không có onPick / onGold) hoặc đang xem cấp khác: khóa cả 3.
+  // Thẻ mình: +5 mở ô xám, +8 mở ô bạc, +11 mở ô vàng (mùa có ô vàng +5 / +7 / +10 riêng thì ô vàng mở từ ô sớm nhất như trước).
+  const [pickView, setPickView] = useState<PickSlot | null>(null);
+  useEffect(() => setPickView(null), [owned.uid]);
+  const canPick = !!onPick && level === owned.level && !other;
+  // Ô vàng (người dùng 2026-12-21): mỗi ô CSA vàng thêm của mùa thẻ (+5 / +7 / +10 / +11 / +14, goldSlotsFor) một ô, xếp sang phải theo thứ tự ô;
+  // ô đã mở hiện CSA đã chọn hoặc dấu "+" (chưa chọn), ô chưa đủ cấp / TTCN hiện ổ khóa vàng. Mùa thường có ô +11 và +14 → 2 ô vàng.
+  const goldCells = goldSlotsFor(p.tier).map(slot => ({ slot, open: canPickGold && goldSlotOpen(p.tier, owned.level, slot), id: owned.gold?.[slot] }));
+  // Khung chữ khi rê chuột / chạm vào ô còn khóa (người dùng 2026-12-23): luôn ghi mức thẻ mở ô. Thẻ đang xem đã đủ mức mà ô vẫn khóa
+  // là do xem ở TTCN, mùa khác hoặc mức thẻ xem thử.
+  const lockTip = (need: number) => level >= need ? `Mở ở mức thẻ +${need}, chỉ chọn được trên thẻ của bạn` : `Ô sẽ mở khóa khi đạt mức thẻ +${need}`;
   const phys = physicalOf(p.id);
   const face = faceOf(p, miniface ? { [personKey(p)]: miniface.value ?? '' } : undefined);
   return <div className="pd" ref={rootRef}>
@@ -219,10 +261,11 @@ export default function PlayerDetail({ card: owned, bonus: realBonus = 0, maxLev
       <section className="pd-left">
         <div className="pd-id">
           <div className="pd-id-text">
-            <SeasonSwitch player={p} versions={versions} onPick={id => { setViewId(id); setSide('stats'); setGoldOpen(false); }}/>
+            <div className="pd-name-line">{onFavorite && <button type="button" className="pd-favorite" aria-label={favorites?.includes(p.id) ? 'Bỏ yêu thích cầu thủ' : 'Yêu thích cầu thủ'} aria-pressed={!!favorites?.includes(p.id)} onClick={() => onFavorite(p.id)}><Star size={22} fill={favorites?.includes(p.id) ? 'currentColor' : 'none'}/></button>}
+              <SeasonSwitch player={p} versions={versions} onPick={id => { setViewId(id); setSide('stats'); setGoldOpen(null); }}/></div>
             <p className="pd-main"><i className={`pos-${positionGroup(main.pos)}`}>{main.pos}</i><b>{main.value}</b></p>
-            <p className="pd-meta pd-meta-club">{(cardClub ?? p.club) !== p.nation && <>{cardClub ?? p.club}<i/></>}{p.nation}{p.flag && <img src={flagImageUrl(p.flag)} alt=""/>}</p>
-            <p className="pd-meta">Lương <span className="squad-wage"><b>{p.wage ?? 0}</b></span>{phys && <>
+            <p className="pd-meta pd-meta-club">{(cardClub ?? p.club) !== p.nation && <>{clubFullName(cardClub ?? p.club)}<i/></>}{p.nation}{p.flag && <img src={flagImageUrl(p.flag)} alt=""/>}</p>
+            <p className="pd-meta">Lương <span className="squad-wage"><b>{p.wage ?? '—'}</b></span>{phys && <>
               <i/>{phys.height}cm{phys.weight > 0 && <><i/>{phys.weight}kg</>}{phys.body && <><i/>{phys.body}</>}
               {/* Hai chân: chân thuận (điểm cao hơn, bằng nhau thì chân trái) tô xanh, đặt trước. 0 = chưa rõ (điền tay) → ẩn. */}
               {phys.left + phys.right > 0 && <span className="pd-feet" aria-label={`Chân trái ${phys.left}, chân phải ${phys.right}`}><Foot side="left" value={phys.left} main={phys.left >= phys.right}/><Foot side="right" value={phys.right} main={phys.right >= phys.left}/></span>}
@@ -232,7 +275,7 @@ export default function PlayerDetail({ card: owned, bonus: realBonus = 0, maxLev
           <div className={`pd-mini${face.portrait ? '' : ' is-card'}`}><img src={face.src} alt={p.name}/></div>
           {/* Góc trên: logo đúng như ở góc phải thẻ (emblemLogo, người dùng 2026-11-24 thay biểu tượng chỉ số ẩn vàng): mùa dùng huy hiệu mùa (ICON TM, IP, WG, VIETNAM…) hiện huy hiệu đó,
               còn lại logo CLB; thẻ không có logo thì để trống. 2026-11-25: bỏ cách mượn logo của thẻ khác cùng tên CLB (làm 190 thẻ hiện huy hiệu mùa khác, vd IP/WG hiện huy hiệu CH). */}
-          {(() => { const logo = emblemLogo(p); return logo && <img className="pd-emblem" src={logo} alt={p.club} title={p.club}/>; })()}
+          {(() => { const logo = emblemLogo(p); return logo && <img className="pd-emblem" src={logo} alt={clubFullName(p.club)} title={clubFullName(p.club)}/>; })()}
         </div>
         <div className="pd-pickers">
           <LevelPicker value={level} levels={Array.from({ length: maxLevel }, (_, i) => i + 1)} levelBadge={levelBadge} onChange={setLevel} tone="light"/>
@@ -246,50 +289,69 @@ export default function PlayerDetail({ card: owned, bonus: realBonus = 0, maxLev
           <button type="button" role="tab" aria-selected={tab === 'price'} onClick={() => setTab('price')}>Giá</button>
           <button type="button" role="tab" aria-selected={tab === 'career'} onClick={() => setTab('career')}>Sự nghiệp CLB</button>
         </div>
-        {tab === 'hidden' ? (canPickGold && goldOpen ? <div className="pd-goldx-view" role="tabpanel">
-          <GoldExtraPicker card={owned} player={p} onChoose={onGold!}/>
-          <button type="button" className="secondary-button pd-goldx-back" onClick={() => setGoldOpen(false)}>← Quay lại thông tin</button>
+        {tab === 'hidden' ? (canPick && pickView ? <div className="pd-goldx-view" role="tabpanel">
+          <TraitPicker slot={pickView} card={owned} player={p} native={extra?.traits ?? []} onChoose={onPick!}/>
+          <button type="button" className="secondary-button pd-goldx-back" onClick={() => setPickView(null)}>← Quay lại thông tin</button>
+        </div> : canPickGold && goldOpen ? <div className="pd-goldx-view" role="tabpanel">
+          <GoldExtraPicker key={goldOpen} card={owned} player={p} only={goldOpen} onChoose={onGold!}/>
+          <button type="button" className="secondary-button pd-goldx-back" onClick={() => setGoldOpen(null)}>← Quay lại thông tin</button>
         </div> : <dl className="pd-info" role="tabpanel">
           <div><dt>Ngày sinh</dt><dd>{extra?.birth ?? '—'}</dd></div>
           <div><dt>Kỹ thuật</dt><dd className="pd-stars" aria-label={extra?.skill ? `${extra.skill} sao` : 'Chưa rõ'}>{Array.from({ length: 5 }, (_, i) => <svg key={i} className={i >= 5 - (extra?.skill ?? 0) ? 'is-on' : ''} viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.2 2.9 6.2 6.7.8-4.9 4.6 1.3 6.7L12 17.1l-6 3.4 1.3-6.7L2.4 9.2l6.7-.8z"/></svg>)}</dd></div>
           <div><dt>Danh tiếng</dt><dd>{extra?.reputation || '—'}</dd></div>
-          <div className="pd-info-icons"><dt>Chỉ số ẩn gốc</dt><dd>{goldTrait || extra?.traits.length ? <>{goldTrait && <img src={goldTrait.icon} alt={goldTrait.name} title={`${goldTrait.name}: ${goldTrait.desc}`}/>}{extra?.traits.map(id => <img key={id} src={baseTraitIcon(id)} alt={baseTraitName(id)} title={`${baseTraitName(id)}: ${baseTraitDesc(id)}`}/>)}</> : 'Không có'}</dd></div>
-          <div className="pd-info-icons"><dt>HLV đào tạo đặc điểm bổ sung</dt><dd>{lineupName && <strong className="pd-info-set">Đội hình {lineupName}</strong>}{goldSlotsFor(p.tier).map(slot => {
-            const open = goldSlotOpen(p.tier, card.level, slot), id = open ? card.gold?.[slot] : undefined;
-            const cell = id ? <img key={slot} src={goldTraitIcon(id)} alt={goldTraitName(id)} title={`+${slot}: ${goldTraitName(id)}`}/>
-              : <span key={slot} className={`pd-slot${open ? '' : ' is-locked'}`} title={open ? `Ô +${slot} chưa chọn` : `Mở khi thẻ đạt +${slot}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 1.8h10.8L22.8 12l-5.4 10.2H6.6L1.2 12z"/>{!open && <path className="lk" d="M8.6 11h6.8v5.6H8.6zm1.5 0V9.3a1.9 1.9 0 0 1 3.8 0V11" />}</svg><em>+{slot}</em></span>;
-            return canPickGold && open ? <button key={slot} type="button" className="pd-slot-btn" aria-expanded={goldOpen} title={`Chọn CSA vàng ô +${slot}`} onClick={() => setGoldOpen(o => !o)}>{cell}</button> : cell;
-          })}</dd></div>
-          {/* Chỉ số ẩn mới / Tạo cầu thủ: tính năng chưa có trong game, hiện ô khóa để giữ đúng bố cục mẫu (người dùng 2026-11-24). */}
-          <div className="pd-info-icons"><dt>Chỉ số ẩn mới</dt><dd>{lineupName && <strong className="pd-info-set">Đội hình {lineupName}</strong>}{['is-silver', 'is-gold', 'is-silver'].map((tone, i) => tone === 'is-gold' && canPickGold
-            // Ô vàng ở giữa bấm được (người dùng 2026-11-24: "nhấn vô đây để thêm chỉ số ẩn vàng"): mở bảng chọn CSA vàng thêm (+7 / +11 theo mùa thẻ).
-            ? <button key={i} type="button" className="pd-slot-btn" aria-expanded={goldOpen} title="Thêm chỉ số ẩn vàng" onClick={() => setGoldOpen(o => !o)}><span className="pd-slot is-gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 1.8h10.8L22.8 12l-5.4 10.2H6.6L1.2 12z"/><path className="lk" d="M11 8.2h2v2.8h2.8v2H13v2.8h-2V13H8.2v-2H11z"/></svg></span></button>
-            : <span key={i} className={`pd-slot is-locked ${tone}`} title="Sắp ra mắt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 1.8h10.8L22.8 12l-5.4 10.2H6.6L1.2 12z"/><path className="lk" d="M8.6 11h6.8v5.6H8.6zm1.5 0V9.3a1.9 1.9 0 0 1 3.8 0V11"/></svg></span>)}</dd></div>
+          <div className="pd-info-icons"><dt>Chỉ số ẩn gốc</dt><dd>{goldTrait || extra?.traits.length ? <>{goldTrait && <img src={goldTrait.icon} alt={goldTrait.name} title={`${goldTrait.name}: ${goldTrait.desc}`}/>}{extra?.traits.map(id => <img key={id} src={baseTraitIcon(id)} alt={baseTraitName(id)} title={`${baseTraitName(id)}: ${baseTraitDesc(id)}`}/>)}</> : extra ? 'Không có' : 'Chưa có dữ liệu'}</dd></div>
+          {/* Người dùng 2026-12-21: để trống ô này, dành cho chức năng khác (trước: "Đội hình X" + ô CSA vàng +7 / +11; chọn CSA vàng vẫn qua ô vàng dòng "Chỉ số ẩn mới"). */}<div className="pd-info-icons"><dt>HLV đào tạo đặc điểm bổ sung</dt><dd/></div>
+          {/* Chỉ số ẩn mới (người dùng 2026-12-21): ô xám = chỉ số ẩn thường tự chọn (+5), ô bạc = chỉ số ẩn bạc tự chọn (+8), ô vàng = CSA vàng thêm (+11).
+              Ô chưa mở hiện ổ khóa cùng màu (public/assets/traits/lock-*.png); ô đã mở bấm để chọn / đổi, đã chọn thì hiện biểu tượng chỉ số. */}
+          <div className="pd-info-icons"><dt>Chỉ số ẩn mới</dt><dd>{/* Người dùng 2026-12-21: bỏ nhãn "Đội hình X" ở dòng này. */}
+            {(['n', 's'] as PickSlot[]).map(slot => {
+              const tone = slot === 'n' ? 'grey' : 'silver', id = owned.pick?.[slot];
+              if (!canPick || !pickOpen(owned.level, slot)) return <span key={slot} className={`pd-slot is-locked is-${tone}`} tabIndex={0} role="img" aria-label={lockTip(PICK_LEVEL[slot])} data-lock-tip={lockTip(PICK_LEVEL[slot])}><img src={traitLockIcon(tone)} alt=""/></span>;
+              return <button key={slot} type="button" className="pd-slot-btn" aria-expanded={pickView === slot} title={id ? pickName(slot, id) : slot === 'n' ? 'Chọn chỉ số ẩn thường' : 'Chọn chỉ số ẩn bạc'}
+                onClick={() => { setGoldOpen(null); setPickView(v => v === slot ? null : slot); }}>
+                {id ? <img src={pickIcon(slot, id)} alt={pickName(slot, id)}/> : <span className={`pd-slot is-${tone}`}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 1.8h10.8L22.8 12l-5.4 10.2H6.6L1.2 12z"/><path className="lk" d="M11 8.2h2v2.8h2.8v2H13v2.8h-2V13H8.2v-2H11z"/></svg></span>}</button>;
+            })}
+            {goldCells.map(({ slot, open, id: g }) => !open
+              ? <span key={slot} className="pd-slot is-locked is-gold" tabIndex={0} role="img" aria-label={lockTip(Number(slot))} data-lock-tip={lockTip(Number(slot))}><img src={traitLockIcon('gold')} alt=""/></span>
+              // Ô vàng đã mở bấm được: mở bảng chọn CSA vàng thêm (mọi ô vàng của mùa thẻ).
+              : <button key={slot} type="button" className="pd-slot-btn" aria-expanded={goldOpen === slot} title={g ? goldTraitName(g) : `Thêm chỉ số ẩn vàng (ô +${slot})`} onClick={() => { setPickView(null); setGoldOpen(o => o === slot ? null : slot); }}>
+                {g ? <img src={goldTraitIcon(g)} alt={goldTraitName(g)}/> : <span className="pd-slot is-gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 1.8h10.8L22.8 12l-5.4 10.2H6.6L1.2 12z"/><path className="lk" d="M11 8.2h2v2.8h2.8v2H13v2.8h-2V13H8.2v-2H11z"/></svg></span>}</button>)}</dd></div>
           <div><dt>Tạo cầu thủ</dt><dd>Chưa mở</dd></div>
         </dl>) : tab === 'price' ? <div className="pd-price" role="tabpanel">
           {history.length > 1 ? <PriceChart points={history}/> : <p className="pd-empty">{now === null ? 'Thẻ này chưa có giá.' : 'Chưa đủ dữ liệu để vẽ biểu đồ.'}</p>}
           <p className="pd-now"><span>Giá hiện tại</span><b>{now === null ? 'Chưa có giá' : <>{money(now)}<small> BP</small></>}</b></p>
         </div> : <div className="pd-career" role="tabpanel">
           {career ? <table className="pd-career-table"><thead><tr><th>Năm</th><th>CLB</th><th>Thuê</th></tr></thead>
-            <tbody>{career.map(([years, club], i) => <tr key={i}><td>{years}</td><td><b>{club}</b></td><td/></tr>)}</tbody></table>
-            : clubs.length ? <ol>{clubs.map(club => <li key={club}><b>{club}</b></li>)}</ol>
+            <tbody>{career.map(([years, club], i) => <tr key={i}><td>{years}</td><td><b>{clubFullName(club)}</b></td><td/></tr>)}</tbody></table>
+            : clubs.length ? <ol>{clubFullNames(clubs).map(club => <li key={club}><b>{club}</b></li>)}</ol>
             : <p className="pd-empty">Chưa có dữ liệu CLB của cầu thủ này.</p>}
         </div>}
       </section>
       <section className="pd-right" aria-label="Chỉ số">
         <div className="pd-tabs" role="tablist">
           <button type="button" role="tab" aria-selected={side === 'stats'} onClick={() => setSide('stats')}>C.Số chung</button>
+          {positions.map(({ pos }) => <button key={pos} type="button" role="tab" aria-selected={side === pos} onClick={() => setSide(pos)}>{pos}</button>)}
           <button type="button" role="tab" aria-selected={side === 'roles'} onClick={() => setSide('roles')}>Tất cả vị trí</button>
         </div>
-        {side === 'roles'
+        {side === 'compare' ? <div className="pd-compare" role="region" aria-label="So sánh với cầu thủ của tôi">
+          <label htmlFor="pd-compare-card">Cầu thủ của tôi</label>
+          <select id="pd-compare-card" value={compareCard?.uid ?? ''} onChange={e => setCompareUid(e.target.value)}>
+            {compareCards.map(c => { const own = getPlayer(c); return <option key={c.uid} value={c.uid}>{own.name} · {seasonShort(own.tier)} +{c.level}</option>; })}
+          </select>
+          {compareCard && comparedPlayer ? <>
+            <div className="pd-compare-head"><span>Chỉ số</span><b>{p.name}<small>{seasonShort(p.tier)} +{level}</small></b><b>{comparedPlayer.name}<small>{seasonShort(comparedPlayer.tier)} +{compareCard.level}</small></b><span>±</span></div>
+            <ul className="pd-compare-stats">{stats.map(s => { const value = s.value === null ? null : s.value + bonus, other = comparedStats.find(x => x.name === s.name); const otherValue = other?.value == null ? null : other.value + comparedBonus; const diff = otherValue === null || value === null ? null : value - otherValue; return <li key={s.name}><span>{s.name}</span><b style={value === null ? undefined : ovrStyle(value)}>{value ?? '—'}</b><b style={otherValue === null ? undefined : ovrStyle(otherValue)}>{otherValue ?? '—'}</b><i className={diff === null || diff === 0 ? '' : diff > 0 ? 'is-better' : 'is-worse'}>{diff === null ? '—' : diff > 0 ? `+${diff}` : diff}</i></li>; })}</ul>
+          </> : <p className="pd-empty">Kho của bạn chưa có cầu thủ để so sánh.</p>}
+        </div> : side === 'roles'
           ? <div className="pd-roles" role="img" aria-label="OVR ở từng vị trí">
             <svg viewBox="0 0 440 520" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="#fff" strokeWidth="2.2" vectorEffect="non-scaling-stroke">
               <rect x="150" y="0" width="140" height="52"/><path d="M185 52a36 36 0 0 0 70 0" /><path d="M0 260H440"/><circle cx="220" cy="260" r="52"/><rect x="85" y="458" width="270" height="62"/><rect x="150" y="494" width="140" height="26"/><path d="M185 458a36 36 0 0 1 70 0"/></g></svg>
             {ROLE_SPOTS.map(([pos, x, y]) => <div key={pos} className={`pd-role-spot pos-${positionGroup(pos)}`} style={{ left: `${x}%`, top: `${y}%` }}><i>{pos}</i><b>{roles.get(pos)}</b></div>)}
           </div>
           : side === 'stats'
-            ? <ul className="pd-stats">{stats.map(s => <li key={s.name}><span>{s.name}</span><b style={ovrStyle(s.value + bonus)}>{s.value + bonus}</b>{bonus > 0 ? <i>+{bonus}</i> : <i/>}</li>)}</ul>
-            : <ul className="pd-stats">{posStats.map(s => <li key={s.name}><span>{s.name}</span><b style={ovrStyle(s.value + bonus)}>{s.value + bonus}</b>{bonus > 0 ? <i>+{bonus}</i> : <i/>}</li>)}</ul>}
+            ? <ul className="pd-stats">{stats.map(s => <li key={s.name}><span>{s.name}</span><b style={s.value === null ? undefined : ovrStyle(s.value + bonus)}>{s.value === null ? '—' : s.value + bonus}</b>{s.value !== null && bonus > 0 ? <i>+{bonus}</i> : <i/>}</li>)}</ul>
+            : <ul className="pd-stats" key={side} aria-label={`Chỉ số thành phần ${side}`}><li className="pd-position-total"><span className={`pos-${positionGroup(side)}`}>{side}</span><b style={ovrStyle(slotOvr(card, side) + bonus)}>{slotOvr(card, side) + bonus}</b><i/></li>{posStats.map(s => <li key={s.name}><span>{s.name}</span><b style={s.value === null ? undefined : ovrStyle(s.value + bonus)}>{s.value === null ? '—' : s.value + bonus}</b>{s.value !== null && bonus > 0 ? <i>+{bonus}</i> : <i/>}</li>)}</ul>}
+        <div className="pd-side-footer"><button type="button" className="pd-compare-button" disabled={!compareCards.length} title={!compareCards.length ? 'Kho của bạn chưa có cầu thủ để so sánh' : undefined} aria-pressed={side === 'compare'} onClick={() => setSide(side === 'compare' ? 'stats' : 'compare')}><ArrowLeftRight size={23}/>{side === 'compare' ? 'Về chỉ số chung' : 'Vs cầu thủ của tôi'}</button></div>
       </section>
     </div>
   </div>;

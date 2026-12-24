@@ -29,7 +29,7 @@ test('40 thẻ VIETNAM: dữ liệu hợp lệ, ảnh tồn tại, OVR khớp kh
   for (const p of roster) {
     assert.equal(p.nation, 'Việt Nam'); assert.equal(p.flag, 'VN');
     assert.ok(p.cardFace && existsSync(`public${p.cardFace}`), p.name);
-    assert.ok(p.ovr >= 105 && p.ovr <= 119, `${p.name} ${p.ovr}`);
+    assert.ok(p.ovr >= 106 && p.ovr <= 120, `${p.name} ${p.ovr}`);
     assert.ok(p.wage && p.wage >= 18 && p.wage <= 29);
     assert.equal(getTeamLogo(p), '/assets/vietnam-team.webp');
   }

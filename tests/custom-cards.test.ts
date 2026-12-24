@@ -57,8 +57,8 @@ test('thẻ riêng: khóa giao dịch, hệ thống không bán, BP = 0 ở mọ
   assert.equal(hasSystemSale({ playerId: 4836 }), false);
   assert.throws(() => buyPlayer({} as never, 4836, 1), /khóa giao dịch/);
   const row = (prices as { players: Record<string, number[]> }).players['4836'];
-  assert.equal(row.length, 13); assert.ok(row.every(v => v === 0));
-  for (let level = 1; level <= 13; level++) assert.equal(marketQuote({ playerId: 4836, level }).price, 0);
+  assert.equal(row.length, 16); assert.ok(row.every(v => v === 0));
+  for (let level = 1; level <= 16; level++) assert.equal(marketQuote({ playerId: 4836, level }).price, 0);
   // Thẻ EL khác vẫn giao dịch được.
   assert.equal(isTradeLocked({ playerId: 4139 }), false);
 });

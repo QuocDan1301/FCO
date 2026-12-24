@@ -7,6 +7,7 @@ import { seasonShort } from './badges';
 import type { CustomLeaderboard, Leaderboard, LeaderboardOvr } from './wallet-state';
 import './ranks.css';
 import { nameEffectClass } from './name-effects';
+import { ImperialCrown } from './imperial';
 import { RANK_TOP, RANK_VISIBLE } from './rank-round';
 import { clubLogoUrl } from './club-logo';
 import { faceOf } from './portraits';
@@ -55,7 +56,7 @@ export default function UpgradeRanksPage({ load, loadSpecial, online, levelBadge
     const p = r.playerId && known.has(r.playerId) ? getPlayer({ playerId: r.playerId }) : undefined;
     return <li key={i} className={`rk-row ${PLACE[i] ?? ''} ${r.mine ? 'is-mine' : ''}${link}`} {...open(board, i + 1, r.name)}>
       <span className="rk-rank">{i + 1}</span>
-      <span className="rk-coach">{clubLogoUrl(r.club) && <img className="rk-club" src={clubLogoUrl(r.club)!} alt=""/>}<span className={nameEffectClass(r.effect).trim() || undefined}>{r.name}</span>{r.mine && <em>Bạn</em>}</span>
+      <span className="rk-coach">{clubLogoUrl(r.club) && <img className="rk-club" src={clubLogoUrl(r.club)!} alt=""/>}<span className={nameEffectClass(r.effect).trim() || undefined}>{r.name}</span><ImperialCrown name={r.name}/>{r.mine && <em>Bạn</em>}</span>
       <span className="rk-card">
         {/* Miniface (2026-12-10): chân dung không nền (miniface người xem chọn → chân dung tự gán → cắt mặt ảnh thẻ). */}
         {p?.cardFace && (f => <span className={`squad-face rk-face${f.portrait ? ' is-portrait' : ''}`}><img src={f.src} alt="" loading="lazy"/></span>)(faceOf(p))}

@@ -22,7 +22,8 @@ const range = (n: number, min: number, max: number) => {
   return n;
 };
 export function calculatePrice(base: number | null, level: number, options: PricingOptions = {}) {
-  if (!Number.isInteger(level) || level < 1 || level > 13) throw new Error('Cấp thẻ không hợp lệ.');
+  // +1 … +16 (MAX_LEVEL trong game.ts; không import để tránh vòng phụ thuộc).
+  if (!Number.isInteger(level) || level < 1 || level > 16) throw new Error('Cấp thẻ không hợp lệ.');
   const group = options.group ?? config.defaultGroup;
   if (![1, 2, 3].includes(group)) throw new Error('Nhóm giá không hợp lệ.');
   const increase = range(options.plus2IncreasePercent ?? config.plus2IncreasePercent, 0, 10000);
@@ -34,7 +35,7 @@ export function calculatePrice(base: number | null, level: number, options: Pric
   const liquidityNote = group === 3 && level >= 9 ? 'Đóng băng thanh khoản' : null;
   if (base === null) return { price: null, theoreticalPrice: null, group, liquidityNote };
   if (!Number.isSafeInteger(base) || base < 0) throw new Error('Giá gốc không hợp lệ.');
-  const ratios = [1, 1 + increase / 100, 1.75, 2.1, 2.3, 2.6, 3.2, 4.2, 2.4, 2.5, 2.8, 3.2, 3.8];
+  const ratios = [1, 1 + increase / 100, 1.75, 2.1, 2.3, 2.6, 3.2, 4.2, 2.4, 2.5, 2.8, 3.2, 3.8, 1.5, 1.5, 1.5];
   let theoreticalPrice = base;
   for (let i = 1; i < level; i++) theoreticalPrice *= ratios[i];
   let factor = group === 1 && level >= 5 ? 1 + heat / 100 : 1;

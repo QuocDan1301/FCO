@@ -10,12 +10,13 @@ import { marketQuote } from '../src/market';
 // src/TcssPick.tsx / src/CtpDraft.tsx kéo theo file .css nên không nạp được trong node:test — chép cấu hình + draftCandidates,
 // rồi kiểm mã nguồn vẫn đúng như bản chép.
 const src = (f: string) => readFileSync(join(process.cwd(), 'src', f), 'utf8');
-const TCSS_DRAFT = { cap: 7_000_000_000, levels: { ...DCSS_DRAFT.levels, el: 1 } as Record<string, number>, uncapped: [4106] };
+// Trần 7B chia 32 từ 2026-12-22 (giá thẻ hạ ~32 lần; 202612220002_fco_bp_div32.sql vá fco_tcss_rules): danh sách chọn được giữ nguyên.
+const TCSS_DRAFT = { cap: 218_750_000, levels: { ...DCSS_DRAFT.levels, el: 1 } as Record<string, number>, uncapped: [4106] };
 const draftPrice = (p: { id: number; tier: string }) => marketQuote({ playerId: p.id, level: TCSS_DRAFT.levels[p.tier] }).price ?? 0;
 const draftCandidates = () => players.filter(p => TCSS_DRAFT.levels[p.tier] !== undefined && draftPrice(p) > 0 && (draftPrice(p) <= TCSS_DRAFT.cap || TCSS_DRAFT.uncapped.includes(p.id)));
 
 test('TCSS: cấu hình chép trong test khớp mã nguồn', () => {
-  assert.match(src('TcssPick.tsx'), /TCSS_DRAFT[^=]*= \{ cap: 7_000_000_000, sizes: \[10, 8, 7, 5\], levels: \{ \.\.\.DCSS_DRAFT\.levels, el: 1 \}, uncapped: \[4106\] \}/);
+  assert.match(src('TcssPick.tsx'), /TCSS_DRAFT[^=]*= \{ cap: 218_750_000, sizes: \[10, 8, 7, 5\], levels: \{ \.\.\.DCSS_DRAFT\.levels, el: 1 \}, uncapped: \[4106\] \}/);
   assert.match(src('TcssPick.tsx'), /draftCandidates\(TCSS_DRAFT\)\.filter\(p => !isCustomCard\(p\.id\)\)/);
   assert.match(src('CtpDraft.tsx'), /export const draftCandidates = \(cfg: DraftConfig\) => players\.filter\(p => cfg\.levels\[p\.tier\] !== undefined && draftPrice\(cfg, p\) > 0 && \(draftPrice\(cfg, p\) <= cfg\.cap \|\| !!cfg\.uncapped\?\.includes\(p\.id\)\)\);/);
 });

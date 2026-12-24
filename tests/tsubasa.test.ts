@@ -88,6 +88,8 @@ test('EL và TSUBASA mở giao dịch giữa người chơi nhưng hệ thống 
   ranges.push(...[...readFileSync('supabase/migrations/202612090001_fco_season_db.sql', 'utf8').matchAll(/\('(\w+)', (\d+), (\d+)\)/g)].map(m => [m[1], +m[2], +m[3]] as const));
   // 2026-12-15: PXR (PHOENIX RISING, 31 thẻ 4855–4885) cũng không có hệ thống bán (202612150004).
   ranges.push(...[...readFileSync('supabase/migrations/202612150004_fco_season_pxr.sql', 'utf8').matchAll(/\('(\w+)', (\d+), (\d+)\)/g)].map(m => [m[1], +m[2], +m[3]] as const));
+  // 2026-12-23: BLUE LOCK (102 thẻ 5553–5654) cũng không có hệ thống bán (202612230011).
+  ranges.push(...[...readFileSync('supabase/migrations/202612230011_fco_season_bluelock.sql', 'utf8').matchAll(/\('(\w+)', (\d+), (\d+)\)/g)].map(m => [m[1], +m[2], +m[3]] as const));
   // 2026-12-09: riêng 2 thẻ ICON TM L. Messi / Cristiano Ronaldo (id 4834–4835) có khoảng riêng 'ITM2' (202612090004), thẻ ITM khác vẫn bán.
   ranges.push(...[...readFileSync('supabase/migrations/202612090004_fco_itm_messi_ronaldo_no_system_sale.sql', 'utf8').matchAll(/\('(\w+)', (\d+), (\d+)\)/g)].map(m => [m[1], +m[2], +m[3]] as const));
   // 2026-12-12: mở lại hệ thống bán NARUTO — 202612120003_fco_naruto_system_sale.sql xoá dòng 'NARUTO'.
@@ -97,7 +99,7 @@ test('EL và TSUBASA mở giao dịch giữa người chơi nhưng hệ thống 
   const { isCustomCard } = await import('../src/custom-cards.ts');
   for (const p of players.filter(q => !isCustomCard(q.id))) {
     const inRange = ranges.some(([, a, b]) => p.id >= a && p.id <= b);
-    assert.equal(inRange, p.id === 4834 || p.id === 4835 || p.tier === 'el' || p.tier === 'tsubasa' || p.tier === 'tkl' || p.tier === 'ml' || p.tier === 'my' || p.tier === 'db' || p.tier === 'pxr', `${p.name} (${p.tier}, id ${p.id})`);
+    assert.equal(inRange, p.id === 4834 || p.id === 4835 || p.tier === 'el' || p.tier === 'tsubasa' || p.tier === 'tkl' || p.tier === 'ml' || p.tier === 'my' || p.tier === 'db' || p.tier === 'pxr' || p.tier === 'bluelock', `${p.name} (${p.tier}, id ${p.id})`);
     assert.equal(isTradeLocked({ playerId: p.id }), false, p.name);
     assert.equal(hasSystemSale({ playerId: p.id }), !inRange, p.name);
   }

@@ -72,7 +72,7 @@ try {
   assert.equal((await saved()).cards.length, beforeReload.cards.length);
   assert.equal((await saved()).opened, beforeReload.opened);
   await click('[aria-label="Mở cài đặt"]');
-  await click('.setting-row:nth-of-type(2) input');
+  await click('.setting-row[data-key="reduced"] input');
   await click('[aria-label="Đóng cài đặt"]');
   await click('.hero-button'); await sleep(200); await stage(9);
   assert.equal(await page.eval(() => document.querySelectorAll('.three-stadium, .light-cinema-canvas').length), 0);

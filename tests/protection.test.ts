@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { makeCard, players, upgrade, validateSave } from '../src/game.ts';
+import { getPlayer, makeCard, players, upgrade, validateSave } from '../src/game.ts';
+import priceData from '../src/player-prices.json' with { type: 'json' };
+import { CUSTOM_CARD_IDS } from '../src/custom-cards.ts';
+import { catalogRules } from '../src/inventory-catalog.ts';
 import { initialSave } from './stocked-save.ts';
 import { marketQuote } from '../src/market.ts';
 import { activeProtection, protectionApplies, protectionCost, setProtection, upgradeWithProtection } from '../src/insurance.ts';
@@ -15,7 +18,7 @@ const setup = (level = 8, playerId = priced.id) => {
   return { target, material, state: { ...initialSave(), balance: 10_000_000_000_000, cards: [target, material] } };
 };
 
-test('Phí bảo vệ = phí bảo hiểm × mức %; 100% ≈ tối đa 95% giá thẻ; chỉ áp dụng từ +5 đến +12 (2026-12-01; trước từ +8)', () => {
+test('Phí bảo vệ = phí bảo hiểm × mức %; 100% ≈ tối đa 95% giá thẻ; chỉ áp dụng từ +5 đến +15 (2026-12-01; trước từ +8; trần +16 từ 2026-12-22)', () => {
   const { target } = setup();
   const quote = marketQuote(target);
   assert.equal(protectionCost(target, 100), quote.insuranceFee);
@@ -24,8 +27,8 @@ test('Phí bảo vệ = phí bảo hiểm × mức %; 100% ≈ tối đa 95% gi�
   assert.equal(protectionCost(target, 0), 0);
   assert.equal(protectionCost({ ...target, level: 4 }, 100), null);
   assert.ok(protectionCost({ ...target, level: 5 }, 100) !== null, '+5 đã dùng được bảo vệ');
-  assert.equal(protectionCost({ ...target, level: 13 }, 100), null);
-  assert.ok(protectionApplies({ level: 5 }) && protectionApplies({ level: 7 }) && protectionApplies({ level: 12 }) && !protectionApplies({ level: 4 }));
+  assert.equal(protectionCost({ ...target, level: 16 }, 100), null);
+  assert.ok(protectionApplies({ level: 5 }) && protectionApplies({ level: 7 }) && protectionApplies({ level: 12 }) && protectionApplies({ level: 15 }) && !protectionApplies({ level: 4 }));
 });
 
 test('Bảo vệ 100%: thất bại giữ nguyên cấp, phí bị trừ dù kết quả; dây cầu vẫn ghi mức rớt gốc', () => {
@@ -85,4 +88,19 @@ test('Không chọn bảo vệ thì đập thẻ từ +8 với 0 BP vẫn đư�
   const result = upgradeWithProtection({ ...state, balance: 0 }, target.uid, [material.uid], script(0), false, { pct: 0, patternRng: () => .5 });
   assert.equal(result.success, true); assert.equal(result.state.balance, 0);
   assert.throws(() => upgradeWithProtection({ ...state, balance: 0 }, target.uid, [material.uid], script(0), false, { pct: 100 }), /phí bảo vệ/);
+});
+
+test('Thẻ riêng sự kiện Tạo thẻ trả phí bảo vệ theo giá thẻ thường cùng mùa, cùng OVR; giá thẻ vẫn 0 BP (2026-12-24)', () => {
+  const card = { ...makeCard(4917), level: 12 }, quote = marketQuote(card);
+  assert.equal(quote.price, 0);
+  const same = players.filter(p => p.tier === 'my' && !CUSTOM_CARD_IDS.has(p.id) && p.ovr === getPlayer(card).ovr).map(p => priceData.players[String(p.id) as '1'][11]);
+  assert.ok(same.includes(quote.insuranceBase!), 'giá tham chiếu là giá chuẩn của thẻ MY cùng OVR');
+  assert.equal(protectionCost(card, 100), Math.round(quote.insuranceBase! * quote.insuranceRate));
+  const rules = catalogRules().protectPrices;
+  assert.deepEqual(Object.keys(rules).map(Number).sort(), [...CUSTOM_CARD_IDS].sort());
+  for (const id of CUSTOM_CARD_IDS) for (let level = 5; level <= 15; level++) {
+    const fee = protectionCost({ ...makeCard(id), level }, 10)!;
+    assert.ok(Number.isSafeInteger(rules[id][level - 1]) && fee > 0, `${id} +${level}`);
+    assert.equal(marketQuote({ playerId: id, level }).insuranceBase, rules[id][level - 1]);
+  }
 });

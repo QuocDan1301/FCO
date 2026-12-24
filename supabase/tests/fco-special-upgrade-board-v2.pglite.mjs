@@ -41,6 +41,8 @@ for (const f of files) {
   if (f.startsWith('202612040022')) text = text.replace("'dcsst-tkl-c5-13')) < 3 then", "'dcsst-tkl-c5-13')) < 0 then"); // máy thử không có gói dcsst-ty26-all-12 / c4-11
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 }
+// Nhảy bậc (202612230008 + 0009) có 5% lên 2 cấp ở +1…+5: tắt trong test này để các phép so cấp chính xác không lúc đạt lúc trượt.
+await db.exec(`do $$ begin if to_regprocedure('public.fco_upgrade_leap(integer, boolean)') is not null then execute 'create or replace function public.fco_upgrade_leap(p_level integer, p_clone boolean) returns integer language sql as ''select 1'''; end if; end $$`);
 let fails = 0;
 const ok = (cond, msg) => { console.log(cond ? 'PASS' : 'FAIL', msg); if (!cond) fails++; };
 const MIG = '202612130012';

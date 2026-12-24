@@ -152,7 +152,7 @@ test('Bảng Ý nghĩa các mùa thẻ: nội dung từ ynghiamuathe.docx (src/s
   const { SEASON_GUIDE, filterSeasonGuide } = await import('../src/SeasonGuide.tsx');
   const { TIERS } = await import('../src/game.ts');
   const { EXCLUSIVE_SEASONS } = await import('../src/season-names.ts');
-  assert.deepEqual(SEASON_GUIDE.map(g => [g.key, g.items.length]), [['vn', 48], ['cn', 4], ['tfc', 4]]);  // 2026-12-09 thêm Dragon Ball (DB), 2026-12-15 Phoenix Rising (PXR)
+  assert.deepEqual(SEASON_GUIDE.map(g => [g.key, g.items.length]), [['vn', 51], ['cn', 4], ['tfc', 5]]);  // 2026-12-23 thêm Blue Lock (BL);  // 2026-12-22 thêm 26TY-N (số 51); 2026-12-22 thêm 25UCL (nhóm vn, số 49); 2026-12-09 thêm Dragon Ball (DB), 2026-12-15 Phoenix Rising (PXR)
   const items = SEASON_GUIDE.flatMap(g => g.items);
   assert.deepEqual(items.map(i => i.no), items.map((_, i) => i + 1), 'số thứ tự liên tục');
   assert.deepEqual([...items.map(i => i.tier)].sort(), [...TIERS].sort(), 'mỗi mùa trong game đúng một dòng');

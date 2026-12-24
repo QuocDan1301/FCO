@@ -17,6 +17,7 @@ import VoucherCard from './VoucherCard';
 import { voucherName } from './stp';
 import { marketNow } from './market';
 import { nameEffectClass } from './name-effects';
+import { ImperialCrown } from './imperial';
 import { clubLogoUrl } from './club-logo';
 import './vqtg.css'; // khung Shop Đổi Vé (vq-shop / vq-ms / vq-choose) dùng chung cho Quà tích lũy
 import { CTP_RAILS, CTP_CARD_W, type CtpPrize } from './ctp-prizes';
@@ -210,7 +211,7 @@ function CtpRace({ top }: { top: CtpTop }) {
       <div className="vq-race-row head" role="row"><span role="columnheader">Hạng</span><span role="columnheader">HLV</span><span role="columnheader">Điểm</span><span role="columnheader">Phần quà</span></div>
       {rows.map(({ rank, row, rewards, note }) => <div key={rank} role="row" className={`vq-race-row r${rank} ${row?.mine ? 'mine' : ''}`}>
         <span role="cell" className="vq-race-rank"><b>{rank}</b></span>
-        <span role="cell" className="vq-race-name">{row ? <>{clubLogoUrl(row.club) && <img src={clubLogoUrl(row.club)!} alt=""/>}<span className={nameEffectClass(row.effect).trim() || undefined}>{row.name}</span>{row.mine && <em>Bạn</em>}</> : <i>Chưa có</i>}</span>
+        <span role="cell" className="vq-race-name">{row ? <>{clubLogoUrl(row.club) && <img src={clubLogoUrl(row.club)!} alt=""/>}<span className={nameEffectClass(row.effect).trim() || undefined}>{row.name}</span><ImperialCrown name={row.name}/>{row.mine && <em>Bạn</em>}</> : <i>Chưa có</i>}</span>
         <span role="cell" className="vq-race-tickets">{row ? money(row.points) : '—'}</span>
         <span role="cell" className="vq-race-gifts">{rewards.length ? <span className="vq-bundle">{rewards.map((x, j) => <CtpThumb key={j} reward={x}/>)}</span> : <i className="vq-race-soon">{note || 'Quà sẽ cập nhật'}</i>}</span>
       </div>)}

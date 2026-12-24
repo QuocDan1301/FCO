@@ -1,19 +1,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ovrStyle } from './ovr-color';
 import type { CSSProperties } from 'react';
-import { CheckCircle2, FerrisWheel, LoaderCircle, Medal, RefreshCw, Repeat, Shield, Swords, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react';
+import { CheckCircle2, FerrisWheel, Gift, LoaderCircle, Medal, RefreshCw, Repeat, Shield, Swords, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react';
 import { getPlayer, players } from './game';
 import type { Save, Tier } from './game';
 import { seasonShort } from './badges';
 import LineupViewer from './LineupViewer';
 import { teamRating } from './ranked-ratings';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
+import RankedModes from './RankedModes';
+import WeeklyLineup, { WeeklyBans } from './WeeklyLineup';
+import { marketNow } from './market';
 import { FORMATIONS, DEFAULT_FORMATION } from './squad';
-import { RANKED_AUTO_DELAY, RANKED_INTRO_FOUND, RANKED_INTRO_SEARCH, RANKED_START, RANKED_WAGE_CAP, autoLeft, rankedPlayed, nextTier, rankedTeam, saveRankedAuto, savedRankedAuto, tierById, tierOf } from './ranked';
-import type { RankedFinish, RankedMatch, RankedSlot, RankedState } from './ranked';
+import { RANKED_AUTO_DELAY, RANKED_INTRO_FOUND, RANKED_INTRO_SEARCH, RANKED_START, RANKED_TRAIT_HINT, RANKED_WAGE_CAP, autoLeft, rankedPlayed, nextTier, rankedTeam, saveRankedAuto, savedRankedAuto, tierById, tierOf } from './ranked';
+import { weeklyLineup } from './ranked';
+import type { RankedBoard, RankedEntry, RankedFinish, RankedMatch, RankedSlot, RankedState, WeeklyDraft } from './ranked';
 import { slotTraits, MatchSim, ballAt, minuteAt, statsAt } from './ranked-sim';
 import type { SimEvent, SimSlot, TraitEvent } from './ranked-sim';
-import { isNameEffect, nameEffectClass, isLuxuryEffect, isRoyalEffect, isSupremeEffect } from './name-effects';
+import { isNameEffect, nameEffectClass, isLuxuryEffect, isRoyalEffect, isSupremeEffect, isImperialEffect } from './name-effects';
+import { ImperialCrown } from './imperial';
 import type { NameEffect } from './name-effects';
 import { clubLogoUrl } from './club-logo';
 import { cardGoldTraits, goldTraitIcon, goldTraitId, goldTraitName } from './gold-traits';
@@ -32,8 +37,9 @@ import type { WheelHistRow, WheelState } from './glxh-wheel';
 // đội mình ở dưới (chấm xanh, có tên), đối thủ ở trên (chấm đỏ, không tên). Không giới hạn số trận.
 type Props = {
   save: Save; online: boolean;
-  load: () => Promise<RankedState>;
-  play: (team: { formation: string; slots: { uid: string; role: string; x: number; y: number; ovr: number }[] }) => Promise<RankedMatch>;
+  board: RankedBoard; onBoard: (board: RankedBoard) => void; draftKey: string;
+  load: (board: RankedBoard) => Promise<RankedState>;
+  play: (team: RankedEntry) => Promise<RankedMatch>;
   // Hết trận: máy chủ tính điểm (chỉ nhận khi đã đá đủ thời gian). Bỏ dở = xử thua.
   finish: () => Promise<RankedFinish>;
   // Bỏ trận (người chơi tự bấm): xử thua 0 – 3.
@@ -85,7 +91,15 @@ const SUPREME_RING = {
   inferno: { colors: ['#fff2b8', '#ffbf45', '#e8261c', '#ff7a1a', '#fff2b8'], glow: '#ff7a1a', spark: '#fff2b0', speed: 2.8, wing: ['#ffbf45', '#e8261c'] },
   abyss: { colors: ['#ffe9a0', '#f0c75a', '#6a2bd6', '#ff5fd8', '#ffe9a0'], glow: '#c06bff', spark: '#ffe9a0', speed: 2, wing: ['#f0c75a', '#6a2bd6'] },
 } satisfies Record<string, { colors: string[]; glow: string; spark: string; speed: number; wing: [string, string] }>;
-const RX_RING: Record<string, { colors: string[]; glow: string; spark: string; speed: number }> = { ...ROYAL_RING, ...SUPREME_RING };
+// Vòng hiệu ứng độc quyền Imperial (202612230004_fco_imperial.sql): như Royal + hai con rồng uốn lượn đuổi nhau quanh chấm cầu thủ và vương miện phía trên
+// (body = màu thân rồng sáng / tối, khớp scripts/make-imperial-frames.py).
+const IMPERIAL_RING = {
+  kimlong: { colors: ['#fff8d6', '#ffd75a', '#c98a1a', '#ff4a3c', '#fff8d6'], glow: '#ffc94a', spark: '#fff6c8', speed: 2.6, body: ['#ffd75a', '#c98a1a'] },
+  xichlong: { colors: ['#ffd9c2', '#ff5a3c', '#b3161f', '#3fe08a', '#ffd9c2'], glow: '#ff5a3c', spark: '#ffe9a0', speed: 2.8, body: ['#ff5a3c', '#b3161f'] },
+  thanhlong: { colors: ['#e9fbff', '#5fd0ff', '#1b6fd6', '#ffc94a', '#e9fbff'], glow: '#5fc8ff', spark: '#e6fbff', speed: 2.4, body: ['#5fd0ff', '#1b6fd6'] },
+  tulong: { colors: ['#f4e3ff', '#b06bff', '#5a1fb8', '#ff6fd0', '#f4e3ff'], glow: '#b47bff', spark: '#ffe9a0', speed: 2.2, body: ['#b06bff', '#5a1fb8'] },
+} satisfies Record<string, { colors: string[]; glow: string; spark: string; speed: number; body: [string, string] }>;
+const RX_RING: Record<string, { colors: string[]; glow: string; spark: string; speed: number }> = { ...ROYAL_RING, ...SUPREME_RING, ...IMPERIAL_RING };
 // Viền Premium / Luxury / Royal quanh chấm cầu thủ, cùng kiểu hiệu ứng avatar chủ đội đã chọn.
 function premiumRing(ctx: Ctx, x: number, y: number, r: number, fx: NameEffect, t: number, seed: number) {
   const R = r * 1.3, lw = Math.max(2, r * .26);
@@ -104,12 +118,26 @@ function premiumRing(ctx: Ctx, x: number, y: number, r: number, fx: NameEffect, 
   else if (fx === 'royal') { ctx.shadowColor = '#b48cff'; ctx.shadowBlur = r; ctx.strokeStyle = conic(ctx, x, y, t * 2, ['#ffd76a', '#fff4c7', '#8b4dff', '#c9a0ff', '#ffd76a']); }
   else { const h = (t * 160 + seed * 30) % 360; ctx.shadowColor = `hsl(${h},100%,70%)`; ctx.shadowBlur = r; ctx.strokeStyle = conic(ctx, x, y, t * 3.4, [0, 60, 120, 180, 240, 300, 360].map(d => `hsl(${(h + d) % 360},100%,62%)`)); }
   ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(x, y, R, 0, Math.PI * 2); ctx.stroke();
-  if (isRoyalEffect(fx) || isSupremeEffect(fx)) {
+  if (isRoyalEffect(fx) || isSupremeEffect(fx) || isImperialEffect(fx)) {
     const c = RX_RING[fx];
     for (const [k, dir] of [[1.15, -1], [1.75, 1]] as const) { ctx.lineWidth = Math.max(1, lw * .38); ctx.globalAlpha = .85; ctx.strokeStyle = conic(ctx, x, y, dir * t * c.speed * 1.4, c.colors); ctx.beginPath(); ctx.arc(x, y, R + lw * k, 0, Math.PI * 2); ctx.stroke(); }
     ctx.globalAlpha = 1; ctx.shadowBlur = r * .7; ctx.fillStyle = c.spark;
     for (let k = 0; k < 6; k++) { const ang = (k % 2 ? 1 : -1) * t * 2.2 + k * Math.PI / 3 + seed, rr = R + lw * (k % 2 ? 1.75 : 1.15); ctx.globalAlpha = .5 + .5 * Math.sin(t * 7 + k * 1.3 + seed); ctx.beginPath(); ctx.arc(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, lw * .5, 0, Math.PI * 2); ctx.fill(); }
     ctx.globalAlpha = 1;
+  }
+  // Imperial: hai con rồng (chuỗi đốt nhỏ dần từ đầu tới đuôi, thân gợn sóng) bay vòng đối xứng + vương miện vàng trên đỉnh.
+  if (isImperialEffect(fx)) {
+    const body = IMPERIAL_RING[fx as keyof typeof IMPERIAL_RING].body;
+    ctx.shadowBlur = r * .8; ctx.globalAlpha = 1;
+    for (const side of [0, 1]) for (let k = 9; k >= 0; k--) {
+      const ang = t * 1.7 + seed + side * Math.PI - k * .17, rr = R + lw * (2.7 + .42 * Math.sin(k * 1.15 - t * 6 + side * 2));
+      ctx.fillStyle = k === 0 ? '#ffffff' : k % 2 ? body[0] : body[1]; ctx.shadowColor = body[0];
+      ctx.beginPath(); ctx.arc(x + Math.cos(ang) * rr, y + Math.sin(ang) * rr, lw * (k === 0 ? .62 : .82 - k * .065), 0, Math.PI * 2); ctx.fill();
+    }
+    const cw = r * .62, cy = y - R - lw * 3.9, bob = Math.sin(t * 2.6 + seed) * lw * .25;
+    ctx.shadowColor = '#ffd75a'; ctx.shadowBlur = r * .7; ctx.fillStyle = '#ffd75a'; ctx.strokeStyle = '#fff8d6'; ctx.lineWidth = Math.max(1, lw * .22); ctx.lineJoin = 'round';
+    ctx.beginPath(); ctx.moveTo(x - cw, cy + cw * .55 + bob); ctx.lineTo(x - cw * 1.1, cy - cw * .35 + bob); ctx.lineTo(x - cw * .5, cy + cw * .08 + bob); ctx.lineTo(x, cy - cw * .7 + bob);
+    ctx.lineTo(x + cw * .5, cy + cw * .08 + bob); ctx.lineTo(x + cw * 1.1, cy - cw * .35 + bob); ctx.lineTo(x + cw, cy + cw * .55 + bob); ctx.closePath(); ctx.fill(); ctx.stroke();
   }
   // Supreme: đôi cánh hai bên (3 nhánh lông mỗi bên, vỗ nhẹ theo thời gian).
   if (isSupremeEffect(fx)) {
@@ -292,10 +320,11 @@ function draw(ctx: Ctx, w: number, h: number, sim: MatchSim, fx: Fx, now: number
 }
 
 // Một dòng thống kê: số đội mình · tên · số đối thủ, thanh tỉ lệ bên dưới.
-function StatRow({ label, a, b, pct }: { label: string; a: number; b: number; pct?: boolean }) {
+function StatRow({ label, a, b, pct, title }: { label: string; a: number; b: number; pct?: boolean; title?: string }) {
   const share = a + b > 0 ? a / (a + b) * 100 : 50;
-  return <div className="rkd-stat"><b>{a}{pct ? '%' : ''}</b><span>{label}</span><b>{b}{pct ? '%' : ''}</b><i style={{ '--share': `${share}%` } as CSSProperties}/></div>;
+  return <div className="rkd-stat" title={title}><b>{a}{pct ? '%' : ''}</b><span>{label}</span><b>{b}{pct ? '%' : ''}</b><i style={{ '--share': `${share}%` } as CSSProperties}/></div>;
 }
+const fmtShift = (v: number) => Math.abs(v).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
 const roleLine = (role: string) => role === 'GK' ? 'gk' : /B$/.test(role) ? 'df' : /M/.test(role) ? 'mf' : 'fw';
 
 // info: mùa + cấp thẻ cầu thủ đội mình (theo mã thẻ) để danh sách đội hình hiện giống đội đối thủ.
@@ -520,6 +549,7 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
   const statsBox = <div className="rkd-stats">
         <h3>Thống kê trận</h3>
         <StatRow label="OVR đội" a={match.me.ovr} b={match.opp.ovr}/>
+        {match.me.traits !== undefined && match.opp.traits !== undefined && <StatRow title={RANKED_TRAIT_HINT} label={`CSA vàng${match.traitShift ? ` (${match.traitShift > 0 ? '+' : '−'}${fmtShift(match.traitShift)} OVR)` : ''}`} a={match.me.traits} b={match.opp.traits}/>}
         {match.me.attack !== undefined && match.opp.attack !== undefined && <StatRow label="Tấn công" a={Math.round(match.me.attack)} b={Math.round(match.opp.attack)}/>}
         {match.me.defense !== undefined && match.opp.defense !== undefined && <StatRow label="Phòng ngự" a={Math.round(match.me.defense)} b={Math.round(match.opp.defense)}/>}
         <StatRow label="Kiểm soát bóng" a={stats.possession[0]} b={stats.possession[1]} pct/>
@@ -542,7 +572,7 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
         <ol>{teams.me.map((s, i) => { const uid = match.me.slots[i]?.uid, m = uid ? info.get(uid) : null; return <li key={i}><span className={`rkd-role is-${roleLine(s.role)}`}>{s.role}</span><span className="rkd-pname">{m && <b className={`squad-season season-tag-${m.tier}`}>{seasonShort(m.tier)}</b>}{s.name}{m ? <small className="rkd-lv">+{m.level}</small> : null}{goalsBy.get(i) ? <em> ⚽{goalsBy.get(i)! > 1 ? `×${goalsBy.get(i)}` : ''}</em> : null}</span>{goldCell('me', i)}<b>{match.me.slots[i]?.ovr}</b></li>; })}</ol>
       </section>
       <section>
-        <h3 className="is-opp">{clubLogoUrl(match.opp.club) && <img src={clubLogoUrl(match.opp.club)!} alt=""/>}<span className={nameEffectClass(fx.opp).trim() || undefined}>{match.opp.name}</span><small>{match.opp.formation ?? '4-3-3'}</small></h3>
+        <h3 className="is-opp">{clubLogoUrl(match.opp.club) && <img src={clubLogoUrl(match.opp.club)!} alt=""/>}<span className={nameEffectClass(fx.opp).trim() || undefined}>{match.opp.name}</span><ImperialCrown name={match.opp.bot ? null : match.opp.name}/><small>{match.opp.formation ?? '4-3-3'}</small></h3>
         <ol>{match.opp.slots.map((s, i) => { const p = oppPlayers[i]; return <li key={i}><span className={`rkd-role is-${roleLine(s.role)}`}>{s.role}</span>{p
           ? <span className="rkd-pname"><b className={`squad-season season-tag-${p.tier}`}>{seasonShort(p.tier)}</b>{p.name}{s.lv ? <small className="rkd-lv">+{s.lv}</small> : null}{oppGoals.get(i) ? <em> ⚽{oppGoals.get(i)! > 1 ? `×${oppGoals.get(i)}` : ''}</em> : null}</span>
           : <span className="rkd-pname is-hidden">{match.opp.bot ? 'Cầu thủ máy' : 'Cầu thủ đối phương'}</span>}{goldCell('opp', i)}<b>{s.ovr}</b></li>; })}</ol>
@@ -585,6 +615,8 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
         <h2>{abandoned ? 'Bỏ trận · Thua 0 – 3' : `${result === 'win' ? 'Thắng' : result === 'loss' ? 'Thua' : 'Hoà'} ${match.score[0]} – ${match.score[1]}`}</h2>
         {outcome ? <><p className={outcome.delta >= 0 ? 'is-up' : 'is-down'}>{outcome.delta >= 0 ? '+' : ''}{outcome.delta} điểm · {fmt(outcome.points)} điểm</p>
           <TierBadge id={outcome.tier}/>
+          {outcome.tierReward?.length ? <p className="rkd-tier-gain">Lên {outcome.tierReward.map(t => tierById(t.tier).name).join(', ')} lần đầu vòng này · <b>+{fmt(outcome.tierReward.reduce((a, t) => a + t.fc, 0))} FC</b></p> : null}
+          {outcome.stale && <p className="rkd-stale">Trận thuộc vòng đã chốt nên không tính điểm vào vòng mới.</p>}
           {autoAt !== null && <p className="rkd-auto-next" role="status">Tự đá trận tiếp sau <b>{autoLeft(autoAt, autoNow)}</b> giây</p>}
           <div className="rkd-result-actions"><button type="button" className="primary-button" onClick={onAgain}><Swords size={16}/>{autoAt !== null ? 'Đá ngay' : 'Đá tiếp'}</button>{autoAt !== null
             ? <button type="button" className="secondary-button" onClick={() => onAuto(false)}>Dừng auto</button>
@@ -597,7 +629,7 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
   </div>;
 }
 
-export default function RankedPage({ save, online, load, play, finish, abandon, onLineup, onMatchChange, viewLineup, levelBadge, wheel }: Props) {
+export default function RankedPage({ save, online, board, onBoard, draftKey, load, play, finish, abandon, onLineup, onMatchChange, viewLineup, levelBadge, wheel }: Props) {
   const [viewing, setViewing] = useState<{ rank: number; name: string } | null>(null);
   const [state, setState] = useState<RankedState | null>(null);
   const [error, setError] = useState('');
@@ -611,11 +643,33 @@ export default function RankedPage({ save, online, load, play, finish, abandon, 
   const loadWheel = useCallback(() => { if (online) wheelRef.current?.load().then(setWheelState).catch(() => {}); }, [online]);
   useEffect(() => { if (!match) loadWheel(); }, [match, loadWheel]);
   const setAuto = useCallback((on: boolean) => { setAutoState(on); saveRankedAuto(on); }, []);
-  const team = useMemo(() => rankedTeam(save), [save]);
-  const names = useMemo(() => new Map(team.slots.map(s => [s.uid, s.name])), [team]);
+  const weekly = board === 'weekly';
+  const rules = weekly ? state?.weekly : null;
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<WeeklyDraft | null>(() => {
+    if (!weekly) return null;
+    try { return JSON.parse(localStorage.getItem(draftKey) ?? 'null'); } catch { return null; }
+  });
+  const changeDraft = (next: WeeklyDraft) => {
+    setDraft(next);
+    try { localStorage.setItem(draftKey, JSON.stringify(next)); } catch { /* Vẫn dùng được trong phiên này. */ }
+  };
+  const lineup = useMemo(() => rules ? weeklyLineup(save, rules, draft) : null, [save, rules, draft]);
+  const team = useMemo(() => lineup?.team ?? rankedTeam(save), [save, lineup]);
+  // Khi mở lại trận, bản nháp trên máy này có thể khác đội đã gửi.
+  const playing = match?.me.slots ?? team.slots;
+  const names = useMemo(() => {
+    const cards = new Map(save.cards.map(c => [c.uid, c]));
+    return new Map(playing.map(s => {
+      const card = s.uid && cards.get(s.uid);
+      return [s.uid ?? '', card ? getPlayer(card).name : ''];
+    }));
+  }, [playing, save.cards]);
   // Sức công / thủ đội hình đang dùng (chỉ số cầu thủ, giống máy chủ tính khi đá).
   const rating = useMemo(() => { if (!team.ready) return null; const byUid = new Map(save.cards.map(c => [c.uid, c])); return teamRating(team.slots.map(s => { const c = byUid.get(s.uid); return { role: s.role, ovr: s.ovr, pid: c?.playerId ?? null, pos: c ? getPlayer(c).pos : null }; })); }, [save, team]);
-  const info = useMemo<MineInfo>(() => { const byUid = new Map(save.cards.map(c => [c.uid, c])); return new Map(team.slots.map(s => { const c = byUid.get(s.uid); if (!c) return [s.uid, null]; const pl = getPlayer(c); return [s.uid, { tier: pl.tier, level: c.level, pid: c.playerId, gold: cardGoldTraits(c, pl.tier, pl.pos) }]; })); }, [save, team]);
+  const info = useMemo<MineInfo>(() => { const byUid = new Map(save.cards.map(c => [c.uid, c])); return new Map(playing.map(s => { const c = s.uid && byUid.get(s.uid); if (!c) return [s.uid ?? '', null]; const pl = getPlayer(c); return [c.uid, { tier: pl.tier, level: c.level, pid: c.playerId, gold: cardGoldTraits(c, pl.tier, pl.pos) }]; })); }, [save, playing]);
+  // Số CSA vàng của 11 người đá chính (máy chủ đếm y hệt khi tính kết quả, 202612230007).
+  const myTraits = useMemo(() => { let n = 0; for (const m of info.values()) n += new Set(m?.gold ?? []).size; return n; }, [info]);
   // Có trận đang diễn (tải lại tab / tắt máy giữa trận) thì mở lại để xem tiếp.
   // Vào trận: "Đang tìm đối thủ" (đồng hồ) → "Đã tìm thấy đối thủ" hiện ngay trên nút Tìm trận → sơ đồ hai đội (RankedIntro, có ảnh cầu thủ)
   // → mở MatchView. foundAt = lúc máy chủ trả trận (sau tối thiểu RANKED_INTRO_SEARCH giây tìm).
@@ -629,11 +683,39 @@ export default function RankedPage({ save, online, load, play, finish, abandon, 
     return () => window.clearInterval(t);
   }, [introPhase]);
   const introClock = (() => { if (!intro) return ''; const sec = Math.max(0, Math.floor(((intro.foundAt ?? introNow) - intro.startedAt) / 1000)); return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; })();
-  const refresh = useCallback(() => { if (!online) return; load().then(s => { setState(s); setError(''); if (s.live && !introRef.current) setMatch(m => m ?? s.live!); }).catch(e => setError((e as Error).message)); }, [load, online]);
-  useEffect(() => { refresh(); }, [refresh]);
+  const request = useRef(0);
+  const refresh = useCallback(() => {
+    if (!online) return;
+    const id = ++request.current;
+    load(board).then(s => {
+      if (id !== request.current) return;
+      if (s.activeBoard && s.activeBoard !== board) { onBoard(s.activeBoard); return; }
+      setState(s);
+      if (s.live && !introRef.current) setMatch(m => m ?? s.live!);
+    }).catch(e => { if (id === request.current) setError((e as Error).message); });
+  }, [load, online, board, onBoard]);
+  useEffect(() => { refresh(); return () => { request.current++; }; }, [refresh]);
+  useEffect(() => {
+    if (!rules || match || intro || !online) return;
+    const roll = () => {
+      if (marketNow() < rules.endsAt) return;
+      setEditing(false);
+      setState(null);
+      refresh();
+    };
+    const timer = window.setTimeout(roll, Math.max(0, rules.endsAt - marketNow()) + 500);
+    window.addEventListener('focus', roll);
+    return () => { window.clearTimeout(timer); window.removeEventListener('focus', roll); };
+  }, [rules, match, intro, online, refresh]);
   // fromAuto: trận do chế độ tự đá mở — đội hình không hợp lệ hoặc máy chủ báo lỗi thì tắt auto và báo lý do.
   const find = async (fromAuto = false) => {
     if (busy) return;
+    if (weekly && (!rules || marketNow() >= rules.endsAt)) {
+      if (fromAuto) setAuto(false);
+      setError('Đã sang tuần mới. Kiểm tra lại đội hình trước khi tìm trận.');
+      refresh();
+      return;
+    }
     if (!team.ready || team.overWage) { if (fromAuto) { setAuto(false); setError('Đã dừng tự đá: đội hình chưa đủ 11 người hoặc vượt mức lương.'); } return; }
     setBusy(true); setError('');
     const startedAt = Date.now();
@@ -642,7 +724,7 @@ export default function RankedPage({ save, online, load, play, finish, abandon, 
     try {
       // Hiện "Đang tìm đối thủ" tối thiểu vài giây (đồng hồ chạy), máy chủ ghép trận song song.
       const wait = new Promise(done => window.setTimeout(done, (RANKED_INTRO_SEARCH + Math.random() * 1.5) * 1000));
-      const [found] = await Promise.all([play({ formation: team.formation, slots: team.slots.map(({ uid, role, x, y, ovr }) => ({ uid, role, x: x ?? 50, y: y ?? 50, ovr })) }), wait]);
+      const [found] = await Promise.all([play({ board, week: rules?.week, formation: team.formation, slots: team.slots.map(({ uid, role, x, y, ovr }) => ({ uid, role, x: x ?? 50, y: y ?? 50, ovr })) }), wait]);
       const foundAt = Date.now();
       setIntroNow(foundAt);
       setIntro({ startedAt, match: found, foundAt });
@@ -665,36 +747,46 @@ export default function RankedPage({ save, online, load, play, finish, abandon, 
   const me = state?.me ?? { points: RANKED_START, tier: tierOf(RANKED_START).id, wins: 0, draws: 0, losses: 0, rank: null };
   const next = nextTier(me.points);
   return <section className="workspace ranked-page" aria-labelledby="ranked-title">
-    <div className="rk-head rkd-head"><h1 id="ranked-title"><Trophy/>GLXH</h1><button type="button" className="rk-refresh" onClick={refresh} disabled={!online}><RefreshCw/>Làm mới</button></div>
+    <div className="rk-head rkd-head"><h1 id="ranked-title"><Trophy/>GLXH</h1>
+      <RankedModes board={board} onBoard={onBoard} disabled={busy || !!intro || !!match}/>
+      <button type="button" className="rk-refresh" onClick={() => { setError(''); refresh(); }} disabled={!online || busy || !!intro}><RefreshCw/>Làm mới</button></div>
     {!online && <p className="rkd-error">Hãy đăng nhập để đá GLXH.</p>}
     {error && <p className="rkd-error" role="alert">{error}</p>}
+    {rules && <WeeklyBans rules={rules}/>}
+    {weekly && online && !rules && !error && <p className="rkd-next" role="status">Đang tải danh sách mùa bị cấm…</p>}
     <div className="rkd-grid">
       <article className="rkd-card rkd-me">
         <h2>Mùa giải của bạn</h2>
         <TierBadge id={me.tier} points={me.points}/>
         <p className="rkd-next">{next ? `Còn ${fmt(next.need)} điểm lên ${next.tier.name}` : 'Bậc cao nhất'}{me.rank ? ` · Hạng ${fmt(me.rank)}` : ''}</p>
         <dl className="rkd-record"><div><dt>Thắng</dt><dd>{me.wins}</dd></div><div><dt>Hoà</dt><dd>{me.draws}</dd></div><div><dt>Thua</dt><dd>{me.losses}</dd></div></dl>
-        <div className="rkd-team-box">
+        {state?.tierRewards?.length ? <div className="rkd-tier-gifts">
+          <h3><Gift size={15}/>Quà lên bậc · mỗi vòng 1 lần</h3>
+          <ul>{state.tierRewards.map(t => <li key={t.tier} className={t.done ? 'is-done' : undefined} style={{ '--tier': tierById(t.tier).color } as CSSProperties} title={t.done ? 'Đã nhận ở vòng này' : `Đạt ${fmt(t.min)} điểm để nhận`}>
+            <span>{tierById(t.tier).name}</span><b>{fmt(t.fc)} FC</b>{t.done && <CheckCircle2 size={13} aria-label="Đã nhận"/>}</li>)}</ul>
+        </div> : null}
+        {(!weekly || lineup) && <div className="rkd-team-box">
           <h3><Users size={15}/>Đội hình thi đấu {team.formation ? `· ${team.formation}` : ''}</h3>
-          {team.ready ? <><p>OVR đội <b style={ovrStyle(team.ovr)}>{team.ovr}</b> (bộ đội hình đang dùng) · Lương <b className={team.overWage ? 'rkd-over' : undefined}>{team.wage}/{RANKED_WAGE_CAP}</b></p>
-            {rating && <p className="rkd-rating" title="Từ chỉ số cầu thủ: xếp đúng người đúng chỗ, công thủ cân bằng thì có lợi thế (tối đa ~27% cơ hội ghi bàn)">Tấn công <b>{Math.round(rating.attack)}</b> · Phòng ngự <b>{Math.round(rating.defense)}</b></p>}<p className="rkd-names">{team.slots.map(s => s.name).join(' · ')}</p>
-            {team.overWage && <p className="rkd-warn">Đội hình vượt mức lương {team.wage - RANKED_WAGE_CAP}. Giảm lương xuống tối đa {RANKED_WAGE_CAP} ở mục Đội hình để thi đấu.</p>}</>
-            : <p className="rkd-warn">Bộ đội hình đang dùng mới có {team.filled}/11 cầu thủ. Xếp đủ 11 người ở mục Đội hình để thi đấu.</p>}
-          {(!team.ready || team.overWage) && <button type="button" className="secondary-button" onClick={onLineup}>Đến Đội hình</button>}
-        </div>
-        <button type="button" className={`rkd-find${introPhase ? ` is-${introPhase === 'preview' ? 'found' : introPhase}` : ''}`} disabled={!online || !team.ready || team.overWage || busy || !!intro} onClick={() => void find()} aria-live="polite">
+          {team.ready ? <><p>OVR đội <b style={ovrStyle(team.ovr)}>{team.ovr}</b> {weekly ? '(GLXH 2.0)' : '(bộ đội hình đang dùng)'} · Lương <b className={team.overWage ? 'rkd-over' : undefined}>{team.wage}/{RANKED_WAGE_CAP}</b></p>
+            {rating && <p className="rkd-rating" title="Từ chỉ số cầu thủ: xếp đúng người đúng chỗ, công thủ cân bằng thì có lợi thế (tối đa ~27% cơ hội ghi bàn)">Tấn công <b>{Math.round(rating.attack)}</b> · Phòng ngự <b>{Math.round(rating.defense)}</b> · <span className="rkd-traits" title={RANKED_TRAIT_HINT}>CSA vàng <b>{myTraits}</b></span></p>}<p className="rkd-names">{team.slots.map(s => s.name).join(' · ')}</p>
+            {team.overWage && <p className="rkd-warn">Đội hình vượt mức lương {team.wage - RANKED_WAGE_CAP}. Giảm lương xuống tối đa {RANKED_WAGE_CAP} để thi đấu.</p>}</>
+            : <p className="rkd-warn">{weekly ? `Có ${team.filled}/11 cầu thủ hợp lệ. Chọn thêm ${11 - team.filled} người để thi đấu.` : `Bộ đội hình đang dùng mới có ${team.filled}/11 cầu thủ. Xếp đủ 11 người ở mục Đội hình để thi đấu.`}</p>}
+          {weekly ? <button type="button" className="secondary-button" disabled={busy || !!intro} onClick={() => setEditing(true)}>Chọn cầu thủ</button>
+            : (!team.ready || team.overWage) && <button type="button" className="secondary-button" onClick={onLineup}>Đến Đội hình</button>}
+        </div>}
+        <button type="button" className={`rkd-find${introPhase ? ` is-${introPhase === 'preview' ? 'found' : introPhase}` : ''}`} disabled={!online || !state || (weekly && !rules) || !team.ready || team.overWage || busy || !!intro} onClick={() => void find()} aria-live="polite">
           {introPhase === 'search' ? <><LoaderCircle size={20} className="rkd-find-spin"/>Đang tìm đối thủ…<span className="rkd-find-clock">{introClock}</span></>
             : introPhase ? <><CheckCircle2 size={20}/><span className="rkd-find-text">Đã tìm thấy đối thủ!<small>Chuẩn bị vào trận · {introClock}</small></span></>
             : <><Swords size={20}/>Tìm trận</>}
         </button>
         <label className="rkd-auto"><input type="checkbox" checked={auto} onChange={e => setAuto(e.target.checked)}/><span><b>Tự đá liên tục (Auto)</b><small>Hết trận tự tìm trận mới sau {RANKED_AUTO_DELAY} giây, tới khi bạn tắt. Mỗi trận vẫn đá đủ thời gian thật; bỏ trận thì dừng.</small></span></label>
-        {wheel && <button type="button" className="rkd-wheel" onClick={() => { setWheelOpen(true); loadWheel(); }} disabled={!online}><FerrisWheel size={24}/><span>Vòng quay quà<small>Thắng 1 trận GLXH = 1 lượt · hôm nay {wheelState?.earnedToday ?? 0}/{wheelState?.cap ?? WHEEL_DAILY_CAP}</small></span><b>{wheelState?.spins ?? 0} lượt</b></button>}
+        {wheel && <button type="button" className="rkd-wheel" onClick={() => { setWheelOpen(true); loadWheel(); }} disabled={!online}><FerrisWheel size={24}/><span>Vòng quay quà<small>Thắng 1 trận = 1 lượt · hôm nay {wheelState?.earnedToday ?? 0}/{wheelState?.cap ?? WHEEL_DAILY_CAP}</small></span><b>{wheelState?.spins ?? 0} lượt</b></button>}
       </article>
       <article className="rkd-card">
-        <h2>Bảng xếp hạng</h2>
+        <h2>Bảng xếp hạng{weekly && ' · GLXH 2.0'}</h2>
         <ol className="rkd-top">
           {(state?.top ?? []).map((t, k) => <li key={k} className={`${t.mine ? 'is-mine' : ''}${viewLineup && levelBadge ? ' is-link' : ''}`.trim() || undefined}
-            {...(viewLineup && levelBadge ? { role: 'button', tabIndex: 0, title: `Xem đội hình của ${t.name}`, onClick: () => setViewing({ rank: k + 1, name: t.name }), onKeyDown: (e: { key: string; preventDefault: () => void }) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setViewing({ rank: k + 1, name: t.name }); } } } : {})}><span className="rkd-rank">{k + 1}</span><span className={`rkd-name${nameEffectClass(t.effect as never)}`}>{clubLogoUrl(t.club) && <img className="rkd-club" src={clubLogoUrl(t.club)!} alt=""/>}{t.name}</span><TierBadge id={t.tier} points={t.points}/><small>{t.wins}T {t.draws}H {t.losses}B</small></li>)}
+            {...(viewLineup && levelBadge ? { role: 'button', tabIndex: 0, title: `Xem đội hình của ${t.name}`, onClick: () => setViewing({ rank: k + 1, name: t.name }), onKeyDown: (e: { key: string; preventDefault: () => void }) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setViewing({ rank: k + 1, name: t.name }); } } } : {})}><span className="rkd-rank">{k + 1}</span><span className={`rkd-name${nameEffectClass(t.effect as never)}`}>{clubLogoUrl(t.club) && <img className="rkd-club" src={clubLogoUrl(t.club)!} alt=""/>}{t.name}</span><ImperialCrown name={t.name}/><TierBadge id={t.tier} points={t.points}/><small>{t.wins}T {t.draws}H {t.losses}B</small></li>)}
           {state && !state.top.length && <li className="is-empty">Chưa có ai thi đấu.</li>}
         </ol>
       </article>
@@ -707,8 +799,9 @@ export default function RankedPage({ save, online, load, play, finish, abandon, 
         </ol>
       </article>
     </div>
+    {editing && rules && lineup && <WeeklyLineup rules={rules} lineup={lineup} onDraft={changeDraft} onClose={() => setEditing(false)} onLineup={onLineup}/>}
     {wheelOpen && wheel && <GlxhWheel state={wheelState} spin={wheel.spin} history={wheel.history} onState={setWheelState} onClose={() => setWheelOpen(false)}/>}
-    {viewing && viewLineup && levelBadge && <LineupViewer board="ranked" rank={viewing.rank} name={viewing.name} load={viewLineup} levelBadge={levelBadge} onClose={() => setViewing(null)}/>}
+    {viewing && viewLineup && levelBadge && <LineupViewer board={board} rank={viewing.rank} name={viewing.name} load={viewLineup} levelBadge={levelBadge} onClose={() => setViewing(null)}/>}
     {introPhase === 'preview' && intro?.match && introSheets && !match && <RankedIntro key={intro.match.seed} match={intro.match} sheets={introSheets} onDone={enterMatch}/>}
     {match && <MatchView key={`${match.seed}`} match={match} names={names} info={info} finish={finish} abandon={abandon} onClose={close} auto={auto} onAuto={setAuto} onAgain={againRef}/>}
   </section>;

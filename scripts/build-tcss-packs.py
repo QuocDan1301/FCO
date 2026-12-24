@@ -58,6 +58,8 @@ def parse_item(text):
 
 def bundle(parts): return [x for x in (parse_item(p) for p in parts) if x]
 
+# Người dùng 2026-12-22: mọi BP chia 32 (giá cầu thủ hạ ~32 lần; máy chủ 202612220002_fco_bp_div32.sql) — chia ở bước ghi file (BP_DIV).
+BP_DIV = 32
 TIER_BP_MULT = 36  # BP ở quà 6 bậc (spin_settings) gấp 36 bảng gốc — người dùng 2026-12-18 (×3, rồi "nâng lên 6 lần" mức đó), 2026-12-19 "gấp 2 lần" nữa
 lines = open(sys.argv[1], encoding='utf-8').read().splitlines()
 sec = ''; tiers = []; ms = []; shop = []; gifts = []
@@ -133,6 +135,11 @@ for d in order:
 os.makedirs('scripts/data', exist_ok=True)
 json.dump(order, open('scripts/data/tcss-packs.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 ROUND = 1800
+def div_bp(v):
+    if isinstance(v, list): return [div_bp(x) for x in v]
+    if isinstance(v, dict): return {k: (max(1, round(x / BP_DIV)) if k == 'bp' else div_bp(x)) for k, x in v.items()}
+    return v
+tiers = [{**t, 'items': div_bp(t['items'])} for t in tiers]; ms = div_bp(ms); shop = div_bp(shop); gifts = div_bp(gifts)
 J = lambda v: json.dumps(v, ensure_ascii=False).replace('"pack"', 'pack').replace('"bp"', 'bp').replace('"fc"', 'fc').replace('"item"', 'item')
 round_ms = next(m for m in ms if m['points'] == ROUND)
 out = ['// SINH TỰ ĐỘNG bởi scripts/build-tcss-packs.py từ danh-sach-qua.md (người dùng 2026-12-18) — đừng sửa tay, chạy lại script.',
@@ -146,7 +153,7 @@ out = ['// SINH TỰ ĐỘNG bởi scripts/build-tcss-packs.py từ danh-sach-qu
        'export type TcssShopItem = { unlock: number; rewards: TcssReward[] };',
        f'export const TCSS_ROUND = {ROUND};',
        '// Quà 6 bậc trên sân khấu (6 ô quanh mỗi bệ); giải đặc biệt (+100, bệ đỏ) / giải phụ (+50) là quỹ FC.',
-       '// BP của 6 bậc đã ×36 so với danh-sach-qua.md (người dùng 2026-12-18, TIER_BP_MULT trong script).',
+       '// BP của 6 bậc đã ×36 so với danh-sach-qua.md (người dùng 2026-12-18, TIER_BP_MULT trong script); mọi BP chia 32 (2026-12-22, BP_DIV).',
        'export const TCSS_TIERS: TcssTier[] = [']
 out += [f"  {{ tier: {t['tier']}, points: {t['points']}, ped: '{TIER_PED[t['tier']]}', rewards: {J(t['items'])} }}," for t in tiers]
 out += ['];', '// Quà tích lũy: mốc 1–60 (hàng trên) rồi 80–1.650; mốc vòng 1.800 riêng (TCSS_ROUND_PRIZES).', 'export const TCSS_MILESTONES: TcssMilestone[] = [']

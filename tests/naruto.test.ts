@@ -82,7 +82,7 @@ test('Mọi thẻ NARUTO có chỉ số ẩn vàng (gán tay ở scripts/data/go
     assert.equal(manual.cards[String(p.id)], g.id, p.name);
     assert.ok(manual.why[String(p.id)], p.name);
     assert.equal(gk.includes(g.id), p.pos === 'GK', `${p.name} (${p.pos}) → ${g.name}`);
-    assert.ok(existsSync(`public/assets/traits/gold-${g.id}.png`), g.id);
+    assert.ok(existsSync(`public/assets/traits/gold-${g.id}-v2.png`), g.id);
   }
 });
 

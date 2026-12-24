@@ -226,6 +226,18 @@ body:has(.sa-nap) { background: repeating-linear-gradient(45deg, transparent 0 4
 .np-supreme .np-royal-head span { background: linear-gradient(135deg, #a98bff, #3f6bff); }
 .np-supreme p b { color: #e2cfff; }
 .np-supreme .np-royal-bar span { background: linear-gradient(90deg, #7a5cff, #a98bff, #f4cd62); }
+/* Thẻ tiến độ Imperial (hạng cao nhất, nạp đủ 500.000 FC): nền đỏ thẫm viền vàng ròng, vệt sáng lướt qua, nhãn "Cao nhất". */
+.np-imperial { border-color: #ffd75aaa; background: radial-gradient(120% 120% at 0% 0%, #6a1a0c 0%, #2a100c 48%, #131a26 100%); box-shadow: 0 0 0 1px #ffd75a22 inset, 0 0 22px #ffb43c22; }
+.np-imperial::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, #ffe9a033 50%, transparent 62%) -120% 0 / 60% 100% no-repeat; animation: np-imperial-sheen 3.4s ease-in-out infinite; }
+@keyframes np-imperial-sheen { 0%, 55% { background-position: -120% 0; } 100% { background-position: 260% 0; } }
+.np-imperial .np-royal-head { color: #ffd75a; }
+.np-imperial .np-royal-head svg { flex: none; filter: drop-shadow(0 0 4px #ffc94acc); }
+.np-imperial .np-royal-head b { background: linear-gradient(90deg, #fff8d6, #ffd75a, #ff9a2e, #ff4a3c); -webkit-background-clip: text; background-clip: text; }
+.np-imperial .np-royal-head span { background: linear-gradient(135deg, #ffb43c, #c4161c); }
+.np-imperial .np-royal-head em { margin-left: auto; padding: 1px 9px; border: 1px solid #ffd75a88; border-radius: 999px; color: #ffe9a0; font-size: 11.5px; font-style: normal; font-weight: 700; letter-spacing: .04em; }
+.np-imperial p b { color: #ffe08a; }
+.np-imperial .np-royal-bar span { background: linear-gradient(90deg, #c4161c, #ff9a2e, #ffd75a, #fff8d6); }
+@media (prefers-reduced-motion: reduce) { .np-imperial::before { animation: none; } }
 /* Premium / Luxury tự lên theo tổng nạp (202612100028_fco_premium_luxury_topup.sql): thẻ như Royal, đổi màu. */
 .np-premium { border-color: #5fc2ff88; background: radial-gradient(120% 120% at 0% 0%, #0f3550 0%, #12243a 50%, #131a26 100%); }
 .np-premium .np-royal-head { color: #8fd6ff; }

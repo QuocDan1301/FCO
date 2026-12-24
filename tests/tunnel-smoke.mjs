@@ -75,7 +75,7 @@ try {
   assert.ok(await phase(5), 'Thẻ thường có hoạt cảnh ngắn hơn');
   await click('.cinema-top button');
   await click('[aria-label="Mở cài đặt"]');
-  await click('.setting-row:nth-of-type(2) input');
+  await click('.setting-row[data-key="reduced"] input');
   await click('[aria-label="Đóng cài đặt"]');
   await click('.hero-button');
   await sleep(150);

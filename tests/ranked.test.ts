@@ -1,10 +1,37 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { getPlayer, players, seasons } from '../src/game.ts';
 import { FORMATIONS } from '../src/squad.ts';
-import { RANKED_TIERS, RANKED_WAGE_CAP, nextTier, tierOf } from '../src/ranked.ts';
+import { RANKED_TIERS, RANKED_WAGE_CAP, nextTier, rankedTeam, tierOf, weeklyLineup } from '../src/ranked.ts';
 import { GOAL_GAP, MatchSim, TRAITS, ballAt, buildTimeline, minuteAt, spreadGoals, statsAt } from '../src/ranked-sim.ts';
 import type { Teams } from '../src/ranked-sim.ts';
+
+test('Cấm mùa loại thẻ cấm khỏi đội và danh sách chọn, không sửa đội thường, kiểm tra lại khi đổi tuần', () => {
+  const banned = players[0];
+  const others = players.filter(p => p.tier !== banned.tier && p.pos !== 'GK' && p.name !== banned.name);
+  const pool = [...new Map(others.map(p => [p.name, p])).values()].slice(0, 11);
+  const cards = [banned, ...pool].map((p, i) => ({ uid: 'c' + i, playerId: p.id, level: 1, received: 0 }));
+  const slots = cards.slice(0, 11).map(c => c.uid);
+  const save = { cards, squad: cards.map(c => c.uid), lineups: { active: 0, sets: [{ formation: '4-3-3', slots, subs: ['c11'] }] } };
+  const spare = Object.values(seasons).filter(s => !cards.some(c => seasons[getPlayer(c).tier] === s)).slice(0, 19);
+  const rules = { week: '2026-12-21', endsAt: 0, bans: [...spare, seasons[banned.tier]] };
+  assert.equal(rules.bans.length, 20);
+  assert.equal(weeklyLineup(save, { ...rules, bans: rules.bans.slice(0, 5) }).team.ready, true);
+  const first = weeklyLineup(save, rules);
+  assert.equal(first.team.filled, 10);
+  assert.equal(first.slots[0], null);
+  assert.deepEqual(first.options(0).map(o => o.card.uid), ['c11']);
+  const draft = { week: rules.week, index: 0, slots: ['c11', ...slots.slice(1)] };
+  const repaired = weeklyLineup(save, rules, draft);
+  assert.equal(repaired.team.ready, true);
+  assert.equal(repaired.team.slots[0].uid, 'c11');
+  assert.equal(rankedTeam(save).slots[0].uid, 'c0');
+  assert.equal(weeklyLineup(save, rules, { ...draft, slots }).team.ready, false);
+  assert.equal(weeklyLineup(save, rules, { ...draft, slots: Array(11).fill('c1') }).team.filled, 1);
+  assert.equal(weeklyLineup(save, { ...rules, week: '2026-12-28', bans: [seasons[pool[10].tier], ...spare] }, draft).slots[0], 'c0');
+  assert.equal(weeklyLineup({ ...save, cards: cards.slice(0, 11) }, rules, draft).slots[0], null);
+});
 
 const sql = readFileSync('supabase/migrations/202611120002_fco_ranked.sql', 'utf8');
 const side = (formation: string) => FORMATIONS[formation].map((s, i) => ({ role: s.role, fx: s.x, fy: s.y, name: `P${i}` }));

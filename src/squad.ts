@@ -12,12 +12,16 @@ import type { BuffResult, TeamColorReport } from './teamColor';
 export const SQUAD_LIMIT = 50;
 export const SQUAD_SUBS_MAX = 7;
 export const SQUAD_RESERVE_MAX = 32;
-export const SQUAD_RULES_VERSION = 3;
+// 4 (2026-12-21): bỏ thẻ trùng người (cùng cầu thủ khác mùa) khỏi từng bộ đội hình cũ, xem samePersonKey.
+export const SQUAD_RULES_VERSION = 4;
 export const SQUAD_WAGE_CAP = 400;   // máy chủ: 202612100033_fco_ranked_wage_400.sql
 
 export const positionGroup = (pos: string) => pos === 'GK' ? 'gk' : ['CB', 'LB', 'RB', 'LWB', 'RWB', 'SW'].includes(pos) ? 'df' : ['ST', 'CF', 'LW', 'RW', 'LF', 'RF'].includes(pos) ? 'fw' : 'mf';
 const wage = (card: Card) => getPlayer(card).wage ?? 0;
 const isGk = (card: Card) => getPlayer(card).pos === 'GK';
+// Một cầu thủ (mọi mùa thẻ) chỉ được một thẻ trong mỗi bộ đội hình (người dùng 2026-12-21: "1 cầu thủ nhưng khác mùa cũng không thể vào chung 1 đội hình").
+// Cùng người = cùng tên + quốc tịch (A. Onana, L. Suárez trùng tên nhưng khác người); thủ môn không gộp với cầu thủ trên sân (Diego López) như playerPositions.
+export const samePersonKey = (p: Pick<Player, 'name' | 'nation' | 'pos'>) => `${p.name}|${p.nation ?? ''}|${p.pos === 'GK' ? 'gk' : ''}`;
 
 // Thẻ đã bán hoặc dùng làm nguyên liệu tự rơi khỏi đội hình; giữ đúng thứ tự thêm vào.
 export function squadCards(state: Pick<Save, 'cards' | 'squad'>): Card[] {
@@ -38,7 +42,8 @@ export function addToSquad(state: Save, uid: string): Save {
   const lineups = getLineups(state), set = lineups.sets[lineups.active], mine = membersOf(set), byUid = new Map(state.cards.map(c => [c.uid, c]));
   if (mine.includes(uid)) throw new Error('Cầu thủ đã có trong đội hình.');
   if (mine.length >= SQUAD_LIMIT) throw new Error(`Đội hình đã đủ ${SQUAD_LIMIT} cầu thủ (11 đá chính + ${SQUAD_SUBS_MAX} thay thế + ${SQUAD_RESERVE_MAX} dự bị).`);
-  if (mine.some(u => byUid.get(u)?.playerId === card.playerId)) throw new Error(`${getPlayer(card).name} đã có một thẻ khác trong đội hình.`);
+  const who = samePersonKey(getPlayer(card));
+  if (mine.some(u => { const c = byUid.get(u); return !!c && samePersonKey(getPlayer(c)) === who; })) throw new Error(`${getPlayer(card).name} đã có một thẻ khác trong đội hình (cùng cầu thủ khác mùa cũng không được).`);
   if ((set.reserve ?? []).length >= SQUAD_RESERVE_MAX) throw new Error(`Dự bị đã đủ ${SQUAD_RESERVE_MAX} cầu thủ. Hãy chuyển bớt lên Thay thế hoặc đội hình chính trước khi thêm.`);
   const squad = [...new Set([...squadCards(state).map(c => c.uid), uid])];
   return withSet({ ...state, squad }, lineups.active, compose(set, set.slots, set.subs ?? [], [...(set.reserve ?? []), uid]));
@@ -484,6 +489,10 @@ export function normalizeSquad(state: Save): Save {
       const have = new Set([...placed, ...subs, ...reserve]);
       subs.push(...registry.filter(u => !have.has(u)));
     }
+    // Cùng một cầu thủ (khác mùa) chỉ giữ một thẻ: ưu tiên người đá chính, rồi Thay thế, rồi Dự bị; thẻ bị bỏ rời bộ này (vẫn còn trong kho).
+    const people = new Set<string>(), keep = (uid: string | null) => { const c = uid ? byUid.get(uid) : undefined; if (!c) return true; const k = samePersonKey(getPlayer(c)); if (people.has(k)) return false; people.add(k); return true; };
+    for (let i = 0; i < slots.length; i++) if (!keep(slots[i])) slots[i] = null;
+    subs = subs.filter(u => keep(u)); reserve = reserve.filter(u => keep(u));
     reserve = reserve.slice(0, SQUAD_RESERVE_MAX);
     const overflow = subs.slice(SQUAD_SUBS_MAX);
     subs = subs.slice(0, SQUAD_SUBS_MAX);

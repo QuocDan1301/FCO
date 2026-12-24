@@ -62,5 +62,10 @@ export const EVENT_GOAT_PREVIEW = !!import.meta.env?.DEV;
 export const EVENT_MYCARD_ENABLED = true;
 // Sự kiện Tuyển chọn siêu sao (src/TcssPage.tsx, 2026-12-18 ĐANG DỰNG — mới có 4 ảnh nền public/assets/tcss/bg-1..4.webp): thay Bi Lắc trên nút "Sự kiện".
 // false = người chơi chưa thấy; bản chạy thử (npm run dev) có nút xem trước (EVENT_TCSS_PREVIEW).
-export const EVENT_TCSS_ENABLED = true; // MỞ LẠI 2026-12-19 (máy chủ 202612190004_fco_tcss_reopen.sql); ẨN 2026-12-18 (202612180014); máy chủ đóng lúc endsAt 0h 24/12
-export const EVENT_TCSS_PREVIEW = !!import.meta.env?.DEV;
+// MỞ LẠI 2026-12-19 (202612190004_fco_tcss_reopen.sql), hết hạn 0h 24/12. 2026-12-24 ẨN, kể cả nút xem trước ở bản chạy thử, để chuẩn bị sự kiện
+// "Thăng cấp đỉnh cao"; máy chủ: 202612240011_fco_tcss_end.sql (thu quyền chơi + chốt đua top).
+export const EVENT_TCSS_ENABLED = false;
+export const EVENT_TCSS_PREVIEW = false;
+// Sự kiện Thăng cấp đỉnh cao (src/TcdcPage.tsx, máy chủ 202612240012_fco_tcdc.sql): MỞ 2026-12-24; máy chủ tự khoá lượt chơi 0h 03/01/2027. false = người chơi không thấy.
+export const EVENT_TCDC_ENABLED = true;
+export const EVENT_TCDC_PREVIEW = !!import.meta.env?.DEV;

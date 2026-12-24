@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowLeft, Check, Copy, Crown, Gift, RotateCcw } from 'lucide-react';
-import { LUXURY_TAX_DISCOUNT, LUXURY_TOPUP_FC, PREMIUM_TAX_DISCOUNT, PREMIUM_TOPUP_FC, ROYAL_TAX_DISCOUNT, ROYAL_TOPUP_FC, SUPREME_TAX_DISCOUNT, SUPREME_TOPUP_FC } from './market';
+import { PROTECT_TIER_BONUS, IMPERIAL_TAX_DISCOUNT, IMPERIAL_TOPUP_FC, LUXURY_TAX_DISCOUNT, LUXURY_TOPUP_FC, PREMIUM_TAX_DISCOUNT, PREMIUM_TOPUP_FC, ROYAL_TAX_DISCOUNT, ROYAL_TOPUP_FC, SUPREME_TAX_DISCOUNT, SUPREME_TOPUP_FC } from './market';
 import { asset } from './asset';
 import { money, packs } from './game';
 import { TOPUP_QR, TOPUP_VIETQR, TOPUP_ZALO } from './config';
@@ -239,7 +239,7 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
       <h3>Tài khoản của bạn</h3>
       <dl className="np-stats"><div><dt>Đã nạp</dt><dd>{money(stats.topup)} <span>FC</span></dd></div><div><dt>Đã dùng</dt><dd>{money(stats.spent)} <span>FC</span></dd></div></dl>
       {/* Hạng Premium / Luxury tự lên theo tổng FC đã nạp (202612100028_fco_premium_luxury_topup.sql), vĩnh viễn; thẻ giống Royal. */}
-      {([['Premium', 'np-premium', PREMIUM_TOPUP_FC, PREMIUM_TAX_DISCOUNT, '5 hiệu ứng avatar + tên'], ['Luxury', 'np-luxury', LUXURY_TOPUP_FC, LUXURY_TAX_DISCOUNT, 'thêm 5 hiệu ứng Luxury']] as const).map(([name, cls, need, tax, perk]) => {
+      {([['Premium', 'np-premium', PREMIUM_TOPUP_FC, PREMIUM_TAX_DISCOUNT, `thêm ${PROTECT_TIER_BONUS.premium} lượt bảo vệ nâng cấp bằng BP mỗi ngày, 5 hiệu ứng avatar + tên`], ['Luxury', 'np-luxury', LUXURY_TOPUP_FC, LUXURY_TAX_DISCOUNT, `thêm ${PROTECT_TIER_BONUS.luxury} lượt bảo vệ nâng cấp bằng BP mỗi ngày, thêm 5 hiệu ứng Luxury`]] as const).map(([name, cls, need, tax, perk]) => {
         const done = stats.topup >= need, pct = Math.min(100, stats.topup / need * 100);
         return <div key={name} className={`np-royal ${cls}${done ? ' is-done' : ''}`}>
           <div className="np-royal-head"><Crown size={18}/><b>{name}</b><span>Vĩnh viễn</span></div>
@@ -252,8 +252,8 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
       {(() => { const done = stats.topup >= ROYAL_TOPUP_FC, pct = Math.min(100, stats.topup / ROYAL_TOPUP_FC * 100);
         return <div className={`np-royal${done ? ' is-done' : ''}`}>
           <div className="np-royal-head"><Crown size={18}/><b>Royal</b><span>Vĩnh viễn</span></div>
-          <p>{done ? <>Bạn đã là <b>Royal</b>: giảm {ROYAL_TAX_DISCOUNT}% thuế bán cầu thủ và 6 hiệu ứng avatar + tên độc quyền.</>
-            : <>Nạp đủ <b>{money(ROYAL_TOPUP_FC)} FC</b> để lên <b>Royal</b>: giảm {ROYAL_TAX_DISCOUNT}% thuế bán cầu thủ, 6 hiệu ứng avatar + tên độc quyền.</>}</p>
+          <p>{done ? <>Bạn đã là <b>Royal</b>: giảm {ROYAL_TAX_DISCOUNT}% thuế bán cầu thủ, thêm {PROTECT_TIER_BONUS.royal} lượt bảo vệ nâng cấp bằng BP mỗi ngày và 6 hiệu ứng avatar + tên độc quyền.</>
+            : <>Nạp đủ <b>{money(ROYAL_TOPUP_FC)} FC</b> để lên <b>Royal</b>: giảm {ROYAL_TAX_DISCOUNT}% thuế bán cầu thủ, thêm {PROTECT_TIER_BONUS.royal} lượt bảo vệ nâng cấp bằng BP mỗi ngày, 6 hiệu ứng avatar + tên độc quyền.</>}</p>
           {!done && <><div className="np-royal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={ROYAL_TOPUP_FC} aria-valuenow={stats.topup}><span style={{ width: `${pct}%` }}/></div>
             <small>{money(stats.topup)} / {money(ROYAL_TOPUP_FC)} FC · còn {money(ROYAL_TOPUP_FC - stats.topup)} FC</small></>}
         </div>; })()}
@@ -261,10 +261,19 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
       {(() => { const done = stats.topup >= SUPREME_TOPUP_FC, pct = Math.min(100, stats.topup / SUPREME_TOPUP_FC * 100);
         return <div className={`np-royal np-supreme${done ? ' is-done' : ''}`}>
           <div className="np-royal-head"><Crown size={18}/><b>Supreme</b><span>Vĩnh viễn</span></div>
-          <p>{done ? <>Bạn đã là <b>Supreme</b>: giảm {SUPREME_TAX_DISCOUNT}% thuế bán cầu thủ và 4 hiệu ứng khung cánh độc quyền.</>
-            : <>Nạp đủ <b>{money(SUPREME_TOPUP_FC)} FC</b> để lên <b>Supreme</b>: giảm {SUPREME_TAX_DISCOUNT}% thuế bán cầu thủ, 4 hiệu ứng khung cánh độc quyền.</>}</p>
+          <p>{done ? <>Bạn đã là <b>Supreme</b>: giảm {SUPREME_TAX_DISCOUNT}% thuế bán cầu thủ, thêm {PROTECT_TIER_BONUS.supreme} lượt bảo vệ nâng cấp bằng BP mỗi ngày và 4 hiệu ứng khung cánh độc quyền.</>
+            : <>Nạp đủ <b>{money(SUPREME_TOPUP_FC)} FC</b> để lên <b>Supreme</b>: giảm {SUPREME_TAX_DISCOUNT}% thuế bán cầu thủ, thêm {PROTECT_TIER_BONUS.supreme} lượt bảo vệ nâng cấp bằng BP mỗi ngày, 4 hiệu ứng khung cánh độc quyền.</>}</p>
           {!done && <><div className="np-royal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={SUPREME_TOPUP_FC} aria-valuenow={stats.topup}><span style={{ width: `${pct}%` }}/></div>
             <small>{money(stats.topup)} / {money(SUPREME_TOPUP_FC)} FC · còn {money(SUPREME_TOPUP_FC - stats.topup)} FC</small></>}
+        </div>; })()}
+      {/* Hạng Imperial (migration 202612230004_fco_imperial.sql): tổng FC đã nạp đạt IMPERIAL_TOPUP_FC thì tự lên Imperial vĩnh viễn, hạng cao nhất. */}
+      {(() => { const done = stats.topup >= IMPERIAL_TOPUP_FC, pct = Math.min(100, stats.topup / IMPERIAL_TOPUP_FC * 100);
+        return <div className={`np-royal np-imperial${done ? ' is-done' : ''}`}>
+          <div className="np-royal-head"><Crown size={20}/><b>Imperial</b><span>Vĩnh viễn</span><em>Cao nhất</em></div>
+          <p>{done ? <>Bạn đã là <b>Imperial</b>: giảm {IMPERIAL_TAX_DISCOUNT}% thuế bán cầu thủ, thêm {PROTECT_TIER_BONUS.imperial} lượt bảo vệ nâng cấp bằng BP mỗi ngày, 4 hiệu ứng khung rồng và vương miện cạnh tên trên bảng xếp hạng.</>
+            : <>Nạp đủ <b>{money(IMPERIAL_TOPUP_FC)} FC</b> để lên <b>Imperial</b>: giảm {IMPERIAL_TAX_DISCOUNT}% thuế bán cầu thủ, thêm {PROTECT_TIER_BONUS.imperial} lượt bảo vệ nâng cấp bằng BP mỗi ngày, 4 hiệu ứng khung rồng độc quyền, vương miện cạnh tên trên bảng xếp hạng.</>}</p>
+          {!done && <><div className="np-royal-bar" role="progressbar" aria-valuemin={0} aria-valuemax={IMPERIAL_TOPUP_FC} aria-valuenow={stats.topup}><span style={{ width: `${pct}%` }}/></div>
+            <small>{money(stats.topup)} / {money(IMPERIAL_TOPUP_FC)} FC · còn {money(IMPERIAL_TOPUP_FC - stats.topup)} FC</small></>}
         </div>; })()}
     </section>}
     </div>

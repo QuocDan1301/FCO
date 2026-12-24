@@ -8,6 +8,7 @@ import type { Plus8Board, Plus8History, RankRound } from './wallet-state';
 import { marketNow } from './market';
 import { roundLeft } from './rank-round';
 import { nameEffectClass } from './name-effects';
+import { ImperialCrown } from './imperial';
 import { clubLogoUrl } from './club-logo';
 import './ranks.css';
 import './plus8.css';
@@ -57,7 +58,7 @@ export default function Plus8Page({ loadRound, load, loadHistory, online, onUpgr
 
   const rows = (data?.top ?? []).map((r, i) => <li key={i} className={`rk-row rk-row-squad ${PLACE[i] ?? ''} ${r.mine ? 'is-mine' : ''}${loadHistory ? ' is-link' : ''}`} {...clickable(i + 1, r.name)}>
     <span className="rk-rank">{i + 1}</span>
-    <span className="rk-coach">{clubLogoUrl(r.club) && <img className="rk-club" src={clubLogoUrl(r.club)!} alt=""/>}<span className={nameEffectClass(r.effect).trim() || undefined}>{r.name}</span>{r.mine && <em>Bạn</em>}</span>
+    <span className="rk-coach">{clubLogoUrl(r.club) && <img className="rk-club" src={clubLogoUrl(r.club)!} alt=""/>}<span className={nameEffectClass(r.effect).trim() || undefined}>{r.name}</span><ImperialCrown name={r.name}/>{r.mine && <em>Bạn</em>}</span>
     <strong className="rk-value">{r.count}<small>cầu thủ</small></strong>
   </li>);
   const empty = Array.from({ length: Math.max(0, 10 - rows.length) }, (_, k) =>

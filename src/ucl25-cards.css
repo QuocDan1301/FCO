@@ -1,0 +1,14 @@
+/* 25UCL (25 UEFA CHAMPIONS LEAGUE): tạo bởi scripts/import-ucl25.py. Thẻ dựng từ khung trống + chân dung theo ảnh mẫu; OVR / tên / cấp vẽ bằng HTML. */
+.rarity-dot.ucl25{background:#1f4dff}
+.player-card.face-art.season-ucl25{aspect-ratio:390/528}
+.player-card.face-art.season-ucl25>.face-art-img{filter:drop-shadow(0 0 5px #3f7dff40)}
+.season-ucl25 .face-art-ovr{left:10.45%;top:16.84%;width:25.64%;height:10.98%;font-size:15.07cqw;color:#ffffff;background:none;transform:none;display:flex;align-items:center;justify-content:center;letter-spacing:-.02em;line-height:1;text-shadow:0 .03em .14em #020a2c}
+.season-ucl25 .face-art-level{left:12.31%;top:59.25%;width:21.92%;height:10.09%;transform:none;object-fit:fill}
+.season-ucl25{--name-size:8.72cqw;--name-color:#ffffff;--nx:30.58%;--nw:54.81%;--ny:77.45%}
+.season-ucl25 .face-art-name{text-align:left;text-shadow:0 .05em .14em #000c}
+[data-tone=ucl25]{--shop-tone:#1f4dff;--shop-tone2:#071660}
+.season-tag-ucl25{color:#8fb4ff}
+.reveal-ucl25 .reveal-panel{--led:#7fa8ff;--led2:#050f3a;border-color:#7fe0ff66}
+.reveal-ucl25 .reveal-stats dt{color:#ffffff}
+.reveal-ucl25 .reveal-podium{background:linear-gradient(180deg,#1a35a0,#06103a);border-top-color:#7fe0ff}
+.reveal-ucl25 .reveal-podium span{color:#ffffff}

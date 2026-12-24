@@ -107,7 +107,7 @@ test('Mọi thẻ MY có chỉ số ẩn vàng (scripts/data/gold-manual.json): 
     assert.equal(manual.cards[String(p.id)], g.id, p.name);
     assert.ok(manual.why[String(p.id)], p.name);
     assert.equal((GOLD_GK_TRAITS as readonly string[]).includes(g.id), p.pos === 'GK', `${p.name} (${p.pos}): ${g.id}`);
-    assert.ok(existsSync(`public/assets/traits/gold-${g.id}.png`), g.id);
+    assert.ok(existsSync(`public/assets/traits/gold-${g.id}-v2.png`), g.id);
     const e = el.find(x => x.name === p.name && x.nation === p.nation);
     if (e && goldTraitOf(e.id)) assert.equal(g.id, goldTraitOf(e.id)!.id, `${p.name}: như thẻ EL`);
   }
@@ -132,7 +132,7 @@ test('Thẻ MY có số thứ tự sở hữu như EL (người dùng 2026-12-07
   assert.ok(sql.includes(`generate_series(${Math.min(...ids)}, ${Math.max(...ids)})`), 'dãy số phủ đúng mọi id MY');
   assert.equal(Math.max(...ids) - Math.min(...ids) + 1, ids.length, 'id MY liền nhau');
   assert.match(sql, /not public\.fco_is_sub\(s\.user_id\)/, 'acc phụ không đánh số bù');
-  assert.match(readFileSync('src/App.tsx', 'utf8'), /\(player\.tier === 'el' \|\| player\.tier === 'my' \|\| player\.tier === 'pxr'\) && Number\.isInteger\(card\.serial\) && <span className="card-serial"/);
+  assert.match(readFileSync('src/App.tsx', 'utf8'), /\(player\.tier === 'el' \|\| player\.tier === 'my' \|\| player\.tier === 'pxr' \|\| player\.tier === 'bluelock'\) && Number\.isInteger\(card\.serial\) && <span className="card-serial"/);
   const rule = /\.season-my \.card-serial\{[^}]+\}/;
   const css = readFileSync('src/my-cards.css', 'utf8').match(rule)?.[0];
   assert.ok(css && css.includes('position:absolute'));

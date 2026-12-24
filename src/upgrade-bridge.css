@@ -49,6 +49,13 @@
 .fco-perk-btn{justify-self:end;display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:4px;font-family:var(--display);font-size:18px;font-weight:600;color:#aeb6c2;background:#232a33}
 .fco-perk-btn:hover{background:#2e3640;color:#f0f1f3}
 .fco-perk.is-on .fco-perk-btn{color:#1fe36b;background:#16301f}
+/* Nút Bảo vệ nâng cấp ở thanh dưới (2026-12-21): đang áp dụng thì chữ xanh như dòng cũ; màn hẹp nút Tiếp theo xuống hàng riêng. */
+.fco-ghost.fco-protect.is-on{color:#1fe36b;background:#16301f}
+/* Dòng Bảo vệ nâng cấp đang dùng ở cột trái (ảnh mẫu FC Online): nhãn trái, bên phải khiên xanh + chữ xanh. */
+.fco-upgrade .fco-left .fco-row.fco-guard-on>b{color:#1fe36b;white-space:nowrap}
+.fco-row.fco-guard-on svg{flex:none}
+.fco-ghost.fco-protect:disabled{opacity:.45}
+@media(max-width:640px){.fco-actions .fco-go{grid-column:1/-1}}
 .modal-heading h2:has(>svg){display:flex;align-items:center;gap:8px}
 .modal-heading h2>svg{flex:none;color:#1fe36b}
 .protect-body{display:flex;flex-direction:column;gap:14px}

@@ -8,7 +8,13 @@ test('Mọi mùa đều có ảnh khung mùa cho nhãn cạnh tên cầu thủ',
   // Ảnh huy hiệu đã đổi thì file có hậu tố -v<n> (đổi tên để người chơi không dính cache ảnh cũ; VERSIONS trong scripts/season-badges.py): EL = el-v3.
   // 2026-12-10 ép mọi huy hiệu về tỉ lệ 38×30 (76×60) → các mùa cắt từ ảnh gói / file riêng lên bản mới (el-v4 …).
   const versioned: Record<string, string> = { el: 'el-v4', eternal: 'eternal-v2', prime: 'prime-v2', tsubasa: 'tsubasa-v2', ch: 'ch-v2', up26: 'up26-v2', live: 'live-v2',
-    naruto: 'naruto-v2', tkl: 'tkl-v2', ty26: 'ty26-v2', ml: 'ml-v2', my: 'my-v2', db: 'db-v2' };   // eternal-v2, prime-v2, el-v3 = WebP động (scripts/make-itm-badge.py)
+    naruto: 'naruto-v2', tkl: 'tkl-v2', ty26: 'ty26-v3', ml: 'ml-v2', my: 'my-v2', db: 'db-v2',
+    stellar: 'stellar-v2', uc: 'uc-v2', wg: 'wg-v2', spt: 'spt-v2', ptg: 'ptg-v2', hr26: 'hr26-v2',
+    amb: 'amb-v2', bdo: 'bdo-v2', bld: 'bld-v2', boe21: 'boe21-v2', btb: 'btb-v2', cap: 'cap-v2', cc: 'cc-v2', chelsea: 'chelsea-v2',
+    cu: 'cu-v2', dc: 'dc-v2', dcb: 'dcb-v2', ebs: 'ebs-v2', ep24: 'ep24-v2', fa: 'fa-v2', gru: 'gru-v2', hg: 'hg-v2',
+    hr24: 'hr24-v2', hr25: 'hr25-v2', hw23: 'hw23-v2', jnm: 'jnm-v2', juventus: 'juventus-v2', ld: 'ld-v2', le: 'le-v2', ln: 'ln-v2',
+    lol: 'lol-v2', mdl: 'mdl-v2', origin: 'origin-v2', prm: 'prm-v2', rtn: 'rtn-v2', spl: 'spl-v2', ut: 'ut-v2', wb: 'wb-v2',
+    ws: 'ws-v2' };   // eternal-v2, prime-v2, el-v3 = WebP động (scripts/make-itm-badge.py)
   for (const tier of TIERS) {
     const name = versioned[tier] ?? tier;
     assert.ok(existsSync(`public/assets/seasons/${name}.webp`), `thiếu ảnh khung mùa ${tier}`);

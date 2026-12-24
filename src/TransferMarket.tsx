@@ -22,6 +22,8 @@ import MarketDetail from './MarketDetail';
 import MarketOrders from './MarketOrders';
 import MarketHome from './MarketHome';
 import { physicalOf } from './physical';
+import { marketMobility, compareMobilityValues } from './market-mobility';
+import './market-columns.css';
 import { Foot } from './PlayerDetail';
 import MarketAdvanced, { EMPTY_ADV, advCount, matchAdv } from './MarketAdvanced';
 import { seasonFullName } from './season-names';
@@ -74,7 +76,7 @@ const lineOrder = { fw: 0, mf: 1, df: 2, gk: 3 };
 const LIST_BATCH = 40, LOAD_MARGIN = 300;
 const marketCard = (playerId: number, level: number): Card => ({ uid: `market-${playerId}-${level}`, playerId, level, received: 0 });
 // Các khoá sắp xếp giảm dần (mũi tên xuống ở tiêu đề cột).
-const DESCENDING = new Set(['price-desc', 'ovr', 'level', 'wage-desc', 'name-desc', 'position-desc']);
+const DESCENDING = new Set(['price-desc', 'ovr', 'level', 'wage-desc', 'name-desc', 'position-desc', 'speed', 'acceleration']);
 // Thẻ có giá 0 trong bảng giá Excel là thẻ chưa được định giá thật: vẫn mua / bán được nhưng hiện mờ, kèm nhãn.
 const isUnpriced = (quote: ReturnType<typeof marketQuote>) => quote.available && quote.price === 0;
 
@@ -183,6 +185,8 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
   const lo = Number(buyLevel), hi = Math.max(lo, Number(levelMax) || lo);
   const cards: Card[] = buying ? players.flatMap(p => Array.from({ length: hi - lo + 1 }, (_, i) => marketCard(p.id, lo + i))) : save.cards;
   const needle = normalize(query);
+  const mobilityCache = new Map<string, ReturnType<typeof marketMobility>>();
+  const mobility = (c: Card) => { const key = `${c.playerId}:${c.level}`; let value = mobilityCache.get(key); if (!value) { value = marketMobility(c); mobilityCache.set(key, value); } return value; };
   return cards.filter(c => {
     const p = getPlayer(c);
     return normalizedName(p.id, p.name).includes(needle) && (!position || position.split(',').includes(p.pos)) && (!season || season.split(',').includes(p.tier)) && (buying || ((!sellLevel || c.level >= Number(sellLevel)) && (!levelMax || c.level <= Number(levelMax)))) && (!unavailableOnly || !marketQuote(c).available)
@@ -201,6 +205,10 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
       case 'position-desc': return lineOrder[positionGroup(pb.pos)] - lineOrder[positionGroup(pa.pos)] || pb.pos.localeCompare(pa.pos) || ovr(b) - ovr(a) || byName();
       case 'wage-desc': return (pb.wage ?? 0) - (pa.wage ?? 0) || ovr(b) - ovr(a) || byName();
       case 'wage': return (pa.wage ?? 0) - (pb.wage ?? 0) || ovr(b) - ovr(a) || byName();
+      case 'speed': return compareMobilityValues(mobility(a).speed, mobility(b).speed, true) || byName();
+      case 'speed-asc': return compareMobilityValues(mobility(a).speed, mobility(b).speed, false) || byName();
+      case 'acceleration': return compareMobilityValues(mobility(a).acceleration, mobility(b).acceleration, true) || byName();
+      case 'acceleration-asc': return compareMobilityValues(mobility(a).acceleration, mobility(b).acceleration, false) || byName();
       case 'level': return b.level - a.level || ovr(b) - ovr(a) || byName();
       case 'level-asc': return a.level - b.level || ovr(b) - ovr(a) || byName();
       default: return 0;
@@ -285,18 +293,20 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
       <label>{buying ? 'Cấp thẻ muốn mua' : 'Cấp thẻ'}<select aria-label="Cấp thẻ trên thị trường" value={buying ? buyLevel : sellLevel} onChange={e => { buying ? setBuyLevel(e.target.value) : setSellLevel(e.target.value); setPage(0); setPanelLevel(null); }}>{!buying && <option value="">Mọi cấp thẻ</option>}{Array.from({ length: MAX_LEVEL }, (_, i) => <option key={i} value={i + 1}>+{i + 1}</option>)}</select></label>
       <label>OVR<span className="market-ovr"><SearchPicker numeric compact value={ovrMin} onChange={v => { setOvrMin(v); if (v && ovrMax && Number(ovrMax) < Number(v)) setOvrMax(v); setPage(0); }} options={OVR_OPTIONS} ariaLabel="OVR từ" placeholder="Từ" empty="Không có OVR"/><i aria-hidden="true">–</i><SearchPicker numeric compact value={ovrMax} onChange={v => { setOvrMax(v); if (v && ovrMin && Number(ovrMin) > Number(v)) setOvrMin(v); setPage(0); }} options={OVR_OPTIONS} ariaLabel="OVR đến" placeholder="Đến" empty="Không có OVR"/></span></label>
       <label>Team color<TeamColorPicker value={teamColor} onChange={v => { setTeamColor(v); setPage(0); }}/></label>
-      <label>Sắp xếp theo<select aria-label="Sắp xếp thị trường" value={sort} onChange={e => { setSort(e.target.value); setPage(0); }}><option value="price-desc">Giá: cao → thấp</option><option value="price">Giá: thấp → cao</option><option value="ovr">OVR: cao → thấp</option><option value="ovr-asc">OVR: thấp → cao</option><option value="name">Tên: A → Z</option><option value="name-desc">Tên: Z → A</option><option value="position">Vị trí: tiền đạo → thủ môn</option><option value="position-desc">Vị trí: thủ môn → tiền đạo</option><option value="wage-desc">Lương: cao → thấp</option><option value="wage">Lương: thấp → cao</option><option value="level">Cấp thẻ: cao → thấp</option><option value="level-asc">Cấp thẻ: thấp → cao</option></select></label></div>
+      <label>Sắp xếp theo<select aria-label="Sắp xếp thị trường" value={sort} onChange={e => { setSort(e.target.value); setPage(0); }}><option value="price-desc">Giá: cao → thấp</option><option value="price">Giá: thấp → cao</option><option value="ovr">OVR: cao → thấp</option><option value="ovr-asc">OVR: thấp → cao</option><option value="name">Tên: A → Z</option><option value="name-desc">Tên: Z → A</option><option value="position">Vị trí: tiền đạo → thủ môn</option><option value="position-desc">Vị trí: thủ môn → tiền đạo</option><option value="wage-desc">Lương: cao → thấp</option><option value="wage">Lương: thấp → cao</option><option value="level">Cấp thẻ: cao → thấp</option><option value="level-asc">Cấp thẻ: thấp → cao</option><option value="speed">Tốc độ: cao → thấp</option><option value="speed-asc">Tốc độ: thấp → cao</option><option value="acceleration">Tăng tốc: cao → thấp</option><option value="acceleration-asc">Tăng tốc: thấp → cao</option></select></label></div>
     </div>
     <div className="market-count"><label className="market-unavailable-filter"><input type="checkbox" checked={unavailableOnly} onChange={event => { setUnavailableOnly(event.target.checked); setPage(0); }}/>Chỉ thẻ chưa có giá</label><span role="status">{filtered.length ? `${money(filtered.length)} thẻ` : '0 thẻ phù hợp'}</span><button className="text-action" onClick={reset}>Đặt lại bộ lọc</button></div>
     {visible.length ? <div className="market-layout"><div className={`market-list-panel${buying ? '' : ' is-mine'}`}>
       {!buying && mineSeg}
-      <div className="market-columns">{column(['position', 'position-desc'], 'Vị trí')}{column(['name', 'name-desc'], 'Tên cầu thủ')}{column(['wage-desc', 'wage'], 'Lương', 'is-center')}{column(['level', 'level-asc'], 'Cấp thẻ', 'is-center')}{column(['ovr', 'ovr-asc'], 'OVR', 'is-center')}<span className="is-center">Chân thuận</span><span className="is-center">C.Số ẩn</span>{column(['price-desc', 'price'], buying ? 'Giá cầu thủ' : taxAtClaim ? 'Giá bán' : 'Nhận sau phí', 'is-end')}</div>
+      <div className="market-table-scroll" tabIndex={0} role="region" aria-label="Các cột thông tin cầu thủ">
+      <div className="market-columns">{column(['position', 'position-desc'], 'Vị trí')}{column(['name', 'name-desc'], 'Tên cầu thủ')}{column(['wage-desc', 'wage'], 'Lương', 'is-center')}{column(['level', 'level-asc'], 'Cấp thẻ', 'is-center')}{column(['ovr', 'ovr-asc'], 'OVR', 'is-center')}<span className="is-center">Chân thuận</span><span className="is-center">C.Số ẩn mới</span>{column(['speed', 'speed-asc'], 'Tốc độ', 'is-center market-col-speed')}{column(['acceleration', 'acceleration-asc'], 'Tăng tốc', 'is-center market-col-acceleration')}{column(['price-desc', 'price'], buying ? 'Giá cầu thủ' : taxAtClaim ? 'Giá bán' : 'Nhận sau phí', 'is-end')}</div>
       <div ref={listRef} className="market-list" onScroll={loadMore}>{visible.map(card => {
         const player = getPlayer(card), rowQuote = marketQuote(card, taxPercent), unpriced = isUnpriced(rowQuote), shown = buying || taxAtClaim ? rowQuote.price : rowQuote.proceeds;
+        const mobility = marketMobility(card);
         const tradeLocked = isTradeLocked(card);
         // Chợ người chơi: đặt mua trước được với giá thấp tới −10% giá tham chiếu, nên chỉ cần đủ BP cho mức giá thấp nhất trong khung.
         const canAfford = !tradeLocked && rowQuote.available && (!buying || free || save.balance >= (loadBook ? Math.ceil(rowQuote.price * (100 - SELL_BAND_PERCENT) / 100) : rowQuote.price));
-        const note = tradeLocked ? 'Khóa giao dịch' : !rowQuote.available ? 'Chưa có giá' : unpriced ? 'Chưa định giá' : !canAfford ? 'Chưa đủ số dư' : '';
+        const note = tradeLocked ? 'Khóa giao dịch' : !rowQuote.available ? 'Chưa có giá' : unpriced ? 'Chưa định giá' : '';
         // Hàng kiểu bảng Quản lí CT: vị trí (vạch màu tuyến) · ảnh thẻ · mùa + tên · lương · OVR · cấp thẻ · giá · thao tác; bấm hàng để xem chi tiết.
         return <article className={`market-row ${selected.uid === card.uid ? 'is-selected' : ''}${tradeLocked || !rowQuote.available ? ' is-dim' : ''}`} key={card.uid} onClick={() => select(card)}>
           <button type="button" className={`mk-star${favorites.includes(player.id) ? ' is-on' : ''}`} aria-pressed={favorites.includes(player.id)} aria-label={favorites.includes(player.id) ? `Bỏ ${player.name} khỏi cầu thủ yêu thích` : `Thêm ${player.name} vào cầu thủ yêu thích`} title="Cầu thủ yêu thích" onClick={event => { event.stopPropagation(); onFavorite?.(player.id); }}><Star size={18} fill={favorites.includes(player.id) ? 'currentColor' : 'none'}/></button>
@@ -308,11 +318,13 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
           {/* Cột thông tin thêm kiểu FC Online (người dùng 2026-11-24): hai chân thuận, chỉ số ẩn. */}
           <span className="market-feet">{(() => { const ph = physicalOf(player.id); return ph && ph.left + ph.right > 0 && <><Foot side="left" value={ph.left} main={ph.left >= ph.right}/><Foot side="right" value={ph.right} main={ph.right >= ph.left}/></>; })()}</span>
           <span className="market-gold-cell">{(() => { const g = goldTraitOf(player.id); return g && <img src={g.icon} alt={`Chỉ số ẩn: ${g.name}`} title={`Chỉ số ẩn: ${g.name} — ${g.desc}`} width={30} height={30}/>; })()}</span>
-          {onDetail ? <button type="button" className="mk-row-btn is-info" title="Thông tin cầu thủ" aria-label={`Thông tin ${player.name}`} onClick={event => { event.stopPropagation(); onDetail(card); }}><Search size={18}/></button> : <span/>}
+          <strong className="market-mobility market-speed" aria-label={`Tốc độ ${mobility.speed ?? 'chưa cập nhật'}`}>{mobility.speed ?? '—'}</strong>
+          <strong className="market-mobility market-acceleration" aria-label={`Tăng tốc ${mobility.acceleration ?? 'chưa cập nhật'}`}>{mobility.acceleration ?? '—'}</strong>
+          {onDetail ? <button type="button" className="mk-row-btn is-info" title="Thông tin cầu thủ" aria-label={`Thông tin ${player.name}`} onClick={event => { event.stopPropagation(); onDetail(card); }}><Search size={18}/></button> : <span className="mk-row-placeholder"/>}
           <button type="button" className="mk-row-btn is-find" title="Xem tất cả các mùa của cầu thủ này" aria-label={`Tìm mọi mùa của ${player.name}`} onClick={event => { event.stopPropagation(); viewInList(card); }}>Tìm<ArrowRight size={16}/></button>
-          <div className={`market-price${unpriced || !rowQuote.available ? ' is-unpriced' : ''}`} title={rowQuote.reason || [formatMarketPrice(shown), rowQuote.liquidityNote, `Giá đổi lúc ${nextChange}`].filter(Boolean).join(' · ')}><b>{shown === null ? '—' : money(shown)}</b>{note && <small>{note}</small>}</div>
+          <div className={`market-price${unpriced || !rowQuote.available ? ' is-unpriced' : ''}${buying && !tradeLocked && rowQuote.available && !canAfford ? ' is-unaffordable' : ''}`} title={rowQuote.reason || [formatMarketPrice(shown), rowQuote.liquidityNote, `Giá đổi lúc ${nextChange}`].filter(Boolean).join(' · ')}><b>{shown === null ? '—' : money(shown)}</b>{note && <small>{note}</small>}</div>
         </article>;
-      })}</div>
+      })}</div></div>
       {!buying && <div className="mk-foot"><b>{mineView === 'lineup' ? inTeam : inventoryCount(save)}</b> / {mineView === 'lineup' ? SQUAD_LIMIT : INVENTORY_CARD_CAP}</div>}
     </div><MarketDetail loadBook={loadBook} card={panelCard} save={save} free={free} taxPercent={taxPercent} levelBadge={levelBadge} renderCard={renderCard} onDetail={onDetail} onTrade={onTrade} onLevel={setPanelLevel}/></div> : <>{!buying && save.cards.length > 0 && <div className="market-list-panel is-mine mk-empty-seg">{mineSeg}</div>}<div className="empty-state market-empty"><Search size={32}/><h2>{!buying && !save.cards.length ? 'Kho cầu thủ đang trống' : 'Không tìm thấy cầu thủ'}</h2><p>{!buying && !save.cards.length ? 'Mở gói hoặc mua cầu thủ để bổ sung vào kho.' : 'Thử đổi tên, vị trí, mùa thẻ hoặc cấp thẻ.'}</p><button className="secondary-button" onClick={!buying && !save.cards.length ? onOpenPacks : reset}>{!buying && !save.cards.length ? 'Mở gói cầu thủ' : 'Đặt lại bộ lọc'}</button></div></>}
     </>}

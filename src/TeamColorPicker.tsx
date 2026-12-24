@@ -1,4 +1,5 @@
 import { Shield } from 'lucide-react';
+import { clubFullName } from './club-names';
 import { money, players } from './game';
 import { playerClubs } from './squad';
 import { clubLogo } from './teamLogos';
@@ -13,19 +14,23 @@ const collator = new Intl.Collator('vi');
 let cache: { options: PickerOption[]; clubsOf: Map<number, readonly string[]> } | null = null;
 function teamColorData() {
   if (cache) return cache;
-  const clubs = new Map<string, number>(), nations = new Map<string, number>(), flagOf = new Map<string, string>(), clubsOf = new Map<number, readonly string[]>();
+  const clubs = new Map<string, number>(), nations = new Map<string, number>(), flagOf = new Map<string, string>(), clubsOf = new Map<number, readonly string[]>(), keyOf = new Map<string, string>(), logoOf = new Map<string, string>();
   for (const p of players) {
     const list = playerClubs(p); clubsOf.set(p.id, list);
-    for (const c of list) clubs.set(c, (clubs.get(c) ?? 0) + 1);
+    // Gộp các khoá cùng một CLB (Juventus / Torino, Madrid / Real Madrid… — club-names.ts): một dòng, đếm mỗi cầu thủ một lần, giá trị = khoá gặp đầu tiên.
+    for (const full of new Set(list.map(clubFullName))) { const key = keyOf.get(full) ?? list.find(c => clubFullName(c) === full)!; keyOf.set(full, key); clubs.set(key, (clubs.get(key) ?? 0) + 1); }
+    for (const c of list) if (clubLogo(c) && !logoOf.has(clubFullName(c))) logoOf.set(clubFullName(c), clubLogo(c)!);
     if (p.nation) { nations.set(p.nation, (nations.get(p.nation) ?? 0) + 1); if (p.flag && !flagOf.has(p.nation)) flagOf.set(p.nation, p.flag); }
   }
   const flag = (name: string) => { const code = flagOf.get(name); return code ? flagImageUrl(code) : undefined; };
   const groups = { club: <>Câu lạc bộ <small>(tính cả CLB cũ)</small></>, nation: <>Quốc gia</> };
-  const build = (kind: 'club' | 'nation', m: Map<string, number>): PickerOption[] => [...m].sort((a, b) => collator.compare(a[0], b[0])).map(([name, count]) => {
+  const shown = (kind: 'club' | 'nation', name: string) => kind === 'club' ? clubFullName(name) : name;
+  const build = (kind: 'club' | 'nation', m: Map<string, number>): PickerOption[] => [...m].sort((a, b) => collator.compare(shown(kind, a[0]), shown(kind, b[0]))).map(([name, count]) => {
     // CLB chưa có logo nhưng trùng tên đội tuyển (vd. thẻ ghi CLB "Việt Nam") thì dùng cờ.
-    const src = kind === 'nation' ? flag(name) : clubLogo(name) ?? flag(name), isFlag = kind === 'nation' || !clubLogo(name);
+    const logo = kind === 'club' ? clubLogo(name) ?? logoOf.get(clubFullName(name)) : undefined;
+    const src = kind === 'nation' ? flag(name) : logo ?? flag(name), isFlag = kind === 'nation' || !logo;
     return {
-      value: `${kind}:${name}`, label: name, key: normalizeSearch(name), hint: money(count), group: groups[kind], groupId: kind,
+      value: `${kind}:${name}`, label: kind === 'club' ? clubFullName(name) : name, key: normalizeSearch(kind === 'club' ? `${clubFullName(name)} ${name}` : name), hint: money(count), group: groups[kind], groupId: kind,
       icon: src ? <img className={`sp-icon${isFlag ? ' is-flag' : ''}`} src={src} alt="" loading="lazy"/> : <span className="sp-icon is-none" aria-hidden="true"><Shield size={14}/></span>,
     };
   });
@@ -35,7 +40,7 @@ function teamColorData() {
 export function matchesTeamColor(p: { id: number; nation?: string }, filter: string) {
   if (!filter) return true;
   const cut = filter.indexOf(':'), kind = filter.slice(0, cut), name = filter.slice(cut + 1);
-  return kind === 'nation' ? p.nation === name : (teamColorData().clubsOf.get(p.id) ?? []).includes(name);
+  return kind === 'nation' ? p.nation === name : (teamColorData().clubsOf.get(p.id) ?? []).some(c => clubFullName(c) === clubFullName(name));
 }
 
 // kind: chỉ hiện CLB hoặc chỉ quốc gia (bảng Nâng cao chọn loại team color trước); không truyền = cả hai.

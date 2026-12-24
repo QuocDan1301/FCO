@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { divBpDeep } from '../src/bp-scale.ts';
 import { GOAT_PRICES, GOAT_PRIZES, GOAT_ROUND_COST, goatNextPrice, goatSpentInRound, goatSpinPath, goatStepDelay } from '../src/goat-play.ts';
 
 // Người dùng 2026-12-09: "Tạo sự kiện mới chạy song song với đường chuyền siêu sao, tên là G.O.A.T, đầu tiên đưa nền này vào trước rồi tôi tạo tiếp".
@@ -16,7 +17,7 @@ test('sự kiện G.O.A.T: có nền, trang riêng, nút riêng chạy song song
   assert.match(app, /\{ id: 'goat' as View, name: 'G\.O\.A\.T', preview: !EVENT_GOAT_ENABLED, banner: <GoatHomeBanner/);
   assert.match(app, /view === 'goat' && <GoatPage preview=\{!EVENT_GOAT_ENABLED\}/);
   assert.match(app, /\(next === 'goat' && !\(EVENT_GOAT_ENABLED \|\| EVENT_GOAT_PREVIEW\)\)/, 'không mở thẳng trang khi sự kiện chưa bật');
-  assert.match(app, /view === 'dcss' \|\| view === 'goat'( \|\| view === 'tcss')?;/, 'trang toàn màn hình như các sự kiện khác');   // 2026-12-18 thêm Tuyển chọn siêu sao
+  assert.match(app, /view === 'dcss' \|\| view === 'goat'( \|\| view === 'tcss')?( \|\| view === 'tcdc')?;/, 'trang toàn màn hình như các sự kiện khác');   // 2026-12-18 thêm Tuyển chọn siêu sao
 });
 
 test('nền G.O.A.T đã xoá dấu sao góc dưới phải (scripts/make-goat-bg.py)', () => {
@@ -114,15 +115,15 @@ test('G.O.A.T quay ô: đèn chạy chỉ qua ô chưa trúng và dừng đúng 
 // Người dùng 2026-12-09: "ô số 2 là 50B, ô số 3 là 150B, ô số 4 là 200B, ô số 5 là 150B, ô số 7 là 50B, ô số 8 là 150B, ô số 9 là 250B, ô số 10 là 1000B".
 // Người dùng 2026-12-09: "Gói cầu thủ C.Ronaldo ITM ở ô số 1 và Gói cầu thủ L.Messi ở ô số 6".
 test('G.O.A.T quà ô: BP + gói cầu thủ từng ô khớp máy chủ', () => {
-  const B = 1e9;
-  const want: Record<number, unknown> = { 1: { pack: 'goat-itm-ronaldo', count: 1 }, 2: { bp: 15 * B }, 3: { bp: 15 * B }, 4: { pack: 'goat-prm-all-8', count: 1 }, 5: { bp: 15 * B },
-    6: { pack: 'goat-itm-messi', count: 1 }, 7: { bp: 15 * B }, 8: { pack: 'goat-itm-all-7-8', count: 1 }, 9: { pack: 'goat-db-all', count: 1 }, 10: { bp: 1000 * B } };
+  // 2026-12-22 mọi BP chia 32 (202612220002_fco_bp_div32.sql vá fco_goat_rules đang chạy): 15B → 468,75M, 1000B → 31,25B.
+  const want: Record<number, unknown> = { 1: { pack: 'goat-itm-ronaldo', count: 1 }, 2: { bp: 468_750_000 }, 3: { bp: 468_750_000 }, 4: { pack: 'goat-prm-all-8', count: 1 }, 5: { bp: 468_750_000 },
+    6: { pack: 'goat-itm-messi', count: 1 }, 7: { bp: 468_750_000 }, 8: { pack: 'goat-itm-all-7-8', count: 1 }, 9: { pack: 'goat-db-all', count: 1 }, 10: { bp: 31_250_000_000 } };
   assert.equal(GOAT_PRIZES.length, 10);
   for (let n = 1; n <= 10; n++) assert.deepEqual(GOAT_PRIZES[n - 1], want[n], `ô ${n}`);
   // "Thay ô số 8 thành gói ITM All (7~8)", rồi ô 4 = PRIME All (+8), ô 9 = DB All (2026-12-10) → bảng quà mới nhất ở 202612100013 (ô 2/3/5/7 = 15B, ô 10 tỉ lệ 1; kèm tỉ lệ ô, giá 200 FC, ô 1 lần).
   const sql = readFileSync('supabase/migrations/202612100013_fco_goat_bp_15b.sql', 'utf8');
   const arr = JSON.parse(sql.match(/'prizes', '(\[[\s\S]*?\])'::jsonb/)![1]);
-  assert.deepEqual(arr, GOAT_PRIZES, 'quà trong fco_goat_rules() phải trùng GOAT_PRIZES');
+  assert.deepEqual(divBpDeep(arr), GOAT_PRIZES, 'quà trong fco_goat_rules() (đã chia 32) phải trùng GOAT_PRIZES');
   assert.match(sql, /'prices', '\[200,200,200,200,200,200,200,200,200,200\]'/, 'mỗi lượt 200 FC');
   const app = readFileSync('src/App.tsx', 'utf8'), page = readFileSync('src/GoatPage.tsx', 'utf8');
   assert.match(app, /if \(result\.save\) \{ adoptRecord\(result\.save\);[\s\S]{0,400}grantBilac\(latest\.current, \[result\.reward\], `G\.O\.A\.T · ô \$\{result\.cell \+ 1\}`/);
@@ -359,9 +360,9 @@ test('G.O.A.T tỉ lệ ô 10: 1 (≈ 0,51% mỗi lượt)', async () => {
 });
 
 // Người dùng 2026-12-10: "Giải các ô bp xuống 15bp" → cùng 4 ô BP nhỏ (2, 3, 5, 7) = 15B, ô 10 giữ 1000B; giá / tỉ lệ / ô 1 lần giữ nguyên.
-test('G.O.A.T quà BP: ô 2 / 3 / 5 / 7 = 15B, ô 10 giữ 1000B', () => {
-  assert.deepEqual([1, 2, 4, 6].map(i => GOAT_PRIZES[i]), Array(4).fill({ bp: 15e9 }));
-  assert.deepEqual(GOAT_PRIZES[9], { bp: 1000e9 });
+test('G.O.A.T quà BP: ô 2 / 3 / 5 / 7 = 15B, ô 10 giữ 1000B (từ 2026-12-22 chia 32: 468,75M / 31,25B)', () => {
+  assert.deepEqual([1, 2, 4, 6].map(i => GOAT_PRIZES[i]), Array(4).fill({ bp: 15e9 / 32 }));
+  assert.deepEqual(GOAT_PRIZES[9], { bp: 1000e9 / 32 });
   const sql = readFileSync('supabase/migrations/202612100013_fco_goat_bp_15b.sql', 'utf8');
   assert.equal((sql.match(/\{"bp":15000000000\}/g) ?? []).length, 4);
   assert.match(sql, /\{"bp":1000000000000\}/);

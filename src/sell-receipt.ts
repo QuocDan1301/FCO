@@ -70,7 +70,7 @@ export function receiptTotals(r: SellReceipt, off: ReadonlySet<number> = new Set
 
 // Phiếu giảm thuế chọn được trong bảng nhận BP: chỉ phiếu cho thuế thấp hơn thuế đang có (phiếu không cộng dồn với hạng HLV / gói thành viên).
 export type VoucherOption = { pct: number; count: number; tax: number };
-export const voucherOptions = (save: Pick<Save, 'taxVouchers' | 'membership' | 'premiumUntil' | 'luxuryUntil' | 'royal' | 'supreme'>): VoucherOption[] =>
+export const voucherOptions = (save: Pick<Save, 'taxVouchers' | 'membership' | 'premiumUntil' | 'luxuryUntil' | 'royal' | 'supreme' | 'imperial'>): VoucherOption[] =>
   voucherLevels(save).filter(pct => voucherHelps(save, pct, undefined, MARKET_FEE_PERCENT)).map(pct => ({ pct, count: voucherCount(save, pct), tax: taxFor(save, pct, undefined, MARKET_FEE_PERCENT) }));
 
 // Số gọn như ảnh mẫu (8.64M, -3.456M, 5.184M): tới 3 chữ số thập phân, không làm tròn mất phần nghìn như money().

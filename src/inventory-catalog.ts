@@ -4,11 +4,14 @@ import priceData from './player-prices.json';
 import { MARKET_FEE_PERCENT, MAX_BULK_SELL, PRICE_EPOCH, PRICE_PERIOD_MS, PRICE_SWING_MIN_PERCENT, PRICE_SWING_PERCENT, SELL_BAND_PERCENT, fixedPricePlayers, marketQuote } from './market';
 import { FLAT_PRICE } from './group-price';
 import { insuranceRate } from './pricing';
+import { customProtectPrices } from './protect-price';
 import { MEMBERSHIPS } from './membership';
 import { BRIDGE_CONFIG } from './upgrade/config';
 import { FORMATIONS, LINEUP_BONUS, ZONE_LABELS, playerClubs, playerPositions, positionPenalty, slotRole } from './squad';
 import { DEFAULT_TEAM_COLOR_CONFIG } from './teamColor';
 import { seasons } from './game';
+import { goldTraitId } from './gold-traits';
+import { profileGroups, statGroups } from './player-stats';
 
 // Kho thẻ trên máy chủ (supabase/migrations/202611100013_fco_inventory_server.sql): máy chủ mở gói, đập thẻ, mua / bán theo đúng
 // dữ liệu của game. Dữ liệu đó nằm trong mã game (cầu thủ, OVR sửa tay, bảng giá, gói, luật đập) nên game dựng "bộ dữ liệu"
@@ -21,11 +24,15 @@ export type CatalogRules = {
   dropWeights: Record<string, [number, number][]>; protectMin: number; restoreMin: number; maxOpen: number;
   marketFee: number; sellBand: number; maxBulkSell: number; priceEpoch: number; pricePeriodMs: number; priceSwing: number; priceSwingMin: number; flatPrice: number;
   membership: Record<string, number>;
+  // Giá tham chiếu tính phí bảo vệ của thẻ riêng (giá thẻ vẫn 0 BP): mã thẻ → +1 … +16 (202612240010).
+  protectPrices: Record<string, number[]>;
   // GLXH: máy chủ tự tính OVR từng ô (202611140016) — nhãn ô → vị trí, bảng trừ OVR vị trí → ô, luật team color, +5 đội hình.
   ranked: {
     labels: Record<string, string>; penalty: Record<string, Record<string, number>>; lineupBonus: number;
     identity: Record<'club' | 'nation' | 'season', { minPlayers: number; ovr: number }[]>;
     upgrade: { minLevel: number; minPlayers: number; ovr: number; team: boolean }[];
+    // 5 nhóm chỉ số GLXH [att, cre, def, pace, gk] theo nhóm vị trí, cho đội máy / thẻ chưa có chỉ số riêng (202612230010).
+    statProfiles: Record<string, number[]>;
   };
 };
 // Cầu thủ: [id, tên, OVR từng cấp +1…+13, giá chuẩn từng cấp (null = chưa có giá), giá cố định (không dao động), tỷ lệ bảo hiểm].
@@ -33,7 +40,11 @@ export type CatalogRules = {
 // [id, tên, OVR +1…+13, giá, giá cố định, tỷ lệ bảo hiểm, lương, vị trí sở trường (GLXH tính chỉ số, migration 202611130001)]
 // … + [vị trí đá được (mọi mùa), CLB tính team color (cả CLB cũ), quốc tịch, mùa] cho GLXH tự tính team color (202611140016).
 // … + [nhóm giá 1 / 2 / 3] — nhóm 1 (hàng phôi, rẻ nhất) được hệ thống treo bán mọi cấp mỗi phút (migration 202611170006).
-export type CatalogPlayer = [number, string, number[], (number | null)[], boolean, number, number, string, string[], string[], string, string, number];
+// Phần tử cuối (thứ 14): mã CSA vàng gốc của thẻ ('' = không có) — máy chủ đếm CSA vàng của hai đội khi tính kết quả GLXH
+// (supabase/migrations/202612230007_fco_ranked_gold_traits.sql; bản máy chủ cũ bỏ qua phần tử này).
+// Phần tử thứ 15: 5 nhóm chỉ số GLXH của thẻ [att, cre, def, pace, gk] (độ lệch so với OVR, từ chỉ số thật — player-stats.ts statGroups;
+// supabase/migrations/202612230010_fco_ranked_real_stats.sql; bản máy chủ cũ bỏ qua phần tử này).
+export type CatalogPlayer = [number, string, number[], (number | null)[], boolean, number, number, string, string[], string[], string, string, number, string, number[]];
 // Gói: tỷ lệ từng cầu thủ và từng cấp đúng như packOdds; gói chỉ định giữ danh sách cầu thủ được chọn.
 export type CatalogPack = {
   id: string; name: string; label: string; price: number; shop: boolean; choose: boolean; available: boolean;
@@ -67,6 +78,7 @@ export function catalogRules(): CatalogRules {
     priceSwingMin: PRICE_SWING_MIN_PERCENT,
     flatPrice: FLAT_PRICE,
     membership: Object.fromEntries(MEMBERSHIPS.map(item => [item.id, item.discount])),
+    protectPrices: customProtectPrices(),
     ranked: rankedRules(),
   };
 }
@@ -83,6 +95,7 @@ function rankedRules(): CatalogRules['ranked'] {
     lineupBonus: LINEUP_BONUS,
     identity: { club: tiers(c.club), nation: tiers(c.nation), season: tiers(c.season) },
     upgrade: c.upgrade.map(r => ({ minLevel: r.minLevel, minPlayers: r.minPlayers, ovr: r.ovr, team: r.scope === 'team' })),
+    statProfiles: Object.fromEntries(Object.entries(profileGroups()).map(([profile, groups]) => [profile, [...groups]])),
   };
 }
 
@@ -93,7 +106,7 @@ export function catalogPlayers(): CatalogPlayer[] {
     if (!ovrs.every(Number.isInteger)) throw new Error(`OVR của ${player.name} phải là số nguyên.`);
     const prices = levels.map(level => recordedPrices[String(player.id)]?.[level - 1] ?? null);
     return [player.id, player.name, ovrs, prices, fixedPricePlayers.has(player.id), insuranceRate(player.ovr), player.wage ?? 0, player.pos,
-      playerPositions(player), playerClubs(player), player.nation ?? '', seasons[player.tier] ?? '', marketQuote({ playerId: player.id, level: 1 }).group ?? 0];
+      playerPositions(player), playerClubs(player), player.nation ?? '', seasons[player.tier] ?? '', marketQuote({ playerId: player.id, level: 1 }).group ?? 0, goldTraitId(player.id) ?? '', [...statGroups(player)]];
   });
 }
 

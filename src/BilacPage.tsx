@@ -7,6 +7,7 @@ import PackImage from './PackImage';
 import { bilacAvailable, bilacRewardText, bilacRound, isJackpot, shortBp, summarizeBilac } from './bilac';
 import { marketNow } from './market';
 import { nameEffectClass } from './name-effects';
+import { ImperialCrown } from './imperial';
 import { clubLogoUrl } from './club-logo';
 import type { BilacConfig, BilacMilestone, BilacPlay, BilacRace, BilacRaceRound, BilacReward, BilacResult, BilacShopItem, BilacState, BilacSymbol, ServerJackpot } from './wallet-state';
 import './bilac.css';
@@ -135,7 +136,7 @@ function BilacRaceBoard({ race, bundle }: { race: BilacRace; bundle: (rewards: B
       <div className="bl-race-row head" role="row"><span role="columnheader">Hạng</span><span role="columnheader">HLV</span><span role="columnheader">Điểm</span><span role="columnheader">Phần quà</span></div>
       {rows.map(({ rank, row, rewards, note }) => <div key={rank} role="row" className={`bl-race-row r${rank} ${row?.mine ? 'mine' : ''}`}>
         <span role="cell" className="bl-race-rank"><b>{rank}</b></span>
-        <span role="cell" className="bl-race-name">{row ? <>{clubLogoUrl(row.club) && <img src={clubLogoUrl(row.club)!} alt=""/>}<span className={nameEffectClass(row.effect).trim() || undefined}>{row.name}</span>{row.mine && <em>Bạn</em>}</> : <i>Chưa có</i>}</span>
+        <span role="cell" className="bl-race-name">{row ? <>{clubLogoUrl(row.club) && <img src={clubLogoUrl(row.club)!} alt=""/>}<span className={nameEffectClass(row.effect).trim() || undefined}>{row.name}</span><ImperialCrown name={row.name}/>{row.mine && <em>Bạn</em>}</> : <i>Chưa có</i>}</span>
         <span role="cell" className="bl-race-pts">{row ? money(row.points) : '—'}</span>
         <span role="cell" className="bl-race-gifts">{rewards.length ? bundle(rewards) : <i>{note || 'Đang cập nhật'}</i>}</span>
       </div>)}

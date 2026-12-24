@@ -50,7 +50,7 @@ test('Giao diện: Thông tin HLV ghi vĩnh viễn, bỏ tự gia hạn; admin b
 test('fco_account_tier mới nhất đọc premium_at / luxury_at / royal_at / supreme_at và admin', () => {
   const dir = 'supabase/migrations';
   const last = readdirSync(dir).filter(f => f.endsWith('.sql')).sort().filter(f => /function public\.fco_account_tier\(p_uid uuid\)/.test(readFileSync(`${dir}/${f}`, 'utf8'))).pop()!;
-  assert.equal(last, '202612140001_fco_account_tier_topup_fix.sql');
+  assert.equal(last, '202612230004_fco_imperial.sql');
   const sql = readFileSync(`${dir}/${last}`, 'utf8');
-  for (const col of ['w.premium_at is not null', 'w.luxury_at is not null', 'w.royal_at is not null', 'w.supreme_at is not null', 'from public.fco_admins a']) assert.ok(sql.includes(col), col);
+  for (const col of ['w.imperial_at is not null', 'w.premium_at is not null', 'w.luxury_at is not null', 'w.royal_at is not null', 'w.supreme_at is not null', 'from public.fco_admins a']) assert.ok(sql.includes(col), col);
 });

@@ -58,10 +58,14 @@ import './dcb-cards.css';
 import './dr-cards.css';
 import './ts25-cards.css';
 import './ty26-cards.css';
+import './ucl25-cards.css';
+import './fac-cards.css';
+import './ty26n-cards.css';
 import './ml-cards.css';
 import './my-cards.css';
 import './db-cards.css';
 import './pxr-cards.css';
+import './bluelock-cards.css';
 import './tkl-cards.css';
 import './card-names.css';
 import './market.css';
@@ -81,7 +85,12 @@ import './tickbox.css';
 import './responsive.css';
 // Điện thoại cầm ngang: nạp sau cùng.
 import './landscape.css';
+import './settings-panel.css';
 import './screen-lock.css';
+import './card-geometry.css';
+import './card-identity.css';
+import './fco-layout.css';
+import './missions-layout.css';
 
 // Khoá phóng to bằng 2 ngón trên iOS (Safari bỏ qua user-scalable=no); xem screen-lock.css.
 for (const type of ['gesturestart', 'gesturechange']) document.addEventListener(type, event => event.preventDefault(), { passive: false });
@@ -140,6 +149,36 @@ async function start() {
   status.textContent = 'Đang tải game…';
   try {
     await ensureStyles();
+    if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('player-detail-preview')) {
+      const { default: PlayerDetailPreview } = await import('./PlayerDetailPreview');
+      startup.remove();
+      ReactDOM.createRoot(document.getElementById('root')!).render(<PlayerDetailPreview />);
+      return;
+    }
+    if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('missions-preview')) {
+      const { default: MissionsPreview } = await import('./MissionsPreview');
+      startup.remove();
+      ReactDOM.createRoot(document.getElementById('root')!).render(<MissionsPreview />);
+      return;
+    }
+    if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('game-layout-preview')) {
+      const { default: GameLayoutPreview } = await import('./GameLayoutPreview');
+      startup.remove();
+      ReactDOM.createRoot(document.getElementById('root')!).render(<GameLayoutPreview />);
+      return;
+    }
+    if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('market-column-preview')) {
+      const { default: MarketColumnPreview } = await import('./MarketColumnPreview');
+      startup.remove();
+      ReactDOM.createRoot(document.getElementById('root')!).render(<MarketColumnPreview />);
+      return;
+    }
+    if (import.meta.env.DEV && new URLSearchParams(window.location.search).has('card-calibration')) {
+      const { default: CardCalibration } = await import('./CardCalibration');
+      startup.remove();
+      ReactDOM.createRoot(document.getElementById('root')!).render(<CardCalibration />);
+      return;
+    }
     // Bản độc lập đã tải toàn bộ ảnh, nhạc và dữ liệu trong chính tệp HTML.
     const urls = window.__FCO_STANDALONE__ ? [] : critical.map(file => asset('/assets/' + file));
     const failed = await preloadResources(urls, ({ loaded, total }) => {

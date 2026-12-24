@@ -60,7 +60,10 @@
 .uc-screen{--chev-a:#4a3128;--chev-b:#7a4a38;--chev-dark:#3a1d10;--chev-hot:#ff8a4c;--chev-tip:#ffd2b0;--mid:#c9949a;--mid-stroke:#b8444d;--lit:#fff3f1;--lit-stroke:#ee5560;--charge:#f6c2ab;--charge-stroke:#e8806a;--glow-rgb:255 110 100;--rail-hi:#f3c9cc;--rail-lo:#b0767c;--rim-a:#f3c7b5;--rim-b:#c98a76;--rim-c:#f6d2c2;--rim-glow:#ffb49a88;--warm-rgb:255 184 112;--floor-main:#ffcfb4;--floor-main-glow:#ff9a6a;--floor-line:#e9a07f;--floor-glow:#ff8a5c;--fog-a:#c49a85aa;--fog-b:#8a6a5a55}
 .uc-screen[data-tier="silver"]{--chev-a:#3b4049;--chev-b:#8c95a3;--chev-dark:#262a31;--chev-hot:#c9d3e3;--chev-tip:#f4f7fc;--mid:#b4b9c4;--mid-stroke:#7d8697;--lit:#f6f8fc;--lit-stroke:#a3acbd;--charge:#dfe3ea;--charge-stroke:#97a1b4;--glow-rgb:205 220 245;--rail-hi:#f1f4f9;--rail-lo:#9aa4b4;--rim-a:#eef2f8;--rim-b:#9aa4b4;--rim-c:#ffffff;--rim-glow:#dfe8ff88;--warm-rgb:205 218 240;--floor-main:#e6ecf5;--floor-main-glow:#b9c8e0;--floor-line:#c9d3e3;--floor-glow:#9fb4d8;--fog-a:#a7b0bdaa;--fog-b:#6a728055}
 .uc-screen[data-tier="gold"]{--chev-a:#4a3a14;--chev-b:#a8842a;--chev-dark:#33260a;--chev-hot:#ffc63d;--chev-tip:#fff0bf;--mid:#d7b866;--mid-stroke:#a8801c;--lit:#fff4c9;--lit-stroke:#e0a91f;--charge:#f6d886;--charge-stroke:#c99318;--glow-rgb:255 196 70;--rail-hi:#fbe7a6;--rail-lo:#b08a2a;--rim-a:#fbe7a6;--rim-b:#b08a2a;--rim-c:#fff0bf;--rim-glow:#ffd56a88;--warm-rgb:255 205 110;--floor-main:#ffe39a;--floor-main-glow:#ffbe30;--floor-line:#f0c45a;--floor-glow:#ffb020;--fog-a:#c4a873aa;--fog-b:#8a744a55}
-.uc-screen[data-tier="platinum"]{--chev-a:#2e2556;--chev-b:#7a63d6;--chev-dark:#1c1640;--chev-hot:#9b7bff;--chev-tip:#e6dcff;--mid:#ab9be0;--mid-stroke:#6a4fd0;--lit:#f1ecff;--lit-stroke:#8b6cf0;--charge:#d0c4f7;--charge-stroke:#7a5ee0;--glow-rgb:140 110 255;--rail-hi:#e2dafc;--rail-lo:#7b68c4;--rim-a:#e2dafc;--rim-b:#7b68c4;--rim-c:#f3efff;--rim-glow:#a98cff88;--warm-rgb:150 125 255;--floor-main:#cdbfff;--floor-main-glow:#8a6cff;--floor-line:#a898e0;--floor-glow:#7a5ee0;--fog-a:#9a90c8aa;--fog-b:#5e548c55}.uc-led{--glow:0;position:relative;display:flex;flex-direction:column;gap:5px;padding:8px 10px;transform:rotateX(42deg);transform-origin:center bottom;background:#2a1913;border-radius:3px;box-shadow:0 0 10px rgb(var(--glow-rgb) / .15),inset 0 0 18px #000a;will-change:transform}
+.uc-screen[data-tier="platinum"]{--chev-a:#2e2556;--chev-b:#7a63d6;--chev-dark:#1c1640;--chev-hot:#9b7bff;--chev-tip:#e6dcff;--mid:#ab9be0;--mid-stroke:#6a4fd0;--lit:#f1ecff;--lit-stroke:#8b6cf0;--charge:#d0c4f7;--charge-stroke:#7a5ee0;--glow-rgb:140 110 255;--rail-hi:#e2dafc;--rail-lo:#7b68c4;--rim-a:#e2dafc;--rim-b:#7b68c4;--rim-c:#f3efff;--rim-glow:#a98cff88;--warm-rgb:150 125 255;--floor-main:#cdbfff;--floor-main-glow:#8a6cff;--floor-line:#a898e0;--floor-glow:#7a5ee0;--fog-a:#9a90c8aa;--fog-b:#5e548c55}
+/* +14 … +16 (người dùng 2026-12-22): tím than + vàng champagne theo huy hiệu lv-14. */
+.uc-screen[data-tier="prism"]{--chev-a:#231a3a;--chev-b:#bfa06c;--chev-dark:#120e20;--chev-hot:#e6d3a7;--chev-tip:#fff4d8;--mid:#b79be0;--mid-stroke:#6a3fc0;--lit:#fff3dc;--lit-stroke:#c9a56a;--charge:#e6d3f7;--charge-stroke:#7a4ee0;--glow-rgb:150 90 235;--rail-hi:#f1e2bf;--rail-lo:#8f7448;--rim-a:#f1e2bf;--rim-b:#8f7448;--rim-c:#fff8e8;--rim-glow:#a062ff88;--warm-rgb:225 180 110;--floor-main:#e6d3a7;--floor-main-glow:#8a4cff;--floor-line:#a98fd8;--floor-glow:#6a3fd0;--fog-a:#8a7cc0aa;--fog-b:#463c7855}
+.uc-led{--glow:0;position:relative;display:flex;flex-direction:column;gap:5px;padding:8px 10px;transform:rotateX(42deg);transform-origin:center bottom;background:#2a1913;border-radius:3px;box-shadow:0 0 10px rgb(var(--glow-rgb) / .15),inset 0 0 18px #000a;will-change:transform}
 /* Quầng sáng quanh bục: lớp riêng vẽ sẵn, JS chỉ đổi opacity (--glow) mỗi khung hình nên không phải vẽ lại box-shadow mờ 70px. */
 .uc-led::before{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;box-shadow:0 0 70px rgb(var(--glow-rgb) / .7);opacity:var(--glow);pointer-events:none;will-change:opacity}
 .uc-led canvas{display:block;width:100%;height:clamp(40px,5.2vw,58px)}
@@ -288,6 +291,9 @@
 .uc-screen[data-tier="silver"]{--sheen-hi:#ffffff;--sheen-mid:#b9c2cf;--sheen-lo:#5f6878}
 .uc-screen[data-tier="gold"]{--sheen-hi:#fff2b8;--sheen-mid:#f0be3c;--sheen-lo:#8a6408}
 .uc-screen[data-tier="platinum"]{--sheen-hi:#f0e9ff;--sheen-mid:#a58cff;--sheen-lo:#4a32a8}
+.uc-screen[data-tier="prism"]{--sheen-hi:#fff3d6;--sheen-mid:#d9b878;--sheen-lo:#4a2a90}
+/* Người dùng 2026-12-22 ("khi sáng lên thì không hiện bóng thẻ nữa"): cuối đoạn dồn năng lượng màn hình trắng, quầng tím quanh thẻ làm lộ hình thẻ → quầng của mức này chỉ còn trắng, tan vào nền trắng. */
+.uc-screen[data-tier="prism"] .uc-card::before{background:radial-gradient(ellipse at center,#fff 0,#fff 30%,#ffffff70 40%,#ffffff20 48%,transparent 56%)}
 .uc-wall-sheen{background:repeating-linear-gradient(0deg,#ffffff1f 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#00000014 0 2px,transparent 2px 5px),
     linear-gradient(180deg,var(--sheen-hi) 0%,var(--sheen-mid) 34%,var(--sheen-hi) 52%,var(--sheen-mid) 70%,var(--sheen-lo) 100%);mix-blend-mode:soft-light;filter:saturate(1.25)}
 .uc-wall-sheen::after{background-image:linear-gradient(105deg,transparent 30%,#ffffff00 38%,var(--sheen-hi) 46%,#fff 50%,var(--sheen-hi) 54%,#ffffff00 62%,transparent 70%)}/* Bục tam giác bậc thang 3D trước dải LED (src/UpgradeConfirm.tsx PLINTH): tách khỏi LED một khoảng (3vh), rộng 1,5 lần LED, mũi hướng ra người xem. */
@@ -426,6 +432,8 @@
 .uc-flash.down{background:radial-gradient(ellipse 60% 55% at 50% 45%,#0000 0,#0000 42%,#2a060699 74%,#0d0203d9 100%);animation:uc-flash-down .45s ease-out both}
 @keyframes uc-flash-down{0%{opacity:.7}100%{opacity:0}}
 @keyframes uc-flash{0%{opacity:.6}10%{opacity:.55}100%{opacity:0}}
+/* +14 … +16 (người dùng 2026-12-22: "rút ngắn cả đoạn dần hiện kq"): lớp chớp lúc lộ kết quả tan trong 0,2 s thay vì 0,75 s. */
+.uc-screen[data-tier="prism"] .uc-flash.up{animation-duration:.12s}
 .is-success .uc-stage{animation:uc-punch-up .6s cubic-bezier(.2,1.5,.35,1) both}
 @keyframes uc-punch-up{0%{scale:1.07}100%{scale:1}}
 .is-failed .uc-stage{animation:uc-punch-down .55s linear both}
@@ -597,11 +605,11 @@
    x 473–791, y 274–764 (tâm 632 / 519 trong khung 1872×1080) → thẻ phóng 8,5 % và đặt theo đúng toạ độ video (--uc-vw), không dùng px cố định,
    để che kín trên mọi cỡ màn. Bù translate của .uc-zoom (−16,5vw) và của .uc-card (5vh). */
 @media(min-width:901px){
-.has-bg-video:is(.bg-tier-silver,.bg-tier-gold,.bg-tier-platinum) .uc-card{--uc-w:calc(var(--uc-vw) * .24473 * var(--uc-fit,1));top:calc(var(--uc-vw) * -.01122 - 5vh - var(--uc-dy,0) * var(--uc-w));left:calc(16.5vw - 5px - var(--uc-vw) * .16239 - var(--uc-dx,0) * var(--uc-w))}
+.has-bg-video:is(.bg-tier-silver,.bg-tier-gold,.bg-tier-platinum,.bg-tier-prism) .uc-card{--uc-w:calc(var(--uc-vw) * .24473 * var(--uc-fit,1));top:calc(var(--uc-vw) * -.01122 - 5vh - var(--uc-dy,0) * var(--uc-w));left:calc(16.5vw - 5px - var(--uc-vw) * .16239 - var(--uc-dx,0) * var(--uc-w))}
 }
 /* Mức vàng (chodapthe-vang-v1.webm) có thẻ in cùng chỗ thẻ in bạc (x 480–785, y 285–750) → dùng chung cỡ / vị trí thẻ với bạc.
    Người dùng 2026-11-27 (mức bạc): thu nhỏ 20 % rồi phóng lại 10 % — .26486 → .21189 → .23308 → .24473 (phóng thêm 5 %), giữ tâm; sau đó dịch trái 5px; màn hẹp cùng tỉ lệ. */
-@media(max-width:900px){.has-bg-video:is(.bg-tier-silver,.bg-tier-gold,.bg-tier-platinum) .uc-card{--uc-w:calc(var(--uc-vw) * .22556 * var(--uc-fit,1));left:calc(0px - var(--uc-dx,0) * var(--uc-w))}}
+@media(max-width:900px){.has-bg-video:is(.bg-tier-silver,.bg-tier-gold,.bg-tier-platinum,.bg-tier-prism) .uc-card{--uc-w:calc(var(--uc-vw) * .22556 * var(--uc-fit,1));left:calc(0px - var(--uc-dx,0) * var(--uc-w))}}
 /* Mức vàng (người dùng 2026-11-28): dịch thẻ lên 5px so với bạc. */
 @media(min-width:901px){.has-bg-video.bg-tier-gold .uc-card{top:calc(var(--uc-vw) * -.01122 - 5vh - 5px - var(--uc-dy,0) * var(--uc-w))}}
 @media(max-width:900px){.has-bg-video.bg-tier-gold .uc-card{top:calc(var(--uc-vw) * -.0092 - 40px - 5px - var(--uc-dy,0) * var(--uc-w))}}
@@ -611,3 +619,39 @@
 .has-bg-video .uc-card.is-measuring{visibility:hidden}
 /* Mức bạc: chodapthe-bac-v2.webm đã thay nền tối khung thông tin in sẵn bằng tường sân khấu (scripts/fix-chodapthe-bac-panel.py) → khung thông tin
    của game dùng chung kiểu bản đồng (trượt vào / ra, nền trong mờ), bỏ lớp phủ đặc và khung đặc riêng của bạc (người dùng 2026-11-27). */
+/* Vượt bậc (đập một lần lên từ 2 cấp; mẫu Videos/vuotbac.mp4, người dùng 2026-12-23). Nhịp ở UpgradeConfirm.tsx (LEAP_*):
+   .is-leaping = đang dồn 2,9 s (sét canvas LeapFx, sân khấu tối bớt rồi ngả tím, thẻ hồng → trắng dần, tiêu đề tắt),
+   .is-leapt = đã nhảy (thẻ hiện cấp thật, từ nhoè dọc nét dần), .has-leap-video = đang phát sân khấu tím hồng vuotbac-v1.webm.
+   Lớp ngả tím nằm trên các video nền, dưới thẻ; không có video (máy chưa tải kịp) thì giữ lớp này làm sân khấu tím sau cú nhảy. */
+.uc-bg-leap{opacity:0}
+.has-leap-video .uc-bg-leap{opacity:1}
+.uc-leap-tint{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse 62% 70% at 50% 46%,#12031c33 0,#0d021685 100%);opacity:0;transition:opacity .45s ease-out}
+.uc-leap-tint>i{position:absolute;inset:0;background:radial-gradient(ellipse 58% 72% at 50% 46%,#e83cd8 0,#b01ce0 45%,#5a14c8 100%);mix-blend-mode:overlay;opacity:0;transition:opacity 2.4s ease-in .3s}
+.uc-leap-tint>i+i{background:#d038f0;mix-blend-mode:color}
+.is-leaping .uc-leap-tint{opacity:1}
+.is-leaping .uc-leap-tint>i{opacity:.55}
+.is-leaping .uc-leap-tint>i+i{opacity:.16}
+/* Lúc cắt cảnh (người dùng 2026-12-23: "thay hiệu ứng chuyển cảnh sang màn trắng tạo bất ngờ như lúc đập thẻ", thay lớp tối + thẻ nhoè):
+   cả màn trắng dần ở ~0,3 s cuối đoạn dồn (.uc-leap-white.in), tới lúc cắt giữ trắng ~0,05 s rồi tan trong 0,15 s (.out) → lộ sân khấu tím
+   + thẻ cấp mới đã nét. Lớp tím CSS tắt ngay dưới màn trắng (video vượt bậc đã là sân khấu tím). Gốc trong suốt: máy tắt hoạt cảnh không bị trắng mãi. */
+.is-leapt.has-leap-video .uc-leap-tint{opacity:0;transition:none}
+.is-leapt.has-leap-video .uc-leap-tint>i{opacity:0;transition:none}
+.uc-leap-white{position:absolute;inset:0;z-index:6;pointer-events:none;background:#fff;opacity:0}
+.uc-leap-white.in{animation:uc-leap-white-in 2.9s linear forwards}
+.uc-leap-white.out{animation:uc-leap-white-out .2s linear forwards}
+@keyframes uc-leap-white-in{0%,89%{opacity:0}95%{opacity:.3}100%{opacity:1}}
+@keyframes uc-leap-white-out{0%,25%{opacity:1}100%{opacity:0}}
+.is-leapt:not(.has-leap-video) .uc-leap-tint{opacity:1;transition:none}
+.is-leapt:not(.has-leap-video) .uc-leap-tint>i{opacity:.7;transition:none}
+.is-leapt:not(.has-leap-video) .uc-leap-tint>i+i{opacity:.25}
+.uc-light .uc-leap-tint{display:none}
+.uc-leap-fx{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none}
+.is-leaping .uc-win{animation:uc-leap-out .3s ease-out forwards}
+@keyframes uc-leap-out{to{opacity:0}}
+.uc-leap-glow{position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:8%;background:linear-gradient(180deg,#ffd6fb,#f7b6ff 55%,#ffe4fd);opacity:0;animation:uc-leap-glow 2.9s linear forwards}
+.uc-leap-glow[style*="--mask"]{border-radius:0;-webkit-mask:var(--mask) center / contain no-repeat;mask:var(--mask) center / contain no-repeat}
+@keyframes uc-leap-glow{0%{opacity:0}12%{opacity:.16}70%{opacity:.38}88%{opacity:.6}97%,100%{opacity:.97}}
+.uc-screen.is-leaping .uc-card::before{background:radial-gradient(ellipse at center,#fff 0,#ff9cf4 24%,#c43cff80 44%,#8a2bff26 60%,transparent 72%);animation:uc-leap-halo 2.9s cubic-bezier(.5,0,.9,.5) forwards}
+@keyframes uc-leap-halo{0%{opacity:0;transform:scale(.8)}60%{opacity:.5;transform:scale(1)}100%{opacity:1;transform:scale(1.16)}}
+.uc-screen.is-leapt .uc-shake{animation:uc-leap-in .5s cubic-bezier(.2,1.4,.35,1) both}
+@keyframes uc-leap-in{0%{transform:scale(1.12)}100%{transform:none}}

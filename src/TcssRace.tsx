@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Bundle } from './TcssAccum';
 import { marketNow } from './market';
 import { nameEffectClass } from './name-effects';
+import { ImperialCrown } from './imperial';
 import { clubLogoUrl } from './club-logo';
 import type { TcssReward } from './tcss-prizes';
 import type { TcssRace as Race, TcssRaceRound, TcssServerReward } from './wallet-state';
@@ -51,7 +52,7 @@ export default function TcssRace({ race }: { race: Race }) {
       <div className="tcss-race-row head" role="row"><span role="columnheader">Hạng</span><span role="columnheader">HLV</span><span role="columnheader">Điểm</span><span role="columnheader">Phần quà</span></div>
       {rows.map(({ rank, row, rewards, note }) => <div key={rank} role="row" className={`tcss-race-row r${rank}${row?.mine ? ' mine' : ''}`}>
         <span role="cell" className="tcss-race-rank"><b>{rank}</b></span>
-        <span role="cell" className="tcss-race-name">{row ? <>{clubLogoUrl(row.club) && <img src={clubLogoUrl(row.club)!} alt=""/>}<span className={nameEffectClass(row.effect).trim() || undefined}>{row.name}</span>{row.mine && <em>Bạn</em>}</> : <i>Chưa có</i>}</span>
+        <span role="cell" className="tcss-race-name">{row ? <>{clubLogoUrl(row.club) && <img src={clubLogoUrl(row.club)!} alt=""/>}<span className={nameEffectClass(row.effect).trim() || undefined}>{row.name}</span><ImperialCrown name={row.name}/>{row.mine && <em>Bạn</em>}</> : <i>Chưa có</i>}</span>
         <span role="cell" className="tcss-race-pts">{row ? fmt(row.points) : '—'}</span>
         <span role="cell" className="tcss-race-gifts">{rewards.length ? <Bundle rewards={rewards}/> : <i>{note || 'Đang cập nhật'}</i>}</span>
       </div>)}

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { clubFullName } from './club-names';
 import { ovrStyle } from './ovr-color';
 import { Shirt } from 'lucide-react';
 import { getPlayer, money, ovr, type Card } from './game';
@@ -92,7 +93,7 @@ export default function MarketOrders({ load, onCancel, onRefreshClaims, onRelist
 
   const body = error ? <div className="mo-empty"><p>Không tải được lịch sử chuyển nhượng.</p><button className="secondary-button" onClick={() => setTick(t => t + 1)}>Thử lại</button></div>
     : !orders ? <div className="mo-empty"><p>Đang tải…</p></div>
-    : !groups.length ? <div className="mo-empty"><p>Chưa có giao dịch nào.</p><small>Bán = xong ngay: khớp lệnh mua của người chơi hoặc hệ thống mua đúng giá bán, BP chờ nhận ở đây. Lệnh đặt mua treo tới khi khớp, không hết hạn.</small></div>
+    : !groups.length ? <div className="mo-empty"><p>Chưa có giao dịch nào.</p><small>Bán = xong ngay: khớp lệnh mua của người chơi hoặc hệ thống mua ngay, BP chờ nhận ở đây. Lệnh đặt mua treo tới khi khớp, không hết hạn.</small></div>
     : <div className="mo-rows" role="table" aria-label="Lịch sử chuyển nhượng">
       {groups.map(g => {
         const o = g.order, p = getPlayer(o), f = faceOf(p), on = checkedSet.has(g.key);
@@ -107,7 +108,7 @@ export default function MarketOrders({ load, onCancel, onRefreshClaims, onRelist
           <span className="squad-wage" aria-label={`Lương ${p.wage ?? 0}`}>{p.wage ?? 0}</span>
           <strong className="mo-ovr" style={ovrStyle(ovr(o))}>{ovr(o)}</strong>
           <span className="mo-level"><img src={levelBadge(o.level)} alt={`+${o.level}`}/></span>
-          <span className="mo-club">{p.club}</span>
+          <span className="mo-club">{clubFullName(p.club)}</span>
           <strong className="mo-price" title={o.fillPrice !== null && o.fillPrice !== o.price ? `Giá đặt ${money(o.price)}` : undefined}>{money(o.fillPrice ?? o.price)}</strong>
           <strong className="mo-count">{g.ids.length}</strong>
           <span className="mo-status">{statusText(o)}{sub && <small>{sub}</small>}</span>

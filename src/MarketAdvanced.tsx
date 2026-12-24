@@ -178,8 +178,8 @@ function ListDrop({ value, onChange, title, options, starry, menu }: { value: st
   </div>;
 }
 // Kỹ năng hai chân (người dùng 2026-11-24): ô 1 = chân thuận (chân điểm cao hơn; hai chân bằng nhau tính là thuận cả hai nên khớp cả phải lẫn trái), ô 2 = điểm chân không thuận (chân điểm thấp hơn) tối thiểu.
-// Thể hình theo dữ liệu fifaaddict: Nhỏ / TB / Sức khỏe ↔ Nhỏ / Trung bình / To; ba kiểu Special game có nhưng chưa có dữ liệu.
-const BODY_OPTIONS = [{ value: 'Nhỏ', label: 'Nhỏ' }, { value: 'TB', label: 'Trung bình' }, { value: 'Sức khỏe', label: 'To' },
+// Thể hình: Nhỏ / TB / To (physical.ts đổi chữ "Sức khỏe" của fifaaddict thành "To"); ba kiểu Special game có nhưng chưa có dữ liệu.
+const BODY_OPTIONS = [{ value: 'Nhỏ', label: 'Nhỏ' }, { value: 'TB', label: 'Trung bình' }, { value: 'To', label: 'To' },
   { value: 'Nhỏ(Special)', label: 'Nhỏ(Special)', off: true }, { value: 'TB(Special)', label: 'TB(Special)', off: true }, { value: 'To(Special)', label: 'To(Special)', off: true }];
 
 function Sel({ value, onChange, options, placeholder = '--', disabled, label }: { value: string; onChange?: (v: string) => void; options: { value: string; text: string }[]; placeholder?: string; disabled?: boolean; label: string }) {

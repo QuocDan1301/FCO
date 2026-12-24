@@ -7,9 +7,16 @@ export default function RollingMoney({ value, reduced = false }: { value: number
   const text = value === null ? 'Chưa có giá' : money(value);
   const [change, setChange] = useState({ text, from: text });
   if (change.text !== text) setChange({ text, from: change.text });
-  if (reduced || prefersReduced || value === null) return <span>{text}</span>;
+  const changed = change.from !== text, still = reduced || prefersReduced || value === null;
+  // Cuộn xong thì hiện giá thành một dòng chữ liền: để nguyên từng ô số (mỗi ô một lớp transform lẻ pixel) thì các số bị so le, thưa hơn chữ thường (người dùng 2026-12-22).
+  useEffect(() => {
+    if (!changed || still) return;
+    const timer = window.setTimeout(() => setChange(c => c.text === text ? { text, from: text } : c), 650 + text.length * 20);
+    return () => window.clearTimeout(timer);
+  }, [changed, still, text]);
+  if (still) return <span>{text}</span>;
+  if (!changed) return <span className="rolling-money"><span className="rolling-money-cell">{text}</span></span>;
 
-  const changed = change.from !== text;
   return <span className="rolling-money" aria-label={text}>
     <span className="rolling-money-digits" aria-hidden="true">
       {Array.from(text).map((character, index) => {
@@ -17,13 +24,13 @@ export default function RollingMoney({ value, reduced = false }: { value: number
         const oldCharacter = change.from[change.from.length - text.length + index];
         const start = /\d/.test(oldCharacter ?? '') ? Number(oldCharacter) : 0;
         const end = Number(character);
-        const steps = changed ? 10 + (end - start + 10) % 10 : 0;
+        const steps = 10 + (end - start + 10) % 10;
         const digits = Array.from({ length: steps + 1 }, (_, step) => (start + step) % 10);
         return <span className="rolling-money-cell is-digit" key={text.length - index}>
           <motion.span className="rolling-money-reel" key={text}
             initial={{ y: '0em' }} animate={{ y: `-${steps * 1.15}em` }}
-            transition={{ duration: changed ? .6 + index * .02 : 0, ease: [.12, .65, .16, 1] }}>
-            {(changed ? digits : [end]).map((digit, step) => <span className="rolling-money-digit" key={step}>{digit}</span>)}
+            transition={{ duration: .6 + index * .02, ease: [.12, .65, .16, 1] }}>
+            {digits.map((digit, step) => <span className="rolling-money-digit" key={step}>{digit}</span>)}
           </motion.span>
         </span>;
       })}

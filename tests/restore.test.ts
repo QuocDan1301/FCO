@@ -48,7 +48,7 @@ test('Phôi cùng mùa khác cầu thủ và cùng cầu thủ khác mùa: khôn
   assert.deepEqual(evaluateRestore(at(8, 7), [at(221, 13), at(8, 3)]), { chance: 50, floor: 3, tier: 'clone' }, 'Chỉ bản sao được tính');
 });
 
-test('Tổng hợp: cộng dồn tối đa 100%, giữ mức cao nhất của phôi có đóng góp; chỉ thẻ +2 … +12 (2026-11-28)', () => {
+test('Tổng hợp: cộng dồn tối đa 100%, giữ mức cao nhất của phôi có đóng góp; chỉ thẻ +2 … +15 (2026-11-28; trần +16 từ 2026-12-22)', () => {
   const target = at(8, 8);
   assert.deepEqual(evaluateRestore(target, [at(8, 2), at(8, 3)]), { chance: 70, floor: 3, tier: 'clone' });
   assert.deepEqual(evaluateRestore(target, [at(8, 7), at(8, 3)]), { chance: 100, floor: 7, tier: 'clone' });
@@ -57,7 +57,7 @@ test('Tổng hợp: cộng dồn tối đa 100%, giữ mức cao nhất của ph
   assert.deepEqual(evaluateRestore(target, []), { chance: 0, floor: 1, tier: 'normal' });
   assert.equal(evaluateRestore(at(8, 1), [at(8, 1)]).chance, 0, '+1 không có khôi phục');
   assert.deepEqual(evaluateRestore(at(8, 4), [at(8, 4)]), { chance: 100, floor: 4, tier: 'clone' }, '+4 có khôi phục từ 2026-11-28');
-  assert.deepEqual([1, 2, 4, 5, 12, 13].map(level => restoreApplies({ level })), [false, true, true, true, true, false]);
+  assert.deepEqual([1, 2, 4, 5, 12, 13, 15, 16].map(level => restoreApplies({ level })), [false, true, true, true, true, true, true, false]);
   // Bản sao thấp: khôi phục về đúng cấp phôi (không còn mức giữ +5).
   assert.deepEqual(fodderRestore(at(8, 3), at(8, 1)), { tier: 'clone', power: .2, floor: 1 });
   assert.deepEqual(fodderRestore(at(8, 4), at(8, 2)), { tier: 'clone', power: .2, floor: 2 });

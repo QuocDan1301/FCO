@@ -12,7 +12,7 @@ import './market-detail.css';
 // Khung chi tiết cầu thủ bên phải TTCN, bố cục kiểu FC Online (người dùng 2026-11-17):
 // thẻ + giá (trên trái) · biểu đồ giá 7 ngày (trên phải) · bảng 13 cấp (OVR, giá mua, biến động so với kỳ trước, tiền nhận khi bán,
 // số thẻ đang có) · nút Mua cầu thủ / Bán. Bấm một dòng để chọn cấp; thẻ, biểu đồ và hai nút theo cấp đang chọn.
-// Giá là giá hệ thống (không có lệnh mua / bán giữa người chơi): lịch sử tính lại đúng theo từng kỳ 5 giờ (priceAt quá khứ).
+// Giá là giá hệ thống (không có lệnh mua / bán giữa người chơi): lịch sử tính lại đúng theo từng kỳ giá PRICE_PERIOD_HOURS giờ (priceAt quá khứ).
 type Props = {
   card: Card;
   save: Save;

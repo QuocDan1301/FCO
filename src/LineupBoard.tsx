@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { clubFullName } from './club-names';
 import type { CSSProperties, DragEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
 import { ChevronDown, ChevronUp, Pencil, Eraser, RefreshCw, RotateCcw, Search, Sparkles, Users } from 'lucide-react';
 import { getPlayer, money, ovr } from './game';
@@ -102,6 +103,13 @@ export const SeasonAura = ({ card }: { card: Card }) => {
   // Mùa PXR (người dùng 2026-12-15 "đẹp hơn MY"): phượng hoàng lửa — màn lửa bập bùng, vòng lửa xoay dưới chân, tàn lửa + sao vàng bay lên.
   // Bỏ đôi cánh lửa vẽ bằng CSS (người dùng 2026-12-15 hỏi "cái này là cái gì"): chân dung PXR đã có sẵn cánh phượng, cánh CSS thành khối cam thô phía sau.
   if (tier === 'pxr') return <span className="lu-aura is-pxr" aria-hidden="true"><b className="lu-aura-rune"/><b className="lu-aura-rune2"/><b className="lu-aura-ring"/>{Array.from({ length: 5 }, (_, i) => <b key={`f${i}`} className="lu-aura-flame"/>)}{Array.from({ length: 16 }, (_, i) => <i key={i}/>)}</span>;
+  // Mùa DB và NARUTO (người dùng 2026-12-23). Năm ngọn lửa luôn là thẻ <b> thứ 4–8 (sau rune, rune2, ring) để dùng chung vị trí của .lu-aura-flame.
+  // DB: khí vàng Siêu Xayda bốc cao, sét xanh trắng, 7 viên ngọc rồng bay vòng quanh chân.
+  if (tier === 'db') return <span className="lu-aura is-db" aria-hidden="true"><b className="lu-aura-rune"/><b className="lu-aura-rune2"/><b className="lu-aura-ring"/>{Array.from({ length: 5 }, (_, i) => <b key={`f${i}`} className="lu-aura-flame"/>)}<b className="lu-aura-bolt"/><b className="lu-aura-bolt k2"/>{Array.from({ length: 7 }, (_, i) => <b key={`o${i}`} className={`lu-aura-ball s${i + 1}`} style={{ '--n': i } as CSSProperties}/>)}{Array.from({ length: 12 }, (_, i) => <i key={i}/>)}</span>;
+  // NARUTO: xoáy chakra (Uzumaki) quay dưới chân, chakra cam bập bùng, tàn lửa cam/xanh ngọc và lá Làng Lá cuốn lên.
+  if (tier === 'naruto') return <span className="lu-aura is-naruto" aria-hidden="true"><b className="lu-aura-rune"/><b className="lu-aura-rune2"/><b className="lu-aura-ring"/>{Array.from({ length: 5 }, (_, i) => <b key={`f${i}`} className="lu-aura-flame"/>)}{Array.from({ length: 5 }, (_, i) => <b key={`l${i}`} className="lu-aura-leaf" style={{ '--n': i } as CSSProperties}/>)}{Array.from({ length: 12 }, (_, i) => <i key={i}/>)}</span>;
+  // BLUE LOCK (người dùng 2026-12-23): ngũ giác xoay + vòng xích thép đứt dưới chân, lửa xanh, sét, mảnh thép vỡ văng lên ("phá giới hạn").
+  if (tier === 'bluelock') return <span className="lu-aura is-bluelock" aria-hidden="true"><b className="lu-aura-rune"/><b className="lu-aura-rune2"/><b className="lu-aura-ring"/>{Array.from({ length: 5 }, (_, i) => <b key={`f${i}`} className="lu-aura-flame"/>)}<b className="lu-aura-bolt"/><b className="lu-aura-bolt k2"/>{Array.from({ length: 6 }, (_, i) => <b key={`s${i}`} className={`lu-aura-shard k${i % 3}`} style={{ '--n': i } as CSSProperties}/>)}{Array.from({ length: 12 }, (_, i) => <i key={i}/>)}</span>;
   return null;
 };
 
@@ -154,7 +162,7 @@ function ComparePanel({ a, b, levelBadge, seasonShort, onClose }: { a: Card; b: 
     { label: 'Mùa', l: seasonShort(pa.tier), r: seasonShort(pb.tier), better: 0 },
     { label: 'Lương', l: pa.wage ?? 0, r: pb.wage ?? 0, better: cmp(pa.wage ?? 0, pb.wage ?? 0, true) },
     { label: 'Giá', l: qa === null ? '—' : money(qa), r: qb === null ? '—' : money(qb), better: cmp(qa, qb) },
-    { label: 'CLB', l: pa.club || '—', r: pb.club || '—', better: 0 },
+    { label: 'CLB', l: clubFullName(pa.club) || '—', r: clubFullName(pb.club) || '—', better: 0 },
     { label: 'Quốc gia', l: pa.nation || '—', r: pb.nation || '—', better: 0 },
   ];
   return <div className="lu-compare-back" onClick={onClose}>
@@ -365,7 +373,7 @@ export default function LineupBoard({ save, onUpdate, onDetail, onUpgrade, onLoc
             <div className="lu-detail-text">
               <p className="lu-detail-name"><b className={`squad-season season-tag-${p.tier}`}>{seasonShort(p.tier)}</b><strong>{p.name}</strong></p>
               <p className="lu-detail-ovr">{role && <><span className={`pos-${positionGroup(role)}`}>{slots[focusSlot].label}</span><strong className={penalty ? 'is-off' : ''}>{shownOvr(focus, role)}</strong></>}{(!role || penalty > 0) && <><span className={`pos-${positionGroup(p.pos)}`}>{p.pos}</span><strong>{ovr(focus) + (buff?.ovrBonus ?? 0)}</strong></>}</p>
-              <p className="lu-detail-meta">{p.club !== p.nation && <>{p.club}<i/></>}{p.nation}{p.flag && <img src={flagImageUrl(p.flag)} alt=""/>}</p>
+              <p className="lu-detail-meta">{p.club !== p.nation && <>{clubFullName(p.club)}<i/></>}{p.nation}{p.flag && <img src={flagImageUrl(p.flag)} alt=""/>}</p>
               {penalty > 0 && <p className="lu-detail-warn">Đá trái vị trí sở trường ({p.pos}): −{penalty} OVR</p>}
               {/* Cùng thông tin như bảng Thông tin cầu thủ: lương, chiều cao, cân nặng, thể hình, hai chân (người dùng 2026-11-24). */}
               {(() => { const phys = physicalOf(p.id); return <p className="lu-detail-phys">Lương <Wage card={focus}/>{phys && <>

@@ -195,7 +195,7 @@ test('Cấp 100% luôn thành công; dữ liệu đầu vào sai bị chặn tr�
   const result = resolveUpgrade(emptyBridge(), { currentLevel: 1, baseRate: 100, role: 'main' }, { outcome: always(.999999), pattern: always(.5) });
   assert.equal(result.success, true); assert.equal(result.rate, 100);
   const input = (patch: object) => () => resolveUpgrade(emptyBridge(), { currentLevel: 7, baseRate: 7, role: 'main', ...patch } as never, { outcome: always(.5), pattern: always(.5) });
-  assert.throws(input({ currentLevel: 13 })); assert.throws(input({ currentLevel: 0 })); assert.throws(input({ currentLevel: 2.5 }));
+  assert.throws(input({ currentLevel: 16 })); assert.throws(input({ currentLevel: 0 })); assert.throws(input({ currentLevel: 2.5 }));
   assert.throws(input({ baseRate: -1 })); assert.throws(input({ baseRate: 101 })); assert.throws(input({ baseRate: NaN })); assert.throws(input({ role: 'khac' }));
   assert.throws(() => resolveUpgrade(emptyBridge(), { currentLevel: 7, baseRate: 7, role: 'main' }, { outcome: always(1), pattern: always(.5) }), /RNG/);
   assert.throws(() => recordOutcome(emptyBridge(), 7, { success: false, drop: 7 }, always(.5)), /Mức rớt/);

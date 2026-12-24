@@ -5,8 +5,10 @@
 // hạt sáng quay hai chiều, tên ánh kim có vương miện; dùng lớp fx-lux + fx-rx.
 // supreme: hiệu ứng độc quyền hạng Supreme (nạp đủ 200.000 FC, migration 202612100017_fco_supreme.sql): khung đôi cánh vàng kim xếp lớp lông
 // (public/assets/supreme/frame-<id>.svg, vẽ bằng scripts/make-supreme-frames.py), tên ánh kim có biểu tượng cánh; dùng lớp fx-lux + fx-sp.
-export type NameEffect = 'gold' | 'fire' | 'ice' | 'neon' | 'galaxy' | 'diamond' | 'aurora' | 'phoenix' | 'royal' | 'prism' | 'emperor' | 'nebula' | 'thunder' | 'sakura' | 'obsidian' | 'celestial' | 'seraph' | 'astral' | 'inferno' | 'abyss';
-export const NAME_EFFECTS: { id: NameEffect; name: string; description: string; luxury?: boolean; royal?: boolean; supreme?: boolean }[] = [
+// imperial: hiệu ứng độc quyền hạng Imperial (nạp đủ 500.000 FC, migration 202612230004_fco_imperial.sql): khung rồng vàng quấn vòng, đội vương miện
+// (public/assets/imperial/frame-<id>.webp, tách từ ảnh mẫu người dùng gửi bằng scripts/make-imperial-frames.py), tên ánh kim có vương miện; dùng lớp fx-lux + fx-im.
+export type NameEffect = 'gold' | 'fire' | 'ice' | 'neon' | 'galaxy' | 'diamond' | 'aurora' | 'phoenix' | 'royal' | 'prism' | 'emperor' | 'nebula' | 'thunder' | 'sakura' | 'obsidian' | 'celestial' | 'seraph' | 'astral' | 'inferno' | 'abyss' | 'kimlong' | 'xichlong' | 'thanhlong' | 'tulong';
+export const NAME_EFFECTS: { id: NameEffect; name: string; description: string; luxury?: boolean; royal?: boolean; supreme?: boolean; imperial?: boolean }[] = [
   { id: 'gold', name: 'Hoàng kim', description: 'Viền vàng xoay, tên ánh kim' },
   { id: 'fire', name: 'Lửa', description: 'Viền lửa bập bùng, tên đỏ cam' },
   { id: 'ice', name: 'Băng', description: 'Viền băng lấp lánh, tên xanh lạnh' },
@@ -27,11 +29,16 @@ export const NAME_EFFECTS: { id: NameEffect; name: string; description: string; 
   { id: 'astral', name: 'Tinh hà', description: 'Cánh bạc trắng, lông lam băng – ngọc bích', supreme: true },
   { id: 'inferno', name: 'Viêm đế', description: 'Cánh vàng đỏ, lông lửa cam – đỏ thẫm', supreme: true },
   { id: 'abyss', name: 'Hư không', description: 'Cánh hắc kim viền vàng, lông tím than – hồng', supreme: true },
+  { id: 'kimlong', name: 'Kim Long', description: 'Rồng vàng bờm đỏ quấn vòng, vương miện hồng ngọc', imperial: true },
+  { id: 'xichlong', name: 'Xích Long', description: 'Rồng đỏ son bờm vàng, lửa hồng rực cháy', imperial: true },
+  { id: 'thanhlong', name: 'Thanh Long', description: 'Rồng xanh lam bờm ngọc, lửa băng lục lam', imperial: true },
+  { id: 'tulong', name: 'Tử Long', description: 'Rồng tím huyền bờm hồng, lửa tím phát sáng', imperial: true },
 ];
 export const isLuxuryEffect = (effect: unknown) => NAME_EFFECTS.some(e => e.id === effect && e.luxury);
 export const isRoyalEffect = (effect: unknown) => NAME_EFFECTS.some(e => e.id === effect && e.royal);
 export const isSupremeEffect = (effect: unknown) => NAME_EFFECTS.some(e => e.id === effect && e.supreme);
-const tierClass = (effect: NameEffect) => isSupremeEffect(effect) ? ' fx-lux fx-sp' : isRoyalEffect(effect) ? ' fx-lux fx-rx' : isLuxuryEffect(effect) ? ' fx-lux' : '';
+export const isImperialEffect = (effect: unknown) => NAME_EFFECTS.some(e => e.id === effect && e.imperial);
+const tierClass = (effect: NameEffect) => isImperialEffect(effect) ? ' fx-lux fx-im' : isSupremeEffect(effect) ? ' fx-lux fx-sp' : isRoyalEffect(effect) ? ' fx-lux fx-rx' : isLuxuryEffect(effect) ? ' fx-lux' : '';
 export const isNameEffect = (value: unknown): value is NameEffect => NAME_EFFECTS.some(effect => effect.id === value);
 // Lớp CSS cho avatar / tên; không có hiệu ứng thì chuỗi rỗng.
 export const avatarEffectClass = (effect: NameEffect | null | undefined) => isNameEffect(effect) ? ` fx-avatar fx-${effect}${tierClass(effect)}` : '';

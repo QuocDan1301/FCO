@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { ReactNode } from 'react';
-import { ChevronUp, Search } from 'lucide-react';
+import { ChevronUp, Percent, Search } from 'lucide-react';
 import { getPackStock, isPackAvailable, MAX_INVENTORY_OPEN } from './game';
 import type { Pack, Save } from './game';
 import Progressive from './Progressive';
@@ -10,6 +10,7 @@ type Props = {
   packs: Pack[];
   onUse: (pack: Pack) => void;
   onShop: () => void;
+  onOdds: (pack: Pack) => void;
   onUseSelected: (packs: Pack[]) => void;
   // Không còn dùng: nút đóng riêng đã bỏ, về trang chủ bằng nút X chung trên thanh trên cùng.
   onClose?: () => void;
@@ -36,7 +37,7 @@ const sorts: { id: Sort; label: string }[] = [{ id: 'new', label: 'Mới nhất'
 const categoryOf = (pack: Pack) => pack.voucher ? ['coupon'] : ['pack', 'player'];
 
 // Kho vật phẩm kiểu FC Online: khung giữa màn (thanh tiêu đề + nút đóng), tab Kho / Vật phẩm, bộ lọc thu gọn được, lưới gói 4 cột.
-export default function Inventory({ save, packs, onUse, onShop, onUseSelected, renderArt }: Props) {
+export default function Inventory({ save, packs, onUse, onShop, onOdds, onUseSelected, renderArt }: Props) {
   const [checked, setChecked] = useState<string[]>(['player']);
   const [sort, setSort] = useState<Sort>('new');
   const [selected, setSelected] = useState<string[]>([]);
@@ -90,7 +91,7 @@ export default function Inventory({ save, packs, onUse, onShop, onUseSelected, r
               <h3 title={pack.name}>{pack.name}</h3>
               <button className="inv-use" aria-label={`Dùng ${pack.name}`} onClick={() => onUse(pack)}>Dùng</button>
             </div>
-            <div className="inv-item-foot"><span className="inv-count">SL:{stock}</span></div>
+            <div className="inv-item-foot">{!pack.voucher && <button type="button" className="pack-odds-link" aria-label={`Xem tỷ lệ ${pack.name}`} onClick={() => onOdds(pack)}><Percent size={12} aria-hidden="true"/>Xem tỷ lệ</button>}<span className="inv-count">SL:{stock}</span></div>
             {hover === pack.id && <div className="inv-tip" role="tooltip"><b className="inv-tip-title"><span>{pack.name}</span></b><em>SL:{stock}</em><p>Bạn sẽ nhận được 1 cầu thủ thuộc {pack.name}.</p></div>}
           </article>;
         })}/></div> : <div className="inv-empty"><Search size={30}/><h2>Kho đang trống</h2><p>{owned.length ? 'Không có vật phẩm thuộc nhóm đã chọn.' : 'Bạn chưa sở hữu gói cầu thủ nào.'}</p><button className="secondary-button" onClick={onShop}>Đến shop mua gói</button></div>}

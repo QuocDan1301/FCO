@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { clubFullName } from './club-names';
 import { ovrStyle } from './ovr-color';
 import { ArrowLeft, ArrowRight, Check, Pencil, Search, X } from 'lucide-react';
 import { draftCandidates, draftSize, money, ovr, PACK_LEVELS, seasons } from './game';
@@ -67,7 +68,7 @@ export default function DraftPicker({ pack, initial, seasonShort, onConfirm, onL
       </form>
       <div className="dr-filters">
         <select aria-label="Giải (mùa thẻ)" value={season} onChange={e => { setSeason(e.target.value as Tier | ''); setClub(''); }}><option value="">Giải</option>{packSeasons.map(t => <option key={t} value={t}>{seasons[t]}</option>)}</select>
-        <select aria-label="Đội" value={club} disabled={!season} onChange={e => setClub(e.target.value)}><option value="">Đội</option>{clubs.map(c => <option key={c} value={c}>{c}</option>)}</select>
+        <select aria-label="Đội" value={club} disabled={!season} onChange={e => setClub(e.target.value)}><option value="">Đội</option>{clubs.map(c => <option key={c} value={c}>{clubFullName(c)}</option>)}</select>
         <select aria-label="Vị trí" value={pos} onChange={e => setPos(e.target.value)}><option value="">Vị trí</option>{positions.map(p => <option key={p} value={p}>{p}</option>)}</select>
       </div>
       {filtering ? <>

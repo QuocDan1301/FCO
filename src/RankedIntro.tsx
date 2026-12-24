@@ -11,7 +11,8 @@ import { PITCH_ART, Face as LineupFace, Wage, depth, project } from './LineupBoa
 import './lineup.css';
 import { clubLogoUrl } from './club-logo';
 import { nameEffectClass, isNameEffect } from './name-effects';
-import { RANKED_INTRO_PREVIEW } from './ranked';
+import { ImperialCrown } from './imperial';
+import { RANKED_INTRO_PREVIEW, RANKED_TRAIT_HINT } from './ranked';
 import { cleanFaces, faceOf } from './portraits';
 import type { Faces } from './portraits';
 import type { RankedMatch } from './ranked';
@@ -55,7 +56,7 @@ function TeamSheet({ sheet }: { sheet: Sheet }) {
   return <section className={`rki-team is-${sheet.side}`} aria-label={`Đội hình ${sheet.name}`}>
     <header>
       {logo ? <img src={logo} alt=""/> : <Shield className="rki-shield"/>}
-      <b className={nameEffectClass(fx).trim() || undefined}>{sheet.name}</b>
+      <b className={nameEffectClass(fx).trim() || undefined}>{sheet.name}</b><ImperialCrown name={sheet.name}/>
       <span>{sheet.formation}</span><em>OVR {sheet.ovr}</em>
     </header>
     {/* Sân + cầu thủ giống hệt màn Đội hình (LineupBoard / LineupViewer): chân dung không nền, lương, OVR, tên kèm nhãn mùa. */}
@@ -86,6 +87,7 @@ export default function RankedIntro({ match, sheets, onDone }: { match: RankedMa
       <div className="rki-mid">
         <span className="rki-vs-big">VS</span>
         <div className="rki-score"><b style={ovrStyle(match.me.ovr)}>{match.me.ovr}</b><small>OVR</small><b style={ovrStyle(match.opp.ovr)}>{match.opp.ovr}</b></div>
+        {match.me.traits !== undefined && match.opp.traits !== undefined && <div className="rki-score is-sub is-gold" title={RANKED_TRAIT_HINT}><b>{match.me.traits}</b><small>CSA vàng</small><b>{match.opp.traits}</b></div>}
         {match.me.attack !== undefined && match.opp.attack !== undefined && <div className="rki-score is-sub"><b>{Math.round(match.me.attack)}</b><small>Tấn công</small><b>{Math.round(match.opp.attack)}</b></div>}
         {match.me.defense !== undefined && match.opp.defense !== undefined && <div className="rki-score is-sub"><b>{Math.round(match.me.defense)}</b><small>Phòng ngự</small><b>{Math.round(match.opp.defense)}</b></div>}
         <div className="rki-load" role="progressbar" aria-label="Đang vào trận" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(done * 100)}><i style={{ width: `${done * 100}%` }}/></div>

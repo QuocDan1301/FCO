@@ -3,7 +3,7 @@ import type { Card, Lineup } from './game';
 import { getLineups, lineupSlots, lineupSummary, XI } from './squad';
 
 // Xem đội hình HLV khác từ BXH (fco_view_lineup, migration 202611120012). Máy chủ chỉ gửi cầu thủ + cấp của 11 ô (không mã thẻ).
-export type LineupBoardId = 'ovr' | 'squad' | 'penalty' | 'ranked' | 'special';   // special: BXH thẻ đặc biệt (202612130011)
+export type LineupBoardId = 'ovr' | 'squad' | 'penalty' | 'ranked' | 'weekly' | 'special';   // special: BXH thẻ đặc biệt (202612130011)
 export type PublicLineup = { formation: string; custom?: unknown; slots: ({ playerId: number; level: number } | null)[] };
 // faces: miniface chủ đội hình đã chọn cho các cầu thủ này (migration 202611160003).
 export type PublicLineupView = { name: string; club?: string | null; effect?: string | null; mine?: boolean; lineup: PublicLineup | null; faces?: Record<string, string> | null };

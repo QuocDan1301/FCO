@@ -8,7 +8,7 @@ import { useEffect, useRef } from 'react';
 // - Đỉnh 40 %: chỉ một phần cụm được bay quá 60 % theo nhịp 0,5 + 0,5·sin(14t)·cos(9t) → đỉnh rời thành cụm; lắc ngang ±12–22px.
 // - Tàn lửa li ti (1,5–4px) xanh / trắng bám mép cột, không kéo dài. Không còn vòi kim loại xám, không tia chữ V.
 // Hạt dùng pool cố định; sprite tạo một lần.
-export type FlamePreset = 'blue_plasma' | 'orange_gold' | 'bronze' | 'silver' | 'gold' | 'platinum';
+export type FlamePreset = 'blue_plasma' | 'orange_gold' | 'bronze' | 'silver' | 'gold' | 'platinum' | 'prism';
 type Stop = [number, string];
 const PALETTES: Record<FlamePreset, Stop[]> = {
   blue_plasma: [[0, 'rgba(255,255,255,1)'], [.4, 'rgba(225,250,255,.95)'], [.6, 'rgba(110,235,255,.85)'], [.8, 'rgba(0,170,255,.5)'], [1, 'rgba(0,80,180,0)']],
@@ -18,10 +18,12 @@ const PALETTES: Record<FlamePreset, Stop[]> = {
   silver: [[0, 'rgba(255,255,255,1)'], [.4, 'rgba(240,245,255,.95)'], [.62, 'rgba(195,210,232,.8)'], [.82, 'rgba(130,150,180,.45)'], [1, 'rgba(70,85,110,0)']],
   gold: [[0, 'rgba(255,255,255,1)'], [.4, 'rgba(255,244,190,.95)'], [.62, 'rgba(250,200,60,.82)'], [.82, 'rgba(220,150,20,.45)'], [1, 'rgba(138,100,8,0)']],
   platinum: [[0, 'rgba(255,255,255,1)'], [.4, 'rgba(240,233,255,.95)'], [.62, 'rgba(180,155,255,.82)'], [.82, 'rgba(120,90,240,.45)'], [1, 'rgba(74,50,168,0)']],
+  // +14 … +16: vàng champagne ngả hồng tím theo huy hiệu lv-14.
+  prism: [[0, 'rgba(255,255,255,1)'], [.4, 'rgba(255,240,208,.95)'], [.62, 'rgba(235,190,120,.82)'], [.82, 'rgba(190,60,160,.45)'], [1, 'rgba(60,40,150,0)']],
 };
 const EMBER: Record<FlamePreset, [string, string]> = { blue_plasma: ['rgba(235,252,255,1)', 'rgba(80,220,255,0)'], orange_gold: ['rgba(255,248,215,1)', 'rgba(255,150,40,0)'],
   bronze: ['rgba(255,236,215,1)', 'rgba(230,130,70,0)'], silver: ['rgba(255,255,255,1)', 'rgba(185,200,225,0)'],
-  gold: ['rgba(255,250,220,1)', 'rgba(245,190,60,0)'], platinum: ['rgba(248,244,255,1)', 'rgba(165,140,255,0)'] };
+  gold: ['rgba(255,250,220,1)', 'rgba(245,190,60,0)'], platinum: ['rgba(248,244,255,1)', 'rgba(165,140,255,0)'], prism: ['rgba(255,246,226,1)', 'rgba(225,175,100,0)'] };
 const SPRITES = 4, SPRITE_PX = 128, MAX_PUFFS = 56, MAX_SPINE = 34, MAX_EMBERS = 40;
 
 const rng = (seed: number) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };

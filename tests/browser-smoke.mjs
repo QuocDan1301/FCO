@@ -85,7 +85,7 @@ try {
   assert.equal(await page.eval(() => document.querySelectorAll('.history-item').length), 5);
   await shot('history');
   await click('[aria-label="Mở cài đặt"]');
-  await click('.setting-row:nth-of-type(2) input');
+  await click('.setting-row[data-key="reduced"] input');
   await click('[aria-label="Đóng cài đặt"]');
   assert.equal((await state()).reduced, true);
   await page.setViewport({ width: 390, height: 844, mobile: true });

@@ -1,3 +1,4 @@
+import { sourceOvr } from '../src/season-ovr.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -20,7 +21,7 @@ test('Mùa LD có đủ ảnh gói, hầm, huy hiệu mùa và nhãn', () => {
   assert.equal(seasons.ld, 'LD');
   assert.equal(seasonShort('ld'), 'LD');
   assert.deepEqual(base.weights, TIERS.map(t => t === 'ld' ? 100 : 0));
-  assert.equal(base.range, '110–115');
+  assert.equal(base.range, '115–120');
   for (const path of [base.back, base.tunnel, '/assets/ld-team.webp', '/assets/seasons/ld.webp']) assert.ok(path && existsSync(`public${path}`), path);
 });
 
@@ -31,7 +32,7 @@ test('16 thẻ LD khớp danh sách (thứ tự ảnh, OVR, vị trí, lương, 
   assert.deepEqual([roster[0].id, roster.at(-1)!.id], [3968, 3983]);
   for (const [i, p] of roster.entries()) {
     const [name, rating, pos, wage, flag, club] = source[i];
-    assert.deepEqual([p.name, p.ovr, p.pos, p.wage, p.flag, p.club], [name, Number(rating), pos, Number(wage), flag, club]);
+    assert.deepEqual([p.name, sourceOvr(p), p.pos, p.wage, p.flag, p.club], [name, Number(rating), pos, Number(wage), flag, club]);
     assert.ok(p.cardFace && existsSync(`public${p.cardFace}`), name);
     assert.ok(existsSync(`public${getTeamLogo(p)}`), `logo ${name}`);
     if (club === 'Tự do') assert.equal(getTeamLogo(p), p.teamLogo, `huy hiệu Last Dance ${name}`);

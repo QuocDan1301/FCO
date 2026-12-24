@@ -34,10 +34,10 @@ test('Luồng: bấm Đăng nhập → intro → mật khẩu cấp 2 → mới 
   assert.ok(gate > 0 && gate < game, 'chưa qua mật khẩu cấp 2 thì chưa dựng SavedGame (chưa tải kho)');
   assert.match(app, /if \(!session\) clearPinOk\(\)/, 'đăng xuất / bị out thì lần sau phải nhập lại');
   const sp = readFileSync('src/SecondPin.tsx', 'utf8');
-  assert.match(sp, /asset\('\/assets\/intro-db\.mp4'\)/);
-  assert.ok(!existsSync('public/assets/intro-naruto.mp4'), 'intro cũ đã xoá (người dùng 2026-12-09)');
+  assert.match(sp, /asset\('\/assets\/intro-bluelock\.mp4'\)/);
+  assert.ok(!existsSync('public/assets/intro-db.mp4'), 'intro cũ đã xoá (người dùng 2026-12-24)');
   assert.match(sp, /muted playsInline/, 'video tự phát được trên điện thoại (không tiếng, phát trong trang)');
-  assert.ok(existsSync('public/assets/intro-db.mp4') && statSync('public/assets/intro-db.mp4').size < 4_000_000, 'video intro nhẹ (< 4 MB)');
+  assert.ok(existsSync('public/assets/intro-bluelock.mp4') && statSync('public/assets/intro-bluelock.mp4').size < 4_000_000, 'video intro nhẹ (< 4 MB)');
 });
 
 test('Đang bảo trì / tài khoản bị tạm dừng: người chơi không thấy intro, vào thẳng màn bảo trì (2026-12-10)', () => {

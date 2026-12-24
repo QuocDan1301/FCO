@@ -40,7 +40,8 @@ export function buildExtra(cards, search, extra) {
 
 if (process.argv[2]) {
   const { players, ovr } = await import('../src/game.ts');
-  const cards = players.map(p => ({ id: p.id, name: p.name, tier: p.tier, ovr: ovr({ playerId: p.id, level: 1 }) }));
+  const { ovrBoost } = await import('../src/season-ovr.ts');   // dò theo OVR nguồn, chưa cộng SEASON_OVR_BOOST
+  const cards = players.map(p => ({ id: p.id, name: p.name, tier: p.tier, ovr: ovr({ playerId: p.id, level: 1 }) - ovrBoost(p) }));
   const search = JSON.parse(readFileSync(process.argv[2], 'utf8')), extra = JSON.parse(readFileSync(process.argv[3], 'utf8'));
   const { reps, traits, cards: out, report } = buildExtra(cards, search, extra);
   writeFileSync('src/player-extra.json', JSON.stringify({ note: 'Ngày sinh (YYYY.M.D), số sao kỹ thuật (0 = chưa rõ), danh tiếng (chỉ số trong reps), chỉ số ẩn gốc (mã trong traits, mã 50+ là CSA vàng) theo mã cầu thủ. Nguồn vn.fifaaddict.com, thu thập 2026-11-24, dựng bằng scripts/build-player-extra.mjs.', reps, traits, cards: out }));

@@ -1,0 +1,33 @@
+/* One shared grid for the complete FC Online-style information table.
+   Horizontal scrolling retains every column on narrow layouts; the header
+   scrolls together with the rows, while the list keeps vertical pagination. */
+.market-workspace .mk-pad .market-table-scroll{display:flex;flex-direction:column;flex:1;min-width:0;min-height:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#718593 #19232c}
+.market-workspace .mk-pad .market-table-scroll>.market-columns,
+.market-workspace .mk-pad .market-table-scroll>.market-list{min-width:820px;width:100%;box-sizing:border-box}
+.market-workspace .mk-pad .market-table-scroll .market-columns,
+.market-workspace .mk-pad .market-table-scroll .market-row,
+.market-workspace .mk-pad .market-list-panel.is-mine .market-table-scroll .market-columns,
+.market-workspace .mk-pad .market-list-panel.is-mine .market-table-scroll .market-row{display:grid;grid-template-columns:44px minmax(140px,1fr) 44px 46px 46px 58px 64px 56px 56px minmax(88px,112px);column-gap:6px;row-gap:0;align-items:center;padding:0 12px 0 40px}
+.market-workspace .mk-pad .market-table-scroll .market-columns{height:34px;flex:none;overflow:hidden;scrollbar-gutter:stable;scrollbar-width:thin}
+.market-workspace .mk-pad .market-table-scroll .market-columns>:is(button,span){display:flex;align-items:center;min-width:0;white-space:nowrap;font-size:12px}
+.market-workspace .mk-pad .market-table-scroll .market-columns>.is-center{justify-content:center}
+.market-workspace .mk-pad .market-table-scroll .market-row{position:relative;min-height:46px;height:46px}
+.market-workspace .mk-pad .market-table-scroll .market-row>:is(.squad-pos,.market-player,.squad-wage,.market-level,.market-ovr,.market-feet,.market-gold-cell,.market-mobility,.market-price){display:flex;grid-column:auto;grid-row:auto;min-width:0}
+.market-workspace .mk-pad .market-table-scroll .market-row>:is(.squad-wage,.market-level,.market-ovr,.market-feet,.market-gold-cell,.market-mobility){justify-content:center;align-items:center}
+.market-workspace .mk-pad .market-table-scroll .market-row>.market-price{padding-left:0;justify-content:flex-end;text-align:right;flex-direction:column;align-items:flex-end}
+.market-workspace .mk-pad .market-table-scroll .market-row>.market-ovr::before{content:none}
+.market-workspace .mk-pad .market-table-scroll .market-row>.market-mobility{font-family:var(--display);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums;color:inherit}
+.market-workspace .mk-pad .market-table-scroll .market-row>.market-player b{font-size:16px}
+.market-workspace .mk-pad .market-table-scroll .market-row>.market-feet{gap:2px}
+.market-workspace .mk-pad .market-table-scroll .market-row>:is(.mk-star,.mk-row-btn){position:absolute;top:50%;translate:0 -50%;display:grid;grid-column:auto;grid-row:auto}
+.market-workspace .mk-pad .market-table-scroll .market-row>.mk-star{left:4px;width:30px;height:30px}
+.market-workspace .mk-pad .market-table-scroll .market-row>.mk-row-btn.is-info{right:146px}
+.market-workspace .mk-pad .market-table-scroll .market-row>.mk-row-btn.is-find{right:66px}
+.market-workspace .mk-pad .market-table-scroll .market-row>.mk-row-placeholder{display:none}
+@media(max-width:900px){
+  .market-workspace .mk-tabs{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+  .market-workspace .mk-tabs>button{flex:0 0 auto;white-space:nowrap;min-width:max-content;padding-inline:12px}
+}
+
+/* Insufficient BP is indicated by the price alone. */
+.market-workspace .market-price.is-unaffordable>b{opacity:.4}

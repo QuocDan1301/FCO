@@ -6,8 +6,8 @@ import { AlertTriangle, CalendarCheck, CalendarDays, Crown, IdCard, Lock, Mail, 
 import RenameCoach from './RenameCoach';
 import type { RenameInfo } from './wallet';
 import { isLegacyEmail, maskEmail } from './account-identity';
-import { NAME_EFFECTS, avatarEffectClass, isLuxuryEffect, isRoyalEffect, isSupremeEffect, nameEffectClass } from './name-effects';
-import { LUXURY_TOPUP_FC, PREMIUM_TOPUP_FC, ROYAL_TAX_DISCOUNT, ROYAL_TOPUP_FC, SUPREME_TAX_DISCOUNT, SUPREME_TOPUP_FC } from './market';
+import { NAME_EFFECTS, avatarEffectClass, isImperialEffect, isLuxuryEffect, isRoyalEffect, isSupremeEffect, nameEffectClass } from './name-effects';
+import { IMPERIAL_TAX_DISCOUNT, PROTECT_TIER_BONUS, IMPERIAL_TOPUP_FC, LUXURY_TOPUP_FC, PREMIUM_TOPUP_FC, ROYAL_TAX_DISCOUNT, ROYAL_TOPUP_FC, SUPREME_TAX_DISCOUNT, SUPREME_TOPUP_FC } from './market';
 import type { NameEffect } from './name-effects';
 import type { Profile, Save } from './game';
 import { ACCOUNT_TIERS, GENDERS, MONTH_DAYS, TIER_FOREVER, accountTierOf, pad, paidTier, playedDays } from './profile';
@@ -31,30 +31,35 @@ type Props = { save: Save; accountId?: string; accountEmail?: string | null; clu
 // luxury: hạng Luxury (dùng được cả nhóm hiệu ứng Luxury); Premium thấy nhóm Luxury bị khoá.
 // royal: hạng Royal (nạp đủ 100.000 FC) mở thêm nhóm hiệu ứng độc quyền Royal; hạng khác thấy nhóm này bị khoá.
 // supreme: hạng Supreme (nạp đủ 200.000 FC, 202612100017_fco_supreme.sql) mở mọi nhóm, kể cả 4 hiệu ứng khung cánh độc quyền Supreme.
-export function EffectPicker({ premium, luxury = false, royal = false, supreme = false, shown, initials, busy, onPick }: { premium: boolean; luxury?: boolean; royal?: boolean; supreme?: boolean; shown: NameEffect | null; initials: string; busy: boolean; onPick: (fx: NameEffect | null) => void }) {
+// imperial: hạng Imperial (nạp đủ 500.000 FC, 202612230004_fco_imperial.sql) mở thêm 4 hiệu ứng khung rồng; hạng khác thấy nhóm này bị khoá.
+// Người gọi truyền supreme = true cho cả tài khoản Imperial (Imperial dùng được mọi hiệu ứng của hạng dưới).
+export function EffectPicker({ premium, luxury = false, royal = false, supreme = false, imperial = false, shown, initials, busy, onPick }: { premium: boolean; luxury?: boolean; royal?: boolean; supreme?: boolean; imperial?: boolean; shown: NameEffect | null; initials: string; busy: boolean; onPick: (fx: NameEffect | null) => void }) {
   const card = (fx: (typeof NAME_EFFECTS)[number]) => {
-    const open = fx.supreme ? supreme : fx.royal ? royal || supreme : fx.luxury ? luxury || royal || supreme : premium;
-    return <button type="button" key={fx.id} className={`profile-effect${fx.supreme ? ' is-supreme' : fx.royal ? ' is-royal' : fx.luxury ? ' is-luxury' : ''}`} aria-pressed={shown === fx.id} disabled={!open || busy} onClick={() => onPick(fx.id)}>
+    const open = fx.imperial ? imperial : fx.supreme ? supreme || imperial : fx.royal ? royal || supreme || imperial : fx.luxury ? luxury || royal || supreme || imperial : premium;
+    return <button type="button" key={fx.id} className={`profile-effect${fx.imperial ? ' is-imperial' : fx.supreme ? ' is-supreme' : fx.royal ? ' is-royal' : fx.luxury ? ' is-luxury' : ''}`} aria-pressed={shown === fx.id} disabled={!open || busy} onClick={() => onPick(fx.id)}>
       {fx.luxury && <span className="fx-lux-tag">LUXURY</span>}
       {fx.royal && <span className="fx-lux-tag fx-royal-tag">ROYAL</span>}
       {fx.supreme && <span className="fx-lux-tag fx-supreme-tag">SUPREME</span>}
+      {fx.imperial && <span className="fx-lux-tag fx-imperial-tag">IMPERIAL</span>}
       <span className={`fx-preview${avatarEffectClass(fx.id)}`}>{open ? initials : <Lock size={13}/>}</span>
       <b className={nameEffectClass(fx.id).trim()}>{fx.name}</b><small>{fx.description}</small>
     </button>;
   };
   return <>
-    <p>{premium ? 'Chọn hiệu ứng hiện ở avatar, bảng thông tin và tên của bạn trên BXH.' : `Dành cho tài khoản Premium: nạp đủ ${PREMIUM_TOPUP_FC.toLocaleString('vi-VN')} FC là tự lên.`}{premium && !luxury && !royal ? ` Nhóm Luxury dành cho tài khoản Luxury (nạp đủ ${LUXURY_TOPUP_FC.toLocaleString('vi-VN')} FC).` : ''}{royal || supreme ? '' : ` Nhóm Royal độc quyền cho HLV đã nạp đủ ${ROYAL_TOPUP_FC.toLocaleString('vi-VN')} FC.`}{supreme ? '' : ` Nhóm Supreme độc quyền cho HLV đã nạp đủ ${SUPREME_TOPUP_FC.toLocaleString('vi-VN')} FC.`}</p>
+    <p>{premium ? 'Chọn hiệu ứng hiện ở avatar, bảng thông tin và tên của bạn trên BXH.' : `Dành cho tài khoản Premium: nạp đủ ${PREMIUM_TOPUP_FC.toLocaleString('vi-VN')} FC là tự lên.`}{premium && !luxury && !royal ? ` Nhóm Luxury dành cho tài khoản Luxury (nạp đủ ${LUXURY_TOPUP_FC.toLocaleString('vi-VN')} FC).` : ''}{royal || supreme ? '' : ` Nhóm Royal độc quyền cho HLV đã nạp đủ ${ROYAL_TOPUP_FC.toLocaleString('vi-VN')} FC.`}{supreme ? '' : ` Nhóm Supreme độc quyền cho HLV đã nạp đủ ${SUPREME_TOPUP_FC.toLocaleString('vi-VN')} FC.`}{imperial ? '' : ` Nhóm Imperial độc quyền cho HLV đã nạp đủ ${IMPERIAL_TOPUP_FC.toLocaleString('vi-VN')} FC.`}</p>
     <div className="profile-effect-grid">
       <button type="button" className="profile-effect" aria-pressed={premium && !shown} disabled={!premium || busy} onClick={() => onPick(null)}>
         <span className="fx-preview">{initials}</span><b>Không hiệu ứng</b><small>Avatar và tên thường</small>
       </button>
-      {NAME_EFFECTS.filter(fx => !fx.luxury && !fx.royal && !fx.supreme).map(card)}
+      {NAME_EFFECTS.filter(fx => !fx.luxury && !fx.royal && !fx.supreme && !fx.imperial).map(card)}
       <p className="profile-effect-group">Hiệu ứng Luxury</p>
       {NAME_EFFECTS.filter(fx => fx.luxury).map(card)}
       <p className="profile-effect-group is-royal">Độc quyền Royal</p>
       {NAME_EFFECTS.filter(fx => fx.royal).map(card)}
       <p className="profile-effect-group is-supreme">Độc quyền Supreme</p>
       {NAME_EFFECTS.filter(fx => fx.supreme).map(card)}
+      <p className="profile-effect-group is-imperial">Độc quyền Imperial</p>
+      {NAME_EFFECTS.filter(fx => fx.imperial).map(card)}
     </div>
   </>;
 }
@@ -68,10 +73,14 @@ export default function ProfileCard({ save, accountId, accountEmail = null, club
   const [month, setMonth] = useState(0);
   const [confirming, setConfirming] = useState(false);
   const tier = { id: accountTierOf(tierId), name: ACCOUNT_TIERS[accountTierOf(tierId)] };
-  const premium = paidTier(tier.id), luxury = tier.id === 'luxury', royal = tier.id === 'royal', supreme = tier.id === 'supreme';
-  // Hiệu ứng đang hiện (khớp fco_name_effect, 202612100017_fco_supreme.sql): Supreme hiện mọi hiệu ứng; Royal trừ hiệu ứng Supreme;
-  // Luxury không hiện hiệu ứng Royal / Supreme; Premium chỉ hiệu ứng Premium.
-  const shown = supreme || (royal && !isSupremeEffect(effect)) || (luxury && !isRoyalEffect(effect) && !isSupremeEffect(effect)) || (premium && !isLuxuryEffect(effect) && !isRoyalEffect(effect) && !isSupremeEffect(effect)) ? effect : null;
+  // Imperial đứng trên Supreme nên supreme = true cho cả hai (mọi chỗ "từ Supreme trở lên" dùng chung), imperial riêng cho phần độc quyền.
+  const imperial = tier.id === 'imperial';
+  const premium = paidTier(tier.id), luxury = tier.id === 'luxury', royal = tier.id === 'royal', supreme = tier.id === 'supreme' || imperial;
+  // Hiệu ứng đang hiện (khớp fco_name_effect, 202612230004_fco_imperial.sql): hạng tài khoản phải từ hạng của hiệu ứng trở lên
+  // (Imperial 4 › Supreme 3 › Royal 2 › Luxury 1 › Premium 0); không đủ hạng thì coi như không có hiệu ứng.
+  const need = isImperialEffect(effect) ? 4 : isSupremeEffect(effect) ? 3 : isRoyalEffect(effect) ? 2 : isLuxuryEffect(effect) ? 1 : 0;
+  const have = imperial ? 4 : supreme ? 3 : royal ? 2 : luxury ? 1 : premium ? 0 : -1;
+  const shown = have >= need ? effect : null;
   const [effectBusy, setEffectBusy] = useState(false);
   const pickEffect = async (next: NameEffect | null) => {
     if (!onEffect || effectBusy || next === shown) return;
@@ -98,7 +107,7 @@ export default function ProfileCard({ save, accountId, accountEmail = null, club
       </button>
     </div>
     {fxOpen && <section id="profile-effects" className="profile-effects is-pop" aria-label="Hiệu ứng avatar và tên">
-      <EffectPicker premium={premium} luxury={luxury} royal={royal} supreme={supreme} shown={shown} initials={initials} busy={effectBusy} onPick={fx => void pickEffect(fx)}/>
+      <EffectPicker premium={premium} luxury={luxury} royal={royal} supreme={supreme} imperial={imperial} shown={shown} initials={initials} busy={effectBusy} onPick={fx => void pickEffect(fx)}/>
       {premium && onCursor && <label className="profile-fx-cursor">
         <input type="checkbox" checked={cursorOn} onChange={e => onCursor(e.target.checked)}/>
         <span><b>Con trỏ chuột theo hiệu ứng</b><small>{shown ? 'Mũi chuột đổi màu theo hiệu ứng đang dùng' : 'Chọn một hiệu ứng để đổi màu mũi chuột'}</small></span>
@@ -120,10 +129,10 @@ export default function ProfileCard({ save, accountId, accountEmail = null, club
       <div><dt><CalendarCheck size={15}/>Đã chơi</dt><dd>{joined ? `${playedDays(joined).toLocaleString('vi-VN')} ngày` : '—'}</dd></div>
       {/* Gmail đã gắn với tài khoản (che bớt). Tài khoản cũ đăng nhập bằng tên thì không có dòng này mà có ô Liên kết Gmail bên dưới. */}
       {accountEmail && !isLegacyEmail(accountEmail) && <div><dt><Mail size={15}/>Gmail</dt><dd>{maskEmail(accountEmail)}<small className="profile-locked">Đã liên kết</small></dd></div>}
-      <div><dt><Crown size={15}/>Loại tài khoản</dt><dd>{tier.name}{supreme ? <small className="profile-tier-until"> · vĩnh viễn · giảm {SUPREME_TAX_DISCOUNT}% thuế bán · hiệu ứng khung cánh độc quyền</small> : null}{royal ? <small className="profile-tier-until"> · vĩnh viễn · giảm {ROYAL_TAX_DISCOUNT}% thuế bán · hiệu ứng độc quyền</small> : null}{!royal && !supreme && premium ? (() => {
+      <div><dt><Crown size={15}/>Loại tài khoản</dt><dd>{tier.name}{imperial ? <small className="profile-tier-until"> · vĩnh viễn · giảm {IMPERIAL_TAX_DISCOUNT}% thuế bán · +{PROTECT_TIER_BONUS.imperial} lượt bảo vệ nâng cấp mỗi ngày · khung rồng độc quyền</small> : supreme ? <small className="profile-tier-until"> · vĩnh viễn · giảm {SUPREME_TAX_DISCOUNT}% thuế bán · +{PROTECT_TIER_BONUS.supreme} lượt bảo vệ nâng cấp mỗi ngày · hiệu ứng khung cánh độc quyền</small> : null}{royal ? <small className="profile-tier-until"> · vĩnh viễn · giảm {ROYAL_TAX_DISCOUNT}% thuế bán · +{PROTECT_TIER_BONUS.royal} lượt bảo vệ nâng cấp mỗi ngày · hiệu ứng độc quyền</small> : null}{!royal && !supreme && premium ? (() => {
         // Premium / Luxury vĩnh viễn từ 202612100018_fco_tier_permanent.sql (máy chủ gửi hạn null → TIER_FOREVER); hạn cũ còn sót thì vẫn ghi ngày.
         const until = luxury ? save.luxuryUntil : save.premiumUntil;
-        return <small className="profile-tier-until"> · {!until || until >= TIER_FOREVER ? 'vĩnh viễn' : `hết hạn ${new Date(until).toLocaleDateString('vi-VN')}`} · giảm {luxury ? 75 : 65}% thuế bán</small>;
+        return <small className="profile-tier-until"> · {!until || until >= TIER_FOREVER ? 'vĩnh viễn' : `hết hạn ${new Date(until).toLocaleDateString('vi-VN')}`} · giảm {luxury ? 75 : 65}% thuế bán · +{luxury ? PROTECT_TIER_BONUS.luxury : PROTECT_TIER_BONUS.premium} lượt bảo vệ nâng cấp mỗi ngày</small>;
       })() : null}</dd></div>
     </dl>
     {onClub && <ClubLogoPicker value={club} onChoose={onClub}/>}

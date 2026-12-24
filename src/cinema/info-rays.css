@@ -19,3 +19,4 @@
 /* Cảnh 3D tự vẽ thông tin + tia sáng trong hầm: ẩn lớp phủ (visibility, không đổi opacity vì màn LED đọc opacity để sáng cùng nhịp).
    Bản nhẹ (LightTunnel) không có đánh dấu này nên vẫn dùng lớp phủ. */
 .cinema-modal:has(.three-stadium[data-world-info]) .opening-information,.cinema-modal:has(.three-stadium[data-world-info]) .info-rays{visibility:hidden}
+.cinema-modal:has(.video-tunnel[data-world-info]) .opening-information,.cinema-modal:has(.video-tunnel[data-world-info]) .info-rays{visibility:hidden}

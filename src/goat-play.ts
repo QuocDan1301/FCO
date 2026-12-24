@@ -9,10 +9,10 @@ export const GOAT_PRICES = [200, 200, 200, 200, 200, 200, 200, 200, 200, 200] as
 // Quà BP từng ô (người dùng 2026-12-09: "ô số 2 là 50B, ô số 3 là 150B, ô số 4 là 200B, ô số 5 là 150B, ô số 7 là 50B, ô số 8 là 150B, ô số 9 là 250B, ô số 10 là 1000B").
 // Ô 1 / ô 6 (người dùng 2026-12-09: "Gói cầu thủ C.Ronaldo ITM ở ô số 1 và Gói cầu thủ L.Messi ở ô số 6"): gói goat-itm-ronaldo / goat-itm-messi (src/packs.json, 1 thẻ ICON TM +1).
 // Chỉ số 0 … 9 = ô 1 … 10 trên bảng. PHẢI khớp fco_goat_rules() trong 202612100013_fco_goat_bp_15b.sql; máy chủ mới là nơi cộng quà.
-const B = 1e9;
+// 2026-12-22 chia mọi BP cho 32 (src/bp-scale.ts, máy chủ 202612220002_fco_bp_div32.sql): ô 2/3/5/7 = 15B → 468,75M, ô 10 = 1000B → 31,25B.
 export type GoatPrizeDef = { bp: number } | { pack: string; count: number };
-export const GOAT_PRIZES: readonly (GoatPrizeDef | null)[] = [{ pack: 'goat-itm-ronaldo', count: 1 }, { bp: 15 * B }, { bp: 15 * B }, { pack: 'goat-prm-all-8', count: 1 }, { bp: 15 * B },
-  { pack: 'goat-itm-messi', count: 1 }, { bp: 15 * B }, { pack: 'goat-itm-all-7-8', count: 1 }, { pack: 'goat-db-all', count: 1 }, { bp: 1000 * B }];
+export const GOAT_PRIZES: readonly (GoatPrizeDef | null)[] = [{ pack: 'goat-itm-ronaldo', count: 1 }, { bp: 468_750_000 }, { bp: 468_750_000 }, { pack: 'goat-prm-all-8', count: 1 }, { bp: 468_750_000 },
+  { pack: 'goat-itm-messi', count: 1 }, { bp: 468_750_000 }, { pack: 'goat-itm-all-7-8', count: 1 }, { pack: 'goat-db-all', count: 1 }, { bp: 31_250_000_000 }];
 // Ô 8 (người dùng 2026-12-10: "Thay ô số 8 thành gói ITM All (7~8)"): gói goat-itm-all-7-8 (1 thẻ ICON TM bất kỳ +7 / +8), thay 150B BP.
 // Ô 3 / ô 5 ("các ô 3, 5 giảm xuống 50B") = 50B thay 150B — 202612100008.
 // Ô 2 / 3 / 5 / 7 ("giảm các ô bp xuống 30 BP", chốt giữ ô 10 = 1000B) = 30B — 202612100009.

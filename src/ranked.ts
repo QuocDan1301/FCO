@@ -1,6 +1,6 @@
-import { getPlayer } from './game';
+import { getPlayer, seasons } from './game';
 import type { Save } from './game';
-import { getLineups, lineupSlots, lineupTeamColor, squadCards, SQUAD_WAGE_CAP, XI } from './squad';
+import { getLineups, lineupSlots, lineupTeamColor, samePersonKey, slotOvr, squadCards, SQUAD_WAGE_CAP, XI } from './squad';
 
 // Xếp hạng giả lập (supabase/migrations/202611120002_fco_ranked.sql). Máy chủ ghép đối thủ và quyết định kết quả; game diễn lại (ranked-sim.ts).
 export type RankedTierId = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond' | 'elite' | 'legend';
@@ -29,19 +29,34 @@ export function nextTier(points: number) {
 export type RankedSlot = { uid?: string; role: string; ovr: number; x?: number; y?: number; pid?: number; lv?: number; pos?: string; att?: number; cre?: number; def?: number; pace?: number; gk?: number; gx?: string[] };
 export type RankedGoal = { minute: number; side: 'me' | 'opp'; scorer: number; assist: number | null };
 export type RankedMe = { points: number; tier: RankedTierId; wins: number; draws: number; losses: number; rank: number | null };
+// traits: số CSA vàng của 11 người đá chính (CSA gốc + ô tự chọn) do máy chủ đếm; traitShift: OVR hiệu dụng mình được cộng (âm = bị trừ)
+// khi tính kết quả — migration 202612230007_fco_ranked_gold_traits.sql; trận cũ không có.
 export type RankedMatch = {
-  seed: number; score: [number, number]; goals: RankedGoal[];
+  seed: number; score: [number, number]; goals: RankedGoal[]; traitShift?: number;
   // effect: viền Premium của chủ đội (name-effects.ts), migration 202611120007.
-  me: { ovr: number; formation: string; slots: RankedSlot[]; club?: string | null; effect?: string | null; attack?: number; defense?: number };
-  opp: { name: string; ovr: number; bot: boolean; formation: string | null; slots: RankedSlot[]; club?: string | null; effect?: string | null; attack?: number; defense?: number; faces?: Record<string, string> | null };
+  me: { ovr: number; formation: string; slots: RankedSlot[]; club?: string | null; effect?: string | null; attack?: number; defense?: number; traits?: number };
+  opp: { name: string; ovr: number; bot: boolean; formation: string | null; slots: RankedSlot[]; club?: string | null; effect?: string | null; attack?: number; defense?: number; traits?: number; faces?: Record<string, string> | null };
   // Chưa có điểm lúc bắt đầu: điểm tính khi hết trận (RankedFinish, migration 202611120005). elapsed = số giây trận đã diễn (xem tiếp).
   minSeconds?: number; elapsed?: number;
 };
-export type RankedFinish = { delta: number; points: number; tier: RankedTierId; score: [number, number]; state: RankedMe };
+// Quà lên bậc lần đầu mỗi vòng (Vàng 500 · Bạch kim 1.000 · Kim cương 1.500 · Tinh anh 2.000 · Huyền thoại 3.000 FC — supabase/migrations/202612240002_fco_ranked_tier_prizes.sql).
+export type RankedTierReward = { tier: RankedTierId; fc: number };
+export type RankedTierRewardRow = RankedTierReward & { min: number; done: boolean };
+// tierReward: bậc vừa nhận quà ở trận này; stale: trận thuộc vòng đã chốt (chỉ ghi lịch sử, không cộng điểm vòng mới).
+export type RankedFinish = { delta: number; points: number; tier: RankedTierId; score: [number, number]; state: RankedMe; tierReward?: RankedTierReward[]; stale?: boolean };
 export type RankedTop = { name: string; points: number; tier: RankedTierId; wins: number; draws: number; losses: number; mine: boolean; effect?: string | null; club?: string | null };
 export type RankedHistory = { time: number; opponent: string; for: number; against: number; delta: number; points: number };
 // live: trận đang diễn (tải lại tab / tắt máy giữa trận) để xem tiếp đúng thời điểm.
-export type RankedState = { me: RankedMe; top: RankedTop[]; history: RankedHistory[]; live?: RankedMatch | null };
+export type RankedBoard = 'ranked' | 'weekly';
+export type RankedWeek = { week: string; endsAt: number; bans: string[] };
+export type RankedEntry = { board: RankedBoard; week?: string; formation: string; slots: { uid: string; role: string; x: number; y: number; ovr: number }[] };
+export type RankedState = { weekly?: RankedWeek | null; activeBoard?: RankedBoard | null; me: RankedMe; top: RankedTop[]; history: RankedHistory[]; live?: RankedMatch | null; tierRewards?: RankedTierRewardRow[] };
+
+// CSA vàng trong kết quả GLXH (đúng fco_ranked_trait_shift / fco_ranked_odds trên máy chủ): mỗi CSA nhiều hơn đối thủ = +0,15 OVR hiệu dụng,
+// chặn ±2 OVR; gặp đội máy (không có CSA) mỗi 1 OVR hiệu dụng = +2,5% thắng (tối đa +5%).
+export const RANKED_TRAIT_STEP = .15, RANKED_TRAIT_CAP = 2, RANKED_TRAIT_BOT_WIN = 2.5;
+export const rankedTraitShift = (mine: number, opp: number) => Math.min(RANKED_TRAIT_CAP, Math.max(-RANKED_TRAIT_CAP, RANKED_TRAIT_STEP * (mine - opp)));
+export const RANKED_TRAIT_HINT = 'Chỉ số ẩn vàng của 11 cầu thủ đá chính (gốc + ô tự chọn). Mỗi chỉ số nhiều hơn đối thủ = +0,15 OVR khi tính kết quả, tối đa ±2 OVR. Gặp đội máy: +0,375% thắng mỗi chỉ số, tối đa +5%.';
 
 // Mức lương GLXH: tổng lương 11 người đá chính vượt mức này thì máy chủ không cho đá (FCO_RANKED_WAGE, migration 202611120006).
 export const RANKED_WAGE_CAP = SQUAD_WAGE_CAP;
@@ -60,6 +75,40 @@ export function rankedTeam(state: Pick<Save, 'cards' | 'squad' | 'lineups'>) {
   const ovr = Math.round(out.reduce((s, x) => s + x.ovr, 0) / XI);
   const wage = out.reduce((s, x) => s + (getPlayer(byUid.get(x.uid)!).wage ?? 0), 0);
   return { ready: true as const, filled: XI, formation: set.formation, slots: out, ovr, wage, overWage: wage > RANKED_WAGE_CAP };
+}
+
+export type WeeklyDraft = { week: string; index: number; slots: (string | null)[] };
+
+// Lấy sơ đồ từ một bộ có sẵn. Chỉ bản sao dùng cho GLXH 2.0 (cấm mùa) được thay người.
+// Kiểm tra lại khi đổi tuần, bán thẻ, thay đổi danh sách đăng ký hoặc mở lại bản nháp.
+export function weeklyLineup(save: Pick<Save, 'cards' | 'squad' | 'lineups'>, rules: RankedWeek, draft?: WeeklyDraft | null) {
+  const lineups = getLineups(save);
+  const current = draft?.week === rules.week && Number.isInteger(draft.index) && lineups.sets[draft.index] ? draft : null;
+  const index = current?.index ?? lineups.active;
+  const set = lineups.sets[index], spots = lineupSlots(set);
+  const eligible = squadCards(save).filter(c => {
+    const season = seasons[getPlayer(c).tier];
+    return season && !rules.bans.includes(season);
+  });
+  const cards = new Map(eligible.map(c => [c.uid, c]));
+  const key = (card: typeof eligible[number]) => {
+    const p = getPlayer(card);
+    return p.pos === 'GK' ? 'GK' : samePersonKey(p);
+  };
+  const chosen = new Set<string>();
+  const source = Array.isArray(current?.slots) && current.slots.length === XI ? current.slots : set.slots;
+  const slots = source.map(uid => {
+    const card = uid && cards.get(uid);
+    if (!card || chosen.has(key(card))) return null;
+    chosen.add(key(card));
+    return card.uid;
+  });
+  lineups.active = index;
+  lineups.sets[index] = { ...set, slots };
+  const options = (i: number) => eligible.filter(c => c.uid === slots[i] || !chosen.has(key(c)))
+    .map(card => ({ card, value: slotOvr(card, spots[i].role) }))
+    .sort((a, b) => b.value - a.value);
+  return { team: rankedTeam({ ...save, lineups }), index, spots, slots, options };
 }
 
 // Chế độ tự đá (Auto, người dùng 2026-11-15): hết trận và đã lưu kết quả thì sau RANKED_AUTO_DELAY giây tự tìm trận mới,

@@ -1,0 +1,53 @@
+/* Bảng Cài đặt (src/SettingsPanel.tsx) trong ngăn kéo bên phải. Chia nhóm thành từng thẻ bo góc, công tắc gạt thay ô đánh dấu, cụm chọn hai bản
+   "Đầy đủ | Giảm lag" cho Mở thẻ và Đập thẻ. Tệp nhập SAU phone.css / landscape.css để thắng luật .modal-panel .setting-row của điện thoại. */
+.settings-panel{--st-line:#243447;--st-card:#152130;--st-hover:#1a2839;--st-gold:#d9ba76;--st-muted:#8ba2b9;display:flex;flex-direction:column;gap:20px;padding-bottom:4px}
+.settings-drawer .settings-panel .modal-heading{margin:0 0 -6px}
+.settings-panel .modal-heading h2{font-size:20px;font-weight:700;letter-spacing:.2px}
+.st-group h3{display:flex;align-items:center;gap:8px;margin:0 0 9px;font-size:11.5px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--st-gold)}
+.st-group h3 svg{flex:none}
+.st-card{border:1px solid var(--st-line);border-radius:10px;background:var(--st-card);overflow:hidden}
+.settings-panel .setting-row{min-height:48px;padding:10px 14px;gap:14px;border-bottom:1px solid var(--st-line);transition:background .15s}
+.settings-panel .setting-row:last-child{border-bottom:0}
+.settings-panel label.setting-row:hover{background:var(--st-hover)}
+.settings-panel .setting-row>span:first-child{min-width:0}
+.settings-panel .setting-row b{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:600;color:#eef2f6}
+.settings-panel .setting-row b svg{flex:none;color:var(--st-gold)}
+.settings-panel .st-mode{cursor:default}
+/* Công tắc gạt: vẫn là <input type=checkbox> (bấm cả dòng, bàn phím, trình đọc màn hình như cũ). */
+.settings-panel .st-switch{appearance:none;-webkit-appearance:none;flex:none;position:relative;width:42px;height:24px;margin:0;border:1px solid #3a4d63;border-radius:999px;background:#2b3b4f;cursor:pointer;transition:background .18s,border-color .18s}
+.settings-panel .st-switch::before{content:'';position:absolute;left:2px;top:2px;width:18px;height:18px;border-radius:50%;background:#9fb0c2;transition:transform .18s cubic-bezier(.3,.8,.3,1),background .18s}
+.settings-panel .st-switch::after{display:none}/* dấu tích ảnh chung của tickbox.css không dùng cho công tắc gạt */
+.settings-panel .st-switch:checked{border-color:#e9d39c;background:linear-gradient(180deg,#e6cb8c,#c9a55a)}
+.settings-panel .st-switch:checked::before{transform:translateX(18px);background:#1a1408}
+.settings-panel .st-switch:disabled{opacity:.4;cursor:not-allowed}
+.settings-panel .st-switch:focus-visible,.st-choice button:focus-visible{outline:2px solid #7bc9ff;outline-offset:2px}
+/* Cụm chọn một trong hai bản. */
+.st-choice{flex:none;display:inline-flex;gap:2px;padding:3px;border:1px solid var(--st-line);border-radius:9px;background:#0d1622}
+.st-choice button{min-width:68px;height:30px;padding:0 10px;border-radius:6px;font-size:12.5px;font-weight:600;white-space:nowrap;color:var(--st-muted);transition:background .15s,color .15s}
+.st-choice button:hover:not(:disabled):not([aria-pressed=true]){color:#dce3eb;background:#172334}
+.st-choice button[aria-pressed=true]{color:#1a1408;background:linear-gradient(180deg,#e6cb8c,#c9a55a)}
+.st-choice button:disabled{opacity:.45;cursor:not-allowed}
+/* Tài khoản. */
+/* Tự đặt đủ bố cục: account.css chỉ được nạp khi game chạy trong AccountApp. */
+.settings-panel .account-settings{display:flex;align-items:center;justify-content:flex-start;gap:12px;padding:13px 14px;border-bottom:1px solid var(--st-line)}
+.settings-panel .account-settings>div{flex:1;min-width:0;display:grid;gap:3px}
+.settings-panel .account-settings strong{overflow-wrap:anywhere}
+.st-avatar{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,#2c3e58,#52677f);font-size:13px;font-weight:700;font-style:normal;color:#fff}
+.settings-panel .account-settings strong{font-size:14px}
+.settings-panel .account-settings small{font-size:12px;color:var(--st-muted)}
+.settings-panel .account-settings button{display:flex;align-items:center;gap:7px;flex:none;min-height:36px;padding:0 12px;border:1px solid #3a4d63;border-radius:7px;font-size:12.5px;background:#0d1622;color:#dce3eb}
+.settings-panel .account-settings button svg{width:15px;height:15px}
+.settings-panel .account-settings button:hover:not(:disabled){border-color:#e1c79280}
+.settings-panel .storage-notice{display:block;margin:0;padding:11px 14px;font-size:12px;line-height:1.6;color:var(--st-muted)}
+/* Liên kết: các dòng trong cùng một thẻ. */
+.settings-panel .settings-help{margin:0;padding:13px 14px;border:0;border-bottom:1px solid var(--st-line);border-radius:0;background:none;text-align:left}
+.settings-panel .settings-help:last-child{border-bottom:0}
+.settings-panel .settings-help:hover{background:var(--st-hover)}
+.settings-panel .settings-help>svg:first-child{flex:none;color:var(--st-gold)}
+.settings-panel .account-danger-zone{margin:0;padding:14px;border:1px solid #4a2c30;border-radius:10px;background:#1d1518}
+.settings-panel .account-danger-zone h3{font-size:13px}
+.settings-panel .account-danger-zone button{min-height:38px;padding:8px 14px}
+.reduced-motion .settings-panel .st-switch,.reduced-motion .settings-panel .st-switch::before,.reduced-motion .st-choice button,.reduced-motion .settings-panel .setting-row{transition:none}
+@media(prefers-reduced-motion:reduce){.settings-panel .st-switch,.settings-panel .st-switch::before,.st-choice button,.settings-panel .setting-row{transition:none}}
+/* Màn hẹp: cụm chọn xuống dòng dưới chữ để chữ không bị bóp. */
+@media(max-width:400px){.settings-panel .st-mode{flex-wrap:wrap}.settings-panel .st-mode .st-choice{width:100%}.settings-panel .st-mode .st-choice button{flex:1}}

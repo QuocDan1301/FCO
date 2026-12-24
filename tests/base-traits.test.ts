@@ -24,5 +24,5 @@ test('Mọi thẻ chỉ hiện tối đa 7 chỉ số ẩn thường; thẻ có 
       if (all.length > 7) capped++;
     }
   }
-  assert.equal(capped, 44);   // 44 từ 2026-12-09: ICON TM Messi (4834) chép hàng thẻ EL Messi có 8 chỉ số ẩn thường
+  assert.equal(capped, 16);   // 16 từ 2026-12-23: chỉ số ẩn lấy theo TỪNG THẺ từ fcoplayers (scripts/fcoplayers/build.py --traits); trước đó 44 (một cầu thủ dùng chung mọi mùa)
 });

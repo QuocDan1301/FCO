@@ -344,3 +344,6 @@
 .pa-advanced>summary b{font-size:13px;color:var(--gold)}
 .pa-advanced>summary small{font-size:11px;color:var(--muted)}
 .pa-advanced>summary code{padding:0 4px;border-radius:3px;background:#1a2230;color:#f0f1f3}
+/* Tỉ lệ đập thẻ +14 trở lên (src/admin/UpgradeRateAdmin.tsx, 202612220005). */
+.pa-gift-item .pa-rate-input{flex:0 0 130px}
+.pa-rate-input input[aria-invalid="true"]{border-color:#ff6b6b}

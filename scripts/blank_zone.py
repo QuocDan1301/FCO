@@ -65,7 +65,33 @@ def ty26_spec():
     return box, holes
 
 
-SPECS = {'ts25': ts25_spec, 'ty26': ty26_spec}
+def ucl25_spec():
+    CROP, K = (40, 26, 300, 378), 1.5
+    fx = lambda x: (x - CROP[0]) * K
+    fy = lambda y: (y - CROP[1]) * K
+    FACE = 290
+    FACE_X, FACE_Y = round(fx(195) - FACE / 2), round(fy(272)) - FACE
+    box = (FACE_X, FACE_Y, round(fx(267)), FACE_Y + FACE)
+    cx = fx(100.5)
+    holes = [(0, round(fy(141) - 18), round(cx + 32), round(fy(141) + 18)),       # chữ vị trí (cao 25)
+             (0, round(fy(174.5) - 16), round(cx + 20), round(fy(174.5) + 16))]   # số lương trong ô lục giác (cao 21)
+    return box, holes
+
+
+def fac_spec():
+    K = 1.875
+    FACE = 388
+    FACE_X, FACE_Y = round(128 * K - FACE / 2), round(243.5 * K) - FACE
+    box = (FACE_X, FACE_Y, round(202 * K), FACE_Y + FACE)
+    cx = 36.3 * K
+    holes = [(0, round(109 * K - 22), round(cx + 40), round(109 * K + 22)),       # chữ vị trí (cao 31)
+             (0, round(142.3 * K - 20), round(cx + 25), round(142.3 * K + 20))]   # số lương trong ô lục giác (cao 26)
+    return box, holes
+
+
+ty26n_spec = fac_spec   # 26TY-N: cùng khung 210×336, cùng bố cục FAC
+
+SPECS = {'ts25': ts25_spec, 'ty26': ty26_spec, 'ucl25': ucl25_spec, 'fac': fac_spec, 'ty26n': ty26n_spec}
 
 if __name__ == '__main__':
     for tier in sys.argv[1:] or SPECS:

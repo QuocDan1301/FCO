@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { clubFullName } from '../club-names';
 import type { CSSProperties, ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Layers3, PackageOpen, Shield, SlidersHorizontal, Volume2, VolumeX, X } from 'lucide-react';
@@ -12,20 +13,24 @@ import { asset } from '../asset';
 import { getTeamLogo } from '../teamLogos';
 import './cinema.css';
 import './info-rays.css';
-import RevealStadium, { RevealGround, RevealJets } from './RevealStadium';
+import RevealStadium, { RevealGround } from './RevealStadium';
 import './reveal-layout.css';
 import { flameTone } from './flames';
+import { openVideoUrl } from './openVideos';
+import { videoCapable } from '../device';
 
 type Props = {
-  cards: Card[]; pack: Pack; phase: number; quick: boolean; reduced: boolean; light: boolean; sound: boolean;
-  canSkip: boolean; sceneReady: boolean; onSound: () => void; onLight: () => void; onClose: () => void; onAgain: () => void; onAgainMany: () => void; onSave: () => void; onTrade: () => void; stock: number;
+  cards: Card[]; pack: Pack; phase: number; quick: boolean; reduced: boolean; light: boolean; medium?: boolean; sound: boolean;
+  canSkip: boolean; sceneReady: boolean; onSound: () => void; onMode: () => void; onClose: () => void; onAgain: () => void; onAgainMany: () => void; onSave: () => void; onTrade: () => void; stock: number;
   renderCard: (card: Card, compact?: boolean) => ReactNode; renderFlag: (code: string, large?: boolean) => ReactNode;
 };
 // Giá gọn trên màn kết quả: từ 1 tỷ ghi B (tối đa 2 số lẻ), dưới đó theo money().
 const SECONDARY_STEP = 40;
 const compactPrice = (value: number) => value >= 1e9 ? `${new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 }).format(value / 1e9)}B` : money(value);
+// Bố cục màn rộng của màn kết quả (cùng điều kiện với reveal-layout.css).
+const WIDE_STAGE = '(min-width: 901px), (max-width: 1200px) and (orientation: landscape) and (max-height: 500px)';
 export default function PackOpening(props: Props) {
-  const { cards, pack, phase, quick, reduced, light, sound } = props;
+  const { cards, pack, phase, quick, reduced, light, medium = false, sound } = props;
   // Thẻ chính hiện ra là cầu thủ giá trị nhất (khớp thông tin trong hầm); các thẻ còn lại xếp OVR cao đến thấp.
   const sortedCards = useMemo(() => { const [top, ...rest] = byMarketValue(cards); return [top, ...rest.sort((a, b) => ovr(b) - ovr(a))]; }, [cards]);
   const [best, ...secondaryCards] = sortedCards;
@@ -38,12 +43,12 @@ export default function PackOpening(props: Props) {
   // Mở nhiều gói: tổng giá trị mọi thẻ vừa mở (thẻ chưa có giá không tính, ghi chú ở tooltip).
   const totals = useMemo(() => { let value = 0, unpriced = 0; for (const card of cards) { const cardPrice = marketQuote(card).price; if (cardPrice === null) unpriced++; else value += cardPrice; } return { value, unpriced }; }, [cards]);
   // Les cartes ICON représentent la sélection nationale, cohérente avec le portrait de Messi.
-  const team = icon || player.tier === 'vietnam' ? player.nation : player.club;
+  const team = icon || player.tier === 'vietnam' ? player.nation : clubFullName(player.club);
   const teamLogo = getTeamLogo(player);
   // Màn LED cong sau thẻ dùng nền của mùa thẻ cầu thủ (mở hỗn hợp nhiều gói thì theo mùa của cầu thủ đang hiện).
   const theme = defaultPacks.find(p => p.weights[TIERS.indexOf(player.tier)] === 100) ?? pack, screenBg = theme.tunnel ?? theme.back;
   // Màu mùa cho bục tối, viền bục và quầng sáng sau thẻ (26TS: xanh dương).
-  const stageVars = { '--stage-accent': theme.accent ?? '#4f8dff', '--stage-ring': theme.stage?.ring ?? '#8fb0ff', '--stage-top': theme.stage?.top ?? '#1f45c8' } as CSSProperties;
+  const stageVars = { '--podium-art': screenBg ? `url("${screenBg}")` : 'none', '--stage-accent': theme.accent ?? '#4f8dff', '--stage-ring': theme.stage?.ring ?? '#8fb0ff', '--stage-top': theme.stage?.top ?? '#1f45c8' } as CSSProperties;
   // Giải mã ảnh trong lúc chạy đường hầm để không khựng ở khung hình hiện thẻ đầu tiên.
   useEffect(() => {
     const sources = [player.cardFace || player.image || asset('/assets/silhouette.svg'), teamLogo];
@@ -108,6 +113,23 @@ export default function PackOpening(props: Props) {
   const informationDuration = info ? Math.max(.1, (cues[phase] - cues[phase - 1] - INFO_GAP[quick ? 'quick' : 'standard']) / 1000) : 0;
   const weakDevice = typeof navigator !== 'undefined' && (navigator.hardwareConcurrency <= 2 || ((navigator as Navigator & { deviceMemory?: number }).deviceMemory || 8) <= 2);
   const lightweight = light || weakDevice;
+  // Bản Trung bình (đường hầm 3D cũ) cũng không dùng video sân khấu và lớp sáng ra khỏi hầm của bản video.
+  const noVideo = lightweight || medium;
+  // Phông sân khấu video (đã tải trước ở PackStage); máy yếu / điện thoại / chưa tải xong thì giữ phông CSS.
+  // Phông sân khấu dựng sẵn chỉ dùng ở bố cục màn rộng (cùng điều kiện với reveal-layout.css); video cho máy đủ mạnh, còn lại ảnh tĩnh.
+  const stagePlate = useMemo(() => showResult && matchMedia(WIDE_STAGE).matches, [showResult]);
+  const stageVideo = useMemo(() => stagePlate && !noVideo && !reduced && videoCapable() ? openVideoUrl('stage') : undefined, [stagePlate, noVideo, reduced]);
+  // Ra khỏi hầm video: đi xuyên qua lớp sáng ở miệng hầm rồi trượt thẳng ra sân khấu đã có sẵn (thẻ, bục, tường đều hiện đủ ngay sau lớp sáng,
+  // cả cảnh lớn dần về đúng cỡ như camera còn đang tiến tới rồi dừng êm — reveal-stadium.css, .is-glide). Người dùng 2026-12-23.
+  // Chỉ khi lượt mở chạy hết đường hầm (màn kết quả đã được dựng sẵn sau lớp sáng); bấm Bỏ qua thì màn kết quả hiện dần như cũ.
+  const passed = useRef(false);
+  if (phase < 5) passed.current = false; else if (pre) passed.current = true;
+  // Lớp sáng dựng từ đầu mốc 5 (nhẹ, chạy trên bộ dựng hình nên không khựng theo lúc dựng màn kết quả): trắng dần đúng lúc miệng hầm trong video
+  // phủ kín khung (video 8,84 → 9,00 s, cộng độ trễ dựng khung; bản nhanh co theo tỉ lệ đoạn mốc 5).
+  const veilReady = useMemo(() => phase >= 5 && !noVideo && !reduced && videoCapable() && !!openVideoUrl('stage') && matchMedia(WIDE_STAGE).matches, [phase >= 5, noVideo, reduced]);
+  const veilScale = (cues[5] - cues[4]) / (OPENING_CUES.standard[5] - OPENING_CUES.standard[4]);
+  const veilVars = { '--veil-delay': `${Math.round((8840 - OPENING_CUES.standard[4]) * veilScale)}ms`, '--veil-in': `${Math.round(160 * veilScale)}ms` } as CSSProperties;
+  const glide = veilReady && !!stageVideo && passed.current;
   // Chỉ số giả lập theo nhóm vị trí; lệch nhẹ theo từng cầu thủ để các thẻ không giống hệt nhau.
   const group = player.pos === 'GK' ? 'gk' : ['CB', 'LB', 'RB', 'LWB', 'RWB'].includes(player.pos) ? 'def' : ['ST', 'CF', 'LW', 'RW', 'LF', 'RF'].includes(player.pos) ? 'att' : 'mid';
   const statShape = { att: [0, 0, -3, 1, -36, -10], mid: [-3, -4, 1, 0, -18, -6], def: [-6, -30, -9, -11, 0, -3], gk: [0, 1, -6, 2, -40, -4] }[group];
@@ -117,7 +139,7 @@ export default function PackOpening(props: Props) {
   return <div className={`icon-opening ${primed || finished ? 'opening-primed' : ''} opening-phase-${phase} ${finished ? 'opening-finished' : ''} ${secondaryCards.length ? 'has-secondary-cards' : ''} ${reduced ? 'opening-reduced' : ''}`} data-opening-mode={quick ? 'quick' : 'standard'} data-scene-ready={primed}>
     {!primed && !finished && <div className="opening-entry-veil" aria-hidden="true"/>}
     <div className="opening-vignette"/><div className="opening-letterbox top"/><div className="opening-letterbox bottom"/>
-    <div className="opening-header"><div className="opening-brand"><img src={asset('/assets/tfc-vip-opening-logo.webp')} alt=""/><span>TFC VIP</span></div><div className="opening-controls">{finished && <><button onClick={props.onSound} className="opening-icon-button" disabled={!AUDIO_ENABLED} aria-label={AUDIO_ENABLED ? (sound ? 'Tắt âm thanh mở thẻ' : 'Bật âm thanh mở thẻ') : 'Âm thanh đã tắt'} title={AUDIO_ENABLED ? (sound ? 'Tắt âm thanh' : 'Bật âm thanh') : 'Âm thanh đã tắt'}>{AUDIO_ENABLED && sound ? <Volume2 size={18}/> : <VolumeX size={18}/>}</button><button className={`opening-quality ${light ? 'selected' : ''}`} onClick={props.onLight} aria-pressed={light} aria-label="Hiệu ứng nhẹ" title={lightweight ? 'Hiệu ứng nhẹ đang bật' : 'Hiệu ứng tự động · bấm để dùng hiệu ứng nhẹ'}><SlidersHorizontal size={14}/><span>{lightweight ? 'Hiệu ứng nhẹ' : 'Tự động'}</span></button></>}{(finished || props.canSkip) && <button className="opening-skip" onClick={props.onClose} aria-keyshortcuts={!finished ? "Space" : undefined} title={!finished ? "Bỏ qua (phím cách)" : undefined}>{finished ? 'Đóng' : 'Bỏ qua'}{finished ? <X size={15}/> : <ChevronRight size={15}/>}</button>}</div></div>
+    <div className="opening-header"><div className="opening-brand"><img src={asset('/assets/tfc-vip-opening-logo.webp')} alt=""/><span>TFC VIP</span></div><div className="opening-controls">{finished && <><button onClick={props.onSound} className="opening-icon-button" disabled={!AUDIO_ENABLED} aria-label={AUDIO_ENABLED ? (sound ? 'Tắt âm thanh mở thẻ' : 'Bật âm thanh mở thẻ') : 'Âm thanh đã tắt'} title={AUDIO_ENABLED ? (sound ? 'Tắt âm thanh' : 'Bật âm thanh') : 'Âm thanh đã tắt'}>{AUDIO_ENABLED && sound ? <Volume2 size={18}/> : <VolumeX size={18}/>}</button><button className={`opening-quality ${light || medium ? 'selected' : ''}`} onClick={props.onMode} aria-label="Mở thẻ: đổi bản hiệu ứng" title={`Đang dùng bản ${lightweight ? 'giảm lag' : medium ? 'trung bình (đường hầm 3D)' : 'đầy đủ'} · bấm để đổi bản`}><SlidersHorizontal size={14}/><span>{lightweight ? 'Giảm lag' : medium ? 'Trung bình' : 'Đầy đủ'}</span></button></>}{(finished || props.canSkip) && <button className="opening-skip" onClick={props.onClose} aria-keyshortcuts={!finished ? "Space" : undefined} title={!finished ? "Bỏ qua (phím cách)" : undefined}>{finished ? 'Đóng' : 'Bỏ qua'}{finished ? <X size={15}/> : <ChevronRight size={15}/>}</button>}</div></div>
     {!finished && <>
       {/* Tia sáng chiếu vào mỗi thông tin (quốc tịch / vị trí / đội bóng), hiện lại theo từng mốc, cùng nhịp với chữ. */}
       {info && !reduced && <div key={`rays-${phase}`} className="info-rays" style={{ '--information-duration': `${informationDuration}s` } as CSSProperties} aria-hidden="true"><i className="ir-burst"/><i className="ir-beams"/></div>}
@@ -125,8 +147,10 @@ export default function PackOpening(props: Props) {
         {phase <= 1 ? <div className="opening-intro"><div className="intro-light"/></div> : phase === 2 ? null : info ? <div className={`opening-information information-${phase}`} style={{ '--information-duration': `${informationDuration}s` } as CSSProperties}>{phase === 3 ? props.renderFlag(player.flag, true) : phase === 4 ? <strong className="opening-position">{player.pos}</strong> : (teamLogo ? <img className="team-logo" src={teamLogo} alt={icon ? 'Logo đội ICON The Moment' : `Logo ${team}`}/> : <div className="team-shield"><Shield size={100} strokeWidth={.8}/><b>{team.slice(0, 2).toUpperCase()}</b></div>)}</div> : phase === 6 ? <div className="opening-silence"><i/></div> : null}
       </motion.div></AnimatePresence>
     </>}
-    {showResult && <motion.div className={`opening-result reveal-stage ${icon ? 'reveal-icon' : `reveal-${player.tier}`}${pre ? ' is-pre' : ''}`} inert={pre} aria-hidden={pre || undefined} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: pre ? .002 : 1 }} transition={{ duration: reduced ? 0 : quick ? .25 : .45, ease: 'easeOut' }}>
-      <RevealStadium fireworks={jetTone === 'silver' ? 'silver' : 'gold'}/>
+    {showResult && <motion.div className={`opening-result reveal-stage ${icon ? 'reveal-icon' : `reveal-${player.tier}`}${pre ? ' is-pre' : ''}${stagePlate ? ' has-stage-plate' : ''}${glide ? ' is-glide' : ''}`} inert={pre} aria-hidden={pre || undefined} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: pre ? .002 : 1 }} transition={{ duration: reduced || glide ? 0 : quick ? .25 : .45, ease: 'easeOut' }}>
+      <RevealStadium fireworks={jetTone === 'silver' ? 'silver' : 'gold'} video={stageVideo} plate={stagePlate} wall={screenBg} accent={theme.accent} jets={jetTone} paused={pre} reduced={reduced}/>
+      {/* Máy không phát video (phông tĩnh): vành miệng hầm lướt ra ngoài khung hình (reveal-stadium.css). */}
+      {stagePlate && !reduced && !stageVideo && <div className="reveal-exit" style={stageVars} aria-hidden="true"><svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice"><path className="rx-wall" fillRule="evenodd" d="M-3200-1800H4800V2700H-3200ZM90 880V300L330 84H1270L1510 300V880Z"/><path className="rx-glow" d="M90 880V300L330 84H1270L1510 300V880"/><path className="rx-led" d="M90 880V300L330 84H1270L1510 300V880"/></svg></div>}
       <h2 className="reveal-title">{pack.name} · OVR {pack.range} đang mở</h2>
       <div className="reveal-count"><span>Số gói sở hữu</span><b>SL:{props.stock}</b></div>
       <div className="reveal-scene" style={stageVars}>
@@ -144,9 +168,8 @@ export default function PackOpening(props: Props) {
             <div className="reveal-price"><span className="reveal-price-label">Giá</span><strong className={price === null ? 'is-unpriced' : undefined}>{displayPrice}</strong></div>
             <div className="reveal-crest">{teamCrest}</div>
           </div>
-          {jetTone && <RevealJets tone={jetTone}/>}
         </div>
-        <motion.div className="opening-best-card reveal-card" initial={reduced ? false : { opacity: 0, y: 24, scale: .94 }} animate={pre ? { opacity: .002, y: 24, scale: 1 } : { opacity: 1, y: 0, scale: 1 }} transition={{ duration: reduced ? 0 : quick ? .5 : .95, ease: [.22, 1, .36, 1], opacity: { duration: reduced ? 0 : quick ? .2 : .35 } }}>{props.renderCard(best)}{!player.cardFace && <div className="card-edge-sweep"/>}</motion.div>
+        <motion.div className="opening-best-card reveal-card" initial={reduced || glide ? false : { opacity: 0, y: 24, scale: .94 }} animate={pre ? { opacity: .002, y: glide ? 0 : 24, scale: 1 } : { opacity: 1, y: 0, scale: 1 }} transition={{ duration: reduced || glide ? 0 : quick ? .5 : .95, ease: [.22, 1, .36, 1], delay: pre || reduced || glide || !stagePlate ? 0 : quick ? .1 : .2, opacity: { duration: reduced || glide ? 0 : quick ? .2 : .35, delay: pre || reduced || glide || !stagePlate ? 0 : quick ? .1 : .2 } }}>{props.renderCard(best)}{!player.cardFace && <div className="card-edge-sweep"/>}</motion.div>
         <div className="reveal-podium" aria-hidden="true"><i className="rp-top"/><div className="rp-body"><div className="rp-ring">{Array.from({ length: 8 }, (_, i) => <span key={i} style={{ '--i': i } as CSSProperties}>{season}</span>)}</div></div></div>
         <p className="reveal-name">{player.name}<span>·</span>{team}</p>
         <i className="reveal-fog" aria-hidden="true"/>
@@ -189,5 +212,7 @@ export default function PackOpening(props: Props) {
         <span className="reveal-right"><button className="reveal-btn reveal-manage" onClick={props.onSave}>Quản lí C.Thủ<ArrowRight size={18}/></button><button className="reveal-btn reveal-done" onClick={props.onClose}>Hoàn thành<Check size={18} strokeWidth={2.6}/></button></span>
       </div>
     </motion.div>}
+    {/* Lớp sáng ở miệng hầm (reveal-stadium.css): phủ kín dần lúc video hầm trắng hẳn (che luôn viền tối + hai dải đen của hoạt cảnh), tới lúc hiện thẻ thì mỏng đi từ giữa ra. */}
+    {veilReady && (!finished || glide) && <div className={`reveal-exit is-pass${finished ? '' : ' is-wait'}`} style={veilVars} aria-hidden="true"><i className="rx-mist"/><i className="rx-veil"/></div>}
   </div>;
 }

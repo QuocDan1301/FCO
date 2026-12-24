@@ -183,3 +183,29 @@ test('Nhận tất cả ở TTCN gom cả loạt một lần (202611180020): kh�
   assert.match(sql, /'gotBp', applied->'bp', 'gotCards', applied->'cards', 'count', applied->'count'/);
   assert.match(sql, /revoke all on function public\.fco_mkt_apply_kinds\(uuid, jsonb, text\[\]\) from public, anon, authenticated;/);
 });
+
+test('Nhóm giá 3: hệ thống chỉ bán tới +4 ở mọi mùa, nhóm 1 / 2 tới +13; +14…+16 không bán (2026-12-22, 202612220003)', async () => {
+  const { players } = await import('../src/game.ts');
+  const { HIGH_GROUP_SYSTEM_MAX_LEVEL, hasSystemSale, hasSystemSaleAt, marketQuote } = await import('../src/market.ts');
+  assert.equal(HIGH_GROUP_SYSTEM_MAX_LEVEL, 4);
+  const mig = readFileSync(new URL('../supabase/migrations/202612220003_fco_mkt_no_system_high_group.sql', import.meta.url), 'utf8');
+  assert.match(mig, /if p_level >= 14 or \(coalesce\(g, 0\) = 3 and p_level >= 5 and not \(p_player between 4346 and 4386 and coalesce\(o1, 0\) >= 133\)\) then return null/);
+  for (const group of [1, 2, 3]) {
+    const p = players.find(x => hasSystemSale({ playerId: x.id }) && marketQuote({ playerId: x.id, level: 1 }).group === group);
+    assert.ok(p, `có cầu thủ nhóm ${group}`);
+    assert.equal(hasSystemSaleAt({ playerId: p.id, level: 4 }), true);
+    assert.equal(hasSystemSaleAt({ playerId: p.id, level: 5 }), group !== 3);
+    assert.equal(hasSystemSaleAt({ playerId: p.id, level: 13 }), group !== 3);
+    for (const level of [14, 15, 16]) assert.equal(hasSystemSaleAt({ playerId: p.id, level }), false, `nhóm ${group} +${level}`);
+  }
+  assert.equal(hasSystemSaleAt({ playerId: 4834, level: 1 }), false, 'ITM Messi vẫn không bán cấp nào');
+  // NARUTO OVR +1 ≥ 133 bán tới +13 dù nhóm 3 (khoảng id ở migration phải khớp mùa NARUTO của game).
+  const { ovr } = await import('../src/game.ts');
+  const naruto = players.filter(p => p.tier === 'naruto' && !isNaN(p.id) && p.id >= 4346 && p.id <= 4386);
+  assert.equal(naruto.length, 41);
+  assert.ok(players.filter(p => p.tier === 'naruto').every(p => (p.id >= 4346 && p.id <= 4386) || !hasSystemSale({ playerId: p.id })), 'thẻ NARUTO ngoài 4346–4386 phải là thẻ không bán');
+  for (const p of naruto) for (const level of [5, 13, 14])
+    assert.equal(hasSystemSaleAt({ playerId: p.id, level }), level <= (ovr({ playerId: p.id, level: 1 }) >= 133 || marketQuote({ playerId: p.id, level: 1 }).group !== 3 ? 13 : 4), `${p.name} +${level}`);
+  assert.equal(hasSystemSaleAt({ playerId: 4363, level: 13 }), true, 'Messi NARUTO 136');
+  assert.equal(hasSystemSaleAt({ playerId: 4380, level: 5 }), false, 'Courtois NARUTO 132 nhóm 3');
+});

@@ -1,0 +1,14 @@
+/* Keep native season geometry; center the season badge and player name as one
+   content-sized group so the badge follows short and long names naturally. */
+.card-artwork>.card-season-repair{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.card-artwork>.face-art-identity{left:20%;width:60%;text-align:center;z-index:6;container-type:inline-size}
+.card-artwork>.face-art-identity>b{display:inline-flex;align-items:center;justify-content:center;gap:.22em;font-size:calc(1em * var(--identity-scale,1));width:max-content;max-width:none;vertical-align:top}
+.card-artwork>.face-art-identity>b::before{display:none!important}
+.card-artwork>.face-art-identity .season-badge{display:inline-block!important;flex:none;width:1.24em;height:1em;font-size:inherit;vertical-align:middle;border-radius:0}
+.card-artwork>.face-art-identity .card-identity-text{display:inline-block;flex:none;line-height:1.15}
+.card-artwork>.face-art-identity.is-long{text-align:left}
+.card-artwork:has(>.face-art-identity)>.itm-badge{visibility:hidden}
+/* Reference CU proportions: the value and enhancement badge retain the same
+   native coordinates as position, wage and the three bottom emblems. */
+.card-artwork.season-cu>.face-art-ovr{font-size:12cqw;line-height:1;letter-spacing:-.025em}
+.card-artwork.season-cu>.face-art-level{object-fit:contain}

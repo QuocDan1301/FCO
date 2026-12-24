@@ -25,7 +25,7 @@ const BP_IMG = asset('/assets/glxh/bp-prize.webp');
 const COLORS = ['#1d4f91', '#6a3fb5', '#2a6fb8', '#a32c5b', '#0f766e', '#c2410c', '#b8860b', '#7c2d12'];
 const STEP = 360 / WHEEL_PRIZES.length;
 const DISC = `conic-gradient(${COLORS.map((c, i) => `${c} ${i * STEP}deg ${(i + 1) * STEP}deg`).join(', ')})`;
-const segLabel = (i: number) => { const p = WHEEL_PRIZES[i]; return 'bp' in p ? `${money(p.bp / 1e9)}B` : (findPack(p.pack)?.name ?? p.pack).replace(/^Gói\s+/, ''); };
+const segLabel = (i: number) => { const p = WHEEL_PRIZES[i]; return 'bp' in p ? money(p.bp) : (findPack(p.pack)?.name ?? p.pack).replace(/^Gói\s+/, ''); };
 
 const histTime = (at: string) => new Date(at).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 // Lịch sử đã nhận: 100 lần quay gần nhất, mới nhất trước; mỗi dòng gộp quà (gói cùng loại "x n", BP cộng dồn).
@@ -95,7 +95,7 @@ export default function GlxhWheel({ state, spin, onState, onClose, history }: Pr
           <button type="button" className="gw-close" onClick={onClose} aria-label="Đóng"><X size={22}/></button>
         </div>
       </header>
-      <p className="gw-rule">Mỗi trận GLXH <b>thắng</b> được <b>1 lượt quay</b>, mỗi ngày nhận tối đa <b>{cap} lượt</b>. Lượt chưa quay được giữ lại, cộng dồn qua các ngày.</p>
+      <p className="gw-rule">Mỗi trận <b>thắng</b> ở GLXH hoặc GLXH 2.0 được <b>1 lượt quay</b>, mỗi ngày nhận tối đa <b>{cap} lượt</b> tính chung cả hai. Lượt chưa quay được giữ lại, cộng dồn qua các ngày.</p>
       {hist.open ? <WheelHistory rows={hist.rows} error={hist.error}/> : <div className="gw-body">
         <div className="gw-wheel-wrap">
           <i className="gw-pointer" aria-hidden="true"/>
@@ -119,7 +119,7 @@ export default function GlxhWheel({ state, spin, onState, onClose, history }: Pr
           </div>
           {busy && pending.current && <button type="button" className="gw-skip" onClick={skip}>Bỏ qua hiệu ứng</button>}
           {!state && <p className="gw-note">Đang tải lượt quay…</p>}
-          {state && spins < 1 && !won && <p className="gw-note">Chưa có lượt quay. Thắng 1 trận GLXH để nhận lượt.</p>}
+          {state && spins < 1 && !won && <p className="gw-note">Chưa có lượt quay. Thắng 1 trận GLXH hoặc GLXH 2.0 để nhận lượt.</p>}
           {won && <div className="gw-won" role="status">
             <h3>Bạn nhận được{won.rewards.length > 1 ? ` (${won.rewards.length} lượt)` : ''}</h3>
             <ul>{wheelSummary(won.rewards).map(r => <li key={r.key} className={`is-${r.kind}`}>{r.text}</li>)}</ul>

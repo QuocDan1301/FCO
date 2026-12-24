@@ -5,12 +5,12 @@ import { money } from './game';
 import { findPack } from './event';
 import type { ServerRecord } from './inventory-sync';
 
-const B = 1e9;
 export type WheelPrize = { bp: number } | { pack: string; count: number };
 // Thứ tự ô theo chiều kim đồng hồ từ đỉnh vòng quay — ô BP xen kẽ gói thẻ (người dùng 2026-12-17: "các gói bp xen lẫn các gói thẻ").
+// 2026-12-22 chia mọi BP cho 32 (src/bp-scale.ts, máy chủ 202612220002_fco_bp_div32.sql): 100B / 150B / 250B / 1000B → 3,125B / 4,6875B / 7,8125B / 31,25B.
 export const WHEEL_PRIZES: readonly WheelPrize[] = [
-  { bp: 100 * B }, { pack: 'vqgl-el132', count: 1 }, { bp: 150 * B }, { pack: 'vqgl-my132', count: 1 },
-  { bp: 250 * B }, { pack: 'vqgl-pxr-all', count: 1 }, { bp: 1000 * B }, { pack: 'vqgl-ip-all-8', count: 1 },
+  { bp: 3_125_000_000 }, { pack: 'vqgl-el132', count: 1 }, { bp: 4_687_500_000 }, { pack: 'vqgl-my132', count: 1 },
+  { bp: 7_812_500_000 }, { pack: 'vqgl-pxr-all', count: 1 }, { bp: 31_250_000_000 }, { pack: 'vqgl-ip-all-8', count: 1 },
 ];
 // Tỉ lệ từng ô CHỈ nằm trên máy chủ (fco_glxh_wheel_rules, 202612170005_fco_glxh_wheel_odds.sql): người dùng 2026-12-17 "ẩn tỉ lệ" —
 // game không hiện, không giữ trọng số trong mã gửi cho người chơi, máy chủ cũng không gửi (202612170007_fco_glxh_wheel_hide_odds.sql).
@@ -24,7 +24,7 @@ export type WheelSpinResult = { cells: number[]; rewards: WheelPrize[]; save?: S
 // Lịch sử đã nhận (202612170004_fco_glxh_wheel_history.sql): mỗi lần bấm quay 1 dòng, quà đúng lúc quay; 100 dòng gần nhất, mới nhất trước.
 export type WheelHistRow = { at: string; count: number; cells: number[]; rewards: WheelPrize[] };
 
-export const wheelLabel = (prize: WheelPrize) => 'bp' in prize ? `${money(prize.bp / B)}B BP` : findPack(prize.pack)?.name ?? prize.pack;
+export const wheelLabel = (prize: WheelPrize) => 'bp' in prize ? `${money(prize.bp)} BP` : findPack(prize.pack)?.name ?? prize.pack;
 
 // Góc quay để ô `cell` dừng dưới kim (đỉnh vòng): quay thêm ít nhất `laps` vòng theo chiều kim đồng hồ từ góc hiện tại.
 // Ô i chiếm [i·s, (i+1)·s) tính từ đỉnh theo chiều kim đồng hồ (s = 360 / n); dừng ở giữa ô, lệch ngẫu nhiên tối đa ±jitter·s.

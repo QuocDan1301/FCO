@@ -129,7 +129,7 @@
 /* Lương: lục giác nền xám tối, viền sáng mảnh (lớp ::before nằm dưới chữ), chữ trắng đậm. */
 .squad-wage{position:relative;isolation:isolate;display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%);background:#79828f;color:#fff;font-family:var(--display);font-size:13px;font-weight:800}
 .squad-wage::before{content:'';position:absolute;inset:1.5px;z-index:-1;clip-path:inherit;background:linear-gradient(180deg,#363b46,#2a2e37)}
-.squad-wage b{font-weight:800}
+.squad-wage b{font-weight:800;line-height:1;text-box:trim-both cap alphabetic}
 .squad-ovr{font-family:var(--display);font-size:20px;font-weight:700;color:#fff;text-align:center;font-variant-numeric:tabular-nums}
 /* Huy hiệu mức thẻ dùng ảnh như cũ (+1 → +13). */
 .squad-level-img{display:block;width:32px;height:auto}
@@ -354,8 +354,6 @@
 .squad-section-bar small{margin-left:10px;font-size:12px;font-weight:400;color:#8e98a7}
 /* Hàng đang chọn nền trắng: số OVR giữ chữ tối (màu ngưỡng OVR gắn trực tiếp lên số sẽ khó đọc trên nền trắng). */
 .squad-row.is-selected .squad-ovr{color:#11161c!important;text-shadow:none!important}
-/* Số lương trong huy hiệu lục giác nằm cao hơn tâm khoảng 0,12em (do metrics chữ số của font): hạ xuống cho cân giữa (người dùng 2026-11-24). */
-.squad-wage b{position:relative;top:.12em;line-height:1}
 
 /* Đăng kí cầu thủ: cả trang (hai bảng) chạy từ phải qua trái, mượt (người dùng 2026-11-24). Chỉ có "from", không giữ trạng thái cuối nên xong là không còn transform.
    Phải dùng `.app>.main-content>.squad-workspace` (cao hơn `.app>.main-content>*{animation:page-in}` ở home.css) mới thay được hiệu ứng chuyển trang mặc định. */

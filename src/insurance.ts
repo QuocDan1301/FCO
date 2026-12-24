@@ -26,7 +26,7 @@ export const activeProtection = (state: Pick<Save, 'protection'>, card: Pick<Car
 
 // Nâng cấp kèm bảo vệ: tính phí từ giá thị trường rồi gọi game.upgrade; chưa "cố định chi phí" thì mức tự về 0% sau lượt đập.
 // Khôi phục cấp thẻ (thẻ từ +2, theo bậc phôi) cũng tính ở đây nên mọi lượt đập trong game đều đi qua hàm này.
-export function upgradeWithProtection(state: Save, targetId: string, materialIds: string[], rng: Rng = random, free = false, options: { role?: UpgradeRole; patternRng?: Rng; pct?: number } = {}) {
+export function upgradeWithProtection(state: Save, targetId: string, materialIds: string[], rng: Rng = random, free = false, options: { role?: UpgradeRole; patternRng?: Rng; leapRng?: Rng; pct?: number } = {}) {
   const target = state.cards.find(c => c.uid === targetId);
   const pct = options.pct ?? 0;
   let protection: { pct: number; cost: number } | undefined;
@@ -37,7 +37,7 @@ export function upgradeWithProtection(state: Save, targetId: string, materialIds
   }
   const materials = materialIds.map(id => state.cards.find(c => c.uid === id)).filter((c): c is Card => !!c);
   const restore = target ? evaluateRestore(target, materials) : undefined;
-  const result = upgrade(state, targetId, materialIds, rng, free, { role: options.role, patternRng: options.patternRng, protection, restore });
+  const result = upgrade(state, targetId, materialIds, rng, free, { role: options.role, patternRng: options.patternRng, leapRng: options.leapRng, protection, restore });
   if (protection && !state.protection?.fixed) result.state = { ...result.state, protection: { pct: 0, fixed: false } };
   return result;
 }

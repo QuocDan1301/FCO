@@ -43,7 +43,8 @@ export function matchPhysical(cards, search) {
 
 if (process.argv[2]) {
   const { players, ovr } = await import('../src/game.ts');
-  const cards = players.map(p => ({ id: p.id, name: p.name, tier: p.tier, ovr: ovr({ playerId: p.id, level: 1 }) }));
+  const { ovrBoost } = await import('../src/season-ovr.ts');   // dò theo OVR nguồn, chưa cộng SEASON_OVR_BOOST
+  const cards = players.map(p => ({ id: p.id, name: p.name, tier: p.tier, ovr: ovr({ playerId: p.id, level: 1 }) - ovrBoost(p) }));
   const search = JSON.parse(readFileSync(process.argv[3], 'utf8'));
   const { cards: matched, report } = matchPhysical(cards, search);
   if (process.argv[2] === 'uids') {

@@ -1,6 +1,13 @@
 /* Bảng xếp hạng HLV (RanksPage.tsx): khung giống Vật phẩm, các bảng top 30 cạnh nhau, khung cao 10 dòng chia đều chiều cao (cuộn xem tiếp)
    để vừa một màn (khoá cuộn, screen-lock.css). Top 3 viền vàng / bạc / đồng, dòng của mình viền xanh. */
 .main-content>.workspace.ranks-page{display:flex;flex-direction:column;gap:10px;width:min(1280px,calc(100% - 32px));max-width:none;height:calc(100% - 20px);min-height:0;margin:10px auto;padding:14px 18px;background:rgba(18,22,26,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid #ffffff14;border-radius:6px;overflow:hidden;color:#f0f1f3;font-family:var(--display)}
+.rk-modes{display:inline-flex;align-items:stretch;gap:2px;padding:3px;border:1px solid #ffffff24;border-radius:8px;background:#080e16;white-space:nowrap}
+.rk-modes button{border:0;border-radius:5px;background:transparent;color:#aebdcc;padding:6px 16px;font:600 14px var(--display);cursor:pointer}
+.rk-modes button:hover:not(:disabled){color:white;background:#ffffff18}
+.rk-modes button[aria-pressed=true],.rk-modes button[aria-pressed=true]:hover{color:#161717;background:#ecd28f}
+.rk-modes button:disabled{cursor:default}
+.rk-board .rk-modes{padding:2px}
+.rk-board .rk-modes button{font-size:12px;padding:4px 8px}
 .rk-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex:none}
 .rk-head h1{display:flex;align-items:center;gap:10px;margin:0;font-size:clamp(20px,1.8vw,28px);font-weight:700}
 .rk-head h1 svg{width:1.1em;height:1.1em;color:#ecd28f}
@@ -67,7 +74,7 @@
 .rk-tier{display:inline-flex;align-items:center;gap:3px;font-size:10.5px;font-weight:700}
 .rk-tier svg{width:12px;height:12px}
 
-/* Vòng đua BXH GLXH + Penalty: hộp quà + đếm ngược dưới tiêu đề bảng; popup quà Top 1–3 (202611140017). */
+/* Vòng đua BXH GLXH + Penalty: hộp quà + đếm ngược dưới tiêu đề bảng; popup quà Top 1–5 (202611140017, 202612240008). */
 .rk-round{display:flex;align-items:center;gap:8px;margin:2px 0 4px}
 .rk-board h2 .rk-gift{margin-left:auto}
 .rk-gift{display:grid;place-items:center;flex:none;width:30px;height:30px;padding:0;border:0;border-radius:10px;cursor:pointer;color:#fff;
@@ -101,6 +108,8 @@
 .rk-prize-last li span{color:#ffd35a;font-weight:800}
 .rk-prize-last li small{margin-left:auto;color:#a99c80}
 .rk-prize-last li.is-mine b{color:#7cf0a6}
+/* Điện thoại cầm ngang: 5 dòng quà + đếm ngược vẫn vừa màn, dài hơn thì cuộn trong bảng. */
+@media(max-height:680px){.rk-prize{gap:8px;padding:12px;width:min(640px,100%);max-height:100%;overflow-y:auto;box-sizing:border-box;scrollbar-width:none}.rk-prize-list{gap:5px}.rk-prize-list li{padding:4px 12px}.rk-prize-clock{padding:6px}.rk-prize-clock b{font-size:20px}}
 /* 2026-12-13: bảng Đập thẻ OVR chuyển sang trang BXH ĐẬP THẺ — trang BXH còn 3 bảng cột đều; trang BXH ĐẬP THẺ 2 bảng có thẻ, cột đều. */
 .rk-boards.rk-boards-even{grid-template-columns:repeat(auto-fit,minmax(0,1fr))}
 .rk-boards.rk-boards-upgrade{grid-template-columns:repeat(2,minmax(0,1fr))}

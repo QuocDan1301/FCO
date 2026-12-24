@@ -1,0 +1,14 @@
+/* 26TY-N (26 TOTY NOMINEE): tạo bởi scripts/import-ty26n.py. Thẻ dựng từ khung trống + chân dung theo ảnh mẫu; OVR / tên / cấp vẽ bằng HTML. */
+.rarity-dot.ty26n{background:#2f62e0}
+.player-card.face-art.season-ty26n{aspect-ratio:394/630}
+.player-card.face-art.season-ty26n>.face-art-img{filter:drop-shadow(0 0 5px #5a8cff45)}
+.season-ty26n .face-art-ovr{left:2.30%;top:15.71%;width:29.95%;height:11.43%;font-size:19.29cqw;color:#ffffff;background:none;transform:none;display:flex;align-items:center;justify-content:center;letter-spacing:-.02em;line-height:1;text-shadow:0 .03em .14em #030818}
+.season-ty26n .face-art-level{left:3.71%;top:60.79%;width:27.13%;height:10.57%;transform:none;object-fit:fill}
+.season-ty26n{--name-size:10.15cqw;--name-color:#ffffff;--nx:26.89%;--nw:67.81%;--ny:80.50%}
+.season-ty26n .face-art-name{text-align:left;text-shadow:0 .05em .14em #000c}
+[data-tone=ty26n]{--shop-tone:#2f62e0;--shop-tone2:#0a1440}
+.season-tag-ty26n{color:#a9c4ff}
+.reveal-ty26n .reveal-panel{--led:#cfe0ff;--led2:#070f30;border-color:#8fb0ff66}
+.reveal-ty26n .reveal-stats dt{color:#ffffff}
+.reveal-ty26n .reveal-podium{background:linear-gradient(180deg,#1c3aa0,#060d28);border-top-color:#d8dee8}
+.reveal-ty26n .reveal-podium span{color:#ffffff}

@@ -1,9 +1,10 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, CircleMinus, Coins, Gift, Lock, Pause, Play, RotateCcw, Trash2, Unlock , MailCheck, UserPlus, Users, KeyRound } from 'lucide-react';
-import { money, packs } from './game';
+import { UPGRADE_LEVELS, money, packs } from './game';
+import { RATE_EDIT_MIN_LEVEL, parseUpgradeRates } from './upgrade-rates';
 import { ago, hours, vnd } from './Stats';
 import { giftRewardText } from './gift-codes';
-import { adminSubCreate, adminSubSet, adminAccountDelete, adminAccountLock, adminConfirmEmail, adminPinReset, adminPinSet, adminAccountTier, adminCreditStp, adminResetPassword, adminAccountReset, adminAccounts, adminAccountsDelete, adminAccountsPause, adminCredit, adminGiftList, adminLedger, adminSendGift, LEDGER_REASONS, adminGiftBulk, adminDeduct, adminTopupBp, adminBpTopups, BP_PER_VND, BP_TOPUP_MIN_VND, BP_TOPUP_MAX_VND, adminUpgradeBoost, adminUpgradeBoosts } from './wallet';
+import { fetchUpgradeRates, adminSubCreate, adminSubSet, adminAccountDelete, adminAccountLock, adminConfirmEmail, adminPinReset, adminPinSet, adminAccountTier, adminCreditStp, adminResetPassword, adminAccountReset, adminAccounts, adminAccountsDelete, adminAccountsPause, adminCredit, adminGiftList, adminLedger, adminSendGift, LEDGER_REASONS, adminGiftBulk, adminDeduct, adminTopupBp, adminBpTopups, BP_PER_VND, BP_TOPUP_MIN_VND, BP_TOPUP_MAX_VND, adminUpgradeBoost, adminUpgradeBoosts } from './wallet';
 import type { AdminAccount, AdminAccountList, AdminGift, LedgerRow } from './wallet';
 import { CreditKindField, LedgerKindButton } from './LedgerKind';
 import type { CreditKind } from './LedgerKind';
@@ -82,17 +83,17 @@ function SendGift({ account, busy, run, onSent }: { account: AdminAccount; busy:
 
 // Loại tài khoản Classic / Premium (migration 202611110003): admin đặt để người chơi nhận ưu đãi riêng; không phải gói thành viên trong Shop.
 function AccountTierField({ account, busy, run }: { account: AdminAccount; busy: boolean; run: (task: () => Promise<string>) => void }) {
-  const [tier, setTier] = useState<'classic' | 'premium' | 'luxury' | 'royal' | 'supreme' | null>(null);
+  const [tier, setTier] = useState<'classic' | 'premium' | 'luxury' | 'royal' | 'supreme' | 'imperial' | null>(null);
   const [until, setUntil] = useState<number | null>(null);
   useEffect(() => { void adminAccountTier(account.id).then(r => { setTier(r.tier); setUntil(r.until ?? null); }).catch(() => setTier(null)); }, [account.id]);
   const date = (ms: number | null) => ms ? new Date(ms).toLocaleString('vi-VN', { dateStyle: 'short', timeStyle: 'short' }) : '';
   // Premium / Luxury vĩnh viễn (202612100018_fco_tier_permanent.sql): đặt là giữ mãi tới khi admin huỷ. Huỷ = về Classic ngay.
-  const name = (t: string | null) => t === 'supreme' ? 'Supreme' : t === 'royal' ? 'Royal' : t === 'luxury' ? 'Luxury' : 'Premium';
+  const name = (t: string | null) => t === 'imperial' ? 'Imperial' : t === 'supreme' ? 'Supreme' : t === 'royal' ? 'Royal' : t === 'luxury' ? 'Luxury' : 'Premium';
   const set = (next: 'classic' | 'premium' | 'luxury') => run(async () => { const before = tier; const r = await adminAccountTier(account.id, next); setTier(r.tier); setUntil(r.until ?? null);
     return r.tier !== 'classic' ? `${account.login} là ${name(r.tier)}${r.until ? ` tới ${date(r.until)}` : ' vĩnh viễn'}.` : `Đã huỷ ${name(before)} của ${account.login}.`; });
   return <form onSubmit={e => e.preventDefault()}>
     <h3>Loại tài khoản</h3>
-    <p className="pa-gift-note">Hiện tại: <b>{tier === 'supreme' ? account.admin ? 'Supreme · tài khoản admin luôn đủ đặc quyền' : 'Supreme · vĩnh viễn (đã nạp đủ 200.000 FC)' : tier === 'royal' ? 'Royal · vĩnh viễn (đã nạp đủ 100.000 FC)' : tier === 'premium' || tier === 'luxury' ? `${name(tier)} · ${until ? `hết hạn ${date(until)}` : 'vĩnh viễn'}` : tier ? 'Classic' : '…'}</b>. Premium / Luxury tự lên khi tổng FC nạp đạt 10.000 / 50.000 (202612100028_fco_premium_luxury_topup.sql — người đã tự lên thì nút Huỷ không gỡ được), Royal tự lên khi tổng FC nạp đạt 100.000 (giảm 85% thuế bán, 6 hiệu ứng độc quyền), Supreme khi đạt 200.000 (giảm 90% thuế bán, 4 hiệu ứng khung cánh), không đặt tay; Royal đứng trên Premium / Luxury. Tài khoản admin luôn là Supreme (202612100025_fco_admin_full_tier.sql). Premium (vĩnh viễn): giảm 65% thuế bán và 5 hiệu ứng tên. Luxury (vĩnh viễn): giảm 75% thuế bán, thêm 5 hiệu ứng Luxury. Giữ tới khi admin bấm Huỷ. Không cộng dồn giảm giá khác; không liên quan gói thành viên trong Shop.</p>
+    <p className="pa-gift-note">Hiện tại: <b>{tier === 'imperial' ? account.admin ? 'Imperial · tài khoản admin luôn đủ đặc quyền' : 'Imperial · vĩnh viễn (đã nạp đủ 500.000 FC)' : tier === 'supreme' ? 'Supreme · vĩnh viễn (đã nạp đủ 200.000 FC)' : tier === 'royal' ? 'Royal · vĩnh viễn (đã nạp đủ 100.000 FC)' : tier === 'premium' || tier === 'luxury' ? `${name(tier)} · ${until ? `hết hạn ${date(until)}` : 'vĩnh viễn'}` : tier ? 'Classic' : '…'}</b>. Premium / Luxury tự lên khi tổng FC nạp đạt 10.000 / 50.000 (202612100028_fco_premium_luxury_topup.sql — người đã tự lên thì nút Huỷ không gỡ được), Royal tự lên khi tổng FC nạp đạt 100.000 (giảm 85% thuế bán, 6 hiệu ứng độc quyền), Supreme khi đạt 200.000 (giảm 90% thuế bán, 4 hiệu ứng khung cánh), Imperial khi đạt 500.000 (giảm 95% thuế bán, 4 hiệu ứng khung rồng; 202612230004_fco_imperial.sql), không đặt tay; Royal đứng trên Premium / Luxury. Tài khoản admin luôn ở hạng cao nhất (Imperial; 202612100025_fco_admin_full_tier.sql). Premium (vĩnh viễn): giảm 65% thuế bán và 5 hiệu ứng tên. Luxury (vĩnh viễn): giảm 75% thuế bán, thêm 5 hiệu ứng Luxury. Giữ tới khi admin bấm Huỷ. Lượt bảo vệ nâng cấp bằng BP mỗi ngày: gốc 10, Premium +10, Luxury +20, Royal +30, Supreme +40, Imperial +60 (202612230006_fco_protect_tier_bonus.sql). Không cộng dồn giảm giá khác; không liên quan gói thành viên trong Shop.</p>
     <div className="pa-row pa-tier-actions"><button type="button" className="primary-button" disabled={busy || !tier || tier === 'premium'} onClick={() => set('premium')}>{tier === 'premium' ? 'Đang là Premium' : 'Đặt Premium'}</button>
     <button type="button" className="primary-button" disabled={busy || !tier || tier === 'luxury'} onClick={() => set('luxury')}>{tier === 'luxury' ? 'Đang là Luxury' : 'Đặt Luxury'}</button>
     {(tier === 'premium' || tier === 'luxury') && <button type="button" className="secondary-button" disabled={busy} onClick={() => set('classic')}>Huỷ {name(tier)}</button>}</div>
@@ -105,17 +106,24 @@ function UpgradeBoostField({ account, busy, run }: { account: AdminAccount; busy
   const [input, setInput] = useState('');
   const [note, setNote] = useState('');
   const [all, setAll] = useState<Awaited<ReturnType<typeof adminUpgradeBoosts>>>([]);
+  // Tỷ lệ chung +14 trở lên admin đã chỉnh (202612220005); máy chủ chưa có thì theo tỷ lệ gốc của game.
+  const [rates, setRates] = useState<Record<number, number>>({});
+  useEffect(() => { void fetchUpgradeRates().then(data => setRates(parseUpgradeRates(data))).catch(() => {}); }, [account.id]);
   const loadAll = () => { void adminUpgradeBoosts().then(setAll).catch(() => setAll([])); };
   useEffect(() => { setInput(''); void adminUpgradeBoost(account.id).then(r => { setCurrent(r.factor); setNote(r.note); }).catch(() => setCurrent(null)); loadAll(); }, [account.id]);
   const value = Number(input.trim().replace(',', '.'));
-  const valid = input.trim() !== '' && Number.isFinite(value) && value >= 0 && value <= 10;
+  const valid = input.trim() !== '' && Number.isFinite(value) && value >= 0 && value <= 100;
   const save = (factor: number) => run(async () => { const r = await adminUpgradeBoost(account.id, factor, note.trim()); setCurrent(r.factor); setInput(''); loadAll();
     return r.factor === 1 ? `Đã tắt hệ số đập thẻ riêng của ${account.login} (về tỷ lệ gốc).` : `Tỷ lệ đập thẻ của ${account.login}: ${factorText(r.factor)} (ẩn với người chơi).`; });
-  const example = (f: number) => `+7→+8 15% → ${Math.min(100, Math.round(15 * f * 100) / 100).toLocaleString('vi-VN')}%`;
+  // Tỷ lệ thật từng cấp sau khi nhân hệ số: +8 và mọi cấp từ +14.
+  const percent = (n: number) => `${n.toLocaleString('vi-VN', { maximumFractionDigits: 3 })}%`;
+  const shown = UPGRADE_LEVELS.map((row, i) => ({ level: i + 1, base: rates[i + 1] ?? row.chance })).filter(row => row.level === 8 || row.level >= RATE_EDIT_MIN_LEVEL);
+  const factor = valid ? value : current ?? 1;
   return <form onSubmit={e => { e.preventDefault(); if (valid) save(value); }}>
     <h3>Tỷ lệ đập thẻ riêng</h3>
-    <p className="pa-gift-note">Hiện tại: <b>{current === null ? '…' : current === 1 ? 'Tỷ lệ gốc' : `${factorText(current)} · ${example(current)}`}</b>. Hệ số nhân vào tỷ lệ thật mọi cấp (tối đa 100%), giữ tới khi tắt. <b>Ẩn</b>: màn đập của người chơi vẫn hiện tỷ lệ gốc.</p>
-    <div className="pa-row"><label className="pa-field"><span>Hệ số (0 – 10) <small>{valid ? example(value) : 'vd. 1,5 tăng · 0,5 giảm'}</small></span><input value={input} inputMode="decimal" placeholder="vd. 1,5" onChange={e => setInput(e.target.value.replace(/[^\d.,]/g, '').slice(0, 6))}/></label>
+    <p className="pa-gift-note">Hiện tại: <b>{current === null ? '…' : current === 1 ? 'Tỷ lệ gốc' : factorText(current)}</b>. Hệ số nhân vào tỷ lệ thật mọi cấp (tối đa 100%), giữ tới khi tắt. <b>Ẩn</b>: màn đập của người chơi vẫn hiện tỷ lệ gốc.</p>
+    <p className="pa-gift-note" aria-live="polite">{valid ? `Nếu đặt ${factorText(value)}` : 'Đang áp dụng'}: {shown.map((row, i) => <span key={row.level}>{i > 0 && ' · '}+{row.level - 1}→+{row.level} {percent(row.base)} → <b>{percent(Math.min(100, row.base * factor))}</b></span>)}. Chỉnh tỷ lệ chung từ +14 cho mọi tài khoản ở mục <b>Hệ thống → Tỉ lệ đập thẻ</b>.</p>
+    <div className="pa-row"><label className="pa-field"><span>Hệ số (0 – 100) <small>vd. 1,5 tăng · 0,5 giảm · 100 để +16 đạt 100%</small></span><input value={input} inputMode="decimal" placeholder="vd. 1,5" onChange={e => setInput(e.target.value.replace(/[^\d.,]/g, '').slice(0, 6))}/></label>
     <label className="pa-field"><span>Ghi chú <small>chỉ admin thấy</small></span><input value={note} maxLength={200} onChange={e => setNote(e.target.value)}/></label></div>
     <div className="pa-row pa-tier-actions"><button type="submit" className="primary-button" disabled={busy || !valid}>Đặt hệ số</button>
     {current !== null && current !== 1 && <button type="button" className="secondary-button" disabled={busy} onClick={() => save(1)}>Tắt (về tỷ lệ gốc)</button>}</div>
@@ -218,7 +226,7 @@ function StarPointField({ account, busy, run }: { account: AdminAccount; busy: b
     <button type="submit" className="primary-button" disabled={busy || !valid}>Cập nhật Star Point</button>
   </form>;
 }
-// Nạp BP theo tiền VND (202611180013): 1.000đ = 10B BP, cộng thẳng vào kho (chưa có kho thì vào Quà từ Admin); sổ nạp BP riêng, không tính Top Đặc Huấn.
+// Nạp BP theo tiền VND (202611180013): 1.000đ = 312,5M BP (trước 10B, 2026-12-22 chia 32), cộng thẳng vào kho (chưa có kho thì vào Quà từ Admin); sổ nạp BP riêng, không tính Top Đặc Huấn.
 function BpTopupField({ account, busy, run }: { account: AdminAccount; busy: boolean; run: (task: () => Promise<string>) => void }) {
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');

@@ -13,7 +13,7 @@ const card = (playerId: number, level: number): Card => ({ uid: `market-${player
 type Jump = { id: number; now: number; before: number; abs: number; pct: number };
 type Peak = { id: number; level: number; price: number };
 
-// Giá mỗi kỳ (5 giờ) đổi một lần: so giá hiện tại với kỳ trước ở +1; cao nhất = mức cấp có giá lớn nhất của từng cầu thủ.
+// Giá mỗi kỳ (PRICE_PERIOD_HOURS giờ) đổi một lần: so giá hiện tại với kỳ trước ở +1; cao nhất = mức cấp có giá lớn nhất của từng cầu thủ.
 function compute(now: number) {
   const jumps: Jump[] = [], peaks: Peak[] = [];
   for (const p of players) {

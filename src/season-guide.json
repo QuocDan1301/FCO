@@ -342,6 +342,27 @@
      "name": "Derby Rivals (DR)",
      "date": "26/11/2026",
      "text": "Tôn vinh những huyền thoại từng tỏa sáng và góp công lớn giúp đội bóng đánh bại các đối thủ truyền kiếp (trận Derby)."
+    },
+    {
+     "no": 49,
+     "tier": "ucl25",
+     "name": "25 UEFA Champions League (25UCL)",
+     "date": "22/12/2026",
+     "text": "Vinh danh những cầu thủ tỏa sáng tại đấu trường UEFA Champions League mùa giải 2025."
+    },
+    {
+     "no": 50,
+     "tier": "fac",
+     "name": "Football Association Champions (FAC)",
+     "date": "22/12/2026",
+     "text": "Vinh danh những cầu thủ từng nâng cao chiếc cúp quốc gia danh giá cùng câu lạc bộ của mình."
+    },
+    {
+     "no": 51,
+     "tier": "ty26n",
+     "name": "26TOTY-N (26 TOTY Nominee)",
+     "date": "22/12/2026",
+     "text": "Tôn vinh những ứng viên được đề cử vào Đội hình xuất sắc nhất năm 2026."
     }
    ]
   },
@@ -352,28 +373,28 @@
    "note": "Các mùa thẻ dưới đây xuất hiện trên cơ sở dữ liệu quốc tế (như FIFAAddict) nhưng phát hành chủ yếu/độc quyền tại máy chủ FC Online Trung Quốc, không có lịch ra mắt đại trà ở server Việt Nam.",
    "items": [
     {
-     "no": 49,
+     "no": 52,
      "tier": "el",
      "name": "Eternal Legends (EL)",
      "date": "Khoảng 2024 – 2025",
      "text": "Mùa thẻ \"Huyền thoại vĩnh cửu\", tôn vinh những siêu sao và huyền thoại có tầm ảnh hưởng bất diệt trong lịch sử bóng đá."
     },
     {
-     "no": 50,
+     "no": 53,
      "tier": "tkl",
      "name": "Three Kingdoms Legend",
      "date": "Khoảng 2025 – 2026",
      "text": "Mùa thẻ chủ đề văn hóa Tam Quốc (三国), kết hợp hình tượng các danh tướng Tam Quốc với các huyền thoại bóng đá."
     },
     {
-     "no": 51,
+     "no": 54,
      "tier": "ml",
      "name": "Mythical Legend",
      "date": "Khoảng 2025 – 2026",
      "text": "Mùa thẻ chủ đề Thần Thoại (神话), tôn vinh các huyền thoại sân cỏ với tạo hình và bộ chỉ số mang tính thần thoại."
     },
     {
-     "no": 52,
+     "no": 55,
      "tier": "tsubasa",
      "name": "Captain Tsubasa",
      "date": "Khoảng 2026",
@@ -388,32 +409,39 @@
    "note": "",
    "items": [
     {
-     "no": 53,
+     "no": 56,
      "tier": "naruto",
      "name": "Naruto Shippuden",
      "date": "25/11/2026",
      "text": "Mùa thẻ kết hợp giữa các ninja trong bộ manga/anime đình đám Naruto."
     },
     {
-     "no": 54,
+     "no": 57,
      "tier": "my",
      "name": "Mythic (MY)",
      "date": "06/12/2026",
      "text": "Mùa thẻ vinh danh các thần thoại sống, những cầu thủ đạt đến ngưỡng phi thường."
     },
     {
-     "no": 55,
+     "no": 58,
      "tier": "db",
      "name": "Dragon Ball (DB)",
      "date": "09/12/2026",
      "text": "Mùa thẻ kết hợp giữa các chiến binh trong bộ manga/anime huyền thoại Dragon Ball."
     },
     {
-     "no": 56,
+     "no": 59,
      "tier": "pxr",
      "name": "Phoenix Rising (PXR)",
      "date": "15/12/2026",
      "text": "Mùa thẻ phượng hoàng tái sinh từ tro tàn, vinh danh những cầu thủ trỗi dậy rực rỡ sau nghịch cảnh."
+    },
+    {
+     "no": 60,
+     "tier": "bluelock",
+     "name": "Blue Lock (BL)",
+     "date": "23/12/2026",
+     "text": "Mùa thẻ của những cầu thủ phá vỡ mọi xiềng xích giới hạn, mang khát vọng trở thành số một thế giới."
     }
    ]
   }

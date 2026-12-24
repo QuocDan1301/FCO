@@ -150,6 +150,14 @@
 .pd-modal .pd-goldx-grid button{border-color:#d9c27a;background:#fbf5e4;color:#5c4a14}
 .pd-modal .pd-goldx-grid button:not(:disabled):hover{border-color:#b08a2e;background:#f6e9c2}
 .pd-modal .pd-goldx-grid button.is-on{border-color:#b08a2e;box-shadow:0 0 0 1px #b08a2e inset;color:#6b4f00}
+/* Bảng chọn chỉ số ẩn tự chọn xám / bạc (TraitPicker, 2026-12-21): cùng bố cục CSA vàng thêm nhưng tông xám bạc. */
+.pd-modal .pd-pickx .pd-goldx-title{color:#3d4652}
+.pd-modal .pd-pickx .pd-goldx-slot{border-color:#c5ccd6;background:#f4f6f9}
+.pd-modal .pd-pickx .pd-goldx-level{background:#e1e6ed;color:#3d4652}
+.pd-modal .pd-pickx .pd-goldx-chosen{color:#2f3a47}
+.pd-modal .pd-pickx .pd-goldx-grid button{border-color:#c5ccd6;background:#f8f9fb;color:#2f3a47}
+.pd-modal .pd-pickx .pd-goldx-grid button:not(:disabled):hover{border-color:#7d8794;background:#eceff3}
+.pd-modal .pd-pickx .pd-goldx-grid button.is-on{border-color:#5b6573;box-shadow:0 0 0 1px #5b6573 inset;color:#1f2833}
 /* Không bo viền (người dùng 2026-11-24): bảng và mọi ô bên trong vuông góc; riêng thẻ cầu thủ giữ nguyên khung của thẻ. */
 .pd-modal .modal-panel,.pd-modal .modal-panel :not(.pd-card):not(.pd-card *){border-radius:0!important}
 /* Hai bên cách mép bảng 60px (30px rồi thêm 30px, người dùng 2026-11-24): bảng đang zoom .966 nên đặt 62px để nhìn ra đúng 60px. */
@@ -315,6 +323,7 @@
 .pd-info-set{margin-right:8px;font-family:var(--display);font-size:15px;font-weight:700;color:#11161c}
 .pd-slot.is-silver svg path:first-child{fill:#aeb6c1}
 .pd-slot.is-gold svg path:first-child{fill:#d6bd88}
+.pd-slot.is-grey svg path:first-child{fill:#7d828a}
 /* Sự nghiệp CLB dạng bảng Năm · CLB · Thuê (người dùng 2026-11-24). */
 .pd-career-table{width:100%;border-collapse:collapse}
 .pd-career-table th{padding:10px 4px;border-bottom:1px solid #00000014;font-size:15px;font-weight:400;text-align:left;color:#6b7480}
@@ -365,6 +374,13 @@
 .pd-slot-btn:hover{transform:translateY(-1px);box-shadow:0 0 0 2px #d9b45a}
 .pd-slot-btn[aria-expanded=true]{box-shadow:0 0 0 2px #b08a2e}
 .pd-slot-btn:focus-visible{outline:2px solid #b08a2e;outline-offset:2px}
+/* Ô còn khóa: rê chuột / chạm / Tab hiện khung ghi mức thẻ mở ô (data-lock-tip). Neo mép phải của ô, mở sang trái để không đè cột chỉ số. */
+.pd-slot[data-lock-tip]{position:relative;cursor:help;outline:none}
+.pd-slot[data-lock-tip]::after{content:attr(data-lock-tip);position:absolute;z-index:30;right:-6px;bottom:calc(100% + 9px);width:max-content;padding:7px 11px;border-radius:6px;background:#252825;color:#fff;font-family:var(--display);font-size:15px;font-weight:600;line-height:1.25;white-space:nowrap;box-shadow:0 6px 18px #0005}
+.pd-slot[data-lock-tip]::before{content:'';position:absolute;z-index:31;left:50%;bottom:calc(100% + 3px);translate:-50% 0;border:6px solid transparent;border-top-color:#252825;border-bottom:0}
+.pd-slot[data-lock-tip]::after,.pd-slot[data-lock-tip]::before{opacity:0;visibility:hidden;transition:opacity .12s;pointer-events:none}
+.pd-slot[data-lock-tip]:hover::after,.pd-slot[data-lock-tip]:hover::before,.pd-slot[data-lock-tip]:focus::after,.pd-slot[data-lock-tip]:focus::before{opacity:1;visibility:visible}
+.pd-slot[data-lock-tip]:focus-visible{outline:2px solid #b08a2e;outline-offset:2px;border-radius:8px}
 .pd-modal .pd-goldx{margin:8px 0 0;padding:8px 10px;border:1px solid #e3d3a0;border-radius:10px;background:#fffaf0}
 .pd-goldx-view{display:grid;gap:10px;align-content:start}
 .pd-modal .pd-goldx-view .pd-goldx{margin:0}
@@ -373,7 +389,7 @@
 /* Khung Thông tin cầu thủ mùa INFINITE PRIME (người dùng 2026-11-25): dùng ĐÚNG ảnh khung người dùng gửi (cẩm thạch kem, viền đỏ, cánh thiên thần ngoài mép, lụa đỏ góc dưới phải),
    đã xoá chữ / giao diện trong ảnh (scripts/clean-ip-detail-frame.py, nguồn scripts/data/pd-ip-frame-src.png → public/assets/pd-ip-frame.webp 1467×1001).
    Bảng 1260×847 nằm ở (79, 109) trong ảnh nên ảnh phủ rộng hơn bảng 116,43% × 118,2% và lệch -6,27% / -12,87%; thông tin cầu thủ vẽ bằng HTML phía trên (chữ tối). */
-.pd-modal.pd-ip .modal-panel{position:relative;overflow:visible;aspect-ratio:1260/847;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;box-shadow:none} /* cỡ cố định 1120×753, PlayerDetail đặt --pd-ip-zoom để cả khung thu vừa màn hình (không cắt, không cuộn phần thông tin) */
+.pd-modal.pd-ip .modal-panel{position:relative;overflow:visible;aspect-ratio:1260/847;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,1);background:none;border:0;box-shadow:none} /* cỡ cố định 1120×753, PlayerDetail đặt --pd-ip-zoom để cả khung thu vừa màn hình (không cắt, không cuộn phần thông tin) */
 .pd-modal.pd-ip .modal-panel::before{content:'';position:absolute;z-index:0;left:-6.27%;top:-12.87%;width:116.43%;height:118.2%;background:url(/assets/pd-ip-frame.webp) 0 0/100% 100% no-repeat;pointer-events:none}
 .pd-modal.pd-ip .pd{position:relative;z-index:1;height:100%}
 .pd-modal.pd-ip .pd-tabs{background:#0000000f}
@@ -403,7 +419,7 @@ span.pd-season-check{background:none}
    viền tím, mảnh sắc màu góc trên phải / dưới trái), đã xoá chữ (scripts/clean-tsubasa-detail-frame.py → public/assets/pd-tsubasa-frame.webp 1265×859, bảng 1260×854).
    Cùng cách với khung IP: cỡ cố định 1120 rộng, PlayerDetail đặt --pd-ip-zoom vừa màn hình; danh sách chỉ số bên phải cuộn. */
 /* Ảnh 1505×1000, bảng 1257×853 ở (130,110): ::before phủ rộng hơn bảng 119,73% × 117,23% và lệch -10,34% / -12,9% để các mảnh trang trí thò ra ngoài (2026-11-25, "sao rìa bị cắt mất"). */
-.pd-modal.pd-tsu .modal-panel{position:relative;overflow:visible;aspect-ratio:1257/853;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;box-shadow:none}
+.pd-modal.pd-tsu .modal-panel{position:relative;overflow:visible;aspect-ratio:1257/853;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,1);background:none;border:0;box-shadow:none}
 .pd-modal.pd-tsu .modal-panel::before{content:'';position:absolute;z-index:0;left:-10.34%;top:-12.9%;width:119.73%;height:117.23%;background:url(/assets/pd-tsubasa-frame.webp) 0 0/100% 100% no-repeat;pointer-events:none}
 .pd-modal.pd-tsu .pd{position:relative;z-index:1;height:100%}
 .pd-modal.pd-tsu .pd-tabs{background:#0000000f}
@@ -413,7 +429,7 @@ span.pd-season-check{background:none}
 
 /* Khung Thông tin cầu thủ mùa EL (người dùng 2026-11-25, ảnh bảng mùa EL của Messi): cẩm thạch viền vàng + cánh vàng thò ra ngoài viền, đã xoá chữ
    (scripts/clean-el-detail-frame.py → public/assets/pd-el-frame.webp 1450×945, bảng 1257×853 ở (105,36)). Cùng cách với khung TSUBASA. */
-.pd-modal.pd-el .modal-panel{position:relative;overflow:visible;aspect-ratio:1257/853;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;box-shadow:none}
+.pd-modal.pd-el .modal-panel{position:relative;overflow:visible;aspect-ratio:1257/853;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,1);background:none;border:0;box-shadow:none}
 .pd-modal.pd-el .modal-panel::before{content:'';position:absolute;z-index:0;left:-8.35%;top:-4.22%;width:115.35%;height:110.79%;background:url(/assets/pd-el-frame.webp) 0 0/100% 100% no-repeat;pointer-events:none}
 .pd-modal.pd-el .pd{position:relative;z-index:1;height:100%}
 .pd-modal.pd-el .pd-tabs{background:#0000000f}
@@ -423,7 +439,7 @@ span.pd-season-check{background:none}
 
 /* Khung Thông tin cầu thủ mùa ICON TM (tier eternal; người dùng 2026-11-30 gửi nền lụa kem 1264×848): ảnh là NỀN của cả bảng (không có viền / trang trí
    ngoài mép) → phủ đúng bảng, bo góc + viền vàng nhạt mảnh. Nguồn scripts/data/pd-itm-frame-src.png → public/assets/pd-itm-frame.webp. Cùng cách co giãn với khung IP. */
-.pd-modal.pd-itm .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;box-shadow:none}
+.pd-modal.pd-itm .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,1);background:none;border:0;box-shadow:none}
 .pd-modal.pd-itm .modal-panel::before{content:'';position:absolute;z-index:0;inset:0;border-radius:6px;background:url(/assets/pd-itm-frame.webp) center/100% 100% no-repeat;box-shadow:0 0 0 1px #cbb98c,0 18px 50px #000a;pointer-events:none}
 .pd-modal.pd-itm .pd{position:relative;z-index:1;height:100%}
 .pd-modal.pd-itm .pd-tabs{background:#0000000f}
@@ -433,7 +449,7 @@ span.pd-season-check{background:none}
 
 /* Khung Thông tin cầu thủ mùa NARUTO (người dùng 2026-12-01 gửi nền mây kem cam / xanh ngọc 1376×768): nền của cả bảng như khung ITM.
    Ảnh rộng hơn tỉ lệ bảng nên phủ kiểu cover (cắt bớt hai bên, không bóp mây). Nguồn scripts/data/pd-naruto-frame-src.png → public/assets/pd-naruto-frame.webp. */
-.pd-modal.pd-nar .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;box-shadow:none}
+.pd-modal.pd-nar .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,1);background:none;border:0;box-shadow:none}
 .pd-modal.pd-nar .modal-panel::before{content:'';position:absolute;z-index:0;inset:0;border-radius:6px;background:url(/assets/pd-naruto-frame.webp) center/cover no-repeat;box-shadow:0 0 0 1px #e8c9a2,0 18px 50px #000a;pointer-events:none}
 .pd-modal.pd-nar .pd{position:relative;z-index:1;height:100%}
 .pd-modal.pd-nar .pd-tabs{background:#0000000f}
@@ -443,7 +459,7 @@ span.pd-season-check{background:none}
 /* Khung Thông tin cầu thủ mùa MY (người dùng 2026-12-06 gửi nền cẩm thạch hồng, chỉ vàng hồng, ngọc xanh hai góc, 1536×1024): nền cả bảng như khung ITM.
    Người dùng "bỏ viền ngoài đi": dải be ngoài đường chỉ vàng đã làm trong suốt (scripts/make-pd-my-frame.py scripts/data/pd-my-frame-src.png public/assets/pd-my-frame-v3.webp <ảnh xem thử>), chỉ còn hai cụm ngọc thò ra.
    Đường chỉ vàng (24, 36)–(1513, 993) trong ảnh khớp đúng mép bảng: ::before rộng 1536/1489, cao 1024/957 cỡ bảng, lệch −24 / −36 px ảnh. */
-.pd-modal.pd-my .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;border-radius:0;box-shadow:0 18px 50px #000a}
+.pd-modal.pd-my .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,1);background:none;border:0;border-radius:0;box-shadow:0 18px 50px #000a}
 .pd-modal.pd-my .modal-panel::before{content:'';position:absolute;z-index:0;left:-1.612%;top:-3.762%;width:103.157%;height:107.001%;background:url(/assets/pd-my-frame-v3.webp) center/100% 100% no-repeat;pointer-events:none}
 .pd-modal.pd-my .pd{position:relative;z-index:1;height:100%}
 .pd-modal.pd-my .pd-tabs{background:#0000000f}
@@ -454,10 +470,12 @@ span.pd-season-check{background:none}
 .pd-modal .pd-mini img[src*="/portraits/custom/db-"]{max-width:80%;max-height:80%}
 /* Miniface PXR (ảnh cánh phượng người dùng gửi, portraits/custom/pxr-*.webp) cắt sát đầu vai nên trông to, tràn đè ô chọn cấp: thu còn 80% như DB (người dùng 2026-12-15 "hơi to"). */
 .pd-modal .pd-mini img[src*="/portraits/custom/pxr-"]{max-width:80%;max-height:80%}
+/* Miniface BLUE LOCK (ảnh nhân vật + cầu thủ người dùng gửi 2026-12-23, portraits/custom/bl-*.webp): cùng kiểu ảnh rộng như DB / PXR → thu còn 80%. */
+.pd-modal .pd-mini img[src*="/portraits/custom/bl-"]{max-width:80%;max-height:80%}
 /* DB (DRAGON BALL): nền giấy kem rồng thần bên trái + 7 viên ngọc rồng góc phải (người dùng 2026-12-09), cùng cách khung NARUTO.
    Đã bỏ viền ngoài tím + chỉ vàng (người dùng "xóa viền ngoài đi"; scripts/make-pd-db-frame.py scripts/data/pd-db-frame-src.png public/assets/pd-db-frame.webp <ảnh xem thử>).
    Ảnh sau cắt 1490×962 rộng hơn bảng ~4% nên giãn 100% (cover sẽ cắt mất viên ngọc mép phải và thân rồng mép trái). */
-.pd-modal.pd-db .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;box-shadow:none}
+.pd-modal.pd-db .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,1);background:none;border:0;box-shadow:none}
 .pd-modal.pd-db .modal-panel::before{content:'';position:absolute;z-index:0;inset:0;border-radius:6px;background:url(/assets/pd-db-frame.webp) center/100% 100% no-repeat;box-shadow:0 18px 50px #000a;pointer-events:none}
 .pd-modal.pd-db .pd{position:relative;z-index:1;height:100%}
 .pd-modal.pd-db .pd-tabs{background:#0000000f}
@@ -471,10 +489,23 @@ span.pd-season-check{background:none}
    scripts/make-pd-pxr-frame.py scripts/data/pd-pxr-frame-src.png public/assets/pd-pxr-frame.webp: giãn dọc dải giữa cho giấy kem đúng tỉ lệ bảng
    (ảnh 1536×1206, giấy kem (198,161)–(1398,966) = 1200×805) → giấy kem trùng mép bảng, viền + hai cụm phượng hoàng nằm ngoài bảng như khung tranh.
    ::before rộng 1536/1200, cao 1206/805 cỡ bảng, lệch −198 / −161 px ảnh; bóng đổ theo hình (drop-shadow) để không hiện khung chữ nhật quanh ảnh trong suốt. */
-.pd-modal.pd-pxr .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,.8332);background:none;border:0;box-shadow:none}
+.pd-modal.pd-pxr .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,1);background:none;border:0;box-shadow:none}
 .pd-modal.pd-pxr .modal-panel::before{content:'';position:absolute;z-index:0;left:-16.5%;top:-20%;width:128%;height:149.814%;background:url(/assets/pd-pxr-frame.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 18px 40px #000a);pointer-events:none}
 .pd-modal.pd-pxr .pd{position:relative;z-index:1;height:100%}
 .pd-modal.pd-pxr .pd-tabs{background:#0000000f}
 .pd-modal.pd-pxr .pd-stats{align-content:start;max-height:480px;overflow-y:auto;padding-right:4px}
 .pd-modal.pd-pxr .pd-stats li{height:29px;padding:0 4px;font-size:14px;line-height:1}.pd-modal.pd-pxr .pd-stats b{font-size:19px;line-height:1}
 @media(max-width:900px){.pd-modal.pd-pxr .modal-panel{aspect-ratio:auto;background:#fbf1e2;border:2px solid #b8322a}.pd-modal.pd-pxr .modal-panel::before{display:none}}
+/* BLUE LOCK: giấy xanh trắng ô lục giác, viền thép neon xanh, ổ khoá ngũ giác + xích góc trên phải, xích đứt góc dưới trái (người dùng 2026-12-23).
+   scripts/make-pd-bluelock-frame.py scripts/data/pd-bluelock-frame-src.png public/assets/pd-bluelock-frame.webp: giãn dọc dải giữa cho giấy đúng tỉ lệ bảng
+   (ảnh 1536×1158, giấy (90,131)–(1446,1041) = 1356×910) → giấy trùng mép bảng, viền thép + ổ khoá + xích nằm ngoài bảng như khung tranh (cùng cách khung PXR).
+   ::before rộng 1536/1356, cao 1158/910 cỡ bảng, lệch −90 / −131 px ảnh. */
+.pd-modal.pd-bl .modal-panel{position:relative;overflow:visible;aspect-ratio:1264/848;width:1120px;max-width:none;max-height:none;zoom:var(--pd-ip-zoom,1);background:none;border:0;box-shadow:none}
+.pd-modal.pd-bl .modal-panel::before{content:'';position:absolute;z-index:0;left:-6.637%;top:-14.396%;width:113.274%;height:127.253%;background:url(/assets/pd-bluelock-frame.webp) 0 0/100% 100% no-repeat;filter:drop-shadow(0 18px 40px #000a);pointer-events:none}
+.pd-modal.pd-bl .pd{position:relative;z-index:1;height:100%}
+/* Ổ khoá ngũ giác đè lên góc trên phải của bảng (khoảng 130×57 px) đúng chỗ nút đóng → dời nút đóng sang trái ổ khoá. */
+.pd-modal.pd-bl .pd-bar .icon-button{margin-right:96px}
+.pd-modal.pd-bl .pd-tabs{background:#0000000f}
+.pd-modal.pd-bl .pd-stats{align-content:start;max-height:480px;overflow-y:auto;padding-right:4px}
+.pd-modal.pd-bl .pd-stats li{height:29px;padding:0 4px;font-size:14px;line-height:1}.pd-modal.pd-bl .pd-stats b{font-size:19px;line-height:1}
+@media(max-width:900px){.pd-modal.pd-bl .modal-panel{aspect-ratio:auto;background:#e9f1fb;border:2px solid #2f6fd6}.pd-modal.pd-bl .modal-panel::before{display:none}.pd-modal.pd-bl .pd-bar .icon-button{margin-right:0}}

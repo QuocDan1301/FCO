@@ -74,7 +74,7 @@
   :root .fco-upgrade .fco-head{height:26px;min-height:26px}
   :root .fco-upgrade .fco-body{flex:1 1 0;min-height:0;max-height:none}
   :root .fco-upgrade .fco-line{height:44px;min-height:44px}
-  :root .fco-upgrade .fco-actions{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:6px;padding:6px 10px}
+  :root .fco-upgrade .fco-actions{display:grid;grid-template-columns:1fr 1.2fr 1fr 1.3fr;gap:6px;padding:6px 10px}
   :root .fco-upgrade .fco-ghost{min-height:34px;font-size:12px}
   :root .fco-upgrade .fco-go{grid-column:auto;width:100%;min-height:34px;font-size:14px}
   :root .fco-upgrade .fco-head{font-size:10px;white-space:nowrap}

@@ -19,7 +19,7 @@ export default function PackImage({ pack, className = '' }: { pack: Pack; classN
   const [min, max] = pack.levels ?? PACK_LEVELS;
   const back = pack.back;
   return <span className={`pack-img ${className}`}>
-    {back && <img key={back} className="pack-img-back" src={packThumb(back)} decoding="async" alt=""
+    {back && <img key={back} className={`pack-img-back${pack.backAspect ? ' is-wide' : ''}`} style={pack.backAspect ? { '--ba': pack.backAspect } as CSSProperties : undefined} src={packThumb(back)} decoding="async" alt=""
       onError={event => { const img = event.currentTarget; if (!img.dataset.full) { img.dataset.full = '1'; img.src = back; } }}/>}
     {packBadgeLevels(pack).map(level => <img key={level} className="pack-level-badge" style={{ '--behind': max - level, '--stack': max - min } as CSSProperties} src={asset(`/assets/levels-v2/lv-${level}.webp`)} alt=""/>)}
   </span>;

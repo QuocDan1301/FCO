@@ -125,3 +125,11 @@
 .profile-tier.is-supreme{position:relative;overflow:hidden;color:#1a0b2e;border-color:transparent;background:linear-gradient(135deg,#fff6cf,#f4cd62 35%,#a98bff 70%,#3fb4ff);box-shadow:0 0 12px rgba(169,139,255,.55);font-weight:800}
 .profile-tier.is-supreme::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffffcc 50%,transparent 70%) -120% 0/60% 100% no-repeat;animation:profile-royal-sheen 2.2s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){.profile-tier.is-supreme::after{animation:none}}
+/* Hạng Imperial (nạp đủ 500.000 FC, 202612230004_fco_imperial.sql): avatar đỏ thẫm viền vàng ròng, nhãn hạng vàng – đỏ có vệt sáng.
+   Khung cánh Supreme / khung rồng Imperial tràn ra ngoài avatar (khung rồng: trên + dưới ~60%, hai bên ~40%) nên chừa lề quanh avatar. */
+.profile-avatar.is-imperial{color:#fff8d6;background:radial-gradient(circle at 50% 30%,#6a1a0c,#1c0a0a);border-color:#ffd75a;box-shadow:0 0 0 3px rgba(255,201,74,.4),0 0 24px rgba(255,150,40,.5)}
+.profile-avatar.is-imperial.fx-sp{margin:22px 34px 30px}
+.profile-avatar.fx-im{margin:38px 26px 38px}
+.profile-tier.is-imperial{position:relative;overflow:hidden;color:#3a0a00;border-color:transparent;background:linear-gradient(135deg,#fff8d6,#ffd75a 30%,#ff9a2e 62%,#d4281c);box-shadow:0 0 14px rgba(255,190,70,.7);font-weight:800;letter-spacing:.04em}
+.profile-tier.is-imperial::after{content:'';position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,#ffffffdd 50%,transparent 70%) -120% 0/60% 100% no-repeat;animation:profile-royal-sheen 1.9s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){.profile-tier.is-imperial::after{animation:none}}

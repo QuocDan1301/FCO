@@ -16,7 +16,7 @@ const data = JSON.parse(readFileSync(pricesPath, 'utf8'));
 // Thẻ riêng sự kiện Tạo thẻ (src/custom-cards.ts): BP = 0 ở mọi cấp (luật trên trang sự kiện).
 const table = Object.fromEntries(players.map(p => [p.id, isCustomCard(p.id) ? Array<number>(MAX_LEVEL).fill(0) : seasonPriceTable(p.tier, groups[p.name], level => ovr({ playerId: p.id, level }), MAX_LEVEL)]));
 writeFileSync(pricesPath, JSON.stringify({
-  note: 'Giá chuẩn theo nhóm (src/player-groups.json) và OVR (src/group-price.ts), theo id cầu thủ: +1 … +13. Giá thật trong game dao động ±10% quanh giá này, đổi mỗi 5 giờ (src/market.ts). Tính lại: npx tsx scripts/apply-group-prices.mts.',
+  note: 'Giá chuẩn theo nhóm (src/player-groups.json) và OVR (src/group-price.ts), theo id cầu thủ: +1 … +16 (+14 … +16 = cấp dưới × 1,5, trần PRICE_CAP). Giá thật trong game dao động ±10% quanh giá này, đổi mỗi 2 giờ (src/market.ts). Tính lại: npx tsx scripts/apply-group-prices.mts.',
   updatedAt: new Date().toISOString().slice(0, 10),
   players: table,
 }, null, 2) + '\n');

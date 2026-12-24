@@ -28,14 +28,26 @@ TIER_CELLS = {
 # Mùa bảng chưa có: cắt từ ảnh gói (ảnh, hộp x0 y0 x1 y1). NARUTO: huy hiệu người dùng gửi riêng, xem FILE_BADGES. EL: huy hiệu người dùng gửi 2026-11-25 (FILE_BADGES). Ô 2.17 "UP" khác huy hiệu 26UP in trên thẻ nên không dùng.
 PACK_CROPS = {'tsubasa': ('tsubasa-back', (206, 2063, 406, 2213)), 'ch': ('ch-back', (205, 2068, 420, 2240)), 'up26': ('up26-back', (136, 2094, 358, 2278)), 'live': ('live-back', (259, 2032, 461, 2202))}
 # Huy hiệu người dùng gửi thành file riêng (đã cắt sát, scripts/import-naruto.py).
-FILE_BADGES = {'naruto': os.path.join(ROOT, 'scripts', 'data', 'naruto-badge.png'), 'el': os.path.join(ROOT, 'scripts', 'data', 'el-badge.png'), 'tkl': os.path.join(ROOT, 'scripts', 'data', 'tkl-badge.png'), 'dr': os.path.join(ROOT, 'scripts', 'data', 'dr-badge-large.png'), 'ts25': os.path.join(ROOT, 'scripts', 'data', 'ts25-badge.png'), 'ty26': os.path.join(ROOT, 'scripts', 'data', 'ty26-badge.png'), 'ml': os.path.join(ROOT, 'scripts', 'data', 'ml-badge.png'), 'my': os.path.join(ROOT, 'scripts', 'data', 'my-badge.png'), 'db': os.path.join(ROOT, 'scripts', 'data', 'db-badge.png'), 'pxr': os.path.join(ROOT, 'scripts', 'data', 'pxr-badge.png')}
+FILE_BADGES = {'naruto': os.path.join(ROOT, 'scripts', 'data', 'naruto-badge.png'), 'el': os.path.join(ROOT, 'scripts', 'data', 'el-badge.png'), 'tkl': os.path.join(ROOT, 'scripts', 'data', 'tkl-badge.png'), 'dr': os.path.join(ROOT, 'scripts', 'data', 'dr-badge-large.png'), 'ts25': os.path.join(ROOT, 'scripts', 'data', 'ts25-badge.png'), 'ty26': os.path.join(ROOT, 'scripts', 'data', 'ty26-badge.png'), 'ucl25': os.path.join(ROOT, 'scripts', 'data', 'ucl25-badge.png'), 'fac': os.path.join(ROOT, 'scripts', 'data', 'fac-badge.png'), 'ty26n': os.path.join(ROOT, 'scripts', 'data', 'ty26n-badge.png'), 'ml': os.path.join(ROOT, 'scripts', 'data', 'ml-badge.png'), 'my': os.path.join(ROOT, 'scripts', 'data', 'my-badge.png'), 'db': os.path.join(ROOT, 'scripts', 'data', 'db-badge.png'), 'pxr': os.path.join(ROOT, 'scripts', 'data', 'pxr-badge.png'), 'bluelock': os.path.join(ROOT, 'scripts', 'data', 'bluelock-badge.png')}
+# Huy hiệu gốc của Garena 54×44 (link người dùng gửi 2026-12-24), nét hơn ô bảng 38×30. Nguồn: cdn-fco.garenanow.com/games/fcovn/externalAssets/common/classIcon/<mã mùa>.png
+# (mã mùa: TIER_YEARS trong scripts/build-gold-traits.mjs). VIETNAM giữ ô bảng vì mã 870 là huy hiệu 26VB. Mùa có ở đây thì ô TIER_CELLS chỉ là dự phòng.
+OFFICIAL = ('stellar', 'uc', 'wg', 'spt', 'ptg', 'hr26', 'ty26', 'ty26n',
+            'amb', 'bdo', 'bld', 'boe21', 'btb', 'cap', 'cc', 'chelsea', 'cu', 'dc', 'dcb', 'ebs',
+            'ep24', 'fa', 'gru', 'hg', 'hr24', 'hr25', 'hw23', 'jnm', 'juventus', 'ld', 'le', 'ln',
+            'lol', 'mdl', 'origin', 'prm', 'rtn', 'spl', 'ut', 'wb', 'ws')
+FILE_BADGES.update({tier: os.path.join(ROOT, 'scripts', 'data', 'season-official', f'{tier}.png') for tier in OFFICIAL})
 # Đổi ảnh huy hiệu đã phát hành thì tăng số bản ở đây để tên file đổi (người chơi không dính cache ảnh cũ).
 # 2026-12-10 (người dùng: "có khung không đều" ở bảng Ý nghĩa các mùa thẻ): mọi huy hiệu ép về đúng tỉ lệ ô bảng 38×30 (lưu 76×60) — các mùa cắt từ
 # ảnh gói / file riêng trước đó mỗi ảnh một tỉ lệ (1,03 … 1,50) nên hiện to nhỏ khác nhau → đổi ảnh nên tăng bản các mùa đó.
-VERSIONS = {'el': 4, 'eternal': 2, 'prime': 2, 'tsubasa': 2, 'ch': 2, 'up26': 2, 'live': 2, 'naruto': 2, 'tkl': 2, 'ty26': 2, 'ml': 2, 'my': 2, 'db': 2}
+VERSIONS = {'el': 4, 'eternal': 2, 'prime': 2, 'tsubasa': 2, 'ch': 2, 'up26': 2, 'live': 2, 'naruto': 2, 'tkl': 2, 'ty26': 3, 'ml': 2, 'my': 2, 'db': 2,
+            'stellar': 2, 'uc': 2, 'wg': 2, 'spt': 2, 'ptg': 2, 'hr26': 2,
+            'amb': 2, 'bdo': 2, 'bld': 2, 'boe21': 2, 'btb': 2, 'cap': 2, 'cc': 2, 'chelsea': 2, 'cu': 2, 'dc': 2, 'dcb': 2, 'ebs': 2,
+            'ep24': 2, 'fa': 2, 'gru': 2, 'hg': 2, 'hr24': 2, 'hr25': 2, 'hw23': 2, 'jnm': 2, 'juventus': 2, 'ld': 2, 'le': 2, 'ln': 2,
+            'lol': 2, 'mdl': 2, 'origin': 2, 'prm': 2, 'rtn': 2, 'spl': 2, 'ut': 2, 'wb': 2, 'ws': 2}
 STD = (CELL_W * 2, CELL_H * 2)
 # Khung mùa ảnh động (WebP động dựng sẵn, chép nguyên file): ICON TM và INFINITE PRIME từ scripts/make-itm-badge.py (người dùng 2026-11-30), EL (2026-12-01).
-ANIMATED = {tier: os.path.join(ROOT, 'scripts', 'data', f'{tier}-badge-anim.webp') for tier in ('eternal', 'prime', 'el', 'my', 'pxr')}
+ANIMATED = {tier: os.path.join(ROOT, 'scripts', 'data', f'{tier}-badge-anim.webp') for tier in ('eternal', 'prime', 'el', 'my', 'pxr', 'bluelock')}
+# BLUE LOCK (2026-12-23): khung mùa động 76×60 dựng sẵn (outputs/BlueLock-khung-mua-76x60.webp), chép bởi scripts/import-bluelock.py.
 # PXR (PHOENIX RISING, 2026-12-15): khung mùa động từ outputs/Phoenix.webp người dùng gửi, dựng bởi scripts/import-pxr.py (không phải make-itm-badge.py).
 # Huy hiệu có góc bo trong suốt: giữ kênh alpha (DR, người dùng gửi 2026-11-30).
 KEEP_ALPHA = {'dr'}
@@ -80,7 +92,7 @@ for tier, image in badges.items():
 css = """/* Tạo bởi scripts/season-badges.py, đừng sửa tay. Nhãn mùa hiện bằng ảnh khung mùa; chữ trong suốt giữ lại cho trình đọc màn hình.
    Nạp trước squad.css để các luật ẩn nhãn (display:none) ở màn hẹp vẫn thắng; các thuộc tính khác dùng !important vì nhiều màn chỉnh cỡ / viền riêng. */
 .squad-season{display:inline-block;vertical-align:middle}
-.squad-season,.season-badge{width:2.1em;height:1.65em;padding:0!important;border:0!important;border-radius:2px;background:var(--season-img) center/contain no-repeat!important;color:transparent!important;overflow:hidden;white-space:nowrap;box-sizing:border-box}
+.squad-season,.season-badge{width:2.1em;height:1.65em;padding:0!important;border:0!important;border-radius:2px;background:var(--season-img) center/contain no-repeat!important;color:transparent!important;text-shadow:none!important;overflow:hidden;white-space:nowrap;box-sizing:border-box}
 """ + '\n'.join(rules) + '\n'
 open(os.path.join(ROOT, 'src', 'season-badges.css'), 'w', encoding='utf8', newline='\n').write(css)
 print(len(badges), 'mua')

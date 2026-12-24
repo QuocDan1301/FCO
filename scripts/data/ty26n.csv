@@ -1,0 +1,78 @@
+spid|name|ovr|pos|wage|flag|club|nation|gold|height|weight|birth|skill|left|right|league|club_src
+855202126|H. Kane|123|ST|33|EN|Bayern|Anh|51|188|86|28.7.1993|3|5|5|bundesliga|FC Bayern München
+855246191|J. Alvarez|122|ST|32|AR|Atlético|Argentina||170|71|31.1.2000|4|5|5|laliga|Atlético de Madrid
+855247827|M. Olise|122|RM|31|FR|Bayern|Pháp||184|73|12.12.2001|4|5|3|bundesliga|FC Bayern München
+855233419|Raphinha|122|LM|30|BR|Barcelona|Brazil||176|68|14.12.1996|4|5|4|laliga|FC Barcelona
+855239053|F. Valverde|121|CDM|31|UY|Madrid|Uruguay|55|182|78|22.7.1998|4|4|5|laliga|Real Madrid
+855232580|Gabriel|121|CB|31|BR|Arsenal|Brazil|64|190|87|19.12.1997|2|5|2|pl|Arsenal
+855252371|J. Bellingham|121|CAM|31|EN|Madrid|Anh|55|186|75|29.6.2003|4|5|5|laliga|Real Madrid
+855212622|J. Kimmich|121|CDM|31|DE|Bayern|Đức|59|177|75|8.2.1995|3|5|5|bundesliga|FC Bayern München
+855272834|João Neves|121|CM|30|PT|Paris|Bồ Đào Nha|54|174|66|27.9.2004|3|4|5|ligue1|Paris Saint-Germain
+855247635|K. Kvaratskhelia|121|LW|31|GE|Paris|Georgia||183|70|12.2.2001|5|5|5|ligue1|Paris Saint-Germain
+855241084|L. Díaz|121|LM|30|CO|Bayern|Colombia||180|73|13.1.1997|4|4|5|bundesliga|FC Bayern München
+855231478|L. Martínez|121|ST|31|AR|Inter|Argentina|51|174|72|22.8.1997|4|5|5|seriea|Lombardia FC
+855256079|M. Caicedo|121|CDM|30|EC|Chelsea|Ecuador|53|178|73|2.11.2001|3|3|5|pl|Chelsea
+855209331|M. Salah|121|RM|32|EG|Trabzonspor|Ai Cập|51|175|72|15.6.1992|4|5|4|superlig|Trabzonspor
+855188545|R. Lewandowski|121|ST|32|PL|Chicago Fire|Ba Lan|51|186|81|21.8.1988|4|5|5|mls|Chicago Fire Football Club
+855215441|S. Guirassy|121|ST|31|GN|Dortmund|Guinea|51|187|82|12.3.1996|3|4|5|bundesliga|Borussia Dortmund
+855237238|S. McTominay|121|CM|31|SC|Napoli|Scotland|55|193|88|8.12.1996|3|3|5|seriea|SSC Napoli
+855241651|V. Gyökeres|121|ST|30|SE|Arsenal|Thụy Điển|52|189|94|4.6.1998|3|4|5|pl|Arsenal
+855238794|Vini Jr.|121|LM|32|BR|Madrid|Brazil|52|176|73|12.7.2000|5|4|5|laliga|Real Madrid
+855237383|A. Bastoni|120|CB|29|IT|Inter|Ý||190|75|13.4.1999|3|5|3|seriea|Lombardia FC
+855255475|Antony|120|RM|30|BR|Real Betis|Brazil||172|63|24.2.2000|5|5|3|laliga|Real Betis Balompié
+855243014|B. Mbeumo|120|RW|30|CM|Manchester Đỏ|Cameroon||171|75|7.8.1999|4|5|3|pl|Manchester United
+855247851|Bruno Guimarães|120|CM|30|BR|Arsenal|Brazil|55|182|74|16.11.1997|3|3|5|pl|Arsenal
+855257534|C. Palmer|120|CAM|30|EN|Chelsea|Anh||185|76|6.5.2002|4|5|3|pl|Chelsea
+855227796|C. Pulisic|120|RW|30|US|Milano|Mỹ||178|73|18.9.1998|4|5|5|seriea|Milano FC
+855220901|David Raya|120|GK|27|ES|Arsenal|Tây Ban Nha|57|183|75|15.9.1995|1|3|5|pl|Arsenal
+855210035|Grimaldo|120|LM|29|ES|Atlético|Tây Ban Nha||171|68|20.9.1995|4|5|2|laliga|Atlético de Madrid
+855277954|K. Yıldız|120|CAM|30|TR|Juventus|Thổ Nhĩ Kỳ||185|75|4.5.2005|4|5|5|seriea|Juventus FC
+855241159|M. Guéhi|120|CB|29|EN|Manchester Xanh|Anh|53|182|80|13.7.2000|3|5|5|pl|Manchester City
+855226161|Marcos Llorente|120|RB|31|ES|Atlético|Tây Ban Nha|55|184|74|30.1.1995|3|5|5|laliga|Atlético de Madrid
+855224232|N. Barella|120|CM|29|IT|Inter|Ý|55|175|68|7.2.1997|3|4|5|seriea|Lombardia FC
+855277846|Nico Paz|120|CAM|29|AR|Como|Argentina||186|81|8.9.2004|4|5|3|seriea|Como 1907
+855246104|R. Gravenberch|120|CDM|30|NL|Liverpool|Hà Lan|53|190|77|16.5.2002|4|4|5|pl|Liverpool
+855244263|A. Rrahmani|119|CB|28|XK|Napoli|Kosovo|56|192|75|24.2.1994|2|4|5|seriea|SSC Napoli
+855250959|A. Stiller|119|CDM|28|DE|Stuttgart|Đức||183|77|4.4.2001|3|5|3|bundesliga|VfB Stuttgart
+855212831|Alisson|119|GK|27|BR|Liverpool|Brazil|57|193|91|2.10.1992|1|3|5|pl|Liverpool
+855264652|B. Barcola|119|LW|29|FR|Liverpool|Pháp|63|188|70|2.9.2002|4|3|5|pl|Liverpool
+855233096|D. Dumfries|119|RB|29|NL|Madrid|Hà Lan|54|188|80|18.4.1996|2|3|5|laliga|Real Madrid
+855278349|D. Huijsen|119|CB|29|ES|Madrid|Tây Ban Nha|62|196|86|14.4.2005|3|5|5|laliga|Real Madrid
+855236703|D. Raum|119|LB|29|DE|Leipzig|Đức||181|83|22.4.1998|3|5|3|bundesliga|RB Leipzig
+855236461|J. Mateta|119|ST|30|FR|Crystal Palace|Pháp|64|192|88|28.6.1997|3|5|5|pl|Crystal Palace
+855213331|J. Tah|119|CB|29|DE|Bayern|Đức|64|195|94|11.2.1996|2|4|5|bundesliga|FC Bayern München
+855158023|L. Messi|119|ST|31|AR|Inter Miami|Argentina|51|169|67|24.6.1987|4|5|4|mls|Inter Miami CF
+855227647|M. Mittelstädt|119|LB|29|DE|Stuttgart|Đức||180|71|18.3.1997|3|5|3|bundesliga|VfB Stuttgart
+855207865|Marquinhos|119|CB|30|BR|Paris|Brazil|59|183|75|14.5.1994|3|3|5|ligue1|Paris Saint-Germain
+855247819|N. Schlotterbeck|119|CB|29|DE|Dortmund|Đức|53|191|86|1.12.1999|3|5|3|bundesliga|Borussia Dortmund
+855256516|Nico Williams|119|LM|29|ES|Athletic Club|Tây Ban Nha|63|181|67|12.7.2002|4|5|5|laliga|Athletic Club
+855234236|P. Schick|119|ST|30|CZ|Leverkusen|Séc|51|191|87|24.1.1996|3|5|3|bundesliga|Bayer 04 Leverkusen
+855232639|R. Doan|119|RM|30|JP|Eintracht Frankfurt|Nhật Bản||172|74|16.6.1998|4|5|3|bundesliga|Eintracht Frankfurt
+855200104|Son Heung Min|119|ST|31|KR|LAFC|Hàn Quốc|52|183|78|8.7.1992|4|5|5|mls|LAFC
+855227236|A. Zambo Anguissa|118|CM|29|CM|Napoli|Cameroon||184|83|16.11.1995|4|4|5|seriea|SSC Napoli
+855219683|C. Tolisso|118|CAM|29|FR|Lyon|Pháp||181|81|3.8.1994|3|4|5|ligue1|Olympique Lyonnais
+855020801|Cristiano Ronaldo|118|ST|31|PT|Al Nassr|Bồ Đào Nha|50|187|85|5.2.1985|4|5|5|rsl|Al Nassr
+855239231|Cucurella|118|LB|28|ES|Madrid|Tây Ban Nha|54|174|66|22.7.1998|3|5|3|laliga|Real Madrid
+855271421|D. Doué|118|RW|29|FR|Paris|Pháp||181|79|3.6.2005|4|4|5|ligue1|Paris Saint-Germain
+855256790|J. Musiala|118|CAM|29|DE|Bayern|Đức||184|72|26.2.2003|5|5|5|bundesliga|FC Bayern München
+855165153|K. Benzema|118|ST|31|FR|Al Hilal|Pháp|51|185|81|19.12.1987|4|5|5|rsl|Al Hilal
+855264862|M. Akliouche|118|RM|29|FR|Paris|Pháp||183|63|25.2.2002|4|5|3|ligue1|Paris Saint-Germain
+855236610|M. Kean|118|ST|29|IT|Como|Ý||183|72|28.2.2000|3|3|5|seriea|Como 1907
+855230872|M. Svilar|118|GK|25|RS|Roma|Serbia|57|189|77|27.8.1999|1|3|5|seriea|AS Roma
+855264453|M. van de Ven|118|CB|29|NL|Tottenham|Hà Lan|54|193|86|19.4.2001|3|5|3|pl|Tottenham Hotspur
+855213648|P. Højbjerg|118|CDM|29|DK|Marseille|Đan Mạch||187|84|5.8.1995|3|4|5|ligue1|Olympique de Marseille
+855192505|R. Lukaku|118|ST|30|BE|Fenerbahçe|Bỉ|51|191|94|13.5.1993|3|5|4|superlig|Fenerbahçe SK
+855233556|R. Orsolini|118|RM|29|IT|Bologna|Ý||183|83|24.1.1997|4|5|4|seriea|Bologna FC
+855192119|T. Courtois|118|GK|27|BE|Madrid|Bỉ|57|200|96|11.5.1992|1|5|3|laliga|Real Madrid
+855256196|W. Pacho|118|CB|28|EC|Paris|Ecuador|53|188|81|16.10.2001|2|5|3|ligue1|Paris Saint-Germain
+855258437|E. Emegha|117|ST|28|NL|Chelsea|Hà Lan|52|195|82|3.2.2003|3|5|5|pl|Chelsea
+855246863|F. Nmecha|117|CM|29|DE|Dortmund|Đức||194|80|10.10.2000|4|3|5|bundesliga|Borussia Dortmund
+855228702|F. de Jong|117|CDM|29|NL|Barcelona|Hà Lan||181|74|12.5.1997|4|3|5|laliga|FC Barcelona
+855200389|J. Oblak|117|GK|26|SI|Atlético|Slovenia|60|188|87|7.1.1993|1|3|5|laliga|Atlético de Madrid
+855167495|M. Neuer|117|GK|27|DE|Bayern|Đức|57|193|93|27.3.1986|1|4|5|bundesliga|FC Bayern München
+855236918|A. Dreyer|116|RW|28|DK|San Diego FC|Đan Mạch||174|69|2.5.1998|3|5|3|mls|San Diego FC
+855248165|A. Rațiu|116|RB|27|RO|Rayo Vallecano|Romania||183|75|20.6.1998|3|3|5|laliga|Rayo Vallecano
+855234505|Evander|116|CAM|28|BR|FC Cincinnati|Brazil||178|73|9.6.1998|4|4|5|mls|FC Cincinnati
+855204485|R. Mahrez|116|RM|29|DZ|Al Ahli|Algeria||179|67|21.2.1991|5|5|4|rsl|Al Ahli
+855210602|S. Al Dawsari|116|LM|29|SA|Al Hilal|Ả Rập Xê Út|52|173|71|19.8.1991|4|5|5|rsl|Al Hilal
+855215590|Ayoze|115|ST|28|ES|Villarreal|Tây Ban Nha|51|178|66|29.7.1993|4|4|5|laliga|Villarreal CF

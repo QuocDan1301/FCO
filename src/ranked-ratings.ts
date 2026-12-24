@@ -1,17 +1,12 @@
-import { rawStats } from './player-stats';
+import { statGroups } from './player-stats';
 
 // Sức công / thủ của đội GLXH từ chỉ số cầu thủ (người dùng chốt 2026-11-13: chỉ số ảnh hưởng kết quả + diễn biến, mức vừa phải).
-// Máy chủ có bản SQL giống hệt (migration 202611130001: fco_slot_rating, fco_team_rating) và dùng để tính kết quả; game chỉ hiển thị.
-//   · Mỗi ô: att (dứt điểm, lực sút, chọn vị trí, sút xa, vô-lê), cre (chuyền ngắn / dài, tầm nhìn, tạt, rê, giữ bóng),
-//     def (kèm người, cắt bóng, xoạc, sức mạnh, quyết đoán, đánh đầu), pace (tốc độ, tăng tốc), gk (đổ người, bắt bóng, phản xạ, chọn vị trí TM).
-//     Chỉ số theo OVR của ô (đã gồm trái vị trí + team color). Thiếu nhóm chỉ số (thủ môn đá trên sân / ngược lại): OVR − 15 (gk: OVR − 25).
+// Máy chủ có bản SQL giống hệt (fco_slot_rating, fco_team_rating) và dùng để tính kết quả; game chỉ hiển thị.
+//   · Mỗi ô có 5 nhóm chỉ số att / cre / def / pace / gk = OVR của ô (đã gồm trái vị trí + team color) + độ lệch của nhóm đó ở chính thẻ.
+//     Từ 2026-12-23 độ lệch lấy từ CHỈ SỐ THẬT của thẻ (player-stats.ts statGroups; máy chủ nhận qua Đồng bộ dữ liệu, migration 202612230010).
+//     Nhóm trái sở trường (thủ môn đá trên sân / ngược lại) không thấp hơn OVR − 15 (gk: OVR − 25).
 //   · Đội: tấn công = hàng công (.6 att + .2 cre + .2 pace) ×3, hàng giữa (.3 att + .5 cre + .2 pace) ×2, hàng thủ (.5 cre + .5 pace) ×.5;
 //     phòng ngự = hàng công def ×.3, hàng giữa (.6 def + .2 pace + .2 cre) ×1,5, hàng thủ (.7 def + .3 pace) ×3, thủ môn gk ×3.
-export const ATT = ['Dứt điểm', 'Lực sút', 'Chọn vị trí', 'Sút xa', 'Vô-lê'] as const;
-export const CRE = ['Chuyền ngắn', 'Tầm nhìn', 'Chuyền dài', 'Tạt bóng', 'Rê bóng', 'Giữ bóng'] as const;
-export const DEF = ['Kèm người', 'Cắt bóng', 'Xoạc bóng', 'Sức mạnh', 'Quyết đoán', 'Đánh đầu'] as const;
-export const PACE = ['Tốc độ', 'Tăng tốc'] as const;
-export const GK = ['Đổ người', 'Bắt bóng', 'Phản xạ', 'Chọn vị trí TM'] as const;
 // Hệ số ảnh hưởng tới số bàn kỳ vọng: λ × e^(K × chênh), chênh (tổng dư công + thủ hai đội) chặn ±EDGE_CAP.
 export const EDGE_K = .03, EDGE_CAP = 8;
 
@@ -26,18 +21,11 @@ export function roleLine(role: string): Line {
   return 'mf';
 }
 
-const mean = (names: readonly string[], values: number[], want: readonly string[], fallback: number) => {
-  const picked = want.map(n => names.indexOf(n)).filter(i => i >= 0).map(i => values[i]);
-  return picked.length ? picked.reduce((s, v) => s + v, 0) / picked.length : fallback;
-};
-
-// Chỉ số một ô: cầu thủ (mã, vị trí sở trường) đá ở ô role với OVR ovr. Đội máy / thẻ không rõ: vị trí = ô, mã 0.
+// Chỉ số một ô: cầu thủ (mã, vị trí sở trường) đá ở ô role với OVR ovr = OVR của ô + độ lệch từng nhóm chỉ số của chính thẻ đó
+// (statGroups: chỉ số thật của thẻ). Đội máy / thẻ không rõ: dáng trung bình theo vị trí của ô, mã 0.
 export function slotRating(slot: RatedSlot): SlotRating {
-  const { names, values } = rawStats({ id: slot.pid ?? 0, pos: slot.pos || slot.role }, slot.ovr);
-  return {
-    att: mean(names, values, ATT, slot.ovr - 15), cre: mean(names, values, CRE, slot.ovr - 15), def: mean(names, values, DEF, slot.ovr - 15),
-    pace: mean(names, values, PACE, slot.ovr - 15), gk: mean(names, values, GK, slot.ovr - 25),
-  };
+  const [att, cre, def, pace, gk] = statGroups({ id: slot.pid ?? 0, pos: slot.pos || slot.role });
+  return { att: slot.ovr + att, cre: slot.ovr + cre, def: slot.ovr + def, pace: slot.ovr + pace, gk: slot.ovr + gk };
 }
 
 export function teamRating(slots: RatedSlot[]) {

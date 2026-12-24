@@ -1,5 +1,5 @@
 {
- "note": "Miniface tùy chọn do người dùng gửi (2026-11-16, đã tách nền): public/assets/portraits/custom/<id>.webp 160×160; person = tên|quốc tịch, hiện đầu danh sách chọn Miniface. Mùa NARUTO (2026-11-25): naruto-<tên> = ảnh ghép nhân vật + cầu thủ người dùng gửi (240×240, giữ nguyên cả hai, canh đáy), miniface mặc định của thẻ NARUTO. Mùa TKL (2026-11-26): tkl-<tên> = miniface người dùng gửi (128×128), miniface mặc định của thẻ TKL. Al Nassr (2026-12-01): nassr-<tên> = ảnh vest người dùng gửi, tách nền đen (u2net + nền đen thuần), 160×160. 2026-12-05: nassr-n-boushal (Al Nassr) + stoichkov-ballon-dor (ảnh vest cầm Quả Bóng Vàng) người dùng gửi, tách nền u2net, 160×160. 2026-12-14: real-cristiano-ronaldo-3 = ảnh CR7 áo Real (cận mặt, nền xám) người dùng gửi, tách nền u2net (scripts/add-custom-cards.py, dòng 4843 mini_out), vừa là lựa chọn Real Madrid vừa là miniface thẻ riêng 4843. 2026-12-06: 3 ảnh CR7 người dùng gửi (nassr-cristiano-ronaldo-2 / -3 áo Al Nassr, portugal-cristiano-ronaldo áo Bồ Đào Nha), tách nền u2net (nền xám đậm), 160×160. 2026-12-06 mùa MY: my-<tên> = ảnh chụp người dùng gửi cho 8 thẻ MY chưa có chân dung (Romário, A. Robben, Dida, A. Costacurta, J. Terry, G. Popescu, G. Weah, D. Villa), tách nền u2net (Weah: GrabCut giữ tay + Quả Bóng Vàng), khung theo đầu như playersAction, 160×160; nhãn MY = miniface mặc định của thẻ MY (D:/FCOvv-tmp/my/faces/cut.py). 2026-12-10 Chelsea: chelsea-<tên> = 11 ảnh người dùng gửi (nền đen + logo Chelsea, chữ ký vàng ở ngực), tách nền u2net 2 lượt (cả ảnh để khung theo đầu, rồi ô vuông khung), bỏ mảnh logo theo màu ở dải sát viền, vá chữ ký vàng bằng màu áo, 160×160; chỉ là lựa chọn thêm (không tự đặt mặc định). 2026-12-10 thẻ riêng sự kiện Tạo thẻ: mycard-<tên> có card = mã thẻ → miniface mặc định và chỉ chọn được ở đúng thẻ đó (ảnh người chơi gửi bỏ nền đen, giữ huy hiệu + chữ ký; scripts/add-custom-cards.py). Mùa PXR (2026-12-15): pxr-<tên> = ảnh cầu thủ + cánh phượng hoàng người dùng gửi (240×240, cả ảnh canh đáy), miniface mặc định của thẻ PXR (chỉ theo nhãn mùa); scripts/import-pxr-faces.py. 2026-12-18 Juventus: juve-lucio (Lúcio) + juve-a-di-maria (Á. Di María) = ảnh áo Juventus trắng viền vàng người dùng gửi (512, nền đen + quầng sáng vàng), tách người bằng u2net (bỏ quầng / hạt sáng, giữ khối liền lớn nhất), ô vuông đầu–ngực, 160×160 (D:/FCOvv-tmp/juve-faces/cut.py); chỉ là lựa chọn thêm. 2026-12-19 Juventus: juve-dani-alves (Dani Alves) + juve-cristiano-ronaldo-2 (CR7 cầm cúp, mã -2 vì đã có juve-cristiano-ronaldo) cùng kiểu ảnh trên; cúp vàng bị u2net coi là nền → lấp lỗ trong người (floodFill), D:/FCOvv-tmp/juve-faces/cut3.py; chỉ là lựa chọn thêm.",
+ "note": "Miniface tùy chọn do người dùng gửi (2026-11-16, đã tách nền): public/assets/portraits/custom/<id>.webp 160×160; person = tên|quốc tịch, hiện đầu danh sách chọn Miniface. Mùa NARUTO (2026-11-25): naruto-<tên> = ảnh ghép nhân vật + cầu thủ người dùng gửi (240×240, giữ nguyên cả hai, canh đáy), miniface mặc định của thẻ NARUTO. Mùa TKL (2026-11-26): tkl-<tên> = miniface người dùng gửi (128×128), miniface mặc định của thẻ TKL. Al Nassr (2026-12-01): nassr-<tên> = ảnh vest người dùng gửi, tách nền đen (u2net + nền đen thuần), 160×160. 2026-12-05: nassr-n-boushal (Al Nassr) + stoichkov-ballon-dor (ảnh vest cầm Quả Bóng Vàng) người dùng gửi, tách nền u2net, 160×160. 2026-12-14: real-cristiano-ronaldo-3 = ảnh CR7 áo Real (cận mặt, nền xám) người dùng gửi, tách nền u2net (scripts/add-custom-cards.py, dòng 4843 mini_out), vừa là lựa chọn Real Madrid vừa là miniface thẻ riêng 4843. 2026-12-06: 3 ảnh CR7 người dùng gửi (nassr-cristiano-ronaldo-2 / -3 áo Al Nassr, portugal-cristiano-ronaldo áo Bồ Đào Nha), tách nền u2net (nền xám đậm), 160×160. 2026-12-06 mùa MY: my-<tên> = ảnh chụp người dùng gửi cho 8 thẻ MY chưa có chân dung (Romário, A. Robben, Dida, A. Costacurta, J. Terry, G. Popescu, G. Weah, D. Villa), tách nền u2net (Weah: GrabCut giữ tay + Quả Bóng Vàng), khung theo đầu như playersAction, 160×160; nhãn MY = miniface mặc định của thẻ MY (D:/FCOvv-tmp/my/faces/cut.py). 2026-12-10 Chelsea: chelsea-<tên> = 11 ảnh người dùng gửi (nền đen + logo Chelsea, chữ ký vàng ở ngực), tách nền u2net 2 lượt (cả ảnh để khung theo đầu, rồi ô vuông khung), bỏ mảnh logo theo màu ở dải sát viền, vá chữ ký vàng bằng màu áo, 160×160; chỉ là lựa chọn thêm (không tự đặt mặc định). 2026-12-10 thẻ riêng sự kiện Tạo thẻ: mycard-<tên> có card = mã thẻ → miniface mặc định và chỉ chọn được ở đúng thẻ đó (ảnh người chơi gửi bỏ nền đen, giữ huy hiệu + chữ ký; scripts/add-custom-cards.py). Mùa PXR (2026-12-15): pxr-<tên> = ảnh cầu thủ + cánh phượng hoàng người dùng gửi (240×240, cả ảnh canh đáy), miniface mặc định của thẻ PXR (chỉ theo nhãn mùa); scripts/import-pxr-faces.py. 2026-12-18 Juventus: juve-lucio (Lúcio) + juve-a-di-maria (Á. Di María) = ảnh áo Juventus trắng viền vàng người dùng gửi (512, nền đen + quầng sáng vàng), tách người bằng u2net (bỏ quầng / hạt sáng, giữ khối liền lớn nhất), ô vuông đầu–ngực, 160×160 (D:/FCOvv-tmp/juve-faces/cut.py); chỉ là lựa chọn thêm. 2026-12-19 Juventus: juve-dani-alves (Dani Alves) + juve-cristiano-ronaldo-2 (CR7 cầm cúp, mã -2 vì đã có juve-cristiano-ronaldo) cùng kiểu ảnh trên; cúp vàng bị u2net coi là nền → lấp lỗ trong người (floodFill), D:/FCOvv-tmp/juve-faces/cut3.py; chỉ là lựa chọn thêm. Mùa BLUE LOCK (2026-12-23): bl-<tên> = ảnh nhân vật + cầu thủ người dùng gửi (240×240, cả ảnh canh đáy), miniface mặc định của thẻ BLUE LOCK (chỉ theo nhãn mùa); scripts/import-bluelock-faces.py.",
  "items": {
   "barca-christensen": {
    "person": "A. Christensen|Đan Mạch",
@@ -1219,6 +1219,414 @@
   "juve-cristiano-ronaldo-2": {
    "person": "Cristiano Ronaldo|Bồ Đào Nha",
    "label": "Juventus"
+  },
+  "bl-a-robben": {
+   "person": "A. Robben|Hà Lan",
+   "label": "BL"
+  },
+  "bl-adriano": {
+   "person": "Adriano|Brazil",
+   "label": "BL"
+  },
+  "bl-d-villa": {
+   "person": "D. Villa|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-t-muller": {
+   "person": "T. Müller|Đức",
+   "label": "BL"
+  },
+  "bl-f-inzaghi": {
+   "person": "F. Inzaghi|Ý",
+   "label": "BL"
+  },
+  "bl-a-griezmann": {
+   "person": "A. Griezmann|Pháp",
+   "label": "BL"
+  },
+  "bl-raul": {
+   "person": "Raúl|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-l-messi": {
+   "person": "L. Messi|Argentina",
+   "label": "BL"
+  },
+  "bl-t-henry": {
+   "person": "T. Henry|Pháp",
+   "label": "BL"
+  },
+  "bl-a-del-piero": {
+   "person": "A. Del Piero|Ý",
+   "label": "BL"
+  },
+  "bl-d-bergkamp": {
+   "person": "D. Bergkamp|Hà Lan",
+   "label": "BL"
+  },
+  "bl-cristiano-ronaldo": {
+   "person": "Cristiano Ronaldo|Bồ Đào Nha",
+   "label": "BL"
+  },
+  "bl-m-van-basten": {
+   "person": "M. van Basten|Hà Lan",
+   "label": "BL"
+  },
+  "bl-a-shevchenko": {
+   "person": "A. Shevchenko|Ukraine",
+   "label": "BL"
+  },
+  "bl-r-lewandowski": {
+   "person": "R. Lewandowski|Ba Lan",
+   "label": "BL"
+  },
+  "bl-z-ibrahimovic": {
+   "person": "Z. Ibrahimović|Thụy Điển",
+   "label": "BL"
+  },
+  "bl-l-suarez": {
+   "person": "L. Suárez|Uruguay",
+   "label": "BL"
+  },
+  "bl-e-cavani": {
+   "person": "E. Cavani|Uruguay",
+   "label": "BL"
+  },
+  "bl-h-sanchez": {
+   "person": "H. Sánchez|Mexico",
+   "label": "BL"
+  },
+  "bl-e-haaland": {
+   "person": "E. Haaland|Na Uy",
+   "label": "BL"
+  },
+  "bl-d-drogba": {
+   "person": "D. Drogba|Bờ Biển Ngà",
+   "label": "BL"
+  },
+  "bl-gabriel-batistuta": {
+   "person": "Gabriel Batistuta|Argentina",
+   "label": "BL"
+  },
+  "bl-diego-costa": {
+   "person": "Diego Costa|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-neymar-jr": {
+   "person": "Neymar Jr|Brazil",
+   "label": "BL"
+  },
+  "bl-ronaldinho": {
+   "person": "Ronaldinho|Brazil",
+   "label": "BL"
+  },
+  "bl-j-okocha": {
+   "person": "J. Okocha|Nigeria",
+   "label": "BL"
+  },
+  "bl-vini-jr": {
+   "person": "Vini Jr.|Brazil",
+   "label": "BL"
+  },
+  "bl-d-berbatov": {
+   "person": "D. Berbatov|Bulgaria",
+   "label": "BL"
+  },
+  "bl-z-zidane": {
+   "person": "Z. Zidane|Pháp",
+   "label": "BL"
+  },
+  "bl-m-ozil": {
+   "person": "M. Özil|Đức",
+   "label": "BL"
+  },
+  "bl-r-mahrez": {
+   "person": "R. Mahrez|Algeria",
+   "label": "BL"
+  },
+  "bl-j-cruyff": {
+   "person": "J. Cruyff|Hà Lan",
+   "label": "BL"
+  },
+  "bl-r-gullit": {
+   "person": "R. Gullit|Hà Lan",
+   "label": "BL"
+  },
+  "bl-f-valverde": {
+   "person": "F. Valverde|Uruguay",
+   "label": "BL"
+  },
+  "bl-j-bellingham": {
+   "person": "J. Bellingham|Anh",
+   "label": "BL"
+  },
+  "bl-e-hazard": {
+   "person": "E. Hazard|Bỉ",
+   "label": "BL"
+  },
+  "bl-luis-figo": {
+   "person": "Luís Figo|Bồ Đào Nha",
+   "label": "BL"
+  },
+  "bl-k-kvaratskhelia": {
+   "person": "K. Kvaratskhelia|Georgia",
+   "label": "BL"
+  },
+  "bl-f-ribery": {
+   "person": "F. Ribéry|Pháp",
+   "label": "BL"
+  },
+  "bl-g-bale": {
+   "person": "G. Bale|Wales",
+   "label": "BL"
+  },
+  "bl-h-son": {
+   "person": "H. Son|Hàn Quốc",
+   "label": "BL"
+  },
+  "bl-rafael-leao": {
+   "person": "Rafael Leão|Bồ Đào Nha",
+   "label": "BL"
+  },
+  "bl-k-mbappe": {
+   "person": "K. Mbappé|Pháp",
+   "label": "BL"
+  },
+  "bl-ronaldo": {
+   "person": "Ronaldo|Brazil",
+   "label": "BL"
+  },
+  "bl-m-owen": {
+   "person": "M. Owen|Anh",
+   "label": "BL"
+  },
+  "bl-t-walcott": {
+   "person": "T. Walcott|Anh",
+   "label": "BL"
+  },
+  "bl-hulk": {
+   "person": "Hulk|Brazil",
+   "label": "BL"
+  },
+  "bl-r-lukaku": {
+   "person": "R. Lukaku|Bỉ",
+   "label": "BL"
+  },
+  "bl-c-vieri": {
+   "person": "C. Vieri|Ý",
+   "label": "BL"
+  },
+  "bl-w-rooney": {
+   "person": "W. Rooney|Anh",
+   "label": "BL"
+  },
+  "bl-e-cantona": {
+   "person": "E. Cantona|Pháp",
+   "label": "BL"
+  },
+  "bl-c-tevez": {
+   "person": "C. Tévez|Argentina",
+   "label": "BL"
+  },
+  "bl-v-osimhen": {
+   "person": "V. Osimhen|Nigeria",
+   "label": "BL"
+  },
+  "bl-k-de-bruyne": {
+   "person": "K. De Bruyne|Bỉ",
+   "label": "BL"
+  },
+  "bl-l-modric": {
+   "person": "L. Modrić|Croatia",
+   "label": "BL"
+  },
+  "bl-iniesta": {
+   "person": "Iniesta|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-m-laudrup": {
+   "person": "M. Laudrup|Đan Mạch",
+   "label": "BL"
+  },
+  "bl-a-pirlo": {
+   "person": "A. Pirlo|Ý",
+   "label": "BL"
+  },
+  "bl-t-kroos": {
+   "person": "T. Kroos|Đức",
+   "label": "BL"
+  },
+  "bl-xabi-alonso": {
+   "person": "Xabi Alonso|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-t-alexander-arnold": {
+   "person": "T. Alexander-Arnold|Anh",
+   "label": "BL"
+  },
+  "bl-xavi": {
+   "person": "Xavi|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-david-silva": {
+   "person": "David Silva|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-bernardo-silva": {
+   "person": "Bernardo Silva|Bồ Đào Nha",
+   "label": "BL"
+  },
+  "bl-pedri": {
+   "person": "Pedri|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-kaka": {
+   "person": "Kaká|Brazil",
+   "label": "BL"
+  },
+  "bl-bruno-fernandes": {
+   "person": "Bruno Fernandes|Bồ Đào Nha",
+   "label": "BL"
+  },
+  "bl-j-rodriguez": {
+   "person": "J. Rodríguez|Colombia",
+   "label": "BL"
+  },
+  "bl-f-wirtz": {
+   "person": "F. Wirtz|Đức",
+   "label": "BL"
+  },
+  "bl-h-kane": {
+   "person": "H. Kane|Anh",
+   "label": "BL"
+  },
+  "bl-eusebio": {
+   "person": "Eusébio|Bồ Đào Nha",
+   "label": "BL"
+  },
+  "bl-pele": {
+   "person": "Pelé|Brazil",
+   "label": "BL"
+  },
+  "bl-k-benzema": {
+   "person": "K. Benzema|Pháp",
+   "label": "BL"
+  },
+  "bl-f-totti": {
+   "person": "F. Totti|Ý",
+   "label": "BL"
+  },
+  "bl-roberto-firmino": {
+   "person": "Roberto Firmino|Brazil",
+   "label": "BL"
+  },
+  "bl-r-van-persie": {
+   "person": "R. van Persie|Hà Lan",
+   "label": "BL"
+  },
+  "bl-m-salah": {
+   "person": "M. Salah|Ai Cập",
+   "label": "BL"
+  },
+  "bl-s-mane": {
+   "person": "S. Mané|Senegal",
+   "label": "BL"
+  },
+  "bl-pedro": {
+   "person": "Pedro|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-diogo-jota": {
+   "person": "Diogo Jota|Bồ Đào Nha",
+   "label": "BL"
+  },
+  "bl-sergio-busquets": {
+   "person": "Sergio Busquets|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-rodri": {
+   "person": "Rodri|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-p-vieira": {
+   "person": "P. Vieira|Pháp",
+   "label": "BL"
+  },
+  "bl-f-rijkaard": {
+   "person": "F. Rijkaard|Hà Lan",
+   "label": "BL"
+  },
+  "bl-v-van-dijk": {
+   "person": "V. van Dijk|Hà Lan",
+   "label": "BL"
+  },
+  "bl-p-maldini": {
+   "person": "P. Maldini|Ý",
+   "label": "BL"
+  },
+  "bl-sergio-ramos": {
+   "person": "Sergio Ramos|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-a-nesta": {
+   "person": "A. Nesta|Ý",
+   "label": "BL"
+  },
+  "bl-f-baresi": {
+   "person": "F. Baresi|Ý",
+   "label": "BL"
+  },
+  "bl-f-cannavaro": {
+   "person": "F. Cannavaro|Ý",
+   "label": "BL"
+  },
+  "bl-thiago-silva": {
+   "person": "Thiago Silva|Brazil",
+   "label": "BL"
+  },
+  "bl-p-lahm": {
+   "person": "P. Lahm|Đức",
+   "label": "BL"
+  },
+  "bl-f-beckenbauer": {
+   "person": "F. Beckenbauer|Đức",
+   "label": "BL"
+  },
+  "bl-lucio": {
+   "person": "Lúcio|Brazil",
+   "label": "BL"
+  },
+  "bl-r-koeman": {
+   "person": "R. Koeman|Hà Lan",
+   "label": "BL"
+  },
+  "bl-l-matthaus": {
+   "person": "L. Matthäus|Đức",
+   "label": "BL"
+  },
+  "bl-m-neuer": {
+   "person": "M. Neuer|Đức",
+   "label": "BL"
+  },
+  "bl-casillas": {
+   "person": "Casillas|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-g-buffon": {
+   "person": "G. Buffon|Ý",
+   "label": "BL"
+  },
+  "bl-t-courtois": {
+   "person": "T. Courtois|Bỉ",
+   "label": "BL"
+  },
+  "bl-isco": {
+   "person": "Isco|Tây Ban Nha",
+   "label": "BL"
+  },
+  "bl-g-muller": {
+   "person": "G. Müller|Đức",
+   "label": "BL"
   }
  }
 }

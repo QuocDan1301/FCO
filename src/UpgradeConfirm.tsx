@@ -1,4 +1,5 @@
 import FlameJet from "./FlameJet";
+import LeapFx, { type LeapGeo } from "./LeapFx";
 import { OVR_WHITE } from './ovr-color';
 import { UPGRADE_STAND } from "./UpgradeStand";
 import { useEffect, useRef, useState } from "react";
@@ -15,11 +16,13 @@ import { getPlayer, money, ovr } from "./game";
 import { marketQuote } from "./market";
 import type { Card, Tier } from "./game";
 import { asset } from "./asset";
-import { BODY_REF, bodyFit, measureCardBody } from "./card-body";
+import { BODY_REF } from "./card-body";
+import { CARD_CANVAS, CARD_PANEL } from "./card-geometry";
 import { CARD_ASPECT, CARD_TRACK, CARD_TRACK_FPS } from "./upgrade-track";
 import { CARD_TRACK_BAC, CARD_TRACK_BAC_FPS } from "./upgrade-track-bac";
 import { CARD_TRACK_VANG, CARD_TRACK_VANG_FPS } from "./upgrade-track-vang";
 import { CARD_TRACK_BK, CARD_TRACK_BK_FPS } from "./upgrade-track-bk";
+import { STAGE14 } from "./upgrade-track-14";
 import { RESULT_LOOP_FROM, RESULT_TRACK, RESULT_TRACK_FPS } from "./upgrade-result-track";
 import { RESTORE_FLASH, RESTORE_LOOP_FROM, RESTORE_TRACK, RESTORE_TRACK_FPS } from "./upgrade-restore-track";
 import { RESTORE_FLASH as RESTORE_BAC_FLASH, RESTORE_LOOP_FROM as RESTORE_BAC_LOOP_FROM, RESTORE_TRACK as RESTORE_BAC_TRACK, RESTORE_TRACK_FPS as RESTORE_BAC_FPS } from "./upgrade-restore-track-bac";
@@ -42,7 +45,9 @@ const UPGRADE_BG_VIDEO = asset("/assets/update/chodapthe-v8.webm");
 // Mức vàng (đập lên +8 … +10, người dùng 2026-11-27): chodapthe-vang-v2.webm (scripts/clean-upgrade-video-vang.py), thẻ in cùng chỗ bản bạc.
 // Mức bạch kim (đập lên +11 … +13, người dùng 2026-11-28): chodapthe-bk-v2.webm (scripts/clean-upgrade-video-bk.py), thẻ in cùng chỗ bản bạc.
 // Cả ba bản đã xoá thêm màn hình trên khán đài phía trên bên phải (scripts/clean_corner_screens.py, người dùng 2026-11-29) → -v3.
-const UPGRADE_BG_VIDEO_BY_TIER: Partial<Record<string, string>> = { silver: asset("/assets/update/chodapthe-bac-v3.webm"), gold: asset("/assets/update/chodapthe-vang-v3.webm"), platinum: asset("/assets/update/chodapthe-bk-v3.webm") };
+const UPGRADE_BG_VIDEO_BY_TIER: Partial<Record<string, string>> = { silver: asset("/assets/update/chodapthe-bac-v3.webm"), gold: asset("/assets/update/chodapthe-vang-v3.webm"), platinum: asset("/assets/update/chodapthe-bk-v3.webm"),
+  // Mức +14 … +16 (người dùng 2026-12-22): sân khấu tự dựng bằng Blender, màu theo huy hiệu lv-14; cả 7 video cùng tư thế thẻ (src/upgrade-track-14.ts).
+  prism: asset("/assets/update/chodapthe-14-v1.webm") };
 // Màn đập thẻ (người dùng 2026-11-26): video dapthe-v1.webm (bản đã xoá thẻ in / 00+ / nút Bỏ qua, scripts/clean-dapthe-video.py) phát đúng lúc dồn năng lượng,
 // khối sân khấu (.uc-zoom, kéo theo thẻ thật + hiệu ứng) bám tư thế thẻ in từng khung (src/upgrade-track.ts).
 // 2026-11-29: cả 4 video đập đã xoá hai màn hình trên khán đài (scripts/clean_corner_screens.py, dò phối cảnh ORB theo máy quay) → tên mới.
@@ -56,6 +61,7 @@ const CHARGE_BY_TIER: Partial<Record<string, { src: string; track: Track; fps: n
   gold: { src: asset("/assets/update/dapthe-vang-v2.webm"), track: CARD_TRACK_VANG, fps: CARD_TRACK_VANG_FPS },
   // Mức bạch kim (người dùng 2026-11-28): dapthe-bk-v1.webm (scripts/clean-dapthe-video-bk.py) + src/upgrade-track-bk.ts.
   platinum: { src: asset("/assets/update/dapthe-bk-v2.webm"), track: CARD_TRACK_BK, fps: CARD_TRACK_BK_FPS },
+  prism: { src: asset("/assets/update/dapthe-14-v5.webm"), track: STAGE14.charge, fps: 30 },
 };
 const CHARGE_DEFAULT = { src: UPGRADE_CHARGE_VIDEO, track: CARD_TRACK as Track, fps: CARD_TRACK_FPS };
 // Kết quả thành công (người dùng 2026-11-26): kqlen-v12.webm (giữ trọn 5 s; xoá cầu thủ 3D bằng lật gương theo bên có cầu thủ + lấp dải giữa, xoá thẻ in, tiêu đề / thanh kết quả in; scripts/clean-kqlen-video.py)
@@ -85,6 +91,8 @@ const RESTORE_BY_TIER: Partial<Record<string, RestoreVideo>> = {
   platinum: { src: asset("/assets/update/khoiphuc-bk-v1.webm"), track: RESTORE_BK_TRACK, fps: RESTORE_BK_FPS, flash: RESTORE_BK_FLASH, loopFrom: RESTORE_BK_LOOP_FROM,
     // Ăn mừng nối sau (người dùng 2026-11-30): ketkhoiphuc-bk-v1.webm (clean-khoiphuc-video-bac.py --bk --ket), lặp từ khung 12.
     ket: asset("/assets/update/ketkhoiphuc-bk-v1.webm"), ketLoopFrom: 12 / 30 },
+  // +14 … +16 (dựng theo Videos/khoiphucc.mp4, người dùng 2026-12-22: chữ số đếm chạy trên tường, không buồng bảo vệ): loé ở khung 147; đoạn ăn mừng 90 khung tự khép vòng nên lặp từ đầu.
+  prism: { src: asset("/assets/update/khoiphuc-14-v2.webm"), track: STAGE14.restore, fps: 30, flash: 147 / 30, loopFrom: 162 / 30, ket: asset("/assets/update/ketkhoiphuc-14-v2.webm"), ketLoopFrom: 0 },
 };
 const UPGRADE_RESULT_VIDEO = asset("/assets/update/kqlen-v14.webm");
 // Đoạn ăn mừng (người dùng 2026-11-26): ket-v2.webm (đã xoá cầu thủ 3D bằng lật gương, thẻ in, thanh kết quả in; scripts/clean-ket-video.py)
@@ -100,6 +108,9 @@ const RESULT_BY_TIER: Partial<Record<string, { src: string; track: Track; fps: n
   gold: { src: asset("/assets/update/kqlen-vang-v2.webm"), track: RESULT_VANG_TRACK, fps: RESULT_VANG_FPS, loopFrom: RESULT_VANG_LOOP_FROM, ket: asset("/assets/update/ket-vang-v2.webm") },
   // Mức bạch kim (người dùng 2026-11-28): kqlen-bk-v1.webm (scripts/clean-kqlen-video-bk.py), nối khung cuối dapthe-bk; ăn mừng ket-bk-v1.webm (scripts/clean-ket-video-bk.py).
   platinum: { src: asset("/assets/update/kqlen-bk-v2.webm"), track: RESULT_BK_TRACK, fps: RESULT_BK_FPS, loopFrom: RESULT_BK_LOOP_FROM, ket: asset("/assets/update/ket-bk-v2.webm") },
+  // Chỗ nối làm theo FC Online (người dùng 2026-12-22, đã so từng khung với bộ -bk): dapthe không sáng dần, 2 khung cuối đèn tắt; kqlen = đúng 1 khung trắng rồi cắt thẳng vào cảnh máy quay đứng yên;
+  // kqrot không có khung trắng, mở đầu tối như 2 khung đèn tắt rồi hiện dần trong 14 khung (người dùng: khung đèn tắt → cảnh sáng làm kết quả rớt không mượt). +14 … +16: khung 25 trở đi trùng ket-14 (lặp 129 khung) nên nối sang ăn mừng không nhảy hình.
+  prism: { src: asset("/assets/update/kqlen-14-v8.webm"), track: STAGE14.result, fps: 30, loopFrom: 25 / 30, ket: asset("/assets/update/ket-14-v4.webm") },
 };
 const RESULT_DEFAULT = { src: UPGRADE_RESULT_VIDEO, track: RESULT_TRACK as Track, fps: RESULT_TRACK_FPS, loopFrom: RESULT_LOOP_FROM, ket: UPGRADE_KET_VIDEO };
 // Kết quả thất bại (người dùng 2026-11-27): kqrot-v1.webm (cắt giữa về 1872×1080, xoá thẻ in / 00+ / thanh kết quả in; scripts/clean-kqrot-video.py)
@@ -113,9 +124,26 @@ const FAIL_BY_TIER: Partial<Record<string, { src: string; track: Track; fps: num
   gold: { src: asset("/assets/update/kqrot-vang-v2.webm"), track: FAIL_VANG_TRACK, fps: FAIL_VANG_FPS, loopFrom: FAIL_VANG_LOOP_FROM },
   // Mức bạch kim (người dùng 2026-11-28): kqrot-bk-v1.webm (scripts/clean-kqrot-video-bk.py).
   platinum: { src: asset("/assets/update/kqrot-bk-v2.webm"), track: FAIL_BK_TRACK, fps: FAIL_BK_FPS, loopFrom: FAIL_BK_LOOP_FROM },
+  // +14 … +16: khung 70–159 là một vòng khép kín.
+  prism: { src: asset("/assets/update/kqrot-14-v6.webm"), track: STAGE14.fail, fps: 30, loopFrom: 70 / 30 },
 };
 const FAIL_DEFAULT = { src: UPGRADE_FAIL_VIDEO, track: FAIL_TRACK as Track, fps: FAIL_TRACK_FPS, loopFrom: FAIL_LOOP_FROM };
 const easeOutCubic = (x: number) => 1 - (1 - x) ** 3;
+// Vượt bậc (người dùng 2026-12-23, mẫu Videos/vuotbac.mp4): đập một lần mà lên từ 2 cấp. Trước hết hiện "lên 1 cấp" như thường; 2,45 s sau
+// sét hồng quét ngang, sân khấu ngả tím, máy quay dí dần vào thẻ, thẻ trắng dần; 2,9 s sau nữa thì nhảy: video sân khấu tím hồng (mở đầu là
+// 14 khung nhoè dọc dựng sẵn trong video) + thẻ hiện cấp thật. Các mốc đo từ video mẫu (lộ kết quả ở khung 116, sét 189, nhảy 276; 30 hình/giây).
+// Video dùng chung cho mọi mức thẻ: sân khấu Blender D:\FCOvv-tmp\stage14 bảng màu STAGE_TIER=leap, máy quay đứng yên ở tư thế cuối kqlen.
+// Sau cú vượt vẫn là sân khấu của chính bậc đang đập, chỉ đổi sang ánh tím hồng (Videos/vuotbac.mp4; người dùng 2026-12-23: video +14 không ghép được
+// vào bậc dưới). Mỗi bậc một video: vòng ăn mừng ket-* của bậc đó phối lại màu (D:/FCOvv-tmp/vuotbac/tierbuild.py); +14…+16 dựng bằng Blender
+// (STAGE_TIER=leap). Thẻ đứng ở tư thế cuối của video kết quả cùng bậc. Phát từ LEAP_LOOP_FROM và lặp về đó (14 khung đầu là vệt nhoè dọc của
+// bản cắt cảnh cũ, không còn dùng: người dùng 2026-12-23 đổi lúc cắt cảnh sang màn trắng như lúc đập thẻ → lớp .uc-leap-white).
+const LEAP_VIDEO_DEFAULT = asset("/assets/update/vuotbac-dong-v1.webm");
+const LEAP_VIDEO_BY_TIER: Partial<Record<string, string>> = {
+  silver: asset("/assets/update/vuotbac-bac-v1.webm"), gold: asset("/assets/update/vuotbac-vang-v1.webm"),
+  platinum: asset("/assets/update/vuotbac-bk-v1.webm"), prism: asset("/assets/update/vuotbac-14-v1.webm") };
+const LEAP_LOOP_FROM = 14 / 30;
+const LEAP_BOLT_MS = 2450, LEAP_RISE_MS = 2900, LEAP_SETTLE_MS = 850, LEAP_PUSH = 0.28;
+const easeInOutSine = (x: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, x)));
 function posePoint(track: readonly (readonly [number, number, number])[], fps: number, tv: number): readonly [number, number, number] {
   const f = Math.max(0, Math.min(track.length - 1, tv * fps)), i = Math.floor(f), a = track[i], b = track[Math.min(track.length - 1, i + 1)], u = f - i;
   return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u];
@@ -160,6 +188,8 @@ type Props = {
   // Khôi phục khi thất bại: chance% cơ hội, giữ tối thiểu +floor; null nếu thẻ dưới +2.
   restore: { chance: number; floor: number } | null;
   reduced: boolean;
+  // Bản giảm lag (Cài đặt → Đập thẻ): không dùng video nền, xem chỗ khai báo bgVideo.
+  light?: boolean;
   renderCard: (card: Card, compact?: boolean) => ReactNode;
   seasonShort: (tier: Tier) => string;
   levelBadge: (level: number) => string;
@@ -798,7 +828,9 @@ const FAIL_ASH = Array.from({ length: 22 }, (_, i) => ({
   "--d": `${(0.4 + ((i * 0.37) % 3)).toFixed(2)}s`, "--t": `${(4.5 + ((i * 11) % 30) / 10).toFixed(1)}s`,
 }) as CSSProperties);
 const levelTier = (level: number) =>
-  level >= 11
+  level >= 14
+    ? "prism"
+    : level >= 11
     ? "platinum"
     : level >= 8
       ? "gold"
@@ -941,6 +973,7 @@ export default function UpgradeConfirm({
   protection,
   restore,
   reduced,
+  light = false,
   renderCard,
   seasonShort,
   levelBadge,
@@ -957,42 +990,18 @@ export default function UpgradeConfirm({
   const [charging, setCharging] = useState(false);
   // Nền video màn chờ đập (người dùng 2026-11-26) thay toàn bộ sân khấu vẽ CSS (khán đài, tường, sàn, bục LED).
   // Tắt khi giảm chuyển động; video lỗi thì quay về sân khấu CSS.
-  const [bgVideo, setBgVideo] = useState(!reduced);
-  // Mọi mùa cùng một cỡ trên bục video (người dùng 2026-11-26): đo thân thẻ trong ảnh mặt trước (src/card-body.ts) rồi chỉnh bề rộng
-  // khung (--uc-fit) và kéo tâm thân thẻ về giữa (--uc-dx / --uc-dy, theo bề rộng khung). Chưa đo xong / lỗi → cỡ chuẩn.
-  const [cardFit, setCardFit] = useState({ fit: 1, dx: 0, dy: 0 });
-  // Thẻ chỉ hiện khi đã đo xong cỡ (người dùng 2026-11-27: "vào màn chờ thì thẻ đứng cố định sẵn") — không thì thẻ hiện cỡ chuẩn rồi nhảy sang cỡ đo được.
-  // Ảnh tải quá lâu thì sau 1,5 s vẫn hiện.
-  const [cardReady, setCardReady] = useState(false);
+  // light = "Đập thẻ · bản giảm lag" trong Cài đặt (người dùng 2026-12-23): không dựng thẻ <video> nào (khỏi tải 20–30 MB và giải mã video 1080p),
+  // dùng sân khấu vẽ CSS; nhịp dồn năng lượng và kết quả giữ nguyên.
+  const [bgVideo, setBgVideo] = useState(!reduced && !light);
+  // PlayerCard now owns synchronous geometry for every season. No alpha
+  // sampling, post-load resizing or duplicate normalization on this stage.
+  const cardFit = { fit: 1, dx: 0, dy: (CARD_PANEL.y + CARD_PANEL.height / 2 - CARD_CANVAS.height / 2) / CARD_CANVAS.width };
+  const cardReady = true;
   const charge = CHARGE_BY_TIER[levelTier(target.level + 1)] ?? CHARGE_DEFAULT;
   const result = RESULT_BY_TIER[levelTier(target.level + 1)] ?? RESULT_DEFAULT;
+  const leapSrc = LEAP_VIDEO_BY_TIER[levelTier(target.level + 1)] ?? LEAP_VIDEO_DEFAULT;
   const fail = FAIL_BY_TIER[levelTier(target.level + 1)] ?? FAIL_DEFAULT;
   const restoreV = RESTORE_BY_TIER[levelTier(target.level + 1)] ?? RESTORE_DEFAULT;
-  useEffect(() => {
-    let live = true;
-    const face = getPlayer(target).cardFace;
-    if (!face) { setCardReady(true); return; }
-    const late = window.setTimeout(() => setCardReady(true), 1500);
-    void measureCardBody(face).then(body => { if (live) { setCardFit(bodyFit(body)); setCardReady(true); } });
-    return () => { live = false; window.clearTimeout(late); };
-  }, [target.playerId]);
-  // Thẻ phôi cùng một cỡ thân thẻ (người dùng 2026-11-26: "các thẻ còn bị lệch"): ảnh mỗi mùa khác tỉ lệ / viền nên đo thân thẻ
-  // (src/card-body.ts) rồi chỉnh bề rộng khung (--fit) và kéo tâm thân thẻ về giữa ô (--dx, --dyh theo bề rộng / chiều cao khung).
-  const [matFits, setMatFits] = useState<Record<number, { fit: number; dx: number; dyh: number }>>({});
-  const matKey = materials.map((m) => m.playerId).join(",");
-  useEffect(() => {
-    let live = true;
-    for (const m of materials) {
-      const face = getPlayer(m).cardFace;
-      if (!face) continue;
-      void measureCardBody(face).then((body) => {
-        if (!live || !body) return;
-        const f = bodyFit(body);
-        setMatFits((prev) => (prev[m.playerId] ? prev : { ...prev, [m.playerId]: { fit: f.fit, dx: f.dx, dyh: f.dy / body.aspect } }));
-      });
-    }
-    return () => { live = false; };
-  }, [matKey]);
   const [prepared, setPrepared] = useState<UpgradeOutcome | null>(null);
   const chargeVideo = useRef<HTMLVideoElement>(null);
   const zoomRef = useRef<HTMLDivElement>(null);
@@ -1051,6 +1060,7 @@ export default function UpgradeConfirm({
       const result = await onConfirm();
       if (!result) return;
       computed.current = result;
+      if (!reduced && result.success && result.card.level - result.before >= 2) setLeapWanted(true);
       setCharging(true);
     } finally {
       setWaiting(false);
@@ -1059,6 +1069,59 @@ export default function UpgradeConfirm({
   const [revealed, setRevealed] = useState(false);
   revealedRef.current = revealed;
   const outcome = revealed ? prepared : null;
+  // Vượt bậc. leapStage: 0 chưa tới · 2 đang dồn (sét + dí máy quay) · 3 đã nhảy. leapHold: chưa nhảy → thẻ, tiêu đề còn hiện cấp trung gian
+  // (cấp cũ + 1), thanh kết quả chưa hiện — cùng kiểu restoreHold.
+  const leap = !reduced && !!prepared && prepared.success && prepared.card.level - prepared.before >= 2;
+  const [leapWanted, setLeapWanted] = useState(false);
+  const [leapStage, setLeapStage] = useState<0 | 2 | 3>(0);
+  const leapStageRef = useRef(0);
+  leapStageRef.current = leapStage;
+  const leapHold = leap && leapStage < 3;
+  const leapVideo = useRef<HTMLVideoElement>(null);
+  const leapReady = useRef(false);
+  const leapOn = useRef(false);
+  const [leapPlaying, setLeapPlaying] = useState(false);
+  // Máy quay lúc vượt bậc (vòng lặp bám tư thế thẻ đọc mỗi khung hình): mode 1 dí vào, mode 2 lùi ra + hết nghiêng sau cú nhảy.
+  const leapCam = useRef<{ t0: number; mode: 1 | 2 } | null>(null);
+  const leapGeo = useRef<LeapGeo | null>(null);
+  const leapTimers = useRef<number[]>([]);
+  const leapCut = () => {
+    leapTimers.current.forEach(clearTimeout);
+    leapTimers.current = [];
+    if (leapStageRef.current >= 3) return;
+    leapStageRef.current = 3;
+    const lv = leapVideo.current;
+    if (lv && leapReady.current) {
+      if (Math.abs(lv.currentTime - LEAP_LOOP_FROM) > 0.02) lv.currentTime = LEAP_LOOP_FROM;
+      // Màn trắng (.uc-leap-white) che lúc đổi video; máy không phát được thì bỏ lớp video, quay về sân khấu đang có (vẫn ngả tím bằng CSS).
+      playOrFallback(lv, () => { lv.pause(); leapOn.current = false; leapReady.current = false; setLeapPlaying(false); void ketVideo.current?.play().catch(() => {}); });
+      leapOn.current = true;
+      setLeapPlaying(true);
+      resultVideo.current?.pause();
+      ketVideo.current?.pause();
+    }
+    leapCam.current = { t0: performance.now(), mode: 2 };
+    setLeapStage(3);
+  };
+  useEffect(() => {
+    if (!revealed || !leap) return;
+    leapTimers.current = [
+      window.setTimeout(() => { leapCam.current = { t0: performance.now(), mode: 1 }; setLeapStage(2); }, LEAP_BOLT_MS),
+      window.setTimeout(leapCut, LEAP_BOLT_MS + LEAP_RISE_MS),
+    ];
+    return () => leapTimers.current.forEach(clearTimeout);
+  }, [revealed]);
+  // Bỏ qua đoạn chờ / dồn của vượt bậc (nút Bỏ qua hoặc Space): nhảy luôn.
+  const leapSkippable = leap && revealed && leapStage < 3;
+  useEffect(() => {
+    if (!leapSkippable) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat) return;
+      e.preventDefault(); leapCut();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [leapSkippable]);
   const failed = outcome && !outcome.success ? outcome : null,
     won = outcome?.success ? outcome : null;
   // Màu theo mức (data-tier): trước khi đập là mức sắp lên; có kết quả thì theo mức thật (thẻ trong App có thể đã cập nhật lên mức mới,
@@ -1109,10 +1172,27 @@ export default function UpgradeConfirm({
     const last = (charge.track.length - 1) / charge.fps;
     const apply = (tv: number, e: number) => {
       const rv = resultVideo.current, fv = failVideo.current, kv = restoreVideo.current;
-      const [w, x, bottom] = resultOn.current && rv ? posePoint(result.track, result.fps, rv.currentTime) : restoreOn.current && kv ? posePoint(restoreV.track, restoreV.fps, kv.currentTime) : failOn.current && fv ? posePoint(fail.track, fail.fps, fv.currentTime) : posePoint(charge.track, charge.fps, tv), h = CARD_ASPECT * w;
+      const [w0, x, b0] = leapOn.current ? result.track[result.track.length - 1] : resultOn.current && rv ? posePoint(result.track, result.fps, rv.currentTime) : restoreOn.current && kv ? posePoint(restoreV.track, restoreV.fps, kv.currentTime) : failOn.current && fv ? posePoint(fail.track, fail.fps, fv.currentTime) : posePoint(charge.track, charge.fps, tv);
+      // Vượt bậc: phóng (và nghiêng) cả video nền lẫn khối thẻ quanh một điểm hơi trên tâm thẻ → như máy quay dí vào / lùi ra.
+      let Z = 1, rot = 0;
+      const cam = leapCam.current;
+      if (cam) {
+        const u = (performance.now() - cam.t0) / (cam.mode === 1 ? LEAP_RISE_MS : LEAP_SETTLE_MS);
+        if (cam.mode === 1) Z = 1 + LEAP_PUSH * easeInOutSine(u);
+        else if (u < 1) Z = 1 + 0.4 * (1 - easeOutCubic(u));
+        else leapCam.current = null;
+      }
+      const py = b0 - CARD_ASPECT * w0 * 0.6, w = w0 * Z, bottom = py + (b0 - py) * Z, h = CARD_ASPECT * w;
+      if (cam || camOn) {
+        camOn = !!leapCam.current;
+        const tf = camOn ? `rotate(${rot.toFixed(2)}deg) scale(${Z.toFixed(4)})` : "", org = `${(offX + k * x).toFixed(1)}px ${(offY + k * py).toFixed(1)}px`;
+        for (const el of [v, rv, ketVideo.current, leapVideo.current]) if (el) { el.style.transformOrigin = camOn ? org : ""; el.style.transform = tf; }
+      }
       const dx = offX + k * x - cx0, dy = offY + k * (bottom - h / 2) - cy0, s = (k * h) / h0;
-      zoom.style.transform = `translate(${(dx * e).toFixed(1)}px, ${(dy * e).toFixed(1)}px) scale(${(1 + (s - 1) * e).toFixed(4)})`;
+      leapGeo.current = { cx: cx0 + dx * e, cy: cy0 + dy * e, w: k * w, h: k * h };
+      zoom.style.transform = `translate(${(dx * e).toFixed(1)}px, ${(dy * e).toFixed(1)}px)${rot ? ` rotate(${rot.toFixed(2)}deg)` : ""} scale(${(1 + (s - 1) * e).toFixed(4)})`;
     };
+    let camOn = false;
     v.playbackRate = v.duration ? Math.min(1, v.duration / (CHARGE_MS / 1000)) : 0.93;
     v.currentTime = 0;
     void v.play().catch(() => {});
@@ -1127,6 +1207,7 @@ export default function UpgradeConfirm({
       cancelAnimationFrame(frame);
       zoom.style.transform = "";
       zoom.style.transformOrigin = "";
+      leapGeo.current = null;
       v.pause();
     };
   }, [charging, bgVideo]);
@@ -1362,9 +1443,9 @@ export default function UpgradeConfirm({
   return (
     <div
       ref={screenRef}
-      className={`uc-screen ${reduced ? "uc-reduced" : ""} ${bgVideo ? "has-bg-video" : ""} ${resultPlaying ? "has-result-video" : ""} ${ketPlaying ? "has-ket-video" : ""} ${failPlaying ? "has-fail-video" : ""} ${restorePlaying ? "has-restore-video" : ""} ${restoreKetPlaying ? "has-restore-ket-video" : ""} ${bgVideo && UPGRADE_BG_VIDEO_BY_TIER[levelTier(target.level + 1)] ? `bg-tier-${levelTier(target.level + 1)}` : ""} ${charging ? "is-charging" : ""} ${charging || waiting ? "is-launch" : ""} ${failed ? "is-failed" : ""} ${failed && prepared?.restored && !restoreHold ? "is-restored" : ""} ${won ? "is-success" : ""}`}
+      className={`uc-screen ${reduced ? "uc-reduced" : ""} ${light ? "uc-light" : ""} ${bgVideo ? "has-bg-video" : ""} ${resultPlaying ? "has-result-video" : ""} ${ketPlaying ? "has-ket-video" : ""} ${failPlaying ? "has-fail-video" : ""} ${restorePlaying ? "has-restore-video" : ""} ${restoreKetPlaying ? "has-restore-ket-video" : ""} ${bgVideo && UPGRADE_BG_VIDEO_BY_TIER[levelTier(target.level + 1)] ? `bg-tier-${levelTier(target.level + 1)}` : ""} ${charging ? "is-charging" : ""} ${charging || waiting ? "is-launch" : ""} ${failed ? "is-failed" : ""} ${failed && prepared?.restored && !restoreHold ? "is-restored" : ""} ${won ? "is-success" : ""} ${leap && revealed ? (leapStage === 2 ? "is-leaping" : leapStage === 3 ? "is-leapt" : "") : ""} ${leapPlaying ? "has-leap-video" : ""}`}
       data-tier={levelTier(
-        won ? won.card.level : failed ? failed.before + 1 : target.level + 1,
+        won ? (leapHold ? won.before + 1 : won.card.level) : failed ? failed.before + 1 : target.level + 1,
       )}
       role="dialog"
       aria-modal="true"
@@ -1494,6 +1575,23 @@ export default function UpgradeConfirm({
           tabIndex={-1}
         />
       )}
+      {bgVideo && leapWanted && (
+        <video
+          ref={leapVideo}
+          className="uc-bg-video uc-bg-leap"
+          src={leapSrc}
+          onLoadedMetadata={(e) => { e.currentTarget.currentTime = LEAP_LOOP_FROM; }}
+          onCanPlayThrough={() => { leapReady.current = true; }}
+          onEnded={(e) => { e.currentTarget.currentTime = LEAP_LOOP_FROM; void e.currentTarget.play().catch(() => {}); }}
+          muted
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          aria-hidden="true"
+          tabIndex={-1}
+        />
+      )}
+      {leap && revealed && <div className="uc-leap-tint" aria-hidden="true"><i /><i /></div>}
       <div className="uc-intro" aria-hidden="true"/>
       <div className="uc-stage" aria-hidden="true">
         <div className="uc-zoom" ref={zoomRef}>
@@ -1593,7 +1691,7 @@ export default function UpgradeConfirm({
                 <FlameJet
                   key={`flame-${side}`}
                   className={`uc-flame ${side}${pre}`}
-                  preset={levelTier(pWon.card.level)}
+                  preset={levelTier(leapHold ? pWon.before + 1 : pWon.card.level)}
                   reduced={reduced}
                   paused={!revealed}
                 />
@@ -1633,7 +1731,13 @@ export default function UpgradeConfirm({
                 </div>
               )}
               <div className="uc-shake" ref={shake}>
-                {renderCard(outcome ? (restoreHold && outcome.dropped ? { ...outcome.card, level: outcome.dropped } : outcome.card) : target)}
+                {renderCard(outcome ? (restoreHold && outcome.dropped ? { ...outcome.card, level: outcome.dropped } : leapHold ? { ...outcome.card, level: outcome.before + 1 } : outcome.card) : target)}
+                {leap && revealed && leapStage === 2 && (
+                  <div
+                    className="uc-leap-glow"
+                    style={getPlayer(target).cardFace ? ({ "--mask": `url("${getPlayer(target).cardFace}")` } as CSSProperties) : undefined}
+                  />
+                )}
                 {charging && (!outcome || failed) && (
                   <div
                     className={`uc-whiteout${failed ? " is-ash" : ""}`}
@@ -1720,18 +1824,19 @@ export default function UpgradeConfirm({
       </header>
       {pWon && (
         <header
+          key={leapHold ? "truoc" : "sau"}
           className={`uc-win${pre}`}
           role={pre ? undefined : "status"}
           aria-hidden={pre ? true : undefined}
         >
           <h2>
             <img
-              src={levelBadge(pWon.card.level)}
-              alt={`+${pWon.card.level}`}
+              src={levelBadge(leapHold ? pWon.before + 1 : pWon.card.level)}
+              alt={`+${leapHold ? pWon.before + 1 : pWon.card.level}`}
             />
             Nâng cấp thành công
           </h2>
-          <p>{winPrice(pWon.card)}</p>
+          <p>{winPrice(leapHold ? { ...pWon.card, level: pWon.before + 1 } : pWon.card)}</p>
         </header>
       )}
       {prepared && (
@@ -1740,13 +1845,22 @@ export default function UpgradeConfirm({
           after={prepared.card}
           success={prepared.success}
           restored={prepared.restored}
-          pending={!revealed || restoreHold}
+          pending={!revealed || restoreHold || leapHold}
           levelBadge={levelBadge}
           onNext={onBack}
         />
       )}
       {charging && !revealed && !reduced && (
         <button className="uc-skip" onClick={skip} autoFocus>
+          Bỏ qua
+          <SkipForward size={18} />
+        </button>
+      )}
+      {leap && revealed && leapStage === 2 && !light && <LeapFx geo={leapGeo} anchor={cardRef} duration={LEAP_RISE_MS / 1000} />}
+      {/* Màn trắng lúc vượt bậc: trắng dần ở ~0,3 s cuối đoạn dồn, giữ một nhịp rồi tan nhanh, lộ sân khấu tím + thẻ cấp mới. */}
+      {leap && revealed && leapStage >= 2 && <div key={leapStage} className={`uc-leap-white ${leapStage === 3 ? "out" : "in"}`} aria-hidden="true" />}
+      {leapSkippable && (
+        <button className="uc-skip" onClick={leapCut} autoFocus>
           Bỏ qua
           <SkipForward size={18} />
         </button>
@@ -1776,7 +1890,7 @@ export default function UpgradeConfirm({
             <div
               key={m.uid}
               className="uc-material"
-              style={{ "--i": i, zIndex: i + 1, "--fit": matFits[m.playerId]?.fit ?? 1, "--dx": matFits[m.playerId]?.dx ?? 0, "--dyh": matFits[m.playerId]?.dyh ?? 0 } as CSSProperties}
+              style={{ "--i": i, zIndex: i + 1 } as CSSProperties}
             >
               {renderCard(m, true)}
             </div>

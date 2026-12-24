@@ -1,6 +1,6 @@
 import type { Card } from './game';
 import type { SellItem } from './market';
-import { MISSING_FUNCTION, type Wallet } from './wallet-state';
+import { MISSING_FUNCTION, walletMessage, type Wallet } from './wallet-state';
 import { rpcCall } from './wallet';
 import { buildCatalog, catalogVersion } from './inventory-catalog';
 import type { InventoryState, ServerRecord } from './inventory-sync';
@@ -22,16 +22,43 @@ export type MarketPending = { cards: number; bp: number; sells: number; due?: nu
 const withVersion = async <T>(fn: string, args: Record<string, unknown>) => rpcCall<T>(fn, { p_catalog: await catalogVersion(), ...args });
 
 export const fetchInventoryState = () => rpcCall<InventoryState>('fco_inventory_state');
-export const serverOpen = (packIds: string[], count: number | null) => withVersion<{ cards: Card[]; pack: string } & WithSave>('fco_inv_open', { p_packs: packIds, p_count: count });
+type Opened = { cards: Card[]; pack: string; replay?: boolean } & WithSave;
+const NETWORK_ERROR = walletMessage('network');
+// Mở gói kèm mã yêu cầu (202612240009_fco_pack_odds.sql): mất mạng giữa chừng thì gửi lại CÙNG mã — máy chủ đã mở rồi thì trả đúng kết quả cũ,
+// không mở thêm. Máy chủ chưa có hàm mới thì dùng hàm cũ (không gửi lại).
+export async function serverOpen(packIds: string[], count: number | null, call: typeof withVersion = withVersion, wait = (ms: number) => new Promise<void>(done => setTimeout(done, ms))): Promise<Opened> {
+  const args = { p_packs: packIds, p_count: count }, request = crypto.randomUUID();
+  for (let attempt = 0; ; attempt++) {
+    try { return await call<Opened>('fco_inv_open_tx', { ...args, p_request: request }); }
+    catch (e) {
+      const text = (e as Error).message;
+      if (text === MISSING_FUNCTION) return call<Opened>('fco_inv_open', args);
+      if (text !== NETWORK_ERROR || attempt >= 2) throw e;
+      await wait(800 * (attempt + 1));
+    }
+  }
+}
 export const serverOpenDraft = (packId: string, playerIds: number[], count: number) => withVersion<{ cards: Card[]; pack: string } & WithSave>('fco_inv_open_draft', { p_pack: packId, p_players: playerIds, p_count: count });
 export type ServerUpgrade = { success: boolean; card: Card; before: number; drop: number | null; restored: number | null; shielded: boolean; cost: number; rate: number; energy: number; restoreChance: number; keep: number } & WithSave;
 export const serverUpgrade = (targetId: string, materialIds: string[], protect: number) => withVersion<ServerUpgrade>('fco_inv_upgrade', { p_target: targetId, p_materials: materialIds, p_protect: protect });
+
+// bonus: số lượt cộng thêm của hạng Imperial đã nằm trong limit (202612230004_fco_imperial.sql); máy chủ cũ không gửi → 0.
+export type ProtectionDaily = { used: number; limit: number | null; bonus?: number };
+export const fetchProtectionDaily = async (): Promise<ProtectionDaily> => {
+  const result = await rpcCall<ProtectionDaily>('fco_protect_today');
+  const bonus = Number.isInteger(result.bonus) && result.bonus! > 0 ? result.bonus! : 0;
+  if (!Number.isInteger(result.used) || result.used < 0 || (result.limit != null && (!Number.isInteger(result.limit) || result.limit < 0))) throw new Error('Invalid protection daily counter');
+  return { used: result.used, limit: result.limit ?? null, bonus };
+};
+
 // voucher: phiếu giảm thuế 10 / 20 / 30 (migration 202611110007); không dùng phiếu thì không gửi để chạy được cả khi chưa có migration.
 export const serverSell = (items: SellItem[], voucher: number | null = null) => withVersion<{ sold: number; total: number; fees: number; proceeds: number; tax: number } & WithSave>('fco_inv_sell', { p_items: items, ...(voucher ? { p_voucher: voucher } : {}) });
 export const serverBuy = (playerId: number, level: number, count: number) => withVersion<{ cards: Card[]; price: number } & WithSave>('fco_inv_buy', { p_player: playerId, p_level: level, p_count: count });
 export const serverShop = (packId: string, count: number) => withVersion<{ wallet: Wallet } & WithSave>('fco_inv_shop', { p_pack: packId, p_count: count });
 // CSA vàng thêm của thẻ (migration 202611160006): đặt / đổi / bỏ (trait null) CSA ô "7" / "11".
-export const serverGold = (uid: string, slot: '5' | '7' | '10' | '11', trait: string | null) => rpcCall<{ card: Card } & WithSave>('fco_inv_gold', { p_uid: uid, p_slot: slot, p_trait: trait });
+export const serverGold = (uid: string, slot: '5' | '7' | '10' | '11' | '14', trait: string | null) => rpcCall<{ card: Card } & WithSave>('fco_inv_gold', { p_uid: uid, p_slot: slot, p_trait: trait });
+// Chỉ số ẩn tự chọn của thẻ (migration 202612210001_fco_trait_picks.sql): ô 'n' (thường, từ +5) / 's' (bạc, từ +8); trait null = bỏ.
+export const serverPick = (uid: string, slot: 'n' | 's', trait: number | null) => rpcCall<{ card: Card } & WithSave>('fco_inv_pick', { p_uid: uid, p_slot: slot, p_trait: trait });
 export const serverRelease = (uids: string[]) => rpcCall<WithSave>('fco_inv_release', { p_uids: uids });
 // ===== Chợ giữa người chơi (migration 202611170002_fco_player_market.sql) =====
 // Bán: khớp ngay với lệnh mua giá ≥ giá bán; còn lại hệ thống mua ngay đúng giá bán (202611180010). BP chờ nhận ở Lịch sử chuyển nhượng.
@@ -41,6 +68,8 @@ export const serverMarketSell = (items: SellItem[], voucher: number | null = nul
 export const serverMarketBuy = (playerId: number, level: number, price: number, direct = false) => withVersion<{ matched: boolean; system?: boolean; price: number; order: number | null; texts: string[] } & WithSave>('fco_mkt_buy', { p_player: playerId, p_level: level, p_price: price, ...(direct ? { p_direct: true } : {}) });
 // Mua hàng loạt qua chợ (migration 202611170008): tối đa count thẻ, mỗi thẻ nguồn rẻ nhất (người chơi / hệ thống) không vượt maxPrice.
 export const serverMarketBulkBuy = (playerId: number, level: number, count: number, maxPrice: number, direct = false) => withVersion<{ bought: number; spent: number; texts: string[] } & WithSave>('fco_mkt_bulk_buy', { p_player: playerId, p_level: level, p_count: count, p_max: maxPrice, ...(direct ? { p_direct: true } : {}) });
+// Mốc nâng OVR 34 mùa (migration 202612230003): thẻ nhận trước mốc chỉ bán cho hệ thống theo giá cũ.
+export const fetchOldCardCut = () => rpcCall<number>('fco_mkt_old_cut');
 export const serverMarketCancel = (orderId: number) => rpcCall<WithSave>('fco_mkt_cancel', { p_order: orderId });
 export const serverMarketClaim = () => rpcCall<{ texts: string[]; save: ServerRecord | null; pending?: MarketPending }>('fco_mkt_claim');
 // gotBp / gotCards / count: từ migration 202611180020_fco_market_take_batch.sql (máy chủ cũ không có).

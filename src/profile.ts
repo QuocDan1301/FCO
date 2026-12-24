@@ -22,15 +22,17 @@ export function playedDays(joined: number, now = Date.now()) {
 }
 // Loại tài khoản (máy chủ quyết, fco_account_tier): Premium / Luxury admin đặt (fco_wallets.account_tier, 202611110003) HOẶC tự lên khi tổng nạp ≥ 10.000 / 50.000 FC
 // (202612100028_fco_premium_luxury_topup.sql); không phải gói thành viên trong Shop.
-export type AccountTier = 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme';
-export const ACCOUNT_TIERS: Record<AccountTier, string> = { classic: 'Classic', premium: 'Premium', luxury: 'Luxury', royal: 'Royal', supreme: 'Supreme' };
-export const accountTierOf = (tier: unknown): AccountTier => tier === 'premium' || tier === 'luxury' || tier === 'royal' || tier === 'supreme' ? tier : 'classic';
+export type AccountTier = 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme' | 'imperial';
+export const ACCOUNT_TIERS: Record<AccountTier, string> = { classic: 'Classic', premium: 'Premium', luxury: 'Luxury', royal: 'Royal', supreme: 'Supreme', imperial: 'Imperial' };
+export const accountTierOf = (tier: unknown): AccountTier => tier === 'premium' || tier === 'luxury' || tier === 'royal' || tier === 'supreme' || tier === 'imperial' ? tier : 'classic';
 // Hạng trả phí (Premium / Luxury, migration 202611120011): dùng được hiệu ứng tên; Luxury thêm hiệu ứng riêng.
 // Royal (tự lên khi nạp đủ 100.000 FC, vĩnh viễn; migration 202611240003): đứng trên Luxury, thêm 6 hiệu ứng độc quyền.
 // Supreme (tự lên khi nạp đủ 200.000 FC, vĩnh viễn; migration 202612100017_fco_supreme.sql): đứng trên Royal, thêm 4 hiệu ứng khung cánh độc quyền.
+// Imperial (tự lên khi nạp đủ 500.000 FC, vĩnh viễn; migration 202612230004_fco_imperial.sql): hạng cao nhất, thêm 4 hiệu ứng khung rồng,
+// giảm 95% thuế bán và +10 lượt bảo vệ nâng cấp bằng BP mỗi ngày.
 // Premium / Luxury tự gia hạn khi tổng FC nạp trong kỳ vừa qua đủ mốc (migration 202611240005_fco_tier_auto_renew.sql, fco_tier_renew_rules): khớp máy chủ.
 // Từ 202612100018_fco_tier_permanent.sql Premium / Luxury vĩnh viễn nên không còn tự gia hạn; giữ mốc cũ để đối chiếu migration 202611240005.
 // TIER_FOREVER: hạn "vĩnh viễn" trong bản lưu (máy chủ gửi tierUntil null) = mốc ngày lớn nhất của Date, vẫn là số nguyên an toàn.
 export const TIER_FOREVER = 8_640_000_000_000_000;
 export const TIER_RENEW = { premium: { fc: 10_000, days: 7 }, luxury: { fc: 50_000, days: 30 } } as const;
-export const paidTier = (tier: unknown) => tier === 'premium' || tier === 'luxury' || tier === 'royal' || tier === 'supreme';
+export const paidTier = (tier: unknown) => tier === 'premium' || tier === 'luxury' || tier === 'royal' || tier === 'supreme' || tier === 'imperial';

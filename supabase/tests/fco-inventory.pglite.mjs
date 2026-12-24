@@ -26,6 +26,8 @@ await db.exec(`
 const A = '00000000-0000-0000-0000-00000000000a', B = '00000000-0000-0000-0000-00000000000b', C = '00000000-0000-0000-0000-00000000000c';
 await db.query(`insert into auth.users(id, email) values ($1, 'quocdan06@players.fco.invalid'), ($2, 'player_b@players.fco.invalid'), ($3, 'player_c@players.fco.invalid')`, [A, B, C]);
 for (const f of files) await db.exec(readFileSync(f, 'utf8'));
+// Nhảy bậc (202612230008 + 0009) có 5% lên 2 cấp ở +1…+5: tắt trong test này để các phép so cấp chính xác không lúc đạt lúc trượt.
+await db.exec(`do $$ begin if to_regprocedure('public.fco_upgrade_leap(integer, boolean)') is not null then execute 'create or replace function public.fco_upgrade_leap(p_level integer, p_clone boolean) returns integer language sql as ''select 1'''; end if; end $$`);
 await db.query(`insert into public.fco_admins(user_id) values ($1) on conflict do nothing`, [A]);
 console.log(`migrations OK (${files.length})`);
 
@@ -713,11 +715,14 @@ if (files.some(f => f.includes('202611120002'))) {
   st = await as(B, `select public.fco_ranked_state()`);
   assert.equal(st.history.length, 1); assert.ok(st.top.some(t => t.mine));
   if (files.some(f => f.includes('202611130001'))) {
-    // Chỉ số cầu thủ: SQL khớp game (rawStats / teamRating), trận có sức công / thủ và chỉ số từng ô.
-    for (const [id, pos, overall, values] of fixture.statSamples) {
-      const got = await one(`select public.fco_stat_values($1, $2, $3)`, [id, pos, overall]);
-      assert.equal(got.length, values.length, `${id}`);
-      got.forEach((v, i) => assert.ok(Math.abs(v - values[i]) < 1e-9, `chỉ số ${id} #${i}: ${v} ≠ ${values[i]}`));
+    // Chỉ số cầu thủ: SQL khớp game (slotRating / teamRating), trận có sức công / thủ và chỉ số từng ô.
+    // Từ 202612230010 chỉ số lấy từ 5 nhóm chỉ số thật của thẻ trong danh mục (st) — danh mục thử đã đồng bộ ở trên.
+    if (files.some(f => f.includes('202612230010'))) {
+      assert.deepEqual(await one(`select st from public.fco_cat_players where id = $1`, [strong[0][0]]), catalog.players.find(p => p[0] === strong[0][0])[14]);
+      for (const { slot, rating } of fixture.slotSamples) {
+        const got = await one(`select public.fco_slot_rating($1, $2, $3, $4)`, [slot.pid, slot.pos, slot.role, slot.ovr]);
+        for (const k of ['att', 'cre', 'def', 'pace', 'gk']) assert.ok(Math.abs(got[k] - rating[k]) < 1e-9, `ô ${JSON.stringify(slot)} ${k}: ${got[k]} ≠ ${rating[k]}`);
+      }
     }
     for (const { slots, rating } of fixture.teamSamples) {
       const got = await one(`select public.fco_team_rating($1::jsonb)`, [JSON.stringify(slots)]);

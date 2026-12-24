@@ -24,6 +24,10 @@ export const CURSOR_COLORS: Record<NameEffect, [string, string, string]> = {
   astral: ['#ffffff', '#bfeaff', '#2f6bff'],
   inferno: ['#fff2b8', '#ff7a1a', '#e8261c'],
   abyss: ['#ffe9a0', '#c58bff', '#2a0838'],
+  kimlong: ['#fff8d6', '#ffd75a', '#c98a1a'],
+  xichlong: ['#ffe9a0', '#ff5a3c', '#a30f1e'],
+  thanhlong: ['#eafcff', '#4fc3ff', '#1d5fd1'],
+  tulong: ['#ffe9a0', '#c77dff', '#5a189a'],
 };
 
 const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;

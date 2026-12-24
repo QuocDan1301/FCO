@@ -11,7 +11,7 @@ import type { StpMissionId, StpMissionState } from './stp-missions';
 import type { GrindState } from './grind-missions';
 import type { TopupRace } from './topup-race';
 import { normalizeTopupRace } from './topup-race';
-import type { RankedFinish, RankedMatch, RankedState } from './ranked';
+import type { RankedBoard, RankedEntry, RankedFinish, RankedMatch, RankedState } from './ranked';
 import type { WheelHistRow, WheelSpinResult, WheelState } from './glxh-wheel';
 import { LOGIN_FOR_FC, walletMessage } from './wallet-state';
 import { MAINTENANCE_CHANGED } from './maintenance-state';
@@ -22,7 +22,7 @@ import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 import type { KickDive, KickShot, PenaltyRun, PenaltyStart } from './penalty';
-import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacRace, BilacResult, BilacReward, BilacShopItem, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, GoatConfig, GoatSpinManyResult, GoatHistRow, GoatSpinResult, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, CustomLeaderboard, Leaderboard, LedgerRow, ServerJackpot, TcssDraftResult, TcssHistKind, TcssHistRow, TcssRace, TcssResult, TcssState, Wallet } from './wallet-state';
+import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacRace, BilacResult, BilacReward, BilacShopItem, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, GoatConfig, GoatSpinManyResult, GoatHistRow, GoatSpinResult, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, CustomLeaderboard, Leaderboard, LedgerRow, ServerJackpot, TcssDraftResult, TcssHistKind, TcdcDraftResult, TcdcResult, TcssHistRow, TcssRace, TcssResult, TcssState, Wallet } from './wallet-state';
 import { checkForUpdate, requestReload } from './update-check';
 export * from './wallet-state';
 
@@ -70,19 +70,22 @@ export const claimGrind = (id: string) => call<{ rewards: BilacReward[]; save: S
 // Xếp hạng giả lập (202611120002).
 // Logo CLB tự chọn (202611120004).
 export const setClubLogo = (club: string | null) => call<Wallet>('fco_set_club_logo', { p_club: club });
-export const fetchRanked = () => call<RankedState>('fco_ranked_state');
+export const fetchRanked = (board: RankedBoard = 'ranked') => call<RankedState>(board === 'weekly' ? 'fco_weekly_state' : 'fco_ranked_state');
 // Đội hình đang dùng của HLV ở hạng p_rank trên một BXH (migration 202611120012).
 export const viewLineup = (board: LineupBoardId, rank: number) => call<PublicLineupView | null>('fco_view_lineup', { p_board: board, p_rank: rank });
 // Dòng LIVE trang chủ (migration 202611120008): tin chúc mừng chung, mới nhất trước.
 // name / effect: tên + hiệu ứng tên Premium hiện tại của HLV (migration 202611120009).
 export type LiveItem = { id: number; at: number; kind: string; text: string; name?: string | null; effect?: string | null };
 export const fetchLiveFeed = () => call<LiveItem[]>('fco_live_feed');
-export const finishRanked = () => call<RankedFinish>('fco_ranked_finish');
-export const abandonRanked = () => call<RankedFinish>('fco_ranked_abandon');
-export const playRanked = (team: { formation: string; slots: { uid: string; role: string; x: number; y: number; ovr: number }[] }) => call<RankedMatch>('fco_ranked_play', { p_team: team });
+// Tên công khai của các HLV hạng Imperial (202612230004_fco_imperial.sql) để gắn vương miện cạnh tên ở bảng xếp hạng; xem src/imperial.ts.
+export const fetchImperialNames = () => call<string[]>('fco_imperial_names');
+export const finishRanked = (board: RankedBoard = 'ranked') => call<RankedFinish>(board === 'weekly' ? 'fco_weekly_finish' : 'fco_ranked_finish');
+export const abandonRanked = (board: RankedBoard = 'ranked') => call<RankedFinish>(board === 'weekly' ? 'fco_weekly_abandon' : 'fco_ranked_abandon');
+export const playRanked = (team: RankedEntry) => call<RankedMatch>('fco_ranked_play', { p_team: team });
 export const adminCreditStp = (login: string, amount: number, note: string) => call<{ login: string; stp: number }>('fco_admin_credit_stp', { p_login: login, p_amount: amount, p_note: note });
-// Nạp BP theo tiền VND (migration 202611180013_fco_admin_topup_bp.sql): 1.000đ = 10B BP; request = mã đợt chống cộng hai lần.
-export const BP_PER_VND = 10_000_000;
+// Nạp BP theo tiền VND (migration 202611180013_fco_admin_topup_bp.sql): request = mã đợt chống cộng hai lần.
+// 1.000đ = 312,5M BP từ 2026-12-22 (trước 10B; mọi BP chia 32 — 202612220002_fco_bp_div32.sql).
+export const BP_PER_VND = 312_500;
 export const BP_TOPUP_MIN_VND = 1_000, BP_TOPUP_MAX_VND = 50_000_000;
 export type BpTopupResult = { repeat: boolean; vnd: number; bp: number; delivered: boolean; balance: number | null };
 export const adminTopupBp = (request: string, user: string, vnd: number, note: string) => call<BpTopupResult>('fco_admin_topup_bp', { p_request: request, p_user: user, p_vnd: vnd, p_note: note });
@@ -92,6 +95,10 @@ export const adminBpTopups = (user: string) => call<BpTopupLog>('fco_admin_bp_to
 export type UpgradeBoost = { factor: number; note: string; at: number | null };
 export const adminUpgradeBoost = (user: string, factor: number | null = null, note = '') => call<UpgradeBoost>('fco_admin_upgrade_boost', { p_user: user, p_factor: factor, p_note: note });
 export const adminUpgradeBoosts = () => call<{ user: string; login: string; factor: number; note: string; at: number }[]>('fco_admin_upgrade_boosts');
+// Tỷ lệ đập thẻ từ +14 trở lên (migration 202612220005_fco_upgrade_rates.sql): null = chỉ đọc; { cấp: null } = về tỷ lệ gốc.
+export type UpgradeRateRow = { level: number; base: number; chance: number | null; at: number | null };
+export const adminUpgradeRates = (rates: Record<number, number | null> | null = null) => call<UpgradeRateRow[]>('fco_admin_upgrade_rates', { p_rates: rates });
+export const fetchUpgradeRates = () => call<Record<string, number>>('fco_upgrade_rates');
 // Trang nạp FC: đơn nạp + mốc khuyến mãi (migration 202611200002_fco_topup_orders.sql).
 export const fetchTopupConfig = () => call<TopupConfig>('fco_topup_config');
 export const createTopupOrder = (vnd: number) => call<TopupOrder>('fco_topup_order_create', { p_vnd: vnd });
@@ -147,6 +154,18 @@ export const tcssWheel = (count: number) => call<TcssResult>('fco_tcss_wheel', {
 export const tcssWheelClaim = (goal: number | null) => call<{ goals: number[]; state: TcssState }>('fco_tcss_wheel_claim', { p_goal: goal });
 export const tcssDraft = (ids: number[]) => call<TcssDraftResult>('fco_tcss_draft', { p_players: ids });
 export const tcssHistory = (kind: TcssHistKind) => call<TcssHistRow[]>('fco_tcss_history', { p_kind: kind });
+// Thăng cấp đỉnh cao (202612240012_fco_tcdc.sql). skip = ô bị Thẻ khí vận loại (0..7); goal null = mọi mốc vòng quay đã mở.
+export const tcdcState = () => call<TcdcResult>('fco_tcdc_state');
+export const tcdcMission = () => call<TcdcResult>('fco_tcdc_mission');
+export const tcdcPlay = (count: number, opts: { free?: boolean; chance?: boolean; skip?: number | null } = {}) =>
+  call<TcdcResult>('fco_tcdc_play', { p_count: count, p_free: !!opts.free, p_chance: !!opts.chance, p_skip: opts.skip ?? null });
+export const tcdcChoose = (set: number) => call<TcdcResult>('fco_tcdc_choose', { p_set: set });
+export const tcdcClaim = (points: number, choices: number[]) => call<TcdcResult>('fco_tcdc_claim', { p_points: points, p_choices: choices });
+export const tcdcShop = (item: number) => call<TcdcResult>('fco_tcdc_shop', { p_item: item });
+export const tcdcWheelClaim = (goal: number | null) => call<TcdcResult>('fco_tcdc_wheel_claim', { p_goal: goal });
+export const tcdcWheel = (count: number) => call<TcdcResult>('fco_tcdc_wheel', { p_count: count });
+export const tcdcDraft = (ids: number[]) => call<TcdcDraftResult>('fco_tcdc_draft', { p_players: ids });
+export const tcdcHistory = (kind: TcssHistKind) => call<TcssHistRow[]>('fco_tcdc_history', { p_kind: kind });
 // gift = true: tặng FC (không tính vào Đã nạp / doanh thu), cần migration 202611090010. Nạp thường không gửi p_gift để vẫn chạy khi chưa có migration.
 export const adminCredit = (login: string, amount: number, note: string, gift = false) => call<{ login: string; fc: number }>('fco_admin_credit', { p_login: login, p_amount: amount, p_note: note, ...(gift ? { p_gift: true } : {}) });
 export const adminLedgerMarkGift = (id: number, gift: boolean) => call<{ id: number; reason: string }>('fco_admin_ledger_mark_gift', { p_id: id, p_gift: gift });
@@ -216,7 +235,7 @@ export const adminAccountReset = (id: string, resetFc: boolean) => call<{ reset:
 export const adminAccountsDelete = (target: { users: string[] } | { all: true; search: string; status: string | null }) => call<{ deleted: number; skippedAdmins: number; remaining: number }>('fco_admin_accounts_delete', 'all' in target ? { p_all: true, p_search: target.search || null, p_status: target.status } : { p_users: target.users });
 // Loại tài khoản Classic / Premium (migration 202611110003): tier = null chỉ đọc.
 // tier 'premium' = thêm 7 ngày (cộng dồn khi còn hạn, migration 202611110013); until = hạn Premium (ms).
-export const adminAccountTier = (user: string, tier: 'classic' | 'premium' | 'luxury' | null = null) => call<{ tier: 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme'; until?: number | null }>('fco_admin_account_tier', { p_user: user, p_tier: tier });
+export const adminAccountTier = (user: string, tier: 'classic' | 'premium' | 'luxury' | null = null) => call<{ tier: 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme' | 'imperial'; until?: number | null }>('fco_admin_account_tier', { p_user: user, p_tier: tier });
 // Hiệu ứng avatar + tên (migration 202611110004): chỉ tài khoản Premium đặt được, null = tắt.
 // Đổi tên HLV (migration 202611160004): lần đầu miễn phí, sau đó 100 FC; 7 ngày / lần; không trùng tên.
 export type RenameInfo = { name: string; changes: number; nextAt: number | null; cost: number; now: number };

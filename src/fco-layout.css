@@ -1,0 +1,145 @@
+/* Shared FCO proportions. These are layout dimensions, not a transform/zoom on
+   the game: each view retains its own scroll areas, card geometry and effects. */
+.app{
+  --game-shell-max:clamp(1344px,70vw,1760px);
+  --game-shell-gutter:max(16px,calc((100vw - var(--game-shell-max)) / 2));
+  --game-shell-width:calc(100vw - var(--game-shell-gutter) * 2);
+  --game-header-h:clamp(72px,9.6dvh,96px);
+  --game-menu-h:clamp(38px,4.8dvh,48px);
+  --game-avatar:clamp(64px,8.4dvh,84px);
+  --game-avatar-col:calc(var(--game-avatar) + 24px);
+  --game-menu-col:clamp(160px,calc(var(--game-shell-width) * .131),210px);
+  --mega-col:var(--game-menu-col);
+  --game-top-gap:clamp(12px,3.2dvh,32px);
+  --game-bottom-gap:clamp(10px,2.4dvh,24px);
+  --game-tabs-h:clamp(36px,4.6dvh,46px);
+  --game-lineup-row:clamp(64px,8.55dvh,86px);
+  --game-roster-row:clamp(44px,5.6dvh,56px);
+  --game-row-font:clamp(16px,2dvh,20px);
+  --dock-h:clamp(40px,5dvh,50px);
+  --tb-pad:var(--game-shell-gutter);
+}
+
+/* One aligned shell for the avatar, main bar, page, tabs and dock. The previous
+   84/80px avatar gutters must not be added again to the page margins. */
+.app:not(.event-full)>.topbar{position:relative;display:grid;grid-template-columns:var(--game-avatar-col) minmax(0,1fr) auto;grid-template-rows:calc(var(--game-header-h) - var(--game-menu-h) - 8px) var(--game-menu-h) 8px;align-content:start;align-items:center;gap:0;width:var(--game-shell-width);max-width:none;height:var(--game-header-h);min-height:var(--game-header-h);flex:none;padding:0;margin:0 auto;translate:none}
+.app:not(.event-full)>.topbar>.avatar{grid-column:1;grid-row:1 / 3;position:relative;top:0;left:0;align-self:start;justify-self:start;width:var(--game-avatar);height:var(--game-avatar);margin:0;font-size:24px;z-index:3}
+.app:not(.event-full)>.topbar .avatar .avatar-club{width:100%;height:100%;object-fit:contain}
+.app:not(.event-full)>.topbar>.topbar-id{display:contents;margin:0;padding:0}
+.app:not(.event-full)>.topbar .topbar-id-row{grid-column:2;grid-row:1;position:static;min-width:0;margin:0;align-self:center;left:0;top:0}
+.app:not(.event-full)>.topbar .topbar-id-name{font-size:clamp(16px,1.1vw,20px);max-width:320px}
+.app:not(.event-full)>.topbar>.topbar-actions{grid-column:3;grid-row:1;position:static;align-self:center;margin:0;gap:clamp(8px,.75vw,14px);min-width:0}
+.app:not(.event-full)>.topbar .topbar-bar{position:relative;grid-column:1 / -1;grid-row:2;top:0;left:0;display:flex;align-items:stretch;width:100%;height:var(--game-menu-h);min-width:0;margin:0;padding:0 60px 0 var(--game-avatar-col);gap:0;overflow:hidden}
+.app:not(.event-full)>.topbar .topbar-bar>button{flex:0 0 var(--game-menu-col);width:var(--game-menu-col);min-width:0;max-width:none;height:100%;padding:0 8px;font-size:clamp(15px,.95vw,18px);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app:not(.event-full)>.topbar>.topbar-page-title{position:absolute;right:72px;top:calc(var(--game-header-h) - var(--game-menu-h) - 8px);height:var(--game-menu-h);max-width:calc(var(--game-shell-width) - var(--game-avatar-col) - var(--game-menu-col) * 5 - 80px);display:flex;align-items:center;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#c9cbd6;font-family:var(--display);font-size:18px;font-weight:500;pointer-events:none;z-index:3}
+.app:not(.event-full)>.topbar>.topbar-bar-exit{display:grid;position:absolute;right:0;top:calc(var(--game-header-h) - var(--game-menu-h) - 8px);grid-column:auto;grid-row:auto;place-items:center;width:52px;height:var(--game-menu-h);margin:0;z-index:4}
+.app:not(.event-full)>.topbar .topbar-mega{left:0;right:0;top:calc(var(--game-header-h) - 8px);max-width:100%;padding-top:0}
+.app:not(.event-full)>.topbar .topbar-mega-panel{max-height:70dvh;overflow:auto;padding-left:var(--game-avatar-col);padding-right:24px}
+.app:has(>.main-content.view-packs)>.topbar{position:absolute;top:0;left:var(--game-shell-gutter);right:auto;margin:0;z-index:30}
+
+.app:not(.event-full)>.main-content:not(.view-packs){display:flex;flex-direction:column;min-width:0;min-height:0;padding:var(--game-top-gap) 0 var(--game-bottom-gap)}
+.app:not(.event-full)>.main-content:not(.view-packs)>.workspace{width:var(--game-shell-width);max-width:var(--game-shell-width);min-width:0;min-height:0;height:auto;flex:1 1 0;margin:0 auto;box-sizing:border-box}
+.app:not(.event-full)>.main-content>.squad-tabs{flex:none;align-self:flex-start;width:calc(var(--game-shell-width) * 5 / 6);height:var(--game-tabs-h);margin:0 0 0 var(--game-shell-gutter);padding:0;overflow:hidden}
+.app:not(.event-full)>.main-content>.squad-tabs>button{height:var(--game-tabs-h);font-size:clamp(16px,1.05vw,20px);padding:0 12px}
+.app:not(.event-full)>.main-content>.squad-tabs>button:focus-visible{outline:2px solid #8acbff;outline-offset:-2px}
+
+/* The reference has a 46.3 / 53.7 split and independently scrolling lists. */
+.app:not(.event-full)>.main-content>.workspace.squad-workspace{display:grid;grid-template-columns:minmax(0,46.3fr) minmax(0,53.7fr);grid-template-rows:minmax(0,1fr);gap:0;border-radius:0;border:0;overflow:hidden}
+.app .squad-workspace .squad-panel{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.app .squad-workspace .squad-list{flex:1 1 0;min-width:0;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
+.app .squad-workspace .squad-left>.squad-list{padding-left:0}
+.app .squad-workspace .squad-head-lineup{flex:none;min-height:clamp(110px,15.5dvh,156px);padding:clamp(14px,2.2dvh,22px) clamp(16px,2.1vw,40px) 14px clamp(20px,2.75vw,52px);gap:14px 12px;align-content:space-between}
+.app .squad-workspace .squad-head-lineup .squad-title p{position:static;top:0;font-size:clamp(14px,1.8dvh,18px);line-height:1.2}
+.app .squad-workspace .squad-head-lineup .squad-meter{position:static;top:0;gap:12px}
+.app .squad-workspace .squad-head-lineup :is(.squad-size,.squad-wage-total){position:static;top:0}
+.app .squad-workspace .squad-head-lineup .squad-bar{flex:0 1 53%;min-width:64px}
+.app .squad-workspace .squad-head-lineup h1,.app .squad-workspace .squad-head-owned h2{font-size:clamp(20px,2.4dvh,24px)}
+.app .squad-workspace .squad-head-owned{flex:none;min-height:clamp(88px,11dvh,110px);padding:clamp(14px,2.2dvh,22px) clamp(18px,2.7vw,52px);gap:16px}
+.app .squad-workspace .squad-head-owned .squad-title p{font-size:clamp(12px,1.6dvh,16px);line-height:1.35}
+.app .squad-workspace .squad-owned strong{font-size:clamp(28px,3.4dvh,34px)}
+.app .squad-workspace .squad-sets>button{width:54px;height:34px;font-size:20px}
+.app .squad-workspace .squad-section-bar{height:28px;padding-left:clamp(20px,2.75vw,52px);font-size:14px}
+.app .squad-workspace .squad-row-lineup{grid-template-columns:clamp(40px,3vw,56px) clamp(64px,5vw,96px) minmax(0,1fr) minmax(80px,104px);gap:clamp(8px,.6vw,12px);height:var(--game-lineup-row);min-height:var(--game-lineup-row);padding:2px clamp(16px,2.1vw,40px) 2px clamp(20px,2.75vw,52px)}
+.app .squad-workspace .squad-row-lineup .squad-face{width:100%;height:calc(var(--game-lineup-row) - 4px);align-self:end;border-radius:0}
+.app .squad-workspace .squad-row-lineup .squad-name strong{font-size:var(--game-row-font)}
+.app .squad-workspace .squad-row-lineup .squad-pos b{font-size:clamp(18px,2.3dvh,23px)}
+.app .squad-workspace .squad-row-lineup .squad-stats{gap:clamp(12px,1.2vw,22px)}
+.app .squad-workspace .squad-row-lineup .squad-price{font-size:clamp(17px,2.3dvh,23px)}
+.app .squad-workspace :is(.squad-columns,.squad-row-bench){grid-template-columns:18px 46px 56px minmax(0,1fr) 36px 44px 38px minmax(70px,92px);gap:8px;padding-left:24px;padding-right:36px}
+.app .squad-workspace .squad-columns{height:30px;font-size:13px}
+.app .squad-workspace .squad-row-bench{height:var(--game-roster-row);min-height:var(--game-roster-row)}
+.app .squad-workspace .squad-row-bench .squad-face{width:56px;height:var(--game-roster-row);align-self:end;border-radius:0}
+.app .squad-workspace .squad-row-bench .squad-name strong{font-size:clamp(16px,1.85dvh,19px)}
+.app .squad-workspace .squad-row-bench .squad-pos{font-size:clamp(16px,2dvh,20px)}
+.app .squad-workspace .squad-row-bench .squad-price{display:flex;font-size:clamp(16px,2dvh,20px)}
+.app .squad-workspace .squad-columns>.squad-col:last-child{display:flex}
+
+.app:not(.event-full)>.app-dock.dock-fx{height:calc(var(--dock-h) + env(safe-area-inset-bottom) * var(--fit-inv,1));min-height:var(--dock-h);flex:none;padding:0 var(--game-shell-gutter) calc(env(safe-area-inset-bottom) * var(--fit-inv,1));gap:16px;justify-content:space-between}
+.app:not(.event-full)>.app-dock .app-dock-items{display:flex;align-items:center;justify-content:space-between;flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;scrollbar-width:none}
+.app:not(.event-full)>.app-dock .app-dock-items>button{display:flex;align-items:center;justify-content:center;text-align:center;flex:1 0 auto;height:calc(var(--dock-h) - 10px);margin:0;padding:0 clamp(10px,1vw,20px);font-size:clamp(14px,1vw,18px)}
+.app:not(.event-full)>.app-dock .app-dock-icons{flex:none;gap:8px}
+.app:not(.event-full)>.app-dock .app-dock-icons>button{width:32px;height:32px}
+
+@media(max-width:1200px){
+  .app:not(.event-full)>.topbar>.topbar-page-title{display:none}
+  .app .squad-workspace :is(.squad-columns,.squad-row-bench){grid-template-columns:16px 36px 44px minmax(0,1fr) 30px 38px 32px 72px;gap:5px;padding-inline:12px}
+  .app .squad-workspace .squad-row-bench .squad-face{width:44px}
+  .app .squad-workspace .squad-row-lineup{grid-template-columns:40px 60px minmax(0,1fr) 72px;padding-inline:16px;gap:8px}
+  .app .squad-workspace .squad-head-lineup{padding-inline:16px}
+  .app .squad-workspace .squad-head-owned{padding-inline:16px}
+  .app .squad-workspace .squad-head-lineup .squad-bar{flex-basis:80px}
+  .app .squad-workspace .squad-size,.app .squad-workspace .squad-wage-total strong{font-size:19px}
+  .app .squad-workspace .squad-sets>button{width:36px}
+}
+@media(max-height:560px){
+  .app{--game-header-h:60px;--game-menu-h:32px;--game-avatar:52px;--game-avatar-col:68px;--game-top-gap:8px;--game-bottom-gap:8px;--game-tabs-h:32px;--game-lineup-row:58px;--game-roster-row:44px;--dock-h:40px}
+  .app:not(.event-full)>.topbar .topbar-bar>button{font-size:14px;padding-inline:4px}
+  .app .squad-workspace .squad-head-lineup{min-height:78px;gap:4px;padding:6px 14px}
+  .app .squad-workspace .squad-head-owned{min-height:68px;padding:8px 14px}
+  .app .squad-workspace .squad-head-owned .squad-title p{font-size:11px}
+  .app .squad-workspace .squad-head-lineup h1,.app .squad-workspace .squad-head-owned h2{font-size:18px}
+  .app .squad-workspace .squad-sets>button{height:28px;font-size:16px}
+  .app .squad-workspace .squad-head-lineup .squad-title p{font-size:12px}
+  .app .squad-workspace .squad-bar{height:18px;margin-top:10px}
+  .app .squad-workspace .squad-row-lineup .squad-pos small{font-size:10px}
+  .app .squad-workspace .squad-stats>span{height:24px}
+  .app .squad-workspace .squad-row-lineup .squad-name strong{font-size:15px}
+  .app:not(.event-full)>.app-dock .app-dock-items>button{font-size:13px;padding-inline:10px}
+}
+@media(max-width:900px){
+  .app{--game-shell-gutter:8px}
+  .app:not(.event-full)>.topbar .topbar-bar{overflow-x:auto;padding-left:var(--game-avatar-col);scrollbar-width:none}
+  .app:not(.event-full)>.topbar .topbar-bar>button{flex:0 0 auto;min-width:max-content;width:auto;padding-inline:12px}
+  .app:not(.event-full)>.topbar .topbar-actions{gap:6px}
+  .app:not(.event-full)>.topbar .wallet b{font-size:12px}
+  .app:not(.event-full)>.main-content>.squad-tabs{width:var(--game-shell-width);overflow-x:auto;scrollbar-width:none}
+  .app:not(.event-full)>.main-content>.squad-tabs>button{flex:1 0 110px;font-size:14px;padding-inline:8px}
+  .app:not(.event-full)>.app-dock.dock-fx{gap:8px}
+  .app:not(.event-full)>.app-dock .app-dock-icons{gap:2px}
+  .app:not(.event-full)>.app-dock .app-dock-icons>button{width:30px}
+}
+@media(max-width:900px) and (orientation:portrait){
+  .app:not(.event-full)>.main-content>.workspace.squad-workspace{grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));gap:8px}
+  .app .squad-workspace .squad-left{border-right:0;border-bottom:1px solid #ffffff1a}
+  .app .squad-workspace .squad-head-lineup{min-height:96px;padding:10px 14px;gap:6px}
+  .app .squad-workspace .squad-head-owned{min-height:76px;padding:10px 14px}
+  .app .squad-workspace .squad-head-owned .squad-title p{font-size:11px}
+}
+@media(max-width:600px){
+  .app:not(.event-full)>.topbar .topbar-actions .wallet{gap:0}
+  .app:not(.event-full)>.topbar .topbar-actions .wallet .coin-icon{width:18px;height:18px}
+  .app:not(.event-full)>.topbar .topbar-id-name{max-width:90px;font-size:14px}
+  .app:not(.event-full)>.topbar .topbar-id-search{display:none}
+  .app .squad-workspace :is(.squad-columns,.squad-row-bench){grid-template-columns:14px 32px 36px minmax(0,1fr) 26px 32px 30px 60px;gap:4px;padding-inline:10px}
+  .app .squad-workspace .squad-row-bench .squad-face{width:36px}
+  .app .squad-workspace .squad-row-bench .squad-name strong{font-size:14px}
+  .app .squad-workspace .squad-columns{font-size:11px}
+  .app .squad-workspace .squad-col{font-size:11px}
+  .app .squad-workspace .squad-row-bench .squad-price{display:flex;font-size:14px}
+  .app .squad-workspace .squad-columns>.squad-col:last-child{display:flex}
+}
+
+/* Let every standard workspace reclaim the gap below the main navigation.
+   Keep the main menu dimensions and grow the flexible list area instead. */
+.app:not(.event-full):has(>.main-content:not(.view-packs))>.topbar{height:calc(var(--game-header-h) - 8px);min-height:calc(var(--game-header-h) - 8px);grid-template-rows:calc(var(--game-header-h) - var(--game-menu-h) - 8px) var(--game-menu-h)}
+.app:not(.event-full)>.main-content:not(.view-packs){padding-top:0}

@@ -1,0 +1,10 @@
+.card-calibration{position:fixed;inset:0;z-index:10000;overflow:auto;background:#18212c;color:#edf3fa;font:14px/1.5 system-ui;padding:24px}
+.card-calibration header{position:sticky;top:-24px;z-index:100;background:#18212cf5;padding:14px 0;box-shadow:0 10px 20px #18212c}
+.card-calibration h1{font-size:24px;margin:0}.card-calibration header p{margin:8px 0 12px}
+.card-calibration label{display:inline-flex;gap:8px;align-items:center;margin:0 20px 10px 0}.card-calibration select{font:inherit}
+.calibration-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--preview-width) * 1.65),1fr));gap:48px 24px;padding:48px 0 80px}
+.calibration-grid article{min-width:0;display:flex;flex-direction:column;align-items:center;gap:24px;overflow:visible}
+.calibration-grid h2{font-size:14px;font-weight:600;margin:0}
+.calibration-grid article>.player-card{width:var(--preview-width);flex:none;margin-block:calc(var(--preview-width) * .18)}
+.calibration-grid p{margin:0}.calibration-grid small{font-size:10px;color:#a4b2c5;max-width:calc(var(--preview-width) * 1.5);min-height:3em;text-align:center}
+@media(max-width:600px){.card-calibration{padding:12px}.card-calibration header{position:relative;top:0}.calibration-grid{gap:48px 12px}}

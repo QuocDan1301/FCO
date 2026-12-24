@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MAX_LEVEL, makeCard, ovr, players } from '../src/game.ts';
-import { FLAT_PRICE, LEVEL_PRICE_FACTOR, LEVEL_PRICE_GAP, SEASON_PRICE_FACTOR, groupPrice, seasonPrice } from '../src/group-price.ts';
+import { EXTRA_LEVEL_STEP, FLAT_PRICE, LEVEL_PRICE_FACTOR, LEVEL_PRICE_GAP, OVR_PRICED_LEVELS, PRICE_CAP, SEASON_PRICE_FACTOR, groupPrice, seasonPrice } from '../src/group-price.ts';
 import type { PriceGroup } from '../src/group-price.ts';
 import { MARKET_FEE_PERCENT, PRICE_SWING_MIN_PERCENT, PRICE_SWING_PERCENT, buyPlayer, fixedPricePlayers, nextPriceChange, marketQuote, priceAt, pricePeriod, saleFee, sellCards, sellRange, setMarketClock } from '../src/market.ts';
 import { initialSave } from './stocked-save.ts';
@@ -12,12 +12,17 @@ const { groups } = JSON.parse(readFileSync('src/player-groups.json', 'utf8')) as
 const table: Record<string, number[]> = JSON.parse(readFileSync('src/player-prices.json', 'utf8')).players;
 const HOUR = 3_600_000, START = Date.UTC(2026, 10, 9);
 
-test('Giá chuẩn theo Giacauthu.xlsx: gốc OVR 99 của từng nhóm, mỗi OVR nhân 1,5', () => {
-  assert.deepEqual([groupPrice(1, 99), groupPrice(2, 99), groupPrice(3, 99)], [2000, 4000, 6000]);
-  assert.deepEqual([groupPrice(1, 100), groupPrice(2, 100), groupPrice(3, 100)], [3000, 6000, 9000]);
-  assert.equal(groupPrice(2, 101), 9000);
-  // Dưới OVR 99 đồng giá 1.000 BP ở mọi nhóm.
-  assert.deepEqual([groupPrice(1, 98), groupPrice(2, 98), groupPrice(3, 65)], [1000, 1000, 1000]);
+test('Giá chuẩn theo Giacauthu.xlsx (2026-12-22): gốc OVR 99 là 63 / 125 / 187, mỗi OVR nhân 1,5 tới 124', () => {
+  assert.deepEqual([groupPrice(1, 99), groupPrice(2, 99), groupPrice(3, 99)], [63, 125, 187]);
+  // Ô C4 (nhóm 3) file ghi ×1,3, người dùng chốt ×1,5.
+  assert.deepEqual([groupPrice(1, 100), groupPrice(2, 100), groupPrice(3, 100)], [95, 188, 281]);
+  // Số lấy từ file (nhóm 1, 2 khớp từng ô; nhóm 3 = file × 1,5 / 1,3).
+  assert.deepEqual([124, 125, 126, 127, 170].map(o => groupPrice(1, o)), [1590824, 1940805, 2755943, 3913439, 13834305241260]);
+  assert.deepEqual([124, 125, 126, 127, 170].map(o => groupPrice(2, o)), [3156396, 4071751, 6107626, 9161439, 341891148553878]);
+  assert.equal(groupPrice(3, 124), Math.round(4092372.674854463 * 1.5 / 1.3));
+  // Dưới OVR 99 đồng giá với OVR 99 của nhóm (2026-12-22), dao động như thẻ thường.
+  assert.deepEqual([groupPrice(1, 98), groupPrice(2, 98), groupPrice(3, 65)], [63, 125, 187]);
+  assert.equal(FLAT_PRICE, 0);
   assert.throws(() => groupPrice(1, 0), /ngoài bảng giá/);
 });
 
@@ -29,8 +34,8 @@ test('Mọi thẻ đều có nhóm và giá chuẩn đúng công thức', () => 
     // Mùa LIVE có công thức riêng, kiểm tra ở live.test.ts.
     if (p.tier === 'live') continue;
     const factor = SEASON_PRICE_FACTOR[p.tier] ?? 1;
-    for (let level = 1; level <= MAX_LEVEL; level++) {
-      const base = groupPrice(groups[p.name], ovr({ playerId: p.id, level })), season = base === FLAT_PRICE ? base : Math.round(base * factor);
+    for (let level = 1; level <= OVR_PRICED_LEVELS; level++) {
+      const base = groupPrice(groups[p.name], ovr({ playerId: p.id, level })), season = Math.round(base * factor);
       assert.equal(table[p.id][level - 1], level === 8 ? Math.round(season * 1.5) : season, `${p.name} +${level}`);
     }
   }
@@ -44,15 +49,18 @@ test('Mọi thẻ +8 giá ×1,5 (2026-12-08), +9 trở lên giữ nguyên; cấp
     const row = table[p.id];
     for (let level = 1; level <= MAX_LEVEL; level++) {
       const season = seasonPrice(p.tier, groups[p.name], ovr({ playerId: p.id, level }), level);
-      assert.equal(row[level - 1], level === 8 ? Math.round(season * 1.5) : season, `${p.name} +${level}`);
+      // +14 … +16 (2026-12-22): cấp dưới × 1,5, chặn ở PRICE_CAP (chạm trần thì các cấp trên bằng nhau).
+      if (level > OVR_PRICED_LEVELS) assert.equal(row[level - 1], Math.min(PRICE_CAP, Math.round(row[level - 2] * EXTRA_LEVEL_STEP)), `${p.name} +${level}`);
+      else assert.equal(row[level - 1], level === 8 ? Math.round(season * 1.5) : season, `${p.name} +${level}`);
+      assert.ok(Number.isSafeInteger(row[level - 1]) && row[level - 1] <= PRICE_CAP, `${p.name} +${level} vượt trần`);
       if (level > 1) assert.ok(row[level - 1] >= row[level - 2], `${p.name} +${level} rẻ hơn +${level - 1}`);
-      if (level > 8) assert.ok(row[level - 1] >= row[level - 2] * (1 + LEVEL_PRICE_GAP), `${p.name} +${level} sát giá +${level - 1}`);
+      if (level > 8 && row[level - 1] < PRICE_CAP) assert.ok(row[level - 1] >= row[level - 2] * (1 + LEVEL_PRICE_GAP), `${p.name} +${level} sát giá +${level - 1}`);
     }
   }
 });
 
 test('INFINITE PRIME, PRIME và ETERNAL LEGENDS giá ×1,5, ICON TM (ITM) giá ×2 so với giá theo nhóm', () => {
-  assert.deepEqual(SEASON_PRICE_FACTOR, { prime: 1.5, prm: 1.5, eternal: 2, el: 1.5, ml: 10, my: 1.5, db: 1.5, pxr: 1.5 });
+  assert.deepEqual(SEASON_PRICE_FACTOR, { prime: 1.5, prm: 1.5, eternal: 2, el: 1.5, ml: 10, my: 1.5, db: 1.5, pxr: 1.5, bluelock: 1.5 });
   for (const [tier, factor] of [['prime', 1.5], ['prm', 1.5], ['eternal', 2], ['el', 1.5], ['ml', 10]] as const) {
     const p = players.find(x => x.tier === tier)!;
     const base = groupPrice(groups[p.name], ovr({ playerId: p.id, level: 5 }));
@@ -78,10 +86,10 @@ test('Giá dao động 0–1% (2026-12-02): mỗi kỳ lệch tối đa 1% lên 
   }
 });
 
-test('Giá đứng yên trong một kỳ 5 giờ và đổi sang kỳ sau', () => {
+test('Giá đứng yên trong một kỳ 2 giờ và đổi sang kỳ sau', () => {
   const card = { playerId: players[100].id, level: 3 };
   const start = nextPriceChange(START), end = nextPriceChange(start);
-  assert.equal(end - start, 5 * HOUR);
+  assert.equal(end - start, 2 * HOUR);
   assert.equal(priceAt(card, start), priceAt(card, end - 1));
   const rows = players.filter(p => !fixedPricePlayers.has(p.id)).map(p => ({ playerId: p.id, level: 1 }));
   const changed = rows.filter(c => priceAt(c, start) !== priceAt(c, end)).length;
@@ -97,7 +105,7 @@ test('Mua lúc thấp nhất, bán lúc cao nhất vẫn lỗ với thuế bán 
 test('Giá dùng đồng hồ máy chủ: đổi giờ trên máy không đổi kỳ giá', () => {
   const realNow = Date.now();
   try {
-    setMarketClock(realNow + 10 * 5 * HOUR, realNow);
+    setMarketClock(realNow + 10 * 2 * HOUR, realNow);
     assert.equal(pricePeriod(), pricePeriod(realNow) + 10);
   } finally { setMarketClock(realNow, realNow); }
 });

@@ -1,3 +1,4 @@
+import { sourceOvr } from '../src/season-ovr.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -21,7 +22,7 @@ test('23HW: 195 unique players, source order, exact screenshot metadata and asse
   assert.deepEqual(roster.map(p => p.id), Array.from({ length: 195 }, (_, i) => 2129 + i));
   for (const [i, p] of roster.entries()) {
     const [name, rating, pos, wage, flag, club, price] = lines[i];
-    assert.deepEqual([p.name, p.ovr, p.pos, p.wage, p.flag, p.club], [name, Number(rating), pos, Number(wage), flag, club]);
+    assert.deepEqual([p.name, sourceOvr(p), p.pos, p.wage, p.flag, p.club], [name, Number(rating), pos, Number(wage), flag, club]);
     assert.ok(p.cardFace && existsSync(`public${p.cardFace}`), `card: ${p.name}`);
     const logo = getTeamLogo(p);
     assert.ok(logo && existsSync(`public${logo}`), `crest: ${p.name}`);
@@ -38,7 +39,7 @@ test('23HW publishes in Shop, works in mixed packs, and every player can be draw
   assert.equal(seasons.hw23, '23HW');
   assert.deepEqual(base.weights, TIERS.map(t => t === 'hw23' ? 100 : 0));
   assert.equal(packOdds(pack).pool.length, 195);
-  assert.equal(base.range, '103–112');
+  assert.equal(base.range, '111–120');
   const mixed = customPack({ id: 'hw23-bdo-test', name: 'Mixed', short: 'Mixed', title: 'Mixed', seasons: ['bdo', 'hw23'], minOvr: 110, levels: [1, 1], price: 1, description: 'Test pool', range: '110–118', back: null, published: true });
   const mixedRows = packOdds(mixed).pool;
   assert.deepEqual(new Set(mixedRows.map(row => row.player.tier)), new Set(['bdo', 'hw23']));
@@ -47,7 +48,7 @@ test('23HW publishes in Shop, works in mixed packs, and every player can be draw
   const opened = openPacks(initialSave(), pack, 15, Math.random);
   assert.ok(opened.cards.every(c => getPlayer(c).tier === 'hw23'));
   assert.equal(validateSave(JSON.parse(JSON.stringify(opened.state))), true);
-  assert.equal(ovr({ playerId: 2129, level: 13 }), 139);
+  assert.equal(ovr({ playerId: 2129, level: 13 }), 147);
 });
 
 test('23HW has quotes +1…+13, supports market trades and preserves existing saves', () => {

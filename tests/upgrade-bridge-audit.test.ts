@@ -194,7 +194,7 @@ test('Bản lưu: reload khôi phục đúng; dữ liệu cũ / hỏng / bị s�
 });
 
 test('Tương thích: OVR, năng lượng nguyên liệu và tỷ lệ gốc không đổi; không nhân đôi thẻ', () => {
-  assert.deepEqual(UPGRADE_LEVELS.map(l => l.chance), [0, 100, 90, 70, 60, 30, 20, 10, 7, 6, 5, 4, 3]);
+  assert.deepEqual(UPGRADE_LEVELS.map(l => l.chance), [0, 100, 90, 70, 60, 30, 20, 10, 7, 6, 5, 4, 3, 2, 1.5, 1]);
   const target = { ...makeCard(11), level: 6 }, materials = Array.from({ length: 5 }, () => ({ ...makeCard(11), level: 13 }));
   const state = { ...initialSave(), cards: [target, ...materials] };
   assert.equal(upgradeInfo(target, materials).chance, 20);

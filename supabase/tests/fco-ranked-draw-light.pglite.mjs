@@ -21,13 +21,17 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
+// Kiểm tra bản vá trên đúng phiên bản hàm, rồi nâng lên bản hai bảng để kiểm tra lại điểm.
+const target = '202611250011_fco_ranked_draw_light.sql';
+const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
+async function migrate(f) {
   // Bỏ bước chặn 'chưa đồng bộ gói ctp-*' (máy thử không có dữ liệu kho thẻ).
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 160)); try { await db.exec('rollback'); } catch {} }
 }
+for (const f of files) if (f <= target) await migrate(f);
 let fails = 0; const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
 ok(!errs.some(e => /^20261125001[01]/.test(e)), 'Migration 0010 + 0011 chạy được ' + errs.filter(e => /^20261125001[01]/.test(e)).join(' | '));
 const U = '00000000-0000-0000-0000-0000000000f1';
@@ -60,4 +64,7 @@ await db.exec(readFileSync(`${dir}/202611250011_fco_ranked_draw_light.sql`, 'utf
 await check('gốc → 0011');
 const n = (await db.query(`select draws from public.fco_ranked where user_id = $1`, [U])).rows[0].draws;
 ok(n === 14, `đếm đủ trận hoà (${n})`);
+for (const f of files) if (f > target) await migrate(f);
+ok(!errs.some(e => e.startsWith('202612240003')), 'Cập nhật hai bảng GLXH');
+await check('GLXH thường hiện tại');
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);

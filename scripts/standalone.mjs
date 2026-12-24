@@ -288,6 +288,9 @@ const resources = [
   ['levels-v2/lv-11.webp', 'image/webp'],
   ['levels-v2/lv-12.webp', 'image/webp'],
   ['levels-v2/lv-13.webp', 'image/webp'],
+  ['levels-v2/lv-14.webp', 'image/webp'],
+  ['levels-v2/lv-15.webp', 'image/webp'],
+  ['levels-v2/lv-16.webp', 'image/webp'],
   ...['crowd', 'cue', 'gate', 'impact', 'cheer'].map(name => [`cinema-${name}.wav`, 'audio/wav']),
 ];
 // Resolve asset references before inserting base64 so the large HTML is scanned once.

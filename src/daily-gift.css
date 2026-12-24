@@ -97,9 +97,6 @@
 .tp-history { display: flex; flex-direction: column; gap: 6px; }
 .tp-history-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; color: #f0f1f3; }
 .tp-refresh, .tp-copy-btn { display: grid; place-items: center; width: 28px; height: 28px; border: 1px solid #2c3644; border-radius: 6px; background: #0f141c; color: #aebdcc; cursor: pointer; }
-.tp-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border: 1px solid #2c3644; border-radius: 8px; background: #0f141c; color: #dfe6ee; cursor: pointer; font: inherit; text-align: left; }
-.tp-row span:first-child { display: flex; flex-direction: column; min-width: 0; }
-.tp-row small { color: #8e9bab; font-size: 12px; overflow-wrap: anywhere; }
 .tp-chip { flex: none; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #26303d; color: #c9d2dc; white-space: nowrap; }
 .tp-chip.is-paid { background: #3b2f0d; color: #f6c85f; }
 .tp-chip.is-approved { background: #12301d; color: #3ddc7a; }

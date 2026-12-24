@@ -21,11 +21,15 @@ const cardWith = (rating: number, level = 1, skip: number[] = []) => {
   return { ...makeCard(player.id), level };
 };
 test('4826 cầu thủ (thêm thẻ riêng Nani + Bao Bao + Dieu Duong, 2 ICON TM Messi / C. Ronaldo, 49 DB, 100 MY, 1 ML, 23 26TY, 161 25TS, 35 DR, 5 TKL, 67 DCB, 41 NARUTO; 2026-11-30 bổ sung 6 thẻ thiếu so với fifaaddict): 126 ICON, 161 thẻ 26TS, 24 thẻ NO.7, 60 INFINITE PRIME, 40 VIETNAM, 20 PRIME, 40 MEDALIST, 9 FC AMBASSADOR, 112 UC, 155 WG, 134 UT, 167 CU, 176 GRU, 135 RTN, 135 DC, 111 CC, 88 BLD, 198 WB 118 SPT, 108 BDO, 195 23HW, 208 24EP, 166 PTG, 165 LE, 116 HG, 90 SPL, 95 LN, 90 FA, 90 LOL, 90 CAP, 90 BOE21, 100 BTB 100 EBS 14 JUVENTUS, 34 JNM, 20 25HR, 98 26UP, 33 LIVE, 14 24HR, 17 CA, 9 26HR, 16 LD, 98 WS, 92 EL, 18 TSUBASA và 151 CH; mọi gói đủ 100%', () => {
-  assert.equal(players.length, 4911);   // + EL Nha Vy 4923, JUVENTUS Trường con 4922, EL Thànhh 4921, MY Chip 4920, DB N.Tungr 4919, MY Candy 4918, Phan Đình Tùng 4917, Doraemon 4916, EL Alessandro Costacurta 4915, MY Cu Emm 4914 (2026-12-20); + thẻ riêng ITM Khoi Nguyen 4900, IP Sully 4901, EL Triệu Vân 4902, MY Hndzai 4903, IP Miu 4904, EL Kem 4905, MY An 4906, MY Waguri 4907, MY Bao Bao CM 4908, 4909, CB 4910, CAM 4911, GK 4912, MY ATHU 4913 (2026-12-19); + 31 thẻ mùa PXR 4855–4885 (2026-12-15); + thẻ riêng Nani 4836, Bao Bao 4837, Dieu Duong 4838, Sữa 4839, Quỷ Vương Faker 4840, Cristiano Ronaldo IP 4841 (sự kiện Tạo thẻ, 2026-12-10), P. Evra 4842, Cristiano Ronaldo IP LB 4843, Tí 4844, Văn Nghĩa 4845, M. Özil 4846, Mai Chí Nguyên 4847, Bao Bao RW 4848 (2026-12-13), Dâu 4849, MinhLve 4850, I. Provedel IP 4851, Bao Bao LW 4852 (2026-12-14), Cristiano Ronalquang 4853, Camera EL 4854, Văn Trọng 4886, Dwang 4887, Wduck 4888, Nani LW 4889 (2026-12-15)
+  assert.equal(players.length, 5642);   // + 102 thẻ mùa BLUE LOCK 5553–5654 (2026-12-23)   // + 77 thẻ mùa 26TY-N 5476–5552 (2026-12-22)   // + 191 thẻ mùa FAC 5285–5475 (2026-12-22)   // + 361 thẻ mùa 25UCL 4924–5284 (2026-12-22) + EL Nha Vy 4923, JUVENTUS Trường con 4922, EL Thànhh 4921, MY Chip 4920, DB N.Tungr 4919, MY Candy 4918, Phan Đình Tùng 4917, Doraemon 4916, EL Alessandro Costacurta 4915, MY Cu Emm 4914 (2026-12-20); + thẻ riêng ITM Khoi Nguyen 4900, IP Sully 4901, EL Triệu Vân 4902, MY Hndzai 4903, IP Miu 4904, EL Kem 4905, MY An 4906, MY Waguri 4907, MY Bao Bao CM 4908, 4909, CB 4910, CAM 4911, GK 4912, MY ATHU 4913 (2026-12-19); + 31 thẻ mùa PXR 4855–4885 (2026-12-15); + thẻ riêng Nani 4836, Bao Bao 4837, Dieu Duong 4838, Sữa 4839, Quỷ Vương Faker 4840, Cristiano Ronaldo IP 4841 (sự kiện Tạo thẻ, 2026-12-10), P. Evra 4842, Cristiano Ronaldo IP LB 4843, Tí 4844, Văn Nghĩa 4845, M. Özil 4846, Mai Chí Nguyên 4847, Bao Bao RW 4848 (2026-12-13), Dâu 4849, MinhLve 4850, I. Provedel IP 4851, Bao Bao LW 4852 (2026-12-14), Cristiano Ronalquang 4853, Camera EL 4854, Văn Trọng 4886, Dwang 4887, Wduck 4888, Nani LW 4889 (2026-12-15)
   assert.equal(players.filter(p => p.tier === 'my').length, 134);   /* + Chip 4920 (2026-12-20) */   // 100 thẻ my.csv + thẻ riêng Candy 4918, Phan Đình Tùng 4917, Doraemon 4916, Cu Emm 4914, Hndzai 4903, An 4906, Waguri 4907, Bao Bao CM 4908, 4909, CB 4910, CAM 4911, GK 4912, ATHU 4913, Bao Bao 4837, Dieu Duong 4838, Sữa 4839, Tí 4844, Văn Nghĩa 4845, M. Özil 4846, Mai Chí Nguyên 4847, Bao Bao RW 4848, Dâu 4849, Bao Bao LW 4852, Cristiano Ronalquang 4853, Văn Trọng 4886, Dwang 4887, Wduck 4888
   assert.equal(players.filter(p => p.tier === 'db').length, 51);   // 49 thẻ DB + thẻ riêng MinhLve 4850, N.Tungr 4919 (2026-12-20)
   assert.equal(players.filter(p => p.tier === 'ts25').length, 161);
   assert.equal(players.filter(p => p.tier === 'ty26').length, 23);
+  assert.equal(players.filter(p => p.tier === 'ucl25').length, 361);
+  assert.equal(players.filter(p => p.tier === 'fac').length, 191);
+  assert.equal(players.filter(p => p.tier === 'ty26n').length, 77);
+  assert.equal(players.filter(p => p.tier === 'bluelock').length, 102);
   assert.equal(players.filter(p => p.tier === 'ml').length, 1);
   assert.equal(players.filter(p => p.tier === 'dr').length, 35);
   assert.equal(players.filter(p => p.tier === 'tkl').length, 5);
@@ -89,7 +93,7 @@ test('Cả bốn gói mở đúng mùa; toàn bộ 24 thẻ NO.7 có thể nhậ
   }
   const no7 = defaultPacks.find(p => p.id === 'origin')!, pool = players.filter(p => p.tier === 'origin');
   assert.equal(no7.name, 'NO.7 (ALL)');
-  assert.equal(no7.range, '115–119');
+  assert.equal(no7.range, '116–120');
   pool.forEach(player => {
     const card = draw(no7, rngFor(no7, player.id));
     assert.equal(card.playerId, player.id);
@@ -136,9 +140,9 @@ test('Tỷ lệ gói: OVR cao hơn sàn và giá +1 đắt hơn thì hiếm hơn
     const rank = isRankPrizePack(pack), lvOf = (player: typeof pool[number]['player']) => rank ? fixedLevel(pack, player) ?? (pack.levels ?? PACK_LEVELS)[1] : 1;
     const rows = pool.map(({ player }) => ({ value: ovr({ playerId: player.id, level: lvOf(player) }), price: prices[String(player.id)]?.[0] ?? 0 }));
     const floor = Math.min(...rows.map(r => r.value)), cheapest = Math.min(...rows.map(r => r.price).filter(p => p > 0));
-    // Gói sự kiện / quà (eventOnly) phạt giá nặng hơn gói Shop; gói mốc (blm-*, ms-*, tcm-* Tuyển chọn siêu sao) nhẹ hơn, gói trong Danh sách quà Bi Lắc nặng nhất.
+    // Gói sự kiện / quà (eventOnly) phạt giá nặng hơn gói Shop; gói mốc (blm-*, ms-*, tcm-* Tuyển chọn siêu sao, tdm-* Thăng cấp đỉnh cao) nhẹ hơn, gói trong Danh sách quà Bi Lắc nặng nhất.
     const alpha = priceAlphaOf(pack);
-    assert.equal(alpha, !pack.eventOnly ? PACK_ODDS.priceAlpha : rank ? PACK_ODDS.rankPrizePriceAlpha : /^goat-/.test(pack.id) ? PACK_ODDS.goatPriceAlpha : /^(vqm|ctpm|dcssm)-/.test(pack.id) ? PACK_ODDS.vqtgMilestonePriceAlpha : /^(blm|ms|tcm)-/.test(pack.id) ? PACK_ODDS.milestonePriceAlpha : isBilacPrizePack(pack) ? PACK_ODDS.prizePriceAlpha : PACK_ODDS.eventPriceAlpha, pack.id);
+    assert.equal(alpha, !pack.eventOnly ? PACK_ODDS.priceAlpha : rank ? PACK_ODDS.rankPrizePriceAlpha : /^goat-/.test(pack.id) ? PACK_ODDS.goatPriceAlpha : /^(vqm|ctpm|dcssm)-/.test(pack.id) ? PACK_ODDS.vqtgMilestonePriceAlpha : /^(blm|ms|tcm|tdm)-/.test(pack.id) ? PACK_ODDS.milestonePriceAlpha : isBilacPrizePack(pack) ? PACK_ODDS.prizePriceAlpha : PACK_ODDS.eventPriceAlpha, pack.id);
     // Gói trong Danh sách quà Bi Lắc nhân thêm trọng số theo nhóm giá (nhóm 1 ×1, nhóm 2 ×0,5, nhóm 3 ×0,25).
     // Gói quà Đập 8 (p8-*) nhân thêm hệ số theo mùa (rankPrizeTierWeights, TKL ×0,08).
     const group = (i: number) => (isBilacPrizePack(pack) ? PACK_ODDS.prizeGroupWeights[priceGroupOf(pool[i].player) - 1] : 1) * (rank ? PACK_ODDS.rankPrizeTierWeights[pool[i].player.tier] ?? 1 : 1);
@@ -234,9 +238,9 @@ const strongMaterial = () => {
   const best = players.reduce((a, b) => ovr({ playerId: b.id, level: 13 }) > ovr({ playerId: a.id, level: 13 }) ? b : a);
   return { ...makeCard(best.id), level: 13 };
 };
-test('Tỷ lệ theo bảng, ranh giới thành công/thất bại ở đủ năng lượng cho cả 12 bước', () => {
-  const rates = [100, 90, 70, 60, 30, 20, 10, 7, 6, 5, 4, 3];
-  const gains = [1, 1, 2, 2, 2, 3, 4, 2, 2, 2, 3, 3];
+test('Tỷ lệ theo bảng, ranh giới thành công/thất bại ở đủ năng lượng cho cả 15 bước', () => {
+  const rates = [100, 90, 70, 60, 30, 20, 10, 7, 6, 5, 4, 3, 2, 1.5, 1];
+  const gains = [1, 1, 2, 2, 2, 3, 4, 2, 2, 2, 3, 3, 2, 2, 2];
   for (let level = 1; level < MAX_LEVEL; level++) {
     const target = { ...makeCard(11), level };
     const materials = Array.from({ length: 5 }, strongMaterial);
@@ -257,11 +261,11 @@ test('Tỷ lệ theo bảng, ranh giới thành công/thất bại ở đủ nă
     }
     assert.equal(state.cards[0].level, level);
   }
-  assert.equal(UPGRADE_LEVELS.length, 13);
+  assert.equal(UPGRADE_LEVELS.length, 16);
 });
 
-test('OVR cộng dồn đúng đến cấp sao +13; giữ cấp thẻ trong bản lưu hiện có', () => {
-  const bonuses = [0, 1, 2, 4, 6, 8, 11, 15, 17, 19, 21, 24, 27];
+test('OVR cộng dồn đúng đến cấp +16 (+14 … +16 mỗi cấp +2); giữ cấp thẻ trong bản lưu hiện có', () => {
+  const bonuses = [0, 1, 2, 4, 6, 8, 11, 15, 17, 19, 21, 24, 27, 29, 31, 33];
   const original = makeCard(1);
   for (let level = 1; level <= MAX_LEVEL; level++) assert.equal(ovr({ ...original, level }), getPlayer(original).ovr + bonuses[level - 1]);
   const saved = JSON.parse(JSON.stringify({ ...initialSave(), cards: [{ ...original, level: 13 }] }));
@@ -298,16 +302,16 @@ test('Vạch phôi theo chênh OVR hiện tại: bằng nhau 1 vạch, cao hơn 
 });
 
 test('Phôi 120 nạp đầy 5 vạch cho thẻ 105 như ảnh tham chiếu', () => {
-  const material = cardWith(120);
-  for (const level of [1, 5]) {
-    const target = cardWith(105, level);
+  // Ở +5 dùng cặp 106 / 121 (cùng chênh 15 OVR): sau SEASON_OVR_BOOST không còn thẻ nào OVR 105 ở +5.
+  for (const [rating, level] of [[105, 1], [106, 5]]) {
+    const target = cardWith(rating, level), material = cardWith(rating + 15);
     const info = upgradeInfo(target, [material]);
-    assert.equal(info.energy, 100, `Thẻ 105 +${level}: năng lượng đầy`);
+    assert.equal(info.energy, 100, `Thẻ ${rating} +${level}: năng lượng đầy`);
     assert.equal(info.bars, 5);
     assert.equal(info.chance, UPGRADE_LEVELS[level].chance);
-    assert.equal(upgradeInfo(target, [material, cardWith(120)]).energy, 100);
+    assert.equal(upgradeInfo(target, [material, cardWith(rating + 15)]).energy, 100);
   }
-  assert.ok(upgradeInfo(cardWith(105, 5), [cardWith(119)]).energy < 100);
+  assert.ok(upgradeInfo(cardWith(106, 5), [cardWith(120)]).energy < 100);
 });
 
 test('Năng lượng: mỗi phôi = số vạch × 20% (làm tròn 0,1%), cộng dồn tối đa 5 vạch', () => {
@@ -442,7 +446,7 @@ test('Chặn nguyên liệu trùng, thẻ chính, thiếu tiền, thẻ không t
   assert.equal(noBp.state.balance, 0);
   assert.equal(noBp.state.cards.some(c => c.uid === m.uid), false);
   assert.doesNotMatch(noBp.state.history[0].detail, /BP/);
-  assert.throws(() => upgrade({ ...s, cards: [{ ...target, level: 13 }, m] }, target.uid, [m.uid]));
+  assert.throws(() => upgrade({ ...s, cards: [{ ...target, level: MAX_LEVEL }, m] }, target.uid, [m.uid]));
 });
 test('Điểm danh chỉ một lần/ngày theo UTC+7', () => {
   assert.equal(dayKey(new Date('2026-10-20T16:59:59Z')), '2026-10-20');

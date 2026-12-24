@@ -23,13 +23,17 @@ await db.exec(`
 const dir = `${root}/supabase/migrations`;
 const errs = [];
 const skip006 = process.argv[3] === 'skip006';
-for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
-  if (skip006 && f.startsWith('202611300006')) continue;
+// Kiểm tra bản vá trên đúng phiên bản hàm, rồi nâng lên bản hai bảng để kiểm tra lại điểm.
+const target = '202612010004_fco_ranked_loss_extra5.sql';
+const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
+async function migrate(f) {
+  if (skip006 && f.startsWith('202611300006')) return;
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 160)); try { await db.exec('rollback'); } catch {} }
 }
+for (const f of files) if (f <= target) await migrate(f);
 let fails = 0;
 const ok = (cond, msg) => { console.log(cond ? 'PASS' : 'FAIL', msg); if (!cond) fails++; };
 console.log(skip006 ? '== CHƯA chạy 202611300006 ==' : '== Đủ mọi migration ==');
@@ -54,5 +58,17 @@ const [d0, p0] = await settle(4, 4, 0, 1);
 ok(p0 === 0 && d0 === -4, `Còn 4 điểm mà thua: về 0, ghi −4 (không âm) → ${d0}, còn ${p0}`);
 const hist = (await db.query(`select delta, points from public.fco_ranked_matches where user_id = $1 order by id desc limit 1`, [U])).rows[0];
 ok(hist.delta === -4 && hist.points === 0, 'Lịch sử trận ghi đúng số điểm thật bị trừ');
+if (!skip006) {
+  for (const f of files) if (f > target) await migrate(f);
+  ok(!errs.some(e => e.startsWith('202612240003')), 'Cập nhật hai bảng GLXH');
+  for (const board of ['ranked', 'weekly']) {
+    for (const [name, mine, opp, gf, ga, want] of cases) {
+      await db.query(`insert into public.fco_ranked(user_id,board,points) values ($1,$2,$3)
+        on conflict (user_id,board) do update set points = excluded.points`, [U, board, mine]);
+      const result = await db.query(`select public.fco_ranked_settle_for($1,$2,$3,$4,'Thử',$5,null,null,null) r`, [board, U, gf, ga, opp]);
+      ok(result.rows[0].r.delta === want, `${board} · ${name} → ${want}`);
+    }
+  }
+}
 console.log(fails ? `CÓ ${fails} LỖI` : 'ALL PASS');
 process.exit(fails ? 1 : 0);

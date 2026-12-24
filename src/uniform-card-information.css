@@ -1,0 +1,38 @@
+/* Text and badges use the shared outer-card cqw unit, not the native artwork
+   dimensions. A 259px logical card therefore has identical information sizes. */
+.card-artwork>.card-uniform-patch{position:absolute;inset:0;width:100%;height:100%;z-index:7;pointer-events:none}
+.unified-card:has(>.card-uniform-info)>.card-artwork>:is(.face-art-ovr,.face-art-level,.face-art-name,.itm-badge,.card-season-repair){visibility:hidden}
+.unified-card:has(>.card-uniform-info)>.card-artwork>.face-art-img{scale:1!important}
+.card-uniform-info{position:absolute;z-index:8;pointer-events:none;container-type:normal;color:var(--info-ink);font-family:var(--display);line-height:1;text-shadow:0 1px 2px #0005}
+.card-uniform-info .info-ovr{position:absolute;left:2.5%;top:10%;font-size:12cqw;font-weight:700;letter-spacing:-.025em;line-height:1}
+.card-uniform-info .info-position{position:absolute;left:9%;top:24.5%;font-size:7.6cqw;font-weight:500;line-height:1}
+.card-uniform-info .info-wage{position:absolute;left:9%;top:33.5%;width:10.8cqw;height:12cqw}
+.info-wage svg{width:100%;height:100%;overflow:visible}
+.info-wage path{fill:none;stroke:currentColor;stroke-width:5}
+.info-wage text{fill:currentColor;font-family:var(--display);font-size:54px;font-weight:700}
+.card-uniform-info .info-level{position:absolute;left:1.5%;top:58.1%;width:18.53cqw;height:11.2cqw;object-fit:contain}
+.card-uniform-info .info-name{position:absolute;left:4%;width:92%;top:72%;height:13%;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--info-name-ink);font-size:7.6cqw;font-weight:700;line-height:1.15;white-space:nowrap}
+.info-name>b{display:inline-flex;flex:none;align-items:center;gap:.22em;width:max-content;font-size:calc(1em * var(--name-fit,1));line-height:1.15}
+.info-name .season-badge{display:inline-block!important;flex:none;width:1.24em;height:1em;font-size:inherit;vertical-align:middle}
+.card-uniform-info .info-emblems{position:absolute;left:0;right:0;top:86%;display:flex;justify-content:center;align-items:center;gap:3cqw;height:9cqw}
+.info-emblems .flag{display:block!important;width:8.5cqw;height:5.4cqw;flex:none}
+.info-emblems>:is(.info-brand,.info-team){display:block;width:8cqw;height:8cqw;object-fit:contain;flex:none}
+.season-my>.card-uniform-info{ text-shadow:none }
+
+/* Only the left information column moves; name and emblems keep their center. */
+.card-uniform-info>:is(.info-ovr,.info-position,.info-wage,.info-level){translate:var(--info-column-offset,0px) 0}
+.season-pxr>.card-uniform-info{--info-column-offset:-4.6332cqw}
+.season-db>.card-uniform-info{--info-column-offset:-3.861cqw}
+
+/* Restore artwork below the Naruto sweep and particles. */
+.card-artwork:is(.season-naruto,.season-db)>.card-uniform-patch{z-index:0}
+
+/* Naruto's narrow left rail and larger identity/footer artwork. */
+.season-naruto>.card-uniform-info{--info-column-offset:-3.861cqw}
+:is(.season-naruto,.season-db)>.card-uniform-info .info-name{font-size:8.74cqw}
+:is(.season-naruto,.season-db)>.card-uniform-info .info-emblems{height:10.8cqw}
+:is(.season-naruto,.season-db)>.card-uniform-info .info-emblems .flag{width:10.2cqw;height:6.48cqw}
+:is(.season-naruto,.season-db)>.card-uniform-info .info-emblems>:is(.info-brand,.info-team){width:9.6cqw;height:9.6cqw}
+
+/* Huy hiệu cấp thẻ DB: mép dưới bằng mép dưới ảnh nhân vật / cầu thủ (y ≈ 888 trên thẻ 1052×1494, người dùng 2026-12-23). */
+.season-db>.card-uniform-info .info-level{top:auto;bottom:32.95%}

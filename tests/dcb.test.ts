@@ -1,3 +1,4 @@
+import { sourceOvr } from '../src/season-ovr.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -34,7 +35,7 @@ test('67 thẻ DCB khớp scripts/data/dcb.csv (spid mùa 846), id 4387–4453, 
   roster.forEach((p, i) => {
     const [spid, name, o, pos, wage, flag, club, nation] = rows[i];
     assert.equal(Math.floor(Number(spid) / 1e6), 846, name);
-    assert.deepEqual([p.name, p.ovr, p.pos, p.wage, p.flag, p.club, p.nation], [name, Number(o), pos, Number(wage), flag, club, nation]);
+    assert.deepEqual([p.name, sourceOvr(p), p.pos, p.wage, p.flag, p.club, p.nation], [name, Number(o), pos, Number(wage), flag, club, nation]);
     assert.ok(p.cardFace && existsSync(`public${p.cardFace.replace(/^\/FCO/, '')}`), name);
     assert.ok(p.teamLogo, name);
     const prices = Array.from({ length: 13 }, (_, j) => marketQuote({ playerId: p.id, level: j + 1 }).price);

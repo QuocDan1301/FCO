@@ -48,7 +48,8 @@ test('Supreme: ví trả tier supreme → bản lưu bật supreme (và royal), 
 test('Supreme: 4 hiệu ứng khung cánh khớp máy chủ, có ảnh khung + biểu tượng, màu con trỏ, lớp fx-sp', () => {
   assert.deepEqual(SUPREME, ['seraph', 'astral', 'inferno', 'abyss']);
   assert.ok(sql.includes(`select p_effect in (${SUPREME.map(i => `'${i}'`).join(', ')})`), 'danh sách hiệu ứng Supreme');
-  for (const e of NAME_EFFECTS) assert.ok(sql.includes(`'${e.id}'`), `ràng buộc name_effect thiếu ${e.id}`);
+  // Hiệu ứng Imperial thêm sau ở 202612230004_fco_imperial.sql (tests/imperial.test.ts).
+  for (const e of NAME_EFFECTS.filter(e => !e.imperial)) assert.ok(sql.includes(`'${e.id}'`), `ràng buộc name_effect thiếu ${e.id}`);
   const css = readFileSync('src/name-effects.css', 'utf8');
   for (const id of SUPREME) {
     assert.ok(isSupremeEffect(id));
@@ -68,7 +69,7 @@ test('Supreme: lưới hiệu ứng mở mọi nhóm cho Supreme, khoá nhóm Su
   const picker = (royal: boolean, supreme: boolean) => renderToStaticMarkup(createElement(EffectPicker, { premium: true, royal, supreme, shown: null, initials: 'AB', busy: false, onPick() {} }));
   const lockedSupreme = (html: string) => (html.match(/class="profile-effect is-supreme"[^>]*disabled/g) ?? []).length;
   assert.equal(lockedSupreme(picker(true, false)), 4, 'Royal: nhóm Supreme bị khoá');
-  assert.equal((picker(false, true).match(/disabled=""/g) ?? []).length, 0, 'Supreme dùng được mọi hiệu ứng');
+  assert.equal((picker(false, true).match(/disabled=""/g) ?? []).length, NAME_EFFECTS.filter(e => e.imperial).length, 'Supreme dùng được mọi hiệu ứng trừ nhóm Imperial');
   assert.match(picker(false, true), /Độc quyền Supreme/);
   const card = (tier: string, effect: string) => renderToStaticMarkup(createElement(ProfileCard, { save: initialSave(), accountId: 'abc', joined: null, tier: tier as never, effect: effect as never, onEffect: () => true, onSave() {}, onSettings() {}, onClose() {} }));
   const sp = card('supreme', 'seraph');
@@ -84,7 +85,8 @@ test('Supreme: trang nạp có thẻ tiến độ 200.000 FC; admin thấy hạn
   const topup = readFileSync('src/TopUp.tsx', 'utf8'), admin = readFileSync('src/Accounts.tsx', 'utf8'), ranked = readFileSync('src/RankedPage.tsx', 'utf8');
   assert.match(topup, /className=\{`np-royal np-supreme\$\{done \? ' is-done' : ''\}`\}/);
   assert.match(topup, /stats\.topup >= SUPREME_TOPUP_FC/);
-  assert.match(admin, /tier === 'supreme' \? account\.admin \? 'Supreme · tài khoản admin luôn đủ đặc quyền' : 'Supreme · vĩnh viễn \(đã nạp đủ 200\.000 FC\)'/);
+  // Từ 202612230004_fco_imperial.sql admin là Imperial nên dòng Supreme chỉ còn cho người nạp đủ mốc.
+  assert.match(admin, /tier === 'supreme' \? 'Supreme · vĩnh viễn \(đã nạp đủ 200\.000 FC\)'/);
   assert.ok(admin.includes('Supreme khi đạt 200.000') && !admin.includes('Supreme khi đạt 500.000'), 'chú thích mốc Supreme đã hạ 200.000');
   for (const id of SUPREME) assert.match(ranked, new RegExp(`  ${id}: \\{ colors:`));
   assert.match(ranked, /if \(isSupremeEffect\(fx\)\) \{/);
@@ -96,7 +98,7 @@ test('Admin luôn đủ đặc quyền: fco_account_tier trả supreme cho tài 
   assert.ok(m.includes("when w.supreme_at is not null then 'supreme'") && m.includes("when w.royal_at is not null then 'royal'"), 'giữ nguyên các hạng thật từ 202612100018');
   assert.ok(!/update\s+public\.fco_wallets/.test(m), 'không ghi vào ví: thôi làm admin là về hạng thật');
   assert.ok(m.includes('revoke all on function public.fco_account_tier(uuid) from public, anon, authenticated;'));
-  assert.ok(readFileSync('src/Accounts.tsx', 'utf8').includes("account.admin ? 'Supreme · tài khoản admin luôn đủ đặc quyền'"));
+  assert.ok(readFileSync('src/Accounts.tsx', 'utf8').includes("account.admin ? 'Imperial · tài khoản admin luôn đủ đặc quyền'"), 'từ 202612230004 admin là Imperial');
 });
 
 test('Premium / Luxury tự lên khi nạp 10.000 / 50.000 FC (202612100028_fco_premium_luxury_topup.sql): máy chủ + trang nạp + Thông tin HLV', async () => {

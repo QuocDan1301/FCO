@@ -1,0 +1,7 @@
+/* Rồng vàng mờ lượn dọc thanh điều hướng (src/NavDragon.tsx). Canvas nằm dưới chữ của nút: z-index âm trong ngữ cảnh xếp lớp của thanh. */
+.nav-dragon{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.4;mix-blend-mode:screen;filter:drop-shadow(0 0 3px #ffc65a)}
+.topbar-bar{isolation:isolate}
+/* Thanh dưới: nền là lớp ::before có mặt nạ mờ hai đầu → rồng cũng tan dần ở hai đầu như nền. */
+.app-dock>.nav-dragon{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 120px,#000 calc(100% - 120px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 120px,#000 calc(100% - 120px),transparent 100%)}
+.reduced-motion .nav-dragon{display:none}
+@media(prefers-reduced-motion:reduce){.nav-dragon{display:none}}

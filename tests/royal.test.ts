@@ -43,7 +43,7 @@ test('Royal: 6 hiệu ứng độc quyền khớp máy chủ, có màu con trỏ
   assert.equal(ids.length, 6);
   assert.ok(sql.includes(`select p_effect in (${ids.map(i => `'${i}'`).join(', ')})`), 'danh sách hiệu ứng Royal');
   // Hiệu ứng Supreme thêm sau ở 202612100017_fco_supreme.sql (tests/supreme.test.ts).
-  for (const e of NAME_EFFECTS.filter(e => !e.supreme)) assert.ok(sql.includes(`'${e.id}'`), `ràng buộc name_effect thiếu ${e.id}`);
+  for (const e of NAME_EFFECTS.filter(e => !e.supreme && !e.imperial)) assert.ok(sql.includes(`'${e.id}'`), `ràng buộc name_effect thiếu ${e.id}`);
   for (const id of ids) { assert.ok(CURSOR_COLORS[id]); assert.ok(isRoyalEffect(id)); assert.match(avatarEffectClass(id), /fx-lux fx-rx/); }
   const css = readFileSync('src/name-effects.css', 'utf8');
   for (const id of ids) assert.match(css, new RegExp(`\\.fx-${id}\\{--fx-a`), `thiếu màu CSS ${id}`);
@@ -55,7 +55,7 @@ test('Royal: lưới hiệu ứng mở nhóm Royal cho Royal, khoá với Luxury
   assert.equal(lockedRoyal(picker(true, false)), 6, 'Luxury: nhóm Royal bị khoá');
   assert.equal(lockedRoyal(picker(false, true)), 0, 'Royal: mở hết');
   // Royal dùng được mọi hiệu ứng trừ nhóm Supreme (4 hiệu ứng khoá, 202612100017_fco_supreme.sql).
-  assert.equal((picker(false, true).match(/disabled=""/g) ?? []).length, NAME_EFFECTS.filter(e => e.supreme).length, 'Royal dùng được mọi hiệu ứng trừ Supreme');
+  assert.equal((picker(false, true).match(/disabled=""/g) ?? []).length, NAME_EFFECTS.filter(e => e.supreme || e.imperial).length, 'Royal dùng được mọi hiệu ứng trừ Supreme / Imperial');
   const card = renderToStaticMarkup(createElement(ProfileCard, { save: initialSave(), accountId: 'abc', joined: null, tier: 'royal', effect: 'emperor', onEffect: () => true, onSave() {}, onSettings() {}, onClose() {} }));
   assert.match(card, /profile-tier is-royal/);
   assert.match(card, /profile-avatar is-royal fx-avatar fx-emperor fx-lux fx-rx/);

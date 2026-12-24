@@ -16,6 +16,7 @@ import { marketNow } from './market';
 import VoucherCard from './VoucherCard';
 import type { BilacReward, ServerJackpot, VqtgConfig, VqtgMilestone, VqtgMiniWin, VqtgPlay, VqtgResult, VqtgReward, VqtgState, VqtgTop } from './wallet-state';
 import { nameEffectClass } from './name-effects';
+import { ImperialCrown } from './imperial';
 import { clubLogoUrl } from './club-logo';
 import './vqtg.css';
 
@@ -478,7 +479,7 @@ function VqtgRace({ top }: { top: VqtgTop }) {
       <div className="vq-race-row head" role="row"><span role="columnheader">Hạng</span><span role="columnheader">HLV</span><span role="columnheader">Số vé</span><span role="columnheader">Phần quà</span></div>
       {rows.map(({ rank, row, rewards, note }) => <div key={rank} role="row" className={`vq-race-row r${rank} ${row?.mine ? 'mine' : ''}`}>
         <span role="cell" className="vq-race-rank"><b>{rank}</b></span>
-        <span role="cell" className="vq-race-name">{row ? <>{clubLogoUrl(row.club) && <img src={clubLogoUrl(row.club)!} alt=""/>}<span className={nameEffectClass(row.effect).trim() || undefined}>{row.name}</span>{row.mine && <em>Bạn</em>}</> : <i>Chưa có</i>}</span>
+        <span role="cell" className="vq-race-name">{row ? <>{clubLogoUrl(row.club) && <img src={clubLogoUrl(row.club)!} alt=""/>}<span className={nameEffectClass(row.effect).trim() || undefined}>{row.name}</span><ImperialCrown name={row.name}/>{row.mine && <em>Bạn</em>}</> : <i>Chưa có</i>}</span>
         <span role="cell" className="vq-race-tickets">{row ? money(row.tickets) : '—'}</span>
         <span role="cell" className="vq-race-gifts">{rewards.length ? <span className="vq-bundle">{rewards.map((r, j) => <Thumb key={j} reward={r}/>)}</span> : <i className="vq-race-soon">{note || 'Đang cập nhật'}</i>}</span>
       </div>)}

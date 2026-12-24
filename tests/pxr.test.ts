@@ -24,8 +24,8 @@ const webpSize = (path: string) => {
   return [1 + b.readUIntLE(24, 3), 1 + b.readUIntLE(27, 3), b.includes(Buffer.from('ANMF')) ? 1 : 0];
 };
 
-test('Mùa PXR: đứng cuối TIERS sau DB, tên mùa Phoenix Rising, độc quyền TFC VIP, hệ thống không bán, gói ALL', () => {
-  assert.equal(TIERS.at(-1), 'pxr');
+test('Mùa PXR: đứng sau DB trong TIERS (25UCL thêm sau, 2026-12-22), tên mùa Phoenix Rising, độc quyền TFC VIP, hệ thống không bán, gói ALL', () => {
+  assert.equal(TIERS.indexOf('ucl25'), TIERS.indexOf('pxr') + 1);
   assert.equal(TIERS.indexOf('pxr'), TIERS.indexOf('db') + 1);
   assert.ok((SEASON_IDS as readonly string[]).includes('pxr'));
   assert.equal(seasons.pxr, 'PXR');
@@ -80,7 +80,8 @@ test('Mùa PXR: 31 thẻ id 4855–4885 theo thứ tự người dùng gửi, OV
   const prices = JSON.parse(readFileSync('src/player-prices.json', 'utf8')).players;
   const avg = r.reduce((s, p) => s + prices[p.id][0], 0) / r.length;
   assert.ok(Math.abs(base.price / avg - .0445) < .001, 'giá gói ≈ 4,45% giá +1 trung bình');
-  for (const p of r) assert.ok(prices[p.id].every((v: number, i: number, a: number[]) => i === 0 || v > a[i - 1]), `${p.name}: giá tăng theo cấp`);
+  // Chạm trần PRICE_CAP (8 triệu tỷ, +14 … +16 từ 2026-12-22) thì các cấp trên bằng nhau.
+  for (const p of r) assert.ok(prices[p.id].every((v: number, i: number, a: number[]) => i === 0 || v > a[i - 1] || v === 8e15), `${p.name}: giá tăng theo cấp`);
 });
 
 test('Thẻ PXR: CSA vàng (GK chỉ CSA thủ môn), ngày sinh, chiều cao; máy chủ biết mùa + không bán hệ thống', () => {
@@ -130,7 +131,7 @@ test('PXR có số thứ tự sở hữu #n như EL / MY (người dùng 2026-12
   assert.ok(sql.includes(`generate_series(${Math.min(...ids)}, ${Math.max(...ids)})`), 'dãy số phủ đúng mọi id PXR');
   assert.equal(Math.max(...ids) - Math.min(...ids) + 1, ids.length, 'id PXR liền nhau');
   assert.match(sql, /not public\.fco_is_sub\(s\.user_id\)/, 'acc phụ không đánh số bù');
-  assert.match(readFileSync('src/App.tsx', 'utf8'), /player\.tier === 'pxr'\) && Number\.isInteger\(card\.serial\)/);
+  assert.match(readFileSync('src/App.tsx', 'utf8'), /player\.tier === 'pxr' \|\| player\.tier === 'bluelock'\) && Number\.isInteger\(card\.serial\)/);
   const css = readFileSync('src/pxr-cards.css', 'utf8').match(/\.season-pxr \.card-serial\{[^}]+\}/)?.[0];
   assert.ok(css && css.includes('position:absolute') && css.includes('font-style:italic'));
   assert.ok(readFileSync('scripts/import-pxr-cards.py', 'utf8').includes(css), 'import-pxr-cards.py ghi lại đúng luật này khi dựng lại thẻ');

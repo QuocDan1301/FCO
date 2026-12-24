@@ -63,7 +63,7 @@ export default function HomeEventBanners({ banners, reduced, below }: { banners:
 /** Banner "Ý nghĩa các mùa thẻ" sát dưới băng chuyền (người dùng 2026-12-06, nội dung đưa vào sau ở SeasonGuide.tsx): 2 huy hiệu mùa xếp chồng + tiêu đề vàng (cả banner bấm được, mũi tên nằm ở dòng phụ để tiêu đề đủ chỗ). */
 export function SeasonGuideBanner({ onOpen }: { onOpen: () => void }) {
   return <button type="button" className="hb-season" onClick={onOpen} aria-haspopup="dialog" aria-label="Ý nghĩa các mùa thẻ · bấm để xem">
-    <span className="hb-season-badges" aria-hidden="true">{['ty26', 'naruto'].map(t => <img key={t} src={asset(`/assets/seasons/${t}.webp`)} alt="" draggable={false}/>)}</span>
+    <span className="hb-season-badges" aria-hidden="true">{['ty26-v3', 'naruto'].map(t => <img key={t} src={asset(`/assets/seasons/${t}.webp`)} alt="" draggable={false}/>)}</span>
     <span className="hb-season-text"><b>Ý NGHĨA CÁC MÙA THẺ</b><small>Tìm hiểu từng mùa thẻ <i aria-hidden="true">›</i></small></span>
     <span className="hb-season-shine" aria-hidden="true"/>
   </button>;
@@ -128,6 +128,16 @@ export function TcssHomeBanner({ onOpen }: { onOpen: () => void }) {
   return <button type="button" className="hb-tcss" onClick={onOpen} aria-label="Sự kiện Tuyển chọn siêu sao · bấm để vào sự kiện">
     <img className="hb-tcss-bg" src={asset('/assets/tcss/bg-1.webp')} alt="" draggable={false}/>
     <span className="hb-tcss-title">TUYỂN CHỌN<br/>SIÊU SAO</span>
+    <span className="hb-tcss-foot"><span className="hb-tcss-cta">VÀO NGAY</span></span>
+    <span className="hb-dcss-shine" aria-hidden="true"/>
+  </button>;
+}
+
+// Sự kiện Thăng cấp đỉnh cao (2026-12-24, đang dựng): nền bàn tròn Giáng sinh (tcdc/bg-1.webp), chữ tên sự kiện + nút VÀO NGAY.
+export function TcdcHomeBanner({ onOpen }: { onOpen: () => void }) {
+  return <button type="button" className="hb-tcss hb-tcdc" onClick={onOpen} aria-label="Sự kiện Thăng cấp đỉnh cao · bấm để vào sự kiện">
+    <img className="hb-tcss-bg" src={asset('/assets/tcdc/bg-1.webp')} alt="" draggable={false}/>
+    <span className="hb-tcss-title">THĂNG CẤP<br/>ĐỈNH CAO</span>
     <span className="hb-tcss-foot"><span className="hb-tcss-cta">VÀO NGAY</span></span>
     <span className="hb-dcss-shine" aria-hidden="true"/>
   </button>;

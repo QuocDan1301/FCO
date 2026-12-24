@@ -1,3 +1,4 @@
+import { sourceOvr } from '../src/season-ovr.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -37,8 +38,8 @@ test('1 thẻ ML (G. Bale) khớp scripts/data/ml.csv, có ảnh, giá tăng the
   const sql = readFileSync('supabase/migrations/202612040001_fco_season_ml.sql', 'utf8');
   roster.forEach((p, i) => {
     const [id, name, o, pos, wage, nation, flag, club] = rows[i];
-    assert.deepEqual([p.id, p.name, p.ovr, p.pos, p.wage, p.nation, p.flag, p.club], [Number(id), name, Number(o), pos, Number(wage), nation, flag, club]);
-    assert.deepEqual([p.name, p.ovr, p.pos, p.wage, p.nation], ['G. Bale', 119, 'RW', 31, 'Wales']);
+    assert.deepEqual([p.id, p.name, sourceOvr(p), p.pos, p.wage, p.nation, p.flag, p.club], [Number(id), name, Number(o), pos, Number(wage), nation, flag, club]);
+    assert.deepEqual([p.name, sourceOvr(p), p.pos, p.wage, p.nation], ['G. Bale', 119, 'RW', 31, 'Wales']);
     assert.ok(p.cardFace && existsSync(`public${p.cardFace.replace(/^\/FCO/, '')}`), name);
     assert.match(emblemLogo(p)!, /\/assets\/ml-team\.webp$/);
     const prices = Array.from({ length: 13 }, (_, j) => marketQuote({ playerId: p.id, level: j + 1 }).price);
@@ -68,6 +69,7 @@ test('Thẻ ML: hệ thống không bán (người dùng 2026-12-04), máy chủ
 
 test('Giá G. Bale ML gấp 10 lần giá theo nhóm + OVR (người dùng 2026-12-04)', () => {
   const prices = JSON.parse(readFileSync('src/player-prices.json', 'utf8')).players['4684'] as number[];
-  assert.equal(prices[0], 199_515_400);
+  // Bảng giá Giacauthu.xlsx 2026-12-22 (gốc OVR 99 = 63 / 125 / 187); OVR 119 → 120 (SEASON_OVR_BOOST) nên ×1,5.
+  assert.equal(prices[0], 9_327_350);
   assert.equal(SEASON_PRICE_FACTOR.ml, 10);
 });

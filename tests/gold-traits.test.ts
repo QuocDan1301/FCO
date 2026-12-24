@@ -20,11 +20,11 @@ test('goldTraitOf: thẻ có / không có chỉ số ẩn vàng', () => {
   const [pid, id] = Object.entries(data.cards)[0];
   const g = goldTraitOf(Number(pid))!;
   assert.deepEqual({ id: g.id, name: g.name, desc: g.desc }, { id, name: data.names[id], desc: data.desc[id] });
-  assert.match(g.icon, new RegExp(`/assets/traits/gold-${id}\\.png$`));
+  assert.match(g.icon, new RegExp(`/assets/traits/gold-${id}-v2\\.png$`));
   const none = players.find(p => !data.cards[String(p.id)])!;
   assert.equal(goldTraitOf(none.id), null);
 });
 
 test('Mỗi chỉ số ẩn vàng có biểu tượng vàng trong public/assets/traits', () => {
-  for (const id of Object.keys(data.names)) assert.ok(existsSync(`public/assets/traits/gold-${id}.png`), `thiếu biểu tượng ${id}`);
+  for (const id of Object.keys(data.names)) assert.ok(existsSync(`public/assets/traits/gold-${id}-v2.png`), `thiếu biểu tượng ${id}`);
 });

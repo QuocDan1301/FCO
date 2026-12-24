@@ -6,17 +6,21 @@ import type { Card, Entry, Save } from './game';
 import priceData from './player-prices.json';
 import { calculatePrice, insuranceRate, playerPricingOptions, playerClassification } from './pricing';
 import { bestMembership } from './membership';
-import { FLAT_PRICE } from './group-price';
+import { FLAT_PRICE, seasonPriceTable } from './group-price';
+import type { PriceGroup } from './group-price';
+import { ovrBoost } from './season-ovr';
+import { customProtectPrice } from './protect-price';
 
-// player-prices.json giữ giá chuẩn theo nhóm và OVR (group-price.ts). Giá thật dao động quanh giá chuẩn và đổi mỗi 5 giờ.
+// player-prices.json giữ giá chuẩn theo nhóm và OVR (group-price.ts). Giá thật dao động quanh giá chuẩn và đổi mỗi 2 giờ (5 giờ tới 2026-12-21).
 // 2026-11-27 tắt dao động (±10% đủ để mua thấp bán cao có lãi với tài khoản thuế thấp); 2026-11-30 người dùng bật lại 1–3%:
 // mỗi kỳ giá lệch 1–3% lên hoặc xuống. 2026-12-02 người dùng: "chỉ giao động 0-1%" → lệch 0–1%, không còn mức lệch tối thiểu.
-// Chênh tối đa 1% + 1% thấp hơn thuế bán thấp nhất (Supreme 4%) nên không lãi được.
+// Chênh tối đa 1% + 1% thấp hơn thuế bán thấp nhất (Imperial 2%: mua 0,99P, bán 1,01P × 0,98 = 0,9898P) nên không lãi được.
 export const PRICE_AS_OF = priceData.updatedAt;
 const recordedPrices: Record<string, (number | null)[]> = priceData.players;
 export const formatMarketPrice = (price: number | null) => price === null ? 'Chưa có giá' : `${money(price)} BP`;
 
-export const PRICE_PERIOD_HOURS = 5;
+// 2026-12-21 người dùng: "Giá cầu thủ reset mỗi 2h" (trước 5 giờ). Máy chủ đọc pricePeriodMs trong bộ dữ liệu → admin Đồng bộ dữ liệu.
+export const PRICE_PERIOD_HOURS = 2;
 export const PRICE_SWING_PERCENT = 1;
 // Lệch tối thiểu mỗi kỳ (%), 0 = được đứng sát giá chuẩn. Máy chủ đọc priceSwingMin trong bộ dữ liệu (migration 202611300003):
 // 0 thì dùng fco_inv_swung như swungPrice khi bỏ qua bước đẩy giá ra ngoài.
@@ -90,11 +94,23 @@ export const ROYAL_TOPUP_FC = 100_000;
 // người dùng 2026-12-10 "hưởng 90% thuế" → giảm 90% thuế bán (40% → 4%, bán hệ thống 50% → 5%), KHÔNG cộng dồn.
 export const SUPREME_TAX_DISCOUNT = 90;
 export const SUPREME_TOPUP_FC = 200_000;   // 2026-12-10 hạ từ 500.000 (202612100024_fco_supreme_200k.sql)
-type TaxState = Pick<Save, 'membership' | 'premiumUntil' | 'luxuryUntil' | 'royal' | 'supreme'>;
+// Hạng Imperial (tự lên khi tổng FC đã nạp đạt IMPERIAL_TOPUP_FC, vĩnh viễn, cao nhất; migration 202612230004_fco_imperial.sql):
+// người dùng 2026-12-23 "được hưởng 95% thuế bán cầu thủ" → giảm 95% thuế bán (40% → 2%, bán hệ thống 50% → 2,5%), KHÔNG cộng dồn.
+export const IMPERIAL_TAX_DISCOUNT = 95;
+export const IMPERIAL_TOPUP_FC = 500_000;
+// Lượt bảo vệ nâng cấp bằng BP mỗi ngày: mọi tài khoản PROTECT_DAILY_LIMIT + phần thêm của hạng đang có PROTECT_TIER_BONUS (không cộng dồn hạng dưới);
+// khớp fco_protect_limit / fco_protect_tier_bonus ở 202612230006_fco_protect_tier_bonus.sql.
+// Mức gốc 10 lượt (người dùng 2026-12-23: "Mỗi ngày người chơi chỉ có 10 lượt bảo vệ bằng bp gốc mỗi ngày"; 202612230005_fco_protect_limit_10.sql) → Imperial 20.
+export const PROTECT_DAILY_LIMIT = 10;
+// Người dùng 2026-12-23: "Đạt hạng premium thêm 10 lượt mỗi ngày, đạt hạng luxury thêm 20 lượt mỗi ngày, đạt hạng Royal thêm 30 lượt mỗi ngày,
+// đạt hạng Supreme thêm 40 lượt mỗi ngày, đạt hạng Imperial thêm 60 lượt mỗi ngày" → tổng 10 / 20 / 30 / 40 / 50 / 70 lượt.
+export const PROTECT_TIER_BONUS = { classic: 0, premium: 10, luxury: 20, royal: 30, supreme: 40, imperial: 60 } as const;
+export const IMPERIAL_PROTECT_BONUS = PROTECT_TIER_BONUS.imperial;
+type TaxState = Pick<Save, 'membership' | 'premiumUntil' | 'luxuryUntil' | 'royal' | 'supreme' | 'imperial'>;
 export const premiumActive = (state: Pick<Save, 'premiumUntil'>, at = marketNow()) => (state.premiumUntil ?? 0) > at;
 export const luxuryActive = (state: Pick<Save, 'luxuryUntil'>, at = marketNow()) => (state.luxuryUntil ?? 0) > at;
 // Phần giảm thuế của hạng tài khoản đang có hiệu lực (Luxury 75 / Premium 65), không có thì null.
-const tierDiscount = (state: TaxState, at: number) => state.supreme ? SUPREME_TAX_DISCOUNT : state.royal ? ROYAL_TAX_DISCOUNT : luxuryActive(state, at) ? LUXURY_TAX_DISCOUNT : premiumActive(state, at) ? PREMIUM_TAX_DISCOUNT : null;
+const tierDiscount = (state: TaxState, at: number) => state.imperial ? IMPERIAL_TAX_DISCOUNT : state.supreme ? SUPREME_TAX_DISCOUNT : state.royal ? ROYAL_TAX_DISCOUNT : luxuryActive(state, at) ? LUXURY_TAX_DISCOUNT : premiumActive(state, at) ? PREMIUM_TAX_DISCOUNT : null;
 // Thuế người chơi này phải trả: Luxury 10%, Premium 14% (bỏ qua gói thành viên); ngược lại trừ phần giảm của gói thành viên còn hạn (SVIP Class 28%, Premium 20%).
 // base: thuế gốc (MARKET_FEE_PERCENT bán cho người chơi, SYSTEM_SALE_FEE_PERCENT bán cho hệ thống).
 export const saleTaxPercent = (state: TaxState, at = marketNow(), base = MARKET_FEE_PERCENT) => {
@@ -133,7 +149,9 @@ function quoteBase(card: Pick<Card, 'playerId' | 'level'>) {
 export function marketQuote(card: Pick<Card, 'playerId' | 'level'>, taxPercent = MARKET_FEE_PERCENT) {
   const { player, calculated, rate, classification, groupNote } = quoteBase(card);
   const price = priceAt(card);
-  const metadata = { groupNote, classification, asOfDate: PRICE_AS_OF, group: calculated.group, liquidityNote: calculated.liquidityNote, insuranceRate: rate, insuranceFee: price !== null && card.level >= PROTECT_MIN_LEVEL && card.level < MAX_LEVEL ? Math.round(price * rate) : null, feePercent: taxPercent };
+  // Thẻ riêng giá 0 BP: phí bảo vệ tính theo giá tham chiếu (protect-price.ts), giá thẻ vẫn là 0.
+  const insuranceBase = customProtectPrice(card.playerId, card.level) ?? price;
+  const metadata = { insuranceBase, groupNote, classification, asOfDate: PRICE_AS_OF, group: calculated.group, liquidityNote: calculated.liquidityNote, insuranceRate: rate, insuranceFee: insuranceBase !== null && card.level >= PROTECT_MIN_LEVEL && card.level < MAX_LEVEL ? Math.round(insuranceBase * rate) : null, feePercent: taxPercent };
   if (price === null) return { ...metadata, available: false as const, price: null, fee: null, proceeds: null, reason: `Chưa có giá ${player.name} +${card.level} trong bảng giá.` };
   const fee = saleFee(price, taxPercent);
   return { ...metadata, available: true as const, price, fee, proceeds: price - fee, reason: null };
@@ -150,11 +168,24 @@ export const isTradeLocked = (card: Pick<Card, 'playerId'>) => isCustomCard(card
 // 2026-11-26: TKL cũng không có hệ thống bán (migration 202611260002_fco_tkl_no_system_sale.sql).
 // 2026-12-04: ML (G. Bale) cũng không có hệ thống bán (migration 202612040015_fco_ml_no_system_sale.sql).
 // 2026-12-12: MỞ LẠI hệ thống bán mùa NARUTO (migration 202612120003_fco_naruto_system_sale.sql xoá dòng chặn 'NARUTO').
-export const NO_SYSTEM_SALE_TIERS: ReadonlySet<string> = new Set(['el', 'tsubasa', 'tkl', 'ml', 'my', 'db', 'pxr']);
+export const NO_SYSTEM_SALE_TIERS: ReadonlySet<string> = new Set(['el', 'tsubasa', 'tkl', 'ml', 'my', 'db', 'pxr', 'bluelock']);
 // 2026-12-09: riêng 2 thẻ ICON TM L. Messi (4834) / Cristiano Ronaldo (4835) cũng không có hệ thống bán, các thẻ ITM khác vẫn bán (migration 202612090004_fco_itm_messi_ronaldo_no_system_sale.sql).
 export const NO_SYSTEM_SALE_IDS: ReadonlySet<number> = new Set([4834, 4835]);
 export const NO_SYSTEM_SALE = 'Hệ thống không bán thẻ này: chỉ mua được từ người chơi khác (đặt mua trên TTCN).';
 export const hasSystemSale = (card: Pick<Card, 'playerId'>) => !isTradeLocked(card) && !NO_SYSTEM_SALE_TIERS.has(getPlayer(card).tier) && !NO_SYSTEM_SALE_IDS.has(card.playerId);
+// 2026-12-22: cầu thủ nhóm giá 2 và 3 hệ thống chỉ bán tới +4 ở mọi mùa, từ +5 trở lên chỉ mua được từ người chơi khác
+// (người dùng: "Hệ thống không bán các cầu thủ ở nhóm 3 và nhóm 2 từ mức thẻ +5 trở lên ở tất cả mùa thẻ").
+// Máy chủ: fco_mkt_sys_offer trả null (migration 202612220003_fco_mkt_no_system_high_group.sql). Nhóm 1 giữ nguyên.
+// Cùng ngày: +14…+16 hệ thống không bán ở mọi cầu thủ (người dùng: "mức thẻ từ +14 đến +16 ở tất cả các cầu thủ đều không bán").
+// Sau đó người dùng "Mở bán nhóm 2": nhóm 2 bán lại tới +13, chỉ nhóm 3 dừng ở +4.
+// Ngoại lệ ("Mùa Naruto ovr +1 từ 133 sẽ mở bán từ +1 đến +13"): thẻ NARUTO có OVR +1 ≥ 133 bán tới +13 dù nhóm 3.
+export const NARUTO_FULL_SALE_OVR = 133;
+const fullSaleException = (playerId: number) => getPlayer({ playerId }).tier === 'naruto' && ovr({ playerId, level: 1 }) >= NARUTO_FULL_SALE_OVR;
+export const HIGH_GROUP_SYSTEM_MAX_LEVEL = 4;
+export const SYSTEM_SALE_MAX_LEVEL = 13;
+export const systemSaleMaxLevel = (playerId: number) => !hasSystemSale({ playerId }) ? 0
+  : marketQuote({ playerId, level: 1 }).group === 3 && !fullSaleException(playerId) ? HIGH_GROUP_SYSTEM_MAX_LEVEL : SYSTEM_SALE_MAX_LEVEL;
+export const hasSystemSaleAt = (card: Pick<Card, 'playerId' | 'level'>) => card.level <= systemSaleMaxLevel(card.playerId);
 
 export function buyPlayer(state: Save, playerId: number, level: number, free = false) {
   if (isTradeLocked({ playerId })) throw new Error(TRADE_LOCKED);
@@ -200,6 +231,24 @@ export function sellRange(card: Pick<Card, 'playerId' | 'level'>) {
   if (!quote.available) return null;
   return { price: quote.price, min: Math.ceil(quote.price * (100 - SELL_BAND_PERCENT) / 100), max: Math.floor(quote.price * (100 + SELL_BAND_PERCENT) / 100) };
 }
+// Mùa được nâng OVR (src/season-ovr.ts, người dùng 2026-12-23: "hoàn lại bằng giá cũ"): hệ thống chỉ mua theo giá TRƯỚC KHI NÂNG, để bản cập nhật
+// không bơm BP — áp cho thẻ có từ trước khi nâng (isOldCard). Trả null = mùa không nâng, mua theo giá tham chiếu như thường.
+// Máy chủ: bảng fco_mkt_sys_buy (scripts/build-sys-buy-sql.mts), test so hai bên.
+const oldPrices = new Map<number, readonly number[]>();
+export function systemBuyBase(card: Pick<Card, 'playerId' | 'level'>): number | null {
+  const player = getPlayer(card), boost = player ? ovrBoost(player) : 0;
+  if (!boost) return null;
+  let table = oldPrices.get(player.id);
+  if (!table) oldPrices.set(player.id, table = seasonPriceTable(player.tier, quoteBase({ playerId: player.id, level: 1 }).calculated.group as PriceGroup, level => ovr({ playerId: player.id, level }) - boost, MAX_LEVEL));
+  return table[card.level - 1] ?? null;
+}
+// Mốc nâng OVR lấy từ máy chủ (fco_mkt_old_cut, migration 202612230003); chưa tải được thì coi mọi thẻ là thẻ cũ để không báo giá cao hơn thực nhận.
+let oldCut = Infinity;
+export const setOldCardCut = (ms: number | null) => { oldCut = ms ?? Infinity; };
+/** Thẻ mùa vừa nâng OVR nhận từ trước khi nâng: chỉ bán cho hệ thống theo giá cũ, không giao dịch với người chơi (người dùng 2026-12-23). */
+export const isOldCard = (card: Pick<Card, 'playerId' | 'level' | 'received'>) => (card.received ?? 0) < oldCut && systemBuyBase(card) !== null;
+/** Giá hệ thống trả: tối đa giá tham chiếu; thẻ cũ của mùa vừa nâng OVR thì tối đa giá trước khi nâng. */
+export const systemPays = (card: Pick<Card, 'playerId' | 'level' | 'received'>, asked: number) => Math.min(asked, priceAt(card) ?? asked, isOldCard(card) ? systemBuyBase(card)! : asked);
 export type SellItem = { uid: string; price: number };
 // voucher: phiếu giảm thuế dùng cho cả lượt bán này (giảm theo % của thuế, src/stp.ts), bớt 1 phiếu.
 export function sellCards(state: Save, items: SellItem[], free = false, voucher: TaxVoucher | null = null) {

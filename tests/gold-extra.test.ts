@@ -7,9 +7,9 @@ import { GOLD_GK_TRAITS, cardGoldTraits, dropClosedGold, goldChoicesFor, goldExt
 const pick = (pred: (p: typeof players[number]) => boolean) => players.find(pred)!;
 
 test('CSA vàng thêm: ô +11 cho mọi thẻ, ô +7 chỉ ICON TM / INFINITE PRIME / PRIME / EL', () => {
-  for (const tier of ['eternal', 'prime', 'prm', 'naruto']) assert.deepEqual(goldSlotsFor(tier), ['7', '11'], tier);
-  assert.deepEqual(goldSlotsFor('el'), ['5', '7', '11'], 'EL thêm ô +5');
-  for (const tier of ['stellar', 'wb', 'ep24', 'up26']) assert.deepEqual(goldSlotsFor(tier), ['11'], tier);
+  for (const tier of ['eternal', 'prime', 'prm', 'naruto']) assert.deepEqual(goldSlotsFor(tier), ['7', '11', '14'], tier);
+  assert.deepEqual(goldSlotsFor('el'), ['5', '7', '11', '14'], 'EL thêm ô +5');
+  for (const tier of ['stellar', 'wb', 'ep24', 'up26']) assert.deepEqual(goldSlotsFor(tier), ['11', '14'], tier);
   assert.equal(goldSlotOpen('eternal', 6, '7'), false); assert.equal(goldSlotOpen('eternal', 7, '7'), true);
   assert.equal(goldSlotOpen('stellar', 13, '7'), false); assert.equal(goldSlotOpen('stellar', 10, '11'), false); assert.equal(goldSlotOpen('stellar', 11, '11'), true);
 });
@@ -52,9 +52,12 @@ test('Ô CSA vàng +5 / +7 / +10 (NARUTO, MY, DB, 26TY, PXR…): máy chủ (b�
   assert.deepEqual([...list10].sort(), GOLD_10_TIERS.map(t => seasons[t]).sort());
   assert.match(sql, /foreach k in array array\['11', '10', '7', '5'\]/);
   const list = /k = '7' and \(lv < 7 or coalesce\(season, ''\) not in \(([^)]*)\)\)/.exec(sql)![1].split(',').map(s => s.trim().replace(/'/g, ''));
-  assert.deepEqual([...list].sort(), GOLD_EXTRA_TIERS.map(t => seasons[t]).sort());
+  // BLUE LOCK (2026-12-23): 202612230011_fco_season_bluelock.sql vá fco_gold_card thêm mùa 'BL' vào ô +7 và +5.
+  const bl = readFileSync('supabase/migrations/202612230011_fco_season_bluelock.sql', 'utf8');
+  assert.ok(bl.includes("def := replace(def, s7, '''MY'', ''DB'', ''26TY'', ''PXR'', ''BL'')');") && bl.includes("def := replace(def, s5, '(''EL'', ''MY'', ''DB'', ''PXR'', ''BL'')');"));
+  assert.deepEqual([...list, 'BL'].sort(), GOLD_EXTRA_TIERS.map(t => seasons[t]).sort());
   const list5 = /k = '5' and \(lv < 5 or coalesce\(season, ''\) not in \(([^)]*)\)\)/.exec(sql)![1].split(',').map(s => s.trim().replace(/'/g, ''));
-  assert.deepEqual([...list5].sort(), GOLD_EL5_TIERS.map(t => seasons[t]).sort());
+  assert.deepEqual([...list5, 'BL'].sort(), GOLD_EL5_TIERS.map(t => seasons[t]).sort());
   assert.match(sql, /k = '11' and lv < 11/);
 });
 
@@ -85,7 +88,7 @@ test('Mùa MY: 3 ô CSA vàng +5 / +7 / +11 như EL (người dùng 2026-12-06)'
 });
 
 test('Mùa 26TY: ô CSA vàng tự chọn +7 (người dùng 2026-12-14), không có ô +5; tụt dưới +7 thì mất', () => {
-  assert.deepEqual(goldSlotsFor('ty26'), ['7', '11']);
+  assert.deepEqual(goldSlotsFor('ty26'), ['7', '11', '14']);
   assert.equal(goldSlotOpen('ty26', 6, '7'), false); assert.equal(goldSlotOpen('ty26', 7, '7'), true); assert.equal(goldSlotOpen('ty26', 13, '5'), false);
   const p = pick(x => x.tier === 'ty26' && x.pos !== 'GK'), gk = pick(x => x.tier === 'ty26' && x.pos === 'GK');
   const native = goldTraitId(p.id), free = goldChoicesFor(p.pos).filter(id => id !== native);
@@ -99,9 +102,9 @@ test('Mùa 26TY: ô CSA vàng tự chọn +7 (người dùng 2026-12-14), không
 });
 
 test('Mùa PXR: 4 ô CSA vàng tự chọn +5 / +7 / +10 / +11 (người dùng 2026-12-15), ô +10 chỉ PXR; tụt dưới mốc thì mất', () => {
-  assert.deepEqual(goldSlotsFor('pxr'), ['5', '7', '10', '11']);
-  for (const tier of ['el', 'my', 'db']) assert.deepEqual(goldSlotsFor(tier), ['5', '7', '11'], tier + ' không có ô +10');
-  assert.deepEqual(goldSlotsFor('ty26'), ['7', '11']);
+  assert.deepEqual(goldSlotsFor('pxr'), ['5', '7', '10', '11', '14']);
+  for (const tier of ['el', 'my', 'db']) assert.deepEqual(goldSlotsFor(tier), ['5', '7', '11', '14'], tier + ' không có ô +10');
+  assert.deepEqual(goldSlotsFor('ty26'), ['7', '11', '14']);
   assert.deepEqual([4, 5, 7, 9, 10, 11].map(lv => goldSlotsFor('pxr').filter(s => goldSlotOpen('pxr', lv, s))), [[], ['5'], ['5', '7'], ['5', '7'], ['5', '7', '10'], ['5', '7', '10', '11']]);
   assert.equal(goldSlotOpen('my', 13, '10'), false, 'mùa khác không mở ô +10');
   const p = pick(x => x.tier === 'pxr' && x.pos !== 'GK'), gk = pick(x => x.tier === 'pxr' && x.pos === 'GK');
@@ -122,4 +125,18 @@ test('Mùa PXR: 4 ô CSA vàng tự chọn +5 / +7 / +10 / +11 (người dùng 2
   assert.match(sql, /k = '7' and \(lv < 7 or coalesce\(season, ''\) not in \([^)]*'PXR'\)\)/);
   assert.match(sql, /k = '5' and \(lv < 5 or coalesce\(season, ''\) not in \('EL', 'MY', 'DB', 'PXR'\)\)/);
   assert.match(sql, /p_slot not in \(''5'', ''7'', ''10'', ''11''\)/);
+});
+
+test('Mọi mùa: thẻ +14 trở lên thêm 1 ô CSA vàng tự chọn (người dùng 2026-12-22); tụt dưới +14 thì mất; máy chủ khớp', () => {
+  assert.deepEqual([13, 14, 15, 16].map(lv => goldSlotOpen('uc', lv, '14')), [false, true, true, true]);
+  const p = pick(x => x.tier === 'uc' && x.pos !== 'GK'), native = goldTraitId(p.id), free = goldChoicesFor(p.pos).filter(id => id !== native);
+  const card = { uid: 'x', playerId: p.id, level: 14, received: 0, gold: { '11': free[0], '14': free[1] } };
+  assert.deepEqual(goldExtras(card, p.tier, p.pos), [free[0], free[1]]);
+  assert.deepEqual(goldExtras({ ...card, gold: { '11': free[0], '14': free[0] } }, p.tier, p.pos), [free[0]], 'trùng ô khác');
+  assert.deepEqual(dropClosedGold({ ...card, level: 13 }, p.tier).gold, { '11': free[0] });
+  const sql = readFileSync('supabase/migrations/202612220008_fco_gold_14.sql', 'utf8'), old = readFileSync('supabase/migrations/202612150005_fco_gold_pxr.sql', 'utf8');
+  assert.match(sql, /foreach k in array array\['14', '11', '10', '7', '5'\]/);
+  assert.match(sql, /k = '14' and lv < 14/);
+  for (const k of ['10', '7', '5']) { const re = new RegExp(`if k = '${k}' and .*`); assert.equal(sql.match(re)![0].trim(), old.match(re)![0].trim(), `ô ${k} giữ nguyên`); }
+  assert.match(sql, /p_slot not in \(''5'', ''7'', ''10'', ''11'', ''14''\)/);
 });
