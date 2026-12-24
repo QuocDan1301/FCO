@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { OTHER_GROUP, SHOP_GROUP, VOUCHER_GROUP, copyId, groupPacks, matchesFilter, matchesSearch, packGroup, referencedIds } from '../src/admin/pack-groups.ts';
+import { OTHER_GROUP, SHOP_GROUP, VOUCHER_GROUP, copyId, groupPacks, matchesFilter, matchesSearch, packGroup, referencedIds, searchPacks } from '../src/admin/pack-groups.ts';
 import type { PackLike } from '../src/admin/pack-groups.ts';
 
 // Trang Quản trị gói (2026-12-09): danh sách hàng trăm gói chia nhóm theo sự kiện, tìm không dấu, lọc, nhân bản, quét chỗ dùng.
@@ -56,4 +56,20 @@ test('Quét chỗ dùng: chỉ chuỗi trong nháy khớp đúng mã gói', () =
   assert.deepEqual([...referencedIds(text, ids)].sort(), ['dcssm-10', 'gr-d1']);
   // Mã ghép trong template (Plus8Page: `p8-${rank}`).
   assert.deepEqual([...referencedIds('pack: `p8-${rank}`', new Set(['p8-1', 'p8-5', 'p80', 'x-1']))].sort(), ['p8-1', 'p8-5']);
+});
+
+// Ô gõ tên gói ở Tặng quà / Gift code (người dùng 2026-12-25).
+test('Gõ tên gói khi tặng quà: không cần dấu, khớp tên đứng trước khớp nhóm, trống thì ra đủ gói', () => {
+  assert.equal(searchPacks(packs, '  ').length, packs.length);
+  const hit = searchPacks(packs, '24ep 114');
+  assert.ok(hit.length && /24EP.*114/.test(hit[0].name), hit[0]?.name);
+  assert.ok(searchPacks(packs, 'uc chi dinh').every(p => /UC/i.test(`${p.name} ${p.id}`)));
+  assert.ok(searchPacks(packs, 'GRU CHỈ ĐỊNH 100')[0].name.startsWith('GRU chỉ định 100'));
+  const byGroup = searchPacks(packs, 'top');
+  const first = byGroup.findIndex(p => !/top/i.test(p.name));
+  assert.ok(first > 0 && byGroup.slice(first).every(p => !/top/i.test(p.name)), 'khớp nhờ tên nhóm xếp sau khớp tên');
+  assert.deepEqual(searchPacks(packs, 'khongcogoinay'), []);
+  const accounts = readFileSync('src/Accounts.tsx', 'utf8');
+  assert.equal(accounts.match(/<PackSearch /g)?.length, 2, 'tặng một tài khoản và tặng hàng loạt');
+  assert.match(readFileSync('src/admin/GiftCodeAdmin.tsx', 'utf8'), /<PackSearch /);
 });

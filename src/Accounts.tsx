@@ -8,6 +8,7 @@ import { fetchUpgradeRates, adminSubCreate, adminSubSet, adminAccountDelete, adm
 import type { AdminAccount, AdminAccountList, AdminGift, LedgerRow } from './wallet';
 import { CreditKindField, LedgerKindButton } from './LedgerKind';
 import type { CreditKind } from './LedgerKind';
+import PackSearch from './admin/PackSearch';
 
 // Quản lý tài khoản (supabase/migrations/202611080008_fco_admin_accounts.sql): mọi tài khoản đã đăng ký, cộng / trừ FC, sổ cái, khoá, xoá.
 // Máy chủ kiểm tra quyền ở mọi thao tác và không cho khoá / xoá tài khoản admin.
@@ -30,6 +31,7 @@ const time = (ms: number) => new Date(ms).toLocaleString('vi-VN', { timeZone: 'A
 
 // Quà admin tặng (supabase/migrations/202611090002_fco_admin_gifts.sql): FC, gói cầu thủ hoặc BP (202611180017), không tính vào Đã nạp và doanh thu.
 type GiftKind = 'fc' | 'pack' | 'bp';
+const GIFT_PACKS = packs.filter(p => !p.draft);
 const GIFT_BP_MAX = 1_000_000_000_000_000;
 const giftUnit = (kind: GiftKind) => kind === 'fc' ? 'FC' : kind === 'bp' ? 'BP' : 'gói';
 // Số FC / BP nhập được có dấu chấm ngăn cách (vd. 10.000.000.000); số gói chỉ chữ số.
@@ -52,7 +54,6 @@ function SendGift({ account, busy, run, onSent }: { account: AdminAccount; busy:
   const [gifts, setGifts] = useState<AdminGift[] | null>(null);
   const list = () => adminGiftList(id).then(rows => { setGifts(rows.slice(0, 5)); setError(''); }).catch(e => setError((e as Error).message));
   useEffect(() => { void list(); }, [id]);
-  const options = packs.filter(p => !p.draft);
   const value = giftValue(amount);
   const send = () => {
     const problem = giftCheck(kind, value, pack);
@@ -71,7 +72,7 @@ function SendGift({ account, busy, run, onSent }: { account: AdminAccount; busy:
     <h3>Tặng quà</h3>
     {error && <p className="pa-message is-error" role="alert">{error}</p>}
     <label className="pa-field"><span>Loại quà</span><select value={kind} onChange={e => { setKind(e.target.value as GiftKind); setAmount(e.target.value === 'pack' ? '1' : ''); }}>{GIFT_KINDS}</select></label>
-    {kind === 'pack' && <label className="pa-field"><span>Gói</span><select value={pack} onChange={e => setPack(e.target.value)}><option value="">Chọn gói…</option>{options.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+    {kind === 'pack' && <PackSearch packs={GIFT_PACKS} value={pack} onChange={setPack}/>}
     <label className="pa-field"><span>Số {giftUnit(kind)}</span><input value={amount} onChange={e => setAmount(giftInput(kind, e.target.value))} inputMode="numeric" placeholder={kind === 'fc' ? 'vd. 5000' : kind === 'bp' ? 'vd. 10.000.000.000' : '1'} autoComplete="off"/></label>
     {kind === 'bp' && value > 0 && <p className="pa-gift-note">= <b>{money(value)} BP</b></p>}
     <label className="pa-field"><span>Lời nhắn <small>người chơi thấy trong lịch sử</small></span><input value={note} onChange={e => setNote(e.target.value)} maxLength={200}/></label>
@@ -586,7 +587,7 @@ export default function Accounts({ initialSearch = '' }: { initialSearch?: strin
       {!allMatching && pageAllSelected && data && data.matched > data.accounts.length && <button type="button" className="pa-account-link" disabled={busy} onClick={() => setAllMatching(true)}>Chọn tất cả {money(data.matched)} tài khoản{search || status ? ' đang lọc' : ''}</button>}
       {bulkGift && <form className="pa-account-bulk-confirm pa-account-bulk-gift" onSubmit={e => { e.preventDefault(); void bulkSendGift(); }}>
           <label className="pa-field"><span>Loại quà</span><select value={giftKind} onChange={e => { const k = e.target.value as GiftKind; setGiftKind(k); setGiftAmount(k === 'pack' ? '1' : ''); }}>{GIFT_KINDS}</select></label>
-          {giftKind === 'pack' && <label className="pa-field"><span>Gói</span><select value={giftPack} onChange={e => setGiftPack(e.target.value)}><option value="">Chọn gói…</option>{packs.filter(p => !p.draft).map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>}
+          {giftKind === 'pack' && <PackSearch packs={GIFT_PACKS} value={giftPack} onChange={setGiftPack}/>}
           <label className="pa-field"><span>Số {giftUnit(giftKind)} mỗi tài khoản</span><input value={giftAmount} onChange={e => setGiftAmount(giftInput(giftKind, e.target.value))} inputMode="numeric" placeholder={giftKind === 'fc' ? 'vd. 5000' : giftKind === 'bp' ? 'vd. 10.000.000.000' : '1'} autoComplete="off"/></label>
           {giftKind === 'bp' && giftValue(giftAmount) > 0 && <p className="pa-gift-note">= <b>{money(giftValue(giftAmount))} BP</b> mỗi tài khoản</p>}
           <label className="pa-field"><span>Lời nhắn <small>người chơi thấy trong lịch sử</small></span><input value={giftNote} onChange={e => setGiftNote(e.target.value)} maxLength={200}/></label>

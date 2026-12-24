@@ -12,7 +12,7 @@ import RankedModes from './RankedModes';
 import WeeklyLineup, { WeeklyBans } from './WeeklyLineup';
 import { marketNow } from './market';
 import { FORMATIONS, DEFAULT_FORMATION } from './squad';
-import { RANKED_PRICE_HINT, RANKED_AUTO_DELAY, RANKED_INTRO_FOUND, RANKED_INTRO_SEARCH, RANKED_START, RANKED_TRAIT_HINT, RANKED_WAGE_CAP, autoLeft, rankedPlayed, nextTier, rankedTeam, saveRankedAuto, savedRankedAuto, tierById, tierOf } from './ranked';
+import { RANKED_AUTO_DELAY, RANKED_INTRO_FOUND, RANKED_INTRO_SEARCH, RANKED_START, RANKED_TRAIT_HINT, RANKED_WAGE_CAP, autoLeft, rankedPlayed, nextTier, rankedTeam, saveRankedAuto, savedRankedAuto, tierById, tierOf } from './ranked';
 import { weeklyLineup } from './ranked';
 import type { RankedBoard, RankedEntry, RankedFinish, RankedMatch, RankedSlot, RankedState, WeeklyDraft } from './ranked';
 import { slotTraits, MatchSim, ballAt, minuteAt, statsAt } from './ranked-sim';
@@ -320,11 +320,10 @@ function draw(ctx: Ctx, w: number, h: number, sim: MatchSim, fx: Fx, now: number
 }
 
 // Một dòng thống kê: số đội mình · tên · số đối thủ, thanh tỉ lệ bên dưới.
-function StatRow({ label, a, b, pct, title, price }: { label: string; a: number; b: number; pct?: boolean; title?: string; price?: boolean }) {
+function StatRow({ label, a, b, pct }: { label: string; a: number; b: number; pct?: boolean }) {
   const share = a + b > 0 ? a / (a + b) * 100 : 50;
-  return <div className={`rkd-stat${price ? ' is-price' : ''}`} title={title}><b>{price ? money(a) : a}{pct ? '%' : ''}</b><span>{label}</span><b>{price ? money(b) : b}{pct ? '%' : ''}</b><i style={{ '--share': `${share}%` } as CSSProperties}/></div>;
+  return <div className="rkd-stat"><b>{a}{pct ? '%' : ''}</b><span>{label}</span><b>{b}{pct ? '%' : ''}</b><i style={{ '--share': `${share}%` } as CSSProperties}/></div>;
 }
-const fmtShift = (v: number) => Math.abs(v).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
 const roleLine = (role: string) => role === 'GK' ? 'gk' : /B$/.test(role) ? 'df' : /M/.test(role) ? 'mf' : 'fw';
 
 // info: mùa + cấp thẻ cầu thủ đội mình (theo mã thẻ) để danh sách đội hình hiện giống đội đối thủ.
@@ -548,9 +547,8 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
   };
   const statsBox = <div className="rkd-stats">
         <h3>Thống kê trận</h3>
+        {/* CSA vàng và Giá cầu thủ không hiện ở đây (người dùng 2026-12-25); cả hai vẫn tính vào kết quả trên máy chủ. */}
         <StatRow label="OVR đội" a={match.me.ovr} b={match.opp.ovr}/>
-        {match.me.traits !== undefined && match.opp.traits !== undefined && <StatRow title={RANKED_TRAIT_HINT} label={`CSA vàng${match.traitShift ? ` (${match.traitShift > 0 ? '+' : '−'}${fmtShift(match.traitShift)} OVR)` : ''}`} a={match.me.traits} b={match.opp.traits}/>}
-        {!!match.me.value && !!match.opp.value && <StatRow price title={RANKED_PRICE_HINT} label={`Giá cầu thủ${match.priceShift ? ` (${match.priceShift > 0 ? '+' : '−'}${fmtShift(match.priceShift)} OVR)` : ''}`} a={match.me.value} b={match.opp.value}/>}
         {match.me.attack !== undefined && match.opp.attack !== undefined && <StatRow label="Tấn công" a={Math.round(match.me.attack)} b={Math.round(match.opp.attack)}/>}
         {match.me.defense !== undefined && match.opp.defense !== undefined && <StatRow label="Phòng ngự" a={Math.round(match.me.defense)} b={Math.round(match.opp.defense)}/>}
         <StatRow label="Kiểm soát bóng" a={stats.possession[0]} b={stats.possession[1]} pct/>

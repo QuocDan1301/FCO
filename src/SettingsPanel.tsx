@@ -5,6 +5,7 @@
 // không hiện thành dòng chữ. Đừng thêm lại dòng mô tả dưới tên mục.
 import type { ReactNode } from 'react';
 import { ArrowBigUp, ChevronRight, CircleHelp, Coins, FileText, Gauge, LogOut, Monitor, PackageOpen, PackagePlus, Shield, Volume2, X } from 'lucide-react';
+import ChangePassword from './ChangePassword';
 import type { MusicType } from './BackgroundMusic';
 
 export type SettingKey = 'sound' | 'reduced' | 'quick' | 'light' | 'lightUpgrade' | 'pitchCards';
@@ -82,6 +83,7 @@ export default function SettingsPanel(props: Props) {
 
     {coachName && <Group icon={<Shield size={15}/>} title="Tài khoản">
       <div className="account-settings"><i className="st-avatar" aria-hidden="true">{coachName.trim().slice(0, 2).toUpperCase()}</i><div><strong>{coachName}</strong><small role="status">{syncStatus}</small></div>{onLogout && <button disabled={signingOut} onClick={onLogout}><LogOut/>{signingOut ? 'Đang đăng xuất…' : 'Đăng xuất'}</button>}</div>
+      <ChangePassword admin={!!props.onAdmin}/>
       <p className="storage-notice">Tiến trình được đồng bộ cùng tài khoản. Hãy chờ trạng thái Đã đồng bộ trước khi đóng trang hoặc chuyển thiết bị.</p>
     </Group>}
 

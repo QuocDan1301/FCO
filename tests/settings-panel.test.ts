@@ -5,6 +5,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import SettingsPanel, { nextOpenMode, openModeOf, type SettingKey } from '../src/SettingsPanel.tsx';
 import { initialSave, validateSave } from '../src/game.ts';
+import { changePasswordMessage, newPasswordError } from '../src/ChangePassword.tsx';
 
 // Người dùng 2026-12-23: "khi nhấn vào cài đặt, bảng cài đặt sẽ chạy ra và hiện bên phải" rồi "tinh chỉnh lại toàn bộ giao diện, đối với mở thẻ và đập thẻ
 // thì sẽ cho lựa chọn bản giảm lag riêng".
@@ -82,4 +83,18 @@ test('Cài đặt: bản lưu nhận lightUpgrade kiểu boolean, từ chối ki
   assert.ok(validateSave({ ...initialSave(), lightUpgrade: true }) && validateSave({ ...initialSave(), lightUpgrade: false }));
   assert.ok(!validateSave({ ...initialSave(), lightUpgrade: 'yes' }));
   assert.ok(validateSave({ ...initialSave(), open3d: true }) && !validateSave({ ...initialSave(), open3d: 1 }));
+});
+
+test('Cài đặt: Đổi mật khẩu trong nhóm Tài khoản; kiểm tra mật khẩu mới, admin cần 12 ký tự + mã Google Authenticator (người dùng 2026-12-24)', () => {
+  const html = render({});
+  assert.ok(html.indexOf('Đổi mật khẩu') > html.indexOf('<span>Tài khoản</span>') && html.indexOf('Đổi mật khẩu') < html.indexOf('<span>Thông tin</span>'));
+  assert.ok(!render({}, { coachName: null }).includes('Đổi mật khẩu'), 'chưa đăng nhập thì không hiện');
+  assert.equal(newPasswordError('cu-cu-cu', 'moi-moi-1', 'moi-moi-1', false), '');
+  assert.match(newPasswordError('cu', 'ngan', 'ngan', false), /ít nhất 8/); assert.match(newPasswordError('cu', 'moi-moi-1', 'moi-moi-1', true), /ít nhất 12/);
+  assert.match(newPasswordError('giong-nhau', 'giong-nhau', 'giong-nhau', false), /khác/); assert.match(newPasswordError('cu', 'moi-moi-1', 'moi-moi-2', false), /chưa khớp/);
+  assert.match(newPasswordError('cu', 'ế'.repeat(30), 'ế'.repeat(30), false), /quá dài/);
+  assert.match(changePasswordMessage({ ok: false, reason: 'wrong', left: 3 }, false), /Còn 3 lần/); assert.match(changePasswordMessage({ ok: false, reason: 'wait', wait: 9 }, false), /9 phút/);
+  const src = readFileSync('src/ChangePassword.tsx', 'utf8');
+  assert.ok(src.indexOf('await verifyAdminTotp(factor, code)') < src.indexOf('await changePassword(old, next)'), 'admin nhập mã trước rồi mới đổi');
+  assert.doesNotMatch(src, /console\.|localStorage|sessionStorage/, 'không ghi mật khẩu ra ngoài');
 });

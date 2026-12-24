@@ -70,6 +70,18 @@
 .pa-field small{font-weight:400;color:var(--muted)}
 .pa-field input,.pa-field select,.pa-field textarea{width:100%;min-height:36px;padding:7px 10px;border:1px solid #2c3644;border-radius:5px;background:#0f141c;color:#f0f1f3;font:inherit;font-size:14px}
 .pa-field textarea{resize:vertical}
+/* Ô gõ tên gói (PackSearch.tsx) ở Tặng quà và Gift code */
+.pa-field>label{font-size:12px;font-weight:600;color:#c5ccd6}
+.pa-pack-box{position:relative}
+.pa-pack-search .pa-pack-box input{width:100%;padding-right:34px;text-overflow:ellipsis}
+.pa-pack-clear{position:absolute;top:0;right:0;width:32px;height:36px;display:grid;place-items:center;padding:0;border:0;background:none;color:var(--muted);cursor:pointer}
+.pa-pack-clear:hover{color:#f0f1f3}
+.pa-pack-list{position:absolute;z-index:30;top:calc(100% + 4px);left:0;right:0;max-height:300px;margin:0;padding:4px;overflow-y:auto;overscroll-behavior:contain;list-style:none;border:1px solid #2c3644;border-radius:5px;background:#0f141c;box-shadow:0 12px 28px #000a;text-align:left}
+.pa-pack-list li{display:flex;flex-direction:column;gap:1px;padding:6px 8px;border-radius:4px;cursor:pointer}
+.pa-pack-list li b{font-size:14px;font-weight:600;color:#f0f1f3}
+.pa-pack-list li small{font-size:12px;color:var(--muted)}
+.pa-pack-list li[aria-selected="true"]{background:#223044}
+.pa-pack-list .pa-pack-none{cursor:default;font-size:13px;color:var(--muted)}
 .pa-field input:focus,.pa-field select:focus,.pa-field textarea:focus{outline:none;border-color:var(--gold)}
 .pa-field input:disabled{color:var(--muted)}
 .pa-seasons ol{display:flex;flex-direction:column;gap:4px;margin:6px 0 8px;padding:0;list-style:none}
@@ -146,7 +158,9 @@
 .pa-gift-reward select,.pa-gift-reward input{width:auto;min-height:36px;padding:7px 10px;border:1px solid #2c3644;border-radius:5px;background:#0f141c;color:#f0f1f3;font:inherit;font-size:14px}
 .pa-gift-reward select:first-child{flex:0 0 84px}
 .pa-gift-reward select+select{flex:1;min-width:0}
-.pa-gift-reward input{flex:0 0 130px;min-width:0}
+.pa-gift-reward>input{flex:0 0 130px;min-width:0}
+.pa-gift-reward .pa-pack-search{flex:1 1 200px;min-width:0}
+.pa-gift-reward{flex-wrap:wrap;align-items:flex-start}
 .pa-gift-unit{font-size:13px;color:#c9d1dc;white-space:nowrap}.pa-gift-unit small{color:#ffd36a;font-size:13px;font-weight:700}
 .pa-gift-add{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;padding:4px 10px;border:1px dashed #3a4554;border-radius:5px;font-size:12px;color:var(--gold)}
 .pa-narrow-date{max-width:260px}

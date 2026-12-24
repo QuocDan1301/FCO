@@ -2,7 +2,8 @@ import { createClient } from '@supabase/supabase-js';
 import { validateSave } from './game';
 import { SaveConflict } from './cloud-save';
 import { ACCOUNT_LOCKED_MESSAGE } from './account-identity';
-import { createSessionGuard, markOtherDevice, OTHER_DEVICE_CODE, OTHER_DEVICE_EVENT, OTHER_DEVICE_MESSAGE } from './session-guard';
+import { createSessionGuard, isServicePage, markOtherDevice, OTHER_DEVICE_CODE, OTHER_DEVICE_EVENT, OTHER_DEVICE_MESSAGE, sessionIdOf } from './session-guard';
+import type { KickReason } from './session-guard';
 import type { CloudRecord, SaveRemote } from './cloud-save';
 
 // import.meta.env không có khi chạy test bằng node (ProfileCard → LinkGmail nạp file này): coi như chưa kết nối.
@@ -10,14 +11,21 @@ const env: Partial<Record<string, string>> = (import.meta as { env?: Record<stri
 const url = env.VITE_SUPABASE_URL?.trim();
 const key = env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim();
 // 1 tài khoản – 1 thiết bị (src/session-guard.ts): máy chủ báo FCO_OTHER_DEVICE → đăng xuất máy này, màn đăng nhập hiện lý do.
-function otherDevice() {
+function otherDevice(reason: KickReason, sid: string | null) {
   if (typeof window === 'undefined') return;
-  markOtherDevice();
+  markOtherDevice(reason);
   window.dispatchEvent(new Event(OTHER_DEVICE_EVENT));
   // Lùi một nhịp: không gọi lại thư viện đăng nhập ngay trong yêu cầu vừa bị từ chối. Phiên trên máy chủ đã bị xoá nên chỉ cần xoá phiên trên máy.
-  setTimeout(() => { void accountClient?.auth.signOut({ scope: 'local' }).catch(() => {}); }, 0);
+  setTimeout(() => {
+    void (async () => {
+      // Tab khác cùng trình duyệt vừa đăng nhập lại: phiên đang lưu là phiên mới, không được xoá.
+      const { data } = await accountClient!.auth.getSession();
+      if (sid && data.session && sessionIdOf(data.session.access_token) !== sid) return;
+      await accountClient!.auth.signOut({ scope: 'local' });
+    })().catch(() => {});
+  }, 0);
 }
-const sessionGuard = createSessionGuard(otherDevice);
+const sessionGuard = createSessionGuard(otherDevice, 60000, isServicePage());
 // "Failed to fetch" lúc đăng nhập (người dùng 2026-12-05, ảnh màn đăng nhập): máy chủ vẫn chạy, là mạng của máy người chơi chập chờn
 // (Wi-Fi / 4G rớt, đổi mạng, VPN / chặn quảng cáo). Yêu cầu ĐĂNG NHẬP / LÀM MỚI PHIÊN / ĐỌC (GET) lỗi mạng thì tự thử lại 2 lần (0,8 s, 2 s).
 // Lệnh ghi (RPC mở gói, bán…) và gửi / nhập mã (signup, resend, recover, verify) KHÔNG thử lại: lần đầu có thể đã tới máy chủ, gửi lại là làm hai lần

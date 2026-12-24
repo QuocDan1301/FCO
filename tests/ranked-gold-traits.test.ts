@@ -51,9 +51,10 @@ test('Migration: vá fco_ranked_play có chốt chặn, không trùng chữ ký 
     assert.ok(sql.includes(`revoke all on function public.${fn} from public, anon, authenticated;`), fn);
 });
 
-test('Màn GLXH hiện số CSA vàng: sảnh, giới thiệu trận, thống kê trận', () => {
+test('Màn GLXH hiện số CSA vàng ở sảnh và giới thiệu trận; Thống kê trận không hiện CSA vàng, giá cầu thủ (người dùng 2026-12-25)', () => {
   const page = readFileSync(new URL('../src/RankedPage.tsx', import.meta.url), 'utf8'), intro = readFileSync(new URL('../src/RankedIntro.tsx', import.meta.url), 'utf8');
   assert.match(page, /className="rkd-traits" title=\{RANKED_TRAIT_HINT\}>CSA vàng <b>\{myTraits\}<\/b>/);
-  assert.match(page, /match\.me\.traits !== undefined && match\.opp\.traits !== undefined && <StatRow title=\{RANKED_TRAIT_HINT\}/);
+  const stats = page.slice(page.indexOf('<h3>Thống kê trận</h3>'), page.indexOf('label="Việt vị"'));
+  assert.ok(stats.includes('label="OVR đội"')); assert.doesNotMatch(stats, /<StatRow[^>]*(CSA vàng|Giá cầu thủ)/);
   assert.match(intro, /match\.me\.traits !== undefined && match\.opp\.traits !== undefined && <div className="rki-score is-sub is-gold"/);
 });

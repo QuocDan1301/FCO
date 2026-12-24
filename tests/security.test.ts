@@ -199,3 +199,76 @@ test('1 tài khoản – 1 thiết bị (202612030002): máy chủ chặn phiên
   assert.match(client, /sessionGuard\.watch\(accountClient\)/);
   assert.match(readFileSync('src/AccountApp.tsx', 'utf8'), /addEventListener\(OTHER_DEVICE_EVENT, kicked\)/);
 });
+// Phiên trang nạp / Quản trị không đẩy game ra (người dùng 2026-12-24, 202612240030_fco_session_pages.sql).
+test('Đăng nhập trang nạp / Quản trị không đẩy game ra: khai loại phiên, lý do bị out, không làm out phiên mới', async () => {
+  const sql = readFileSync('supabase/migrations/202612240030_fco_session_pages.sql', 'utf8');
+  assert.match(sql, /raise exception 'FCO_OTHER_DEVICE' using errcode = '42501', hint = st/);
+  assert.match(sql, /raise exception 'FCO_PAGE_SESSION' using errcode = '42501'/);
+  const { createSessionGuard, OTHER_DEVICE_MESSAGE, SESSION_CLOSED_MESSAGE, markOtherDevice, takeOtherDevice } = await import('../src/session-guard.ts');
+  const jwt = (sid: string) => `x.${Buffer.from(JSON.stringify({ session_id: sid })).toString('base64url')}.y`;
+  const setup = (service: boolean) => {
+    const kicks: string[] = [], rpcs: string[] = [];
+    let auth: (e: string, s: { access_token: string } | null) => void = () => {};
+    const guard = createSessionGuard((reason, sid) => kicks.push(`${reason}:${sid}`), 60000, service);
+    const g = globalThis as Record<string, unknown>, doc = g.document, timer = globalThis.setInterval;
+    g.document = { visibilityState: 'visible', addEventListener() {} };
+    globalThis.setInterval = (() => 0) as unknown as typeof setInterval;
+    try { guard.watch({ auth: { onAuthStateChange(f: typeof auth) { auth = f; } }, rpc: async (name: string) => { rpcs.push(name); return { data: null, error: null }; } } as never); }
+    finally { g.document = doc; globalThis.setInterval = timer; }
+    return { guard, kicks, rpcs, signIn: async (sid: string) => { auth('SIGNED_IN', { access_token: jwt(sid) }); await new Promise(r => setTimeout(r, 5)); } };
+  };
+  const url = 'https://x.supabase.co/rest/v1/rpc/fco_inv_open';
+  const deny = (body: unknown) => (async () => new Response(JSON.stringify(body), { status: 403 })) as typeof fetch;
+  const game = setup(false), page = setup(true);
+  await game.signIn('s1'); await page.signIn('s1');
+  assert.deepEqual(game.rpcs, ['fco_session_claim']);
+  assert.deepEqual(page.rpcs, ['fco_session_page'], 'trang nạp / Quản trị không gọi hàm giành quyền chơi');
+  // Trả lời trễ của phiên trước không làm out phiên vừa đăng nhập lại.
+  await game.signIn('s2');
+  await game.guard.fetch(deny({ message: 'FCO_OTHER_DEVICE', hint: 'other' }))(url, { headers: { Authorization: `Bearer ${jwt('s1')}` } });
+  assert.deepEqual(game.kicks, []);
+  await game.guard.fetch(deny({ message: 'FCO_OTHER_DEVICE', hint: 'closed' }))(url, { headers: { Authorization: `Bearer ${jwt('s2')}` } });
+  assert.deepEqual(game.kicks, ['closed:s2']);
+  // Mở game bằng phiên của trang nạp: khai lại là game rồi gửi lại đúng một lần; trang nạp thì không tự đổi.
+  const once = () => { let n = 0; const f = (async () => (n++ ? new Response('[]') : new Response(JSON.stringify({ message: 'FCO_PAGE_SESSION' }), { status: 403 }))) as typeof fetch; return { f, count: () => n }; };
+  const a = once(); game.rpcs.length = 0;
+  assert.equal((await game.guard.fetch(a.f)(url, { method: 'POST', body: '{}' })).status, 200);
+  assert.equal(a.count(), 2); assert.deepEqual(game.rpcs, ['fco_session_claim']);
+  const b = once(); assert.equal((await page.guard.fetch(b.f)(url)).status, 403); assert.equal(b.count(), 1);
+  // Câu thông báo theo lý do.
+  const store = new Map<string, string>(), g = globalThis as Record<string, unknown>, had = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+  Object.defineProperty(g, 'sessionStorage', { configurable: true, value: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v), removeItem: (k: string) => store.delete(k) } });
+  try {
+    markOtherDevice('closed'); assert.equal(takeOtherDevice(), SESSION_CLOSED_MESSAGE); assert.equal(takeOtherDevice(), '');
+    markOtherDevice('other'); assert.equal(takeOtherDevice(), OTHER_DEVICE_MESSAGE);
+  } finally { if (had) Object.defineProperty(globalThis, 'sessionStorage', had); else delete g.sessionStorage; }
+  for (const f of ['nap.html', 'quan-ly-nap.html', 'quan-tri.html']) assert.match(readFileSync(f, 'utf8'), /<html lang="vi" data-fco-page="service">/, f);
+  assert.doesNotMatch(readFileSync('index.html', 'utf8'), /data-fco-page/);
+  assert.match(readFileSync('src/standalone/StandaloneAuth.tsx', 'utf8'), /auth\.signOut\(\{ scope: 'local' \}\)/, 'đăng xuất trang nạp / Quản trị không đăng xuất nơi khác');
+});
+test('Hàm máy chủ mà trang nạp / quản lý nạp / Quản trị gọi đều nằm trong danh sách cho phép của phiên page', () => {
+  const sql = readFileSync('supabase/migrations/202612240030_fco_session_pages.sql', 'utf8');
+  const extra = [...sql.slice(sql.indexOf('or f in ('), sql.indexOf(') as f) x')).matchAll(/'(fco_\w+)'/g)].map(m => m[1]);
+  const wallet = readFileSync('src/wallet.ts', 'utf8');
+  for (const file of ['src/TopUp.tsx', 'src/standalone/nap-main.tsx', 'src/standalone/quan-tri-main.tsx', 'src/standalone/quan-ly-nap-main.tsx', 'src/AdminPanel.tsx', 'src/admin/TopupOrdersAdmin.tsx', 'src/MaintenancePanel.tsx', 'src/GuardPanel.tsx']) {
+    const names = [...readFileSync(file, 'utf8').matchAll(/import (?:type )?\{([^}]*)\} from '[./]*wallet'/g)].flatMap(m => m[1].split(',').map(s => s.trim().replace(/^type /, '').split(' as ')[0]));
+    for (const n of names) for (const m of wallet.matchAll(new RegExp(`export (?:const|async function|function) ${n}\\b[^\\n]*?'(fco_\\w+)'`, 'g')))
+      assert.ok(/^fco_(admin|topup|session)_/.test(m[1]) || extra.includes(m[1]), `${file} gọi ${m[1]}`);
+  }
+});
+// Địa chỉ chính là tfcvip.com: bản github.io chuyển sang, trang quản lý nạp riêng chuyển vào Quản trị.
+test('Địa chỉ chính tfcvip.com: github.io và trang quản lý nạp riêng tự chuyển sang, tên miền chính và máy dev thì không', () => {
+  const run = (file: string, hostname: string, search = '', hash = '') => {
+    const html = readFileSync(file, 'utf8'), i = html.indexOf('<script id="main-domain">');
+    assert.ok(i > html.indexOf('<script id="anti-frame">'), file);
+    let to = '';
+    const code = html.slice(html.indexOf('>', i) + 1, html.indexOf('</script>', i));
+    new Function('location', 'document', code)({ hostname, search, hash, replace: (u: string) => { to = u; } }, { documentElement: { style: { setProperty() {} } } });
+    return to;
+  };
+  assert.equal(run('index.html', 'quocdan1301.github.io', '?a=1'), 'https://tfcvip.com/?a=1');
+  assert.equal(run('quan-tri.html', 'quocdan1301.github.io', '', '#accounts'), 'https://tfcvip.com/quan-tri#accounts');
+  assert.equal(run('quan-ly-nap.html', 'fco-nap.abc.workers.dev'), 'https://tfcvip.com/quan-tri#topup');
+  for (const host of ['tfcvip.com', '127.0.0.1', 'localhost']) for (const f of ['index.html', 'quan-tri.html']) assert.equal(run(f, host), '', `${f} ở ${host}`);
+  assert.equal(run('quan-ly-nap.html', '127.0.0.1'), '');
+});

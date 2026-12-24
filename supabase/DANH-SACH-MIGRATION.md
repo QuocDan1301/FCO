@@ -1,4 +1,4 @@
-# Danh sách migration (498 file)
+# Danh sách migration (501 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -616,7 +616,7 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612230010_fco_ranked_real_stats.sql](migrations/202612230010_fco_ranked_real_stats.sql): GLXH dùng CHỈ SỐ THẬT của từng thẻ
 - [202612230011_fco_season_bluelock.sql](migrations/202612230011_fco_season_bluelock.sql): Mùa BLUE LOCK (mùa độc quyền TFC VIP, người dùng 2026-12-23: ảnh gói + danh sách 102 cầu thủ, "chỉ tối đa mức +1 là 139")
 
-## 24/12/2026 (22 file)
+## 24/12/2026 (23 file)
 
 - [202612240001_fco_upgrade_log.sql](migrations/202612240001_fco_upgrade_log.sql): Nhật ký đập thẻ
 - [202612240002_fco_ranked_tier_prizes.sql](migrations/202612240002_fco_ranked_tier_prizes.sql): MỨC QUÀ LÊN BẬC GLXH MỚI
@@ -646,3 +646,9 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612240026_fco_missing_bundle.sql](migrations/202612240026_fco_missing_bundle.sql): Gộp 25 file máy chủ thật còn thiếu ngày 24/12 — chạy THAY cho cả danh sách, không chạy lẻ từng file
 - [202612240027_fco_tcdc_race.sql](migrations/202612240027_fco_tcdc_race.sql): Đua top Thăng cấp đỉnh cao 2 đợt, Top 10 theo điểm kiếm trong đợt
 - [202612240028_fco_tcdc_race_rewards.sql](migrations/202612240028_fco_tcdc_race_rewards.sql): Quà Top 1–10 Đua top Thăng cấp đỉnh cao (chạy sau khi Đồng bộ dữ liệu có gói tdt-*)
+- [202612240029_fco_change_password.sql](migrations/202612240029_fco_change_password.sql): Nút Đổi mật khẩu ở Cài đặt (admin cần mã Google Authenticator)
+- [202612240030_fco_session_pages.sql](migrations/202612240030_fco_session_pages.sql): Đăng nhập trang nạp / Quản trị không còn đẩy game ra (chạy sau 0026 và 0029)
+
+## 25/12/2026 (1 file)
+
+- [202612250001_fco_tcdc_chance_jackpot.sql](migrations/202612250001_fco_tcdc_chance_jackpot.sql): Thăng cấp đỉnh cao: Thẻ cơ hội trúng Giải đặc biệt / Giải mini hiện và trả đúng số FC (hết lỗi 0 FC)

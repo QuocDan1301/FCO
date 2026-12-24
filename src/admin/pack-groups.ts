@@ -23,7 +23,7 @@ const LABELS = new Map(PACK_GROUPS.map(([prefix, label]) => [prefix, label]));
 export const SHOP_GROUP = 'Bán trong Shop', VOUCHER_GROUP = 'Phiếu giảm thuế', OTHER_GROUP = 'Gói khác';
 
 /** Nhóm của một gói: gói bán ở Shop / phiếu / theo tiền tố mã sự kiện / gói khác. */
-export function packGroup(pack: PackLike): string {
+export function packGroup(pack: Pick<PackLike, 'id' | 'eventOnly' | 'voucher'>): string {
   if (pack.voucher) return VOUCHER_GROUP;
   if (!pack.eventOnly) return SHOP_GROUP;
   return LABELS.get(pack.id.split('-')[0]) ?? OTHER_GROUP;
@@ -34,11 +34,20 @@ export const matchesFilter = (pack: PackLike, filter: PackFilter) =>
 
 const fold = (text: string) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
 /** Tìm theo tên / mã / chữ in / tên nhóm, không phân biệt dấu; nhiều từ thì phải khớp đủ mọi từ. */
-export function matchesSearch(pack: PackLike, query: string): boolean {
+export function matchesSearch(pack: Pick<PackLike, 'id' | 'name' | 'short' | 'title' | 'eventOnly' | 'voucher'>, query: string): boolean {
   const words = fold(query).split(/\s+/).filter(Boolean);
   if (!words.length) return true;
   const hay = fold([pack.name, pack.id, pack.short ?? '', pack.title ?? '', packGroup(pack)].join(' '));
   return words.every(word => hay.includes(word));
+}
+
+export type PackOption = Pick<PackLike, 'id' | 'name' | 'eventOnly' | 'voucher'>;
+/** Kết quả cho ô gõ tên gói (PackSearch): tên bắt đầu bằng chữ đang gõ trước, rồi tên chứa đủ các từ, cuối cùng mới tới khớp nhờ mã / tên nhóm. */
+export function searchPacks<T extends PackOption>(packs: readonly T[], query: string): T[] {
+  const q = fold(query).trim().replace(/\s+/g, ' '), words = q.split(' ').filter(Boolean);
+  if (!words.length) return [...packs];
+  const rank = (p: T) => { const name = fold(p.name); return name.startsWith(q) ? 0 : words.every(w => name.includes(w)) ? 1 : 2; };
+  return packs.filter(p => matchesSearch(p, query)).map(p => ({ p, r: rank(p) })).sort((x, y) => x.r - y.r).map(x => x.p);
 }
 
 /** Gom gói theo nhóm, giữ thứ tự gói trong file; nhóm Shop đầu, phiếu thứ hai, rồi theo PACK_GROUPS, "Gói khác" cuối. */

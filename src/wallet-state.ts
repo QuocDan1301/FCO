@@ -51,6 +51,8 @@ export type TcssRaceRound = { round: number; startsAt: number; endsAt: number; e
 export type TcssRace = { rounds: TcssRaceRound[] };
 // Đua top Thăng cấp đỉnh cao (202612240027_fco_tcdc_race.sql): cùng dạng với Tuyển chọn siêu sao, quà hạng ở 202612240028.
 export type TcdcRace = TcssRace;
+// Đổi mật khẩu ở Cài đặt (202612240029): left = số lần thử còn lại, wait = số phút phải đợi, closed = số máy khác bị đăng xuất.
+export type ChangePasswordResult = { ok: boolean; reason?: 'wrong' | 'wait' | 'mfa' | 'same' | 'short' | 'long'; left?: number; wait?: number; closed?: number };
 export type TcssAuto = { points: number; times: number; rewards: TcssServerReward[] };
 export type TcssResult = { state: TcssState; wallet?: Wallet; save?: ServerRecord | null; jackpot?: ServerJackpot; plays?: TcssShot[]; points?: number; paid?: number;
   pending?: TcssPending | null; rewards?: TcssServerReward[]; slots?: number[]; auto?: TcssAuto[] };
@@ -201,7 +203,7 @@ export type VqtgResult = { plays: VqtgPlay[]; paid: number; picks: number; pos: 
 export const LOGIN_FOR_FC = 'Hãy đăng nhập tài khoản để dùng FC.';
 
 const MESSAGES: Record<string, string> = {
-  FCO_CLIENT_BLOCKED: 'Bản game này không phải bản chính thức nên không kết nối được máy chủ. Hãy chơi tại https://quocdan1301.github.io/FCO/',
+  FCO_CLIENT_BLOCKED: 'Bản game này không phải bản chính thức nên không kết nối được máy chủ. Hãy chơi tại https://tfcvip.com',
   FCO_TOPUP_NO_EVENT: 'Hiện không có sự kiện nạp tích luỹ.',
   FCO_TOPUP_EVENT_BAD: 'Thời gian sự kiện không hợp lệ (giờ kết thúc phải sau giờ bắt đầu).',
   FCO_TOPUP_EVENT_OVERLAP: 'Trùng thời gian với một sự kiện nạp tích luỹ khác.',
@@ -314,6 +316,7 @@ const MESSAGES: Record<string, string> = {
   FCO_ADMIN_PROTECTED: 'Không thể khoá hoặc xoá tài khoản admin.',
   FCO_ACCOUNT_LOCKED: ACCOUNT_LOCKED_MESSAGE,
   FCO_OTHER_DEVICE: OTHER_DEVICE_MESSAGE,
+  FCO_PAGE_SESSION: 'Hãy mở game để làm việc này.',
   FCO_BAD_AMOUNT: 'Số FC không hợp lệ.',
   FCO_BAD_UPGRADE_RATE: 'Tỉ lệ đập thẻ phải từ 0 đến 100%, tối đa 2 số lẻ, và chỉ chỉnh được từ +14 trở lên.',
   FCO_LEDGER_NOT_FOUND: 'Không tìm thấy dòng sổ cái này.',

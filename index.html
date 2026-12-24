@@ -15,6 +15,15 @@
         try { window.top.location.replace(window.location.href); } catch (e) {}
       })();
     </script>
+    <script id="main-domain">
+      // Địa chỉ chính là tfcvip.com (người dùng 2026-12-24). Bản GitHub Pages cùng dữ liệu nhưng khác tên miền nên trình duyệt giữ phiên đăng nhập
+      // riêng: mở cả hai là tự đẩy nhau ra. Mở bản github.io thì chuyển sang địa chỉ chính, giữ #mục và tham số.
+      (function () {
+        if (!/\.github\.io$/.test(location.hostname)) return;
+        document.documentElement.style.setProperty("display", "none", "important");
+        location.replace("https://tfcvip.com/" + location.search + location.hash);
+      })();
+    </script>
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"

@@ -101,6 +101,10 @@ test('TCDC: một lần bấm quay chỉ trúng tối đa một giải Jackpot (
   const roll = read('supabase', 'migrations', '202612240019_fco_tcdc_one_jackpot.sql');
   assert.match(roll, /specialPoints'\)::integer; sp := false; mini := false;/);
   assert.match(roll, /miniPoints'\)::integer; mini := false; sp := false;/);
+  // Bản mới nhất: chốt số tiền lúc trúng, không để 0 FC trong hai bộ của Thẻ cơ hội.
+  const fixed = read('supabase', 'migrations', '202612250001_fco_tcdc_chance_jackpot.sql');
+  assert.match(fixed, /sp := false; mini := false; amount := pot;/); assert.match(fixed, /mini := false; sp := false; amount := pot \/ 10;/);
+  assert.doesNotMatch(fixed.slice(0, fixed.indexOf('fco_tcdc_settle(')), /'fc', 0\)/);
 });
 
 test('TCDC: hiệu ứng chỉ chạy khi BẬT HIỆU ỨNG; tắt thì không khối nào bị ẩn (người dùng 2026-12-24)', () => {

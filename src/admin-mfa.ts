@@ -40,6 +40,13 @@ export async function enrollAdminTotp() {
   return { factorId: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
 }
 
+// Mã đã cài của tài khoản (kể cả khi phiên đã aal2): đổi mật khẩu luôn hỏi lại mã. null = chưa cài.
+export async function adminTotpFactor(): Promise<string | null> {
+  const { data, error } = await client().auth.mfa.listFactors();
+  if (error) throw error;
+  return data.totp.find(f => f.status === 'verified')?.id ?? null;
+}
+
 export async function verifyAdminTotp(factorId: string, code: string) {
   const { error } = await client().auth.mfa.challengeAndVerify({ factorId, code: code.replace(/\s+/g, '') });
   if (error) throw error;

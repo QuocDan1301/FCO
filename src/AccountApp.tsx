@@ -367,7 +367,7 @@ export default function AccountApp() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(!!accountClient);
   // Vừa bị out vì tài khoản đăng nhập trên thiết bị khác (1 tài khoản – 1 thiết bị, src/session-guard.ts): hiện lý do ở màn đăng nhập.
-  const [error, setError] = useState(() => (takeOtherDevice() ? OTHER_DEVICE_MESSAGE : ''));
+  const [error, setError] = useState(takeOtherDevice);
   const { state: maintenance, checked } = useMaintenance(user?.id ?? null);
   // Đặt lại mật khẩu: nhập mã làm phát sinh phiên đăng nhập trước khi kịp đổi mật khẩu; giữ màn đăng nhập tới khi đổi xong.
   const hold = useRef(false);
@@ -387,7 +387,7 @@ export default function AccountApp() {
       if (!session) clearPinOk();   // đăng xuất / bị out: lần sau phải nhập lại mật khẩu cấp 2
       setUser(session?.user ?? null); setLoading(false);
     });
-    const kicked = () => { takeOtherDevice(); setError(OTHER_DEVICE_MESSAGE); };
+    const kicked = () => { setError(takeOtherDevice() || OTHER_DEVICE_MESSAGE); };
     window.addEventListener(OTHER_DEVICE_EVENT, kicked);
     const pinOk = () => setUser(u => (u ? { ...u } : u));   // EntryGate vừa cho vào: vẽ lại để mở game
     window.addEventListener('fco-pin-ok', pinOk);

@@ -6,11 +6,13 @@ import { GIFT_CODE_PATTERN, giftCodeHint, hashGiftCode, normalizeGiftCode } from
 import type { GiftCode } from '../gift-code-rules';
 import { adminGiftCodes, adminGiftDelete, adminGiftSave } from '../wallet';
 import type { GiftCodeRow } from '../wallet';
+import PackSearch from './PackSearch';
+import type { PackOption } from './pack-groups';
 
 // Quản lý gift code (bảng admin trong game, AdminPanel.tsx). Máy chủ chỉ lưu mã băm, nên code nguyên văn chỉ hiện một lần lúc tạo.
 type Status = { kind: 'ok' | 'error'; text: string } | null;
 type Row = { kind: 'fc' | 'bp' | 'pack'; amount: string; pack: string };
-type Props = { packs: { id: string; name: string }[] };
+type Props = { packs: PackOption[] };
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // bỏ 0/O, 1/I dễ nhầm
 const randomCode = () => Array.from(crypto.getRandomValues(new Uint8Array(10)), b => ALPHABET[b % ALPHABET.length]).join('');
@@ -76,7 +78,7 @@ export default function GiftCodeAdmin({ packs }: Props) {
       <fieldset className="pa-field"><legend>Phần quà</legend>
         {rows.map((row, i) => <div key={i} className="pa-gift-reward">
           <select aria-label="Loại quà" value={row.kind} onChange={e => setRow(i, { kind: e.target.value as Row['kind'], amount: e.target.value === 'pack' ? '1' : e.target.value === 'bp' ? '' : row.amount })}><option value="fc">FC</option><option value="bp">BP</option><option value="pack">Gói</option></select>
-          {row.kind === 'pack' && <select aria-label="Gói" value={row.pack} onChange={e => setRow(i, { pack: e.target.value })}><option value="">Chọn gói đang bán…</option>{packs.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select>}
+          {row.kind === 'pack' && <PackSearch packs={packs} value={row.pack} onChange={pack => setRow(i, { pack })} showLabel={false}/>}
           <input aria-label={row.kind === 'pack' ? 'Số gói' : row.kind === 'bp' ? 'Số tỷ BP' : 'Số lượng'} inputMode={row.kind === 'bp' ? 'decimal' : 'numeric'} value={row.amount}
             onChange={e => setRow(i, { amount: row.kind === 'bp' ? e.target.value.replace(/[^\d.,]/g, '').replace(/(,.*),/g, '$1') : e.target.value.replace(/\D/g, '') })}/>
           {row.kind === 'bp' && <span className="pa-gift-unit">tỷ{row.amount && Number.isSafeInteger(bpOf(row.amount)) && bpOf(row.amount) > 0 ? <small> = {money(bpOf(row.amount))} BP</small> : null}</span>}

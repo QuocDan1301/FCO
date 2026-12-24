@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-fco-page="service">
   <head>
     <meta charset="UTF-8" />
     <script id="anti-frame">
@@ -13,6 +13,15 @@
         try { if (window.top.location.origin === window.location.origin) return; } catch (e) {}
         document.documentElement.style.setProperty("display", "none", "important");
         try { window.top.location.replace(window.location.href); } catch (e) {}
+      })();
+    </script>
+    <script id="main-domain">
+      // Duyệt đơn nạp giờ nằm ở trang Quản trị của địa chỉ chính (người dùng 2026-12-24). Trang này ở tên miền riêng nên có phiên đăng nhập riêng,
+      // mà admin nhập mã Google Authenticator thì Supabase xoá mọi phiên khác chưa nhập mã → game đang mở bị đăng xuất.
+      (function () {
+        if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)) return;
+        document.documentElement.style.setProperty("display", "none", "important");
+        location.replace("https://tfcvip.com/quan-tri#topup");
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />

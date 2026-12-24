@@ -1,4 +1,4 @@
--- KIỂM TRA MÁY CHỦ CÒN THIẾU MIGRATION NÀO (từ 01/12/2026 tới 202612240028_fco_tcdc_race_rewards.sql).
+-- KIỂM TRA MÁY CHỦ CÒN THIẾU MIGRATION NÀO (từ 01/12/2026 tới 202612250001_fco_tcdc_chance_jackpot.sql).
 -- CHỈ ĐỌC: không đổi gì trên máy chủ, chạy lúc nào cũng được. Dán cả file vào SQL Editor của ĐÚNG dự án rồi bấm Run.
 -- Cách dò: mỗi file để lại dấu hiệu riêng (dòng mã trong hàm, cột, dòng dữ liệu). Không thấy dấu hiệu = THIẾU, hoặc đã bị file cũ hơn chạy lại đè mất;
 -- cả hai trường hợp đều xử lý bằng cách chạy file đó. Chạy theo đúng thứ tự trong kết quả, xong thì chạy lại file kiểm tra này.
@@ -88,8 +88,8 @@ with probe(file, kind, a, b) as (values
   ($q$202612020004_fco_ctp_jackpot_full.sql$q$, 'fn', $q$fco_ctp_apply$q$, $q$if reward->>'jackpot' = 'special' then j.pot := 2000; else j.pot := greatest(2000, j.pot - amount); end if;$q$),
   ($q$202612020004_fco_ctp_jackpot_full.sql$q$, 'fn', $q$fco_ctp_play$q$, $q$pot := (public.fco_jackpot_tick()).pot;$q$),
   ($q$202612030001_fco_season_ty26.sql$q$, 'sql', $q$fco_player_tiers$q$, $q$select (exists (select 1 from public.fco_player_tiers where player_id = 4661 and tier = 'ty26')) as c$q$),
-  ($q$202612030002_fco_single_device.sql$q$, 'fn', $q$fco_require_account$q$, $q$if public.fco_session_superseded() then raise exception 'FCO_OTHER_DEVICE' using errcode = '42501'; end if;$q$),
-  ($q$202612030002_fco_single_device.sql$q$, 'fn', $q$fco_session_claim$q$, $q$if public.fco_session_superseded() then raise exception 'FCO_OTHER_DEVICE' using errcode = '42501'; end if;$q$),
+  ($q$202612030002_fco_single_device.sql$q$, 'fn', $q$fco_require_account$q$, $q$FCO_OTHER_DEVICE$q$),
+  ($q$202612030002_fco_single_device.sql$q$, 'fn', $q$fco_session_claim$q$, $q$delete from auth.sessions$q$),
   ($q$202612040001_fco_season_ml.sql$q$, 'sql', $q$fco_player_tiers$q$, $q$select (exists (select 1 from public.fco_player_tiers where player_id = 4684 and tier = 'ml')) as c$q$),
   ($q$202612040003_fco_dcss_more_counts.sql$q$, 'fn', $q$fco_dcss_rules$q$, $q$'prices', '[{"count":1,"price":20},{"count":10,"price":190},{"count":50,"price":900},{"count":100,"price":1800}]'::jsonb,$q$),
   ($q$202612040012_fco_dcss_draft_cap_10b.sql$q$, 'fn', $q$fco_dcss_draft_rules$q$, $q$select '{"cap": 10000000000, "sizes": [10, 8, 7, 5]}'::jsonb$q$),
@@ -307,14 +307,20 @@ with probe(file, kind, a, b) as (values
   ($q$202612240015_fco_bp_div100.sql$q$, 'sql', $q$fco_bp_rescales$q$, $q$select (exists (select 1 from public.fco_bp_rescales where key = 'div100')) as c$q$),
   ($q$202612240017_fco_tcdc_ms_bp_x2.sql$q$, 'fn', $q$fco_tcdc_data$q$, $q$,"once":false,"options":[[{"pack":"tdm-10","count":1},{"bp":10000000}]]},{"points":25,"once":false,"options":[[{"pack":"$q$),
   ($q$202612240018_fco_tcdc_points.sql$q$, 'fn', $q$fco_tcdc_rules$q$, $q$"slotWeights": [60, 0, 110, 240, 700, 1650, 3620, 3620],$q$),
-  ($q$202612240019_fco_tcdc_one_jackpot.sql$q$, 'fn', $q$fco_tcdc_roll$q$, $q$gain := (jr->>'miniPoints')::integer; mini := false; sp := false; pot := greatest((jr->>'reset')::bigint, pot - pot / 10);$q$),
+  ($q$202612240019_fco_tcdc_one_jackpot.sql$q$, 'fn', $q$fco_tcdc_roll$q$, $q$gain := (jr->>'miniPoints')::integer; mini := false; sp := false;$q$),
   ($q$202612240020_fco_jackpot_faster.sql$q$, 'fn', $q$fco_jackpot_tick$q$, $q$gain := case when j.speed > 0 then 120 + floor(random() * 161)::int else 60 + floor(random() * 61)::int end;$q$),
   ($q$202612240021_fco_custom_min_bar.sql$q$, 'fn', $q$fco_inv_upgrade_core$q$, $q$if energy < 20 and exists (select 1 from public.fco_custom_cards c where c.player_id = t_player) then raise exception 'FCO_MIN_BARS' using errcode = 'P0001'; end if;$q$),
   ($q$202612240022_fco_ranked_price_shift.sql$q$, 'fn', $q$fco_ranked_odds$q$, $q$tr constant double precision := least(3, greatest(-3, coalesce(p_trait, 0)));$q$),
   ($q$202612240022_fco_ranked_price_shift.sql$q$, 'fn', $q$fco_ranked_score$q$, $q$ee constant double precision := coalesce(p_edge, 0) + 4 * least(3, greatest(-3, coalesce(p_trait, 0)));$q$),
   ($q$202612240025_fco_mkt_buys_expire.sql$q$, 'fn', $q$fco_mkt_settle$q$, $q$perform public.fco_mkt_expire_buys();$q$),
   ($q$202612240027_fco_tcdc_race.sql$q$, 'fn', $q$fco_tcdc_race_tick$q$, $q$if (select count(*) from public.fco_tcdc_race_rewards where jsonb_array_length(rewards) > 0) < 10 then return; end if;$q$),
-  ($q$202612240028_fco_tcdc_race_rewards.sql$q$, 'sql', $q$fco_tcdc_race_rewards$q$, $q$select (select count(*) = 10 from public.fco_tcdc_race_rewards where rewards::text like '%tdt-%') as c$q$)
+  ($q$202612240028_fco_tcdc_race_rewards.sql$q$, 'sql', $q$fco_tcdc_race_rewards$q$, $q$select (select count(*) = 10 from public.fco_tcdc_race_rewards where rewards::text like '%tdt-%') as c$q$),
+  ($q$202612240029_fco_change_password.sql$q$, 'fn', $q$fco_change_password$q$, $q$update auth.users set encrypted_password = extensions.crypt(p_new, extensions.gen_salt('bf', 10)), updated_at = now() where id = uid;$q$),
+  ($q$202612240030_fco_session_pages.sql$q$, 'fn', $q$fco_require_account$q$, $q$FCO_PAGE_SESSION$q$),
+  ($q$202612240030_fco_session_pages.sql$q$, 'fn', $q$fco_session_claim$q$, $q$fco_session_marks$q$),
+  ($q$202612240030_fco_session_pages.sql$q$, 'fn', $q$fco_session_superseded$q$, $q$fco_session_status$q$),
+  ($q$202612250001_fco_tcdc_chance_jackpot.sql$q$, 'fn', $q$fco_tcdc_roll$q$, $q$amount := pot / 10; pot := greatest((jr->>'reset')::bigint, pot - amount);$q$),
+  ($q$202612250001_fco_tcdc_chance_jackpot.sql$q$, 'fn', $q$fco_tcdc_settle$q$, $q$if not p_contrib then$q$)
 ), fn as materialized (
   select p.proname::text as name, regexp_replace(p.prosrc, '\s+', ' ', 'g') as src from pg_proc p
   where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.proname like 'fco\_%'

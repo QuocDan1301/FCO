@@ -57,8 +57,6 @@ export type RankedState = { weekly?: RankedWeek | null; activeBoard?: RankedBoar
 // chặn ±2 OVR; gặp đội máy (không có CSA) mỗi 1 OVR hiệu dụng = +2,5% thắng (tối đa +5%).
 export const RANKED_TRAIT_STEP = .15, RANKED_TRAIT_CAP = 2, RANKED_TRAIT_BOT_WIN = 2.5;
 export const rankedTraitShift = (mine: number, opp: number) => Math.min(RANKED_TRAIT_CAP, Math.max(-RANKED_TRAIT_CAP, RANKED_TRAIT_STEP * (mine - opp)));
-// Giá cầu thủ trong kết quả GLXH (đúng fco_ranked_price_shift trên máy chủ, người dùng 2026-12-24): đắt gấp đôi = +0,5 OVR hiệu dụng, chặn ±1.
-export const RANKED_PRICE_HINT = 'Giá trung bình của 11 cầu thủ đá chính. Đội có giá cao gấp đôi đối thủ = +0,5 OVR khi tính kết quả, tối đa ±1 OVR. Gặp đội máy: so với giá thẻ nhóm 1 cùng OVR, tối đa khoảng +2% thắng.';
 export const RANKED_TRAIT_HINT = 'Chỉ số ẩn vàng của 11 cầu thủ đá chính (gốc + ô tự chọn). Mỗi chỉ số nhiều hơn đối thủ = +0,15 OVR khi tính kết quả, tối đa ±2 OVR. Gặp đội máy: +0,375% thắng mỗi chỉ số, tối đa +5%.';
 
 // Mức lương GLXH: tổng lương 11 người đá chính vượt mức này thì máy chủ không cho đá (FCO_RANKED_WAGE, migration 202611120006).

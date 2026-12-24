@@ -20813,7 +20813,8 @@
       "description": "Gói BL.",
       "range": "129–139",
       "back": "/assets/custom/blue-lock-back.webp",
-      "published": true
+      "published": true,
+      "eventOnly": true
     },
     {
       "id": "td-1-1",

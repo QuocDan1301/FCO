@@ -26,8 +26,9 @@ export const tcdcShopPicks = (st: Pick<TcdcState, 'points' | 'shop'>) => Math.ma
 /** Điểm còn thiếu để đổi thêm 1 lần quà Shop ô i. */
 export const tcdcShopLack = (st: Pick<TcdcState, 'points' | 'shop'>, i: number) => Math.max(0, TCDC_SHOP[i].rounds * TCDC_ROUND * ((st.shop[i] ?? 0) + 1) - st.points);
 
+// Máy chủ chưa chạy 202612250001 để 0 FC trong bảng Thẻ cơ hội: khi đó chỉ ghi tên giải.
 export const shotGift = (x: TcdcShot): Tile => x.jackpot
-  ? { name: `${x.jackpot === 'special' ? 'Giải đặc biệt' : 'Giải mini'} · ${fmt('fc' in x.reward ? x.reward.fc : 0)} FC`, img: x.jackpot === 'special' ? 'jp' : 'mini' }
+  ? { name: `${x.jackpot === 'special' ? 'Giải đặc biệt' : 'Giải mini'}${'fc' in x.reward && x.reward.fc > 0 ? ` · ${fmt(x.reward.fc)} FC` : ''}`, img: x.jackpot === 'special' ? 'jp' : 'mini' }
   // BP hiện đúng số máy chủ đã phát (lượt cũ trước khi quà bàn gấp đôi 2026-12-24 vẫn ghi số cũ); mã ảnh gói BP = 500302642 + số triệu.
   : 'bp' in x.reward ? { name: `${x.reward.bp.toLocaleString('en-US')} BP`, img: String(500302642 + x.reward.bp / 1e6) } : TCDC_RING[x.lv - 1][x.slot];
 // Gộp các lượt trúng cùng ô: quà hiếm (nhiều điểm) trước.

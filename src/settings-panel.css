@@ -39,6 +39,20 @@
 .settings-panel .account-settings button svg{width:15px;height:15px}
 .settings-panel .account-settings button:hover:not(:disabled){border-color:#e1c79280}
 .settings-panel .storage-notice{display:block;margin:0;padding:11px 14px;font-size:12px;line-height:1.6;color:var(--st-muted)}
+/* Đổi mật khẩu (src/ChangePassword.tsx): dòng bấm mở biểu mẫu ngay trong thẻ Tài khoản. */
+.st-password{border-bottom:1px solid var(--st-line)}
+.settings-panel .st-password .settings-help{width:100%;border-bottom:0}
+.st-password .settings-help>svg:last-child{transition:transform .15s}
+.st-password .settings-help[aria-expanded=true]>svg:last-child{transform:rotate(90deg)}
+.st-password form{display:grid;gap:12px;padding:4px 14px 16px}
+.st-password form label{display:grid;gap:6px;font-size:12.5px;font-weight:600;color:#c4d0dd}
+.st-password form input:not([type=checkbox]){width:100%;min-height:42px;padding:0 12px;border:1px solid #3a4d63;border-radius:8px;background:#0d1622;color:#eef2f6;font:inherit;font-size:16px}
+.st-password form input:focus-visible{outline:2px solid #7bc9ff;outline-offset:1px}
+.st-password form .st-password-show{display:flex;align-items:center;gap:8px;font-weight:500;cursor:pointer}
+.st-password form .primary-button{min-height:42px;justify-content:center}
+.st-password p{margin:0;font-size:13px;line-height:1.5}
+.st-password .st-password-error{color:#ff9d9d}
+.st-password .st-password-done{padding:0 14px 13px;color:#8fe3a8}
 /* Liên kết: các dòng trong cùng một thẻ. */
 .settings-panel .settings-help{margin:0;padding:13px 14px;border:0;border-bottom:1px solid var(--st-line);border-radius:0;background:none;text-align:left}
 .settings-panel .settings-help:last-child{border-bottom:0}
