@@ -1,4 +1,4 @@
--- KIỂM TRA MÁY CHỦ CÒN THIẾU MIGRATION NÀO (từ 01/12/2026 tới 202612240025_fco_mkt_buys_expire.sql).
+-- KIỂM TRA MÁY CHỦ CÒN THIẾU MIGRATION NÀO (từ 01/12/2026 tới 202612240028_fco_tcdc_race_rewards.sql).
 -- CHỈ ĐỌC: không đổi gì trên máy chủ, chạy lúc nào cũng được. Dán cả file vào SQL Editor của ĐÚNG dự án rồi bấm Run.
 -- Cách dò: mỗi file để lại dấu hiệu riêng (dòng mã trong hàm, cột, dòng dữ liệu). Không thấy dấu hiệu = THIẾU, hoặc đã bị file cũ hơn chạy lại đè mất;
 -- cả hai trường hợp đều xử lý bằng cách chạy file đó. Chạy theo đúng thứ tự trong kết quả, xong thì chạy lại file kiểm tra này.
@@ -302,7 +302,7 @@ with probe(file, kind, a, b) as (values
   ($q$202612240012_fco_tcdc.sql$q$, 'fn', $q$fco_tcdc_auto_claim$q$, $q$s := public.fco_tcdc_give(p_uid, rewards, 'Thăng cấp đỉnh cao · Quà lên cấp ' || lv, 'accum', jsonb_build_object('stage', lv, 'rewards', rewards));$q$),
   ($q$202612240013_fco_squad_board_refresh.sql$q$, 'fn', $q$fco_leaderboard$q$, $q$perform public.fco_squad_board_refresh(); /* 202612240013 */ select * into me from public.fco_ranks where user_id = uid;$q$),
   ($q$202612240013_fco_squad_board_refresh.sql$q$, 'fn', $q$fco_squad_value$q$, $q$if d is null or jsonb_typeof(d->'lineups') is distinct from 'object' or jsonb_typeof(d->'lineups'->'sets') is distinct from 'array' then return 0; end if;$q$),
-  ($q$202612240014_fco_mkt_stale_buys.sql$q$, 'fn', $q$fco_mkt_settle$q$, $q$begin perform public.fco_mkt_price_check(); /* 202612240014 */$q$),
+  ($q$202612240014_fco_mkt_stale_buys.sql$q$, 'fn', $q$fco_mkt_settle$q$, $q$perform public.fco_mkt_price_check();$q$),
   ($q$202612240014_fco_mkt_stale_buys.sql$q$, 'fn', $q$fco_mkt_drop_stale_buys$q$, $q$c as (update public.fco_mkt_orders o set status = 'cancelled', closed_at = now() from l where o.id = l.id returning o.id, o.user_id, o.player_id, o.level, o.price)$q$),
   ($q$202612240015_fco_bp_div100.sql$q$, 'sql', $q$fco_bp_rescales$q$, $q$select (exists (select 1 from public.fco_bp_rescales where key = 'div100')) as c$q$),
   ($q$202612240017_fco_tcdc_ms_bp_x2.sql$q$, 'fn', $q$fco_tcdc_data$q$, $q$,"once":false,"options":[[{"pack":"tdm-10","count":1},{"bp":10000000}]]},{"points":25,"once":false,"options":[[{"pack":"$q$),
@@ -312,7 +312,9 @@ with probe(file, kind, a, b) as (values
   ($q$202612240021_fco_custom_min_bar.sql$q$, 'fn', $q$fco_inv_upgrade_core$q$, $q$if energy < 20 and exists (select 1 from public.fco_custom_cards c where c.player_id = t_player) then raise exception 'FCO_MIN_BARS' using errcode = 'P0001'; end if;$q$),
   ($q$202612240022_fco_ranked_price_shift.sql$q$, 'fn', $q$fco_ranked_odds$q$, $q$tr constant double precision := least(3, greatest(-3, coalesce(p_trait, 0)));$q$),
   ($q$202612240022_fco_ranked_price_shift.sql$q$, 'fn', $q$fco_ranked_score$q$, $q$ee constant double precision := coalesce(p_edge, 0) + 4 * least(3, greatest(-3, coalesce(p_trait, 0)));$q$),
-  ($q$202612240025_fco_mkt_buys_expire.sql$q$, 'fn', $q$fco_mkt_settle$q$, $q$perform public.fco_mkt_expire_buys();$q$)
+  ($q$202612240025_fco_mkt_buys_expire.sql$q$, 'fn', $q$fco_mkt_settle$q$, $q$perform public.fco_mkt_expire_buys();$q$),
+  ($q$202612240027_fco_tcdc_race.sql$q$, 'fn', $q$fco_tcdc_race_tick$q$, $q$if (select count(*) from public.fco_tcdc_race_rewards where jsonb_array_length(rewards) > 0) < 10 then return; end if;$q$),
+  ($q$202612240028_fco_tcdc_race_rewards.sql$q$, 'sql', $q$fco_tcdc_race_rewards$q$, $q$select (select count(*) = 10 from public.fco_tcdc_race_rewards where rewards::text like '%tdt-%') as c$q$)
 ), fn as materialized (
   select p.proname::text as name, regexp_replace(p.prosrc, '\s+', ' ', 'g') as src from pg_proc p
   where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.proname like 'fco\_%'

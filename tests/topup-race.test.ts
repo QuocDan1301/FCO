@@ -202,22 +202,23 @@ test('Băng chuyền banner có mũi tên trái / phải chuyển nhanh (2026-12
 
 test('Banner Thông tin cập nhật (2026-12-06): dưới Ý nghĩa các mùa thẻ, nhãn MỚI tới khi mở, bảng liệt kê đợt mới nhất trước', async () => {
   const { UPDATE_NOTES, updateUnseen, UPDATE_SEEN_KEY } = await import('../src/update-notes.ts');
-  // Đợt 15/12/2026 (người dùng 2026-12-15, đúng câu chữ người dùng) đứng đầu; đợt 10/12 thứ 2, 06/12 thứ 3.
-  assert.equal(UPDATE_NOTES[0].date, '15/12/2026');
-  assert.deepEqual(UPDATE_NOTES[0].items, ['Ra mắt mùa độc quyền mới: PHOENIX RISING', 'Thêm trạng thái khôi phục khi đập thẻ', 'Cập nhật quà sự kiện đập 8',
+  // Đợt 15/12/2026 (người dùng 2026-12-15, đúng câu chữ người dùng) thứ 2, 10/12 thứ 3, 06/12 thứ 4; đứng đầu là đợt 24/12/2026 (người dùng 2026-12-24).
+  assert.equal(UPDATE_NOTES[0].date, '24/12/2026'); assert.equal(UPDATE_NOTES[0].title, 'BIG UPDATE'); assert.equal(UPDATE_NOTES[0].items.length, 15);
+  assert.equal(UPDATE_NOTES[1].date, '15/12/2026');
+  assert.deepEqual(UPDATE_NOTES[1].items, ['Ra mắt mùa độc quyền mới: PHOENIX RISING', 'Thêm trạng thái khôi phục khi đập thẻ', 'Cập nhật quà sự kiện đập 8',
     'Thêm vầng sáng cho miniface các mùa cao cấp', 'Fix 1 vài lỗi']);
   // Đợt 10/12/2026 (ban đầu ghi 09/12, người dùng đổi) (người dùng 2026-12-10, đúng câu chữ người dùng, chỉ sửa lỗi gõ "Ra mẳt sự" → "Ra mắt sự kiện") đứng đầu, đợt 06/12 lùi xuống thứ 2.
-  assert.equal(UPDATE_NOTES[1].date, '10/12/2026');
-  assert.deepEqual(UPDATE_NOTES[1].items, ['Ra mắt mùa thẻ mới - Dragon Ball', 'Thay đổi intro, nền mang chủ đề Dragon Ball', 'Thêm 2 huyền thoại L.Messi và C.Ronaldo mùa ITM',
+  assert.equal(UPDATE_NOTES[2].date, '10/12/2026');
+  assert.deepEqual(UPDATE_NOTES[2].items, ['Ra mắt mùa thẻ mới - Dragon Ball', 'Thay đổi intro, nền mang chủ đề Dragon Ball', 'Thêm 2 huyền thoại L.Messi và C.Ronaldo mùa ITM',
     'Ra mắt sự kiện G.O.A.T tri ân 2 huyền thoại', 'Tăng giá mức thẻ +8 tất cả các mùa thẻ', 'Thay đổi cơ chế áp dụng thuế bán cầu thủ', 'Thêm đặc quyền Supreme',
     'Yêu cầu mã xác nhận tối đa 3 tài khoản mỗi người chơi', 'Ra mắt sự kiện tạo thẻ của riêng bạn', 'Ảnh nền có thể thay đổi ngày/đêm theo thời gian thực', 'Fix 1 số lỗi']);  // 3 dòng bổ sung (người dùng 2026-12-10)
-  assert.equal(UPDATE_NOTES[2].date, '06/12/2026');
-  assert.deepEqual(UPDATE_NOTES[2].items, ['Thêm mùa Mythic (MY) độc quyền TFC VIP', 'Thêm intro và mật khẩu cấp 2', 'Thay đổi giao diện trang chủ với chủ đề Naruto',
+  assert.equal(UPDATE_NOTES[3].date, '06/12/2026');
+  assert.deepEqual(UPDATE_NOTES[3].items, ['Thêm mùa Mythic (MY) độc quyền TFC VIP', 'Thêm intro và mật khẩu cấp 2', 'Thay đổi giao diện trang chủ với chủ đề Naruto',
     'Khởi động chặng đua Đặc huấn tháng 12', 'Thêm trang Ý nghĩa các mùa thẻ', 'Sửa một vài lỗi']);
   for (const n of UPDATE_NOTES) assert.match(n.date, /^\d{2}\/\d{2}\/\d{4}$/);
   assert.equal(updateUnseen(() => null), true, 'chưa mở: hiện MỚI');
-  assert.equal(updateUnseen(k => k === UPDATE_SEEN_KEY ? '15/12/2026#5' : null), false, 'đã mở bản mới nhất: ẩn MỚI');
-  assert.equal(updateUnseen(k => k === UPDATE_SEEN_KEY ? '10/12/2026#11' : null), true, 'mới xem đợt 10/12: đợt 15/12 hiện MỚI');
+  assert.equal(updateUnseen(k => k === UPDATE_SEEN_KEY ? '24/12/2026#15' : null), false, 'đã mở bản mới nhất: ẩn MỚI');
+  assert.equal(updateUnseen(k => k === UPDATE_SEEN_KEY ? '15/12/2026#5' : null), true, 'mới xem đợt 15/12: đợt 24/12 hiện MỚI');
   assert.equal(updateUnseen(k => k === UPDATE_SEEN_KEY ? '10/12/2026' : null), true, 'đã xem đợt 10/12 trước khi bổ sung 2 dòng: hiện MỚI lại');
   assert.equal(updateUnseen(k => k === UPDATE_SEEN_KEY ? '10/12/2026#8' : null), true, 'đợt cùng ngày có thêm dòng: hiện MỚI lại');
   assert.equal(updateUnseen(k => k === UPDATE_SEEN_KEY ? '10/12/2026#10' : null), true, 'đã xem bản 10 dòng: thêm dòng ngày/đêm thì hiện MỚI lại');
@@ -227,8 +228,8 @@ test('Banner Thông tin cập nhật (2026-12-06): dưới Ý nghĩa các mùa t
   const { createElement } = await import('react');
   const { UpdateNotes, UpdateNotesBanner } = await import('../src/UpdateNotes.tsx');
   const html = renderToStaticMarkup(createElement(UpdateNotes, { notes: UPDATE_NOTES }));
-  assert.match(html, /Cập nhật ngày 15\/12\/2026<em>Mới nhất<\/em>/);
-  assert.equal((html.match(/<li>/g) ?? []).length, 5 + 11 + 6);
+  assert.match(html, /BIG UPDATE 24\/12\/2026<em>Mới nhất<\/em>[^]*Cập nhật ngày 15\/12\/2026<\/h3>/);
+  assert.equal((html.match(/<li>/g) ?? []).length, 15 + 5 + 11 + 6);
   assert.match(renderToStaticMarkup(createElement(UpdateNotesBanner, { latest: UPDATE_NOTES[0], fresh: true, onOpen() {} })), /THÔNG TIN CẬP NHẬT[^]*hb-news-new/);
   assert.doesNotMatch(renderToStaticMarkup(createElement(UpdateNotesBanner, { latest: UPDATE_NOTES[0], fresh: false, onOpen() {} })), /hb-news-new/);
   const app = readFileSync('src/App.tsx', 'utf8');

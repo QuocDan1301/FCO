@@ -22,7 +22,7 @@ import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 import type { KickDive, KickShot, PenaltyRun, PenaltyStart } from './penalty';
-import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacRace, BilacResult, BilacReward, BilacShopItem, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, GoatConfig, GoatSpinManyResult, GoatHistRow, GoatSpinResult, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, CustomLeaderboard, Leaderboard, LedgerRow, ServerJackpot, TcssDraftResult, TcssHistKind, TcdcDraftResult, TcdcResult, TcssHistRow, TcssRace, TcssResult, TcssState, Wallet } from './wallet-state';
+import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacRace, BilacResult, BilacReward, BilacShopItem, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, GoatConfig, GoatSpinManyResult, GoatHistRow, GoatSpinResult, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, CustomLeaderboard, Leaderboard, LedgerRow, ServerJackpot, TcssDraftResult, TcssHistKind, TcdcDraftResult, TcdcRace, TcdcResult, TcssHistRow, TcssRace, TcssResult, TcssState, Wallet } from './wallet-state';
 import { checkForUpdate, requestReload } from './update-check';
 export * from './wallet-state';
 
@@ -165,6 +165,7 @@ export const tcdcShop = (item: number) => call<TcdcResult>('fco_tcdc_shop', { p_
 export const tcdcWheelClaim = (goal: number | null) => call<TcdcResult>('fco_tcdc_wheel_claim', { p_goal: goal });
 export const tcdcWheel = (count: number) => call<TcdcResult>('fco_tcdc_wheel', { p_count: count });
 export const tcdcDraft = (ids: number[]) => call<TcdcDraftResult>('fco_tcdc_draft', { p_players: ids });
+export const fetchTcdcRace = () => call<TcdcRace>('fco_tcdc_race_top'); // Đua top (202612240027_fco_tcdc_race.sql)
 export const tcdcHistory = (kind: TcssHistKind) => call<TcssHistRow[]>('fco_tcdc_history', { p_kind: kind });
 // gift = true: tặng FC (không tính vào Đã nạp / doanh thu), cần migration 202611090010. Nạp thường không gửi p_gift để vẫn chạy khi chưa có migration.
 export const adminCredit = (login: string, amount: number, note: string, gift = false) => call<{ login: string; fc: number }>('fco_admin_credit', { p_login: login, p_amount: amount, p_note: note, ...(gift ? { p_gift: true } : {}) });

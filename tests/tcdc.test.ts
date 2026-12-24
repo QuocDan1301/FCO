@@ -142,3 +142,23 @@ test('TCDC: gói mốc 1–1.200 và gói 8 ô quanh bàn đúng +2 mức so v�
     assert.match(o.img, /-v[34]$/, 'ảnh in huy hiệu cấp mới');
   }));
 });
+
+test('TCDC: Đua top 2 đợt trong khung sự kiện, quà Top 1–10 đúng bảng duatop.xlsx (người dùng 2026-12-24)', () => {
+  const race = read('supabase', 'migrations', '202612240027_fco_tcdc_race.sql'), gifts = read('supabase', 'migrations', '202612240028_fco_tcdc_race_rewards.sql');
+  assert.match(race, /\(1, '2026-12-24 00:00\+07', '2026-12-28 23:00\+07'\),\s*\(2, '2026-12-29 00:00\+07', '2027-01-02 23:00\+07'\)/);
+  assert.doesNotMatch(race + gifts, /fco_tcss_(players|race)[^_.]/);
+  const rows = [...gifts.matchAll(/^ {2}\((\d+), '(\[.*?\])', ''\)/gm)].map(m => ({ rank: Number(m[1]), rewards: JSON.parse(m[2]) as Reward[] }));
+  assert.deepEqual(rows.map(r => r.rank), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  rows.forEach(({ rank, rewards }) => {
+    const [bl, my, pxr, bp] = rewards.map(r => r.pack ? packs.find(p => p.id === r.pack)! : r) as [typeof packs[0], typeof packs[0], typeof packs[0], Reward];
+    assert.ok(bl && my && pxr, `Top ${rank}: gói có trong packs.json`);
+    assert.equal(bl.minOvr ?? null, rank < 8 ? 139 - rank : null); assert.deepEqual(bl.seasons, ['bluelock']);
+    assert.deepEqual([my.topPrice, my.choose, my.seasons], [rank + 2, true, ['my']]); assert.deepEqual([pxr.topPrice, pxr.choose, pxr.seasons], [rank + 2, true, ['pxr']]);
+    assert.equal(bp.bp, (11 - rank) * 50e9);
+    for (const p of [bl, my, pxr]) { assert.deepEqual(p.levels, [1, 1]); assert.ok(p.eventOnly); assert.ok(existsSync(join(process.cwd(), 'public', p.back!)), p.id); }
+  });
+  // Mảng nền chèn và phần dời xuống phải bằng nhau (1 px thiết kế = 1,007874 px nền), không thì nền và mục Tuyển chọn lệch nhau.
+  const page = read('src', 'TcdcPage.tsx'), ui = read('src', 'TcdcRace.tsx');
+  assert.ok(Math.abs(Number(page.match(/RACE_BG = (\d+)/)![1]) / 1.007874 - Number(ui.match(/TCDC_RACE_GAP = (\d+)/)![1])) < 1);
+  for (const f of ['ui/race-frame.webp', 'bg-4.webp']) assert.ok(existsSync(join(process.cwd(), 'public', 'assets', 'tcdc', f)), f);
+});

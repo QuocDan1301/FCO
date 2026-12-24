@@ -18,7 +18,7 @@ export function UpdateNotesBanner({ latest, fresh, onOpen }: { latest: UpdateNot
 export function UpdateNotes({ notes }: { notes: readonly UpdateNote[] }) {
   if (!notes.length) return <p className="un-empty">Chưa có thông tin cập nhật.</p>;
   return <div className="un">{notes.map((n, i) => <section key={n.date} className={`un-block${i === 0 ? ' is-latest' : ''}`}>
-    <h3>Cập nhật ngày {n.date}{i === 0 && <em>Mới nhất</em>}</h3>
+    <h3>{n.title ?? 'Cập nhật ngày'} {n.date}{i === 0 && <em>Mới nhất</em>}</h3>
     <ul>{n.items.map(item => <li key={item}>{item}</li>)}</ul>
   </section>)}</div>;
 }

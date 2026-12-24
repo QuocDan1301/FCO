@@ -39,6 +39,7 @@ export default function TcdcGuide() {
     <p>Vòng quay đặc biệt: Đây là tính năng để các HLV rinh thêm những phần quà ưu đãi cực hấp dẫn sau các lượt chơi tại sự kiện</p>
     <p>Cách nhận lượt quay: Tương ứng với 5 lượt chơi FC tại sự kiện, bạn sẽ được nhận 1 lượt quay để quay Vòng Quay Đặc Biệt</p>
     <p>Lưu ý: Giới hạn chỉ 10 mốc nhận được lượt quay. Ở mốc thứ 10, bạn sẽ được nhận thêm 1 lượt quay (tức: nhận 2 lượt quay ở mốc thứ 10)</p>
+    <p>Đua top: chia 2 đợt, đợt 1 từ 0h 24/12 đến 23h 28/12, đợt 2 từ 0h 29/12/2026 đến 23h 02/01/2027. Mỗi đợt xếp hạng riêng theo điểm kiếm được trong đợt, 10 HLV cao điểm nhất nhận quà theo hạng trong mục Quà từ Admin. Bằng điểm thì HLV đạt trước xếp trên</p>
     <p>Tuyển chọn cầu thủ, đây là nơi để các HLV chọn ra những cầu thủ yêu thích bằng cách sử dụng huy hiệu thăng cấp tại mốc {fmt(BADGE)} điểm</p>
     <ul>
       {TCDC_DRAFT.sizes.map((n, i) => <li key={i}>Ở lượt mở {TURNS[i]}: Các HLV {i ? 'chỉ cần' : 'cần phải'} chọn đủ {n} cầu thủ theo quy định mùa &amp; cấp thẻ (Tổng giá trị không vượt quá {cap} BP)</li>)}

@@ -23685,6 +23685,614 @@
       "published": true,
       "eventOnly": true,
       "voucher": 60
+    },
+    {
+      "id": "tdt-bl-138",
+      "name": "BLUE LOCK 138+",
+      "short": "BLUE",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": 138,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 47500000,
+      "description": "Gói BLUE LOCK, cầu thủ OVR từ 138, thẻ +1. Quà Top 1 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "138–139",
+      "back": "/assets/custom/tdt-bl-138-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tdt-my-c3",
+      "name": "MY chỉ định 3",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 3,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 35900000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 3 cầu thủ giá cao nhất, thẻ +1. Quà Top 1 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "137–138",
+      "back": "/assets/custom/tdt-my-c3-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c3",
+      "name": "PXR chỉ định 3",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 3,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 66700000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 3 cầu thủ giá cao nhất, thẻ +1. Quà Top 1 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "139–139",
+      "back": "/assets/custom/tdt-pxr-c3-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-bl-137",
+      "name": "BLUE LOCK 137+",
+      "short": "BLUE",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": 137,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 31600000,
+      "description": "Gói BLUE LOCK, cầu thủ OVR từ 137, thẻ +1. Quà Top 2 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "137–139",
+      "back": "/assets/custom/tdt-bl-137-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tdt-my-c4",
+      "name": "MY chỉ định 4",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 4,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 33600000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 4 cầu thủ giá cao nhất, thẻ +1. Quà Top 2 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "137–138",
+      "back": "/assets/custom/tdt-my-c4-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c4",
+      "name": "PXR chỉ định 4",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 4,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 66800000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 4 cầu thủ giá cao nhất, thẻ +1. Quà Top 2 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "139–139",
+      "back": "/assets/custom/tdt-pxr-c4-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-bl-136",
+      "name": "BLUE LOCK 136+",
+      "short": "BLUE",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": 136,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 20200000,
+      "description": "Gói BLUE LOCK, cầu thủ OVR từ 136, thẻ +1. Quà Top 3 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–139",
+      "back": "/assets/custom/tdt-bl-136-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tdt-my-c5",
+      "name": "MY chỉ định 5",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 32500000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +1. Quà Top 3 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "137–138",
+      "back": "/assets/custom/tdt-my-c5-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c5",
+      "name": "PXR chỉ định 5",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 66700000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +1. Quà Top 3 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "139–139",
+      "back": "/assets/custom/tdt-pxr-c5-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-bl-135",
+      "name": "BLUE LOCK 135+",
+      "short": "BLUE",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": 135,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 9200000,
+      "description": "Gói BLUE LOCK, cầu thủ OVR từ 135, thẻ +1. Quà Top 4 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "135–139",
+      "back": "/assets/custom/tdt-bl-135-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tdt-my-c6",
+      "name": "MY chỉ định 6",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 6,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 31800000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 6 cầu thủ giá cao nhất, thẻ +1. Quà Top 4 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "137–138",
+      "back": "/assets/custom/tdt-my-c6-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c6",
+      "name": "PXR chỉ định 6",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 6,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 51300000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 6 cầu thủ giá cao nhất, thẻ +1. Quà Top 4 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "137–139",
+      "back": "/assets/custom/tdt-pxr-c6-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-bl-134",
+      "name": "BLUE LOCK 134+",
+      "short": "BLUE",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": 134,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 8350000,
+      "description": "Gói BLUE LOCK, cầu thủ OVR từ 134, thẻ +1. Quà Top 5 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "134–139",
+      "back": "/assets/custom/tdt-bl-134-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tdt-my-c7",
+      "name": "MY chỉ định 7",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 31400000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +1. Quà Top 5 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "137–138",
+      "back": "/assets/custom/tdt-my-c7-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c7",
+      "name": "PXR chỉ định 7",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 40400000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +1. Quà Top 5 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "137–139",
+      "back": "/assets/custom/tdt-pxr-c7-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-bl-133",
+      "name": "BLUE LOCK 133+",
+      "short": "BLUE",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": 133,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 6170000,
+      "description": "Gói BLUE LOCK, cầu thủ OVR từ 133, thẻ +1. Quà Top 6 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "133–139",
+      "back": "/assets/custom/tdt-bl-133-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tdt-my-c8",
+      "name": "MY chỉ định 8",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 8,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 31200000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 8 cầu thủ giá cao nhất, thẻ +1. Quà Top 6 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "137–138",
+      "back": "/assets/custom/tdt-my-c8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c8",
+      "name": "PXR chỉ định 8",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 8,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 31600000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 8 cầu thủ giá cao nhất, thẻ +1. Quà Top 6 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "137–139",
+      "back": "/assets/custom/tdt-pxr-c8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-bl-132",
+      "name": "BLUE LOCK 132+",
+      "short": "BLUE",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": 132,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 5430000,
+      "description": "Gói BLUE LOCK, cầu thủ OVR từ 132, thẻ +1. Quà Top 7 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "132–139",
+      "back": "/assets/custom/tdt-bl-132-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tdt-my-c9",
+      "name": "MY chỉ định 9",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 9,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 31000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 9 cầu thủ giá cao nhất, thẻ +1. Quà Top 7 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "137–138",
+      "back": "/assets/custom/tdt-my-c9-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c9",
+      "name": "PXR chỉ định 9",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 9,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 27400000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 9 cầu thủ giá cao nhất, thẻ +1. Quà Top 7 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–139",
+      "back": "/assets/custom/tdt-pxr-c9-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-bl-all",
+      "name": "BLUE LOCK All",
+      "short": "BLUE",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": null,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 3580000,
+      "description": "Gói BLUE LOCK: 1 thẻ bất kỳ của mùa, thẻ +1. Quà Top 8, 9, 10 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "129–139",
+      "back": "/assets/custom/tdt-bl-all-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
+      "id": "tdt-my-c10",
+      "name": "MY chỉ định 10",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 28100000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +1. Quà Top 8 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–138",
+      "back": "/assets/custom/tdt-my-c10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c10",
+      "name": "PXR chỉ định 10",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 24700000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +1. Quà Top 8 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–139",
+      "back": "/assets/custom/tdt-pxr-c10-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-my-c11",
+      "name": "MY chỉ định 11",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 11,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 26300000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 11 cầu thủ giá cao nhất, thẻ +1. Quà Top 9 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–138",
+      "back": "/assets/custom/tdt-my-c11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c11",
+      "name": "PXR chỉ định 11",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 11,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 23600000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 11 cầu thủ giá cao nhất, thẻ +1. Quà Top 9 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–139",
+      "back": "/assets/custom/tdt-pxr-c11-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-my-c12",
+      "name": "MY chỉ định 12",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 12,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 25200000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 12 cầu thủ giá cao nhất, thẻ +1. Quà Top 10 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–138",
+      "back": "/assets/custom/tdt-my-c12-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c12",
+      "name": "PXR chỉ định 12",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 12,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 22900000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 12 cầu thủ giá cao nhất, thẻ +1. Quà Top 10 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–139",
+      "back": "/assets/custom/tdt-pxr-c12-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
     }
   ]
 }

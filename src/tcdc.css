@@ -339,3 +339,38 @@
 .tcdc-disc>button img{width:100%;height:auto}
 /* Game làm mờ mọi nút bị khoá (opacity): ở đây ảnh quà phải rõ, trạng thái khoá đã có màu riêng. */
 .tcdc-ui button:disabled,.tcdc-modal button:disabled{opacity:1}
+/* ===== Đua top (src/TcdcRace.tsx): khung kẹo của Shop, dải đỏ sẫm như bảng cấp, Top 1–3 theo màu vàng / bạc / đồng ===== */
+.tcdc-race{background:center/100% 100% no-repeat;color:#850b10}
+.tcdc-race>*{position:absolute;box-sizing:border-box;margin:0}
+.tcdc-race-tabs{display:flex;gap:calc(var(--s) * 14)}
+.tcdc-ui .tcdc-race-tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:calc(var(--s) * 12);border-radius:calc(var(--s) * 10);background:linear-gradient(180deg,#5a0305,#2c0001);color:#ffd9b8;white-space:nowrap}
+.tcdc-race-tabs b{font-size:calc(var(--s) * 24);font-weight:800}
+.tcdc-race-tabs small{font-size:calc(var(--s) * 18);font-weight:600}
+.tcdc-ui .tcdc-race-tabs button.on{background:linear-gradient(180deg,#f00 25%,#9c0000);box-shadow:inset 0 calc(var(--s) * -4) 0 #6b0000;color:#fff}
+.tcdc-ui .tcdc-race-tabs button:focus-visible{outline:2px solid #0f8a3c;outline-offset:2px}
+.tcdc-race-clock{display:flex;align-items:center;justify-content:center;gap:calc(var(--s) * 12);border:calc(var(--s) * 3) solid #0f7a37;border-radius:calc(var(--s) * 10);background:#fffaf0;white-space:nowrap;font-size:calc(var(--s) * 20);font-weight:700}
+.tcdc-race-clock b{font-size:calc(var(--s) * 28);font-weight:800;color:#e0161c;font-variant-numeric:tabular-nums}
+.tcdc-race-clock.is-ended{border-color:#850b10}
+.tcdc-race-table{display:flex;flex-direction:column;gap:calc(var(--s) * 5)}
+.tcdc-race-row{flex:none;display:grid;grid-template-columns:calc(var(--s) * 86) calc(var(--s) * 318) calc(var(--s) * 142) minmax(0,1fr);align-items:center;height:calc(var(--s) * 79);padding:0 calc(var(--s) * 10);border:calc(var(--s) * 2) solid #0000;border-radius:calc(var(--s) * 10);background:linear-gradient(100deg,#7a0407,#4a0103 45%,#2c0001);color:#fff;background-origin:border-box!important}
+.tcdc-race-row.is-head{height:calc(var(--s) * 40);background:linear-gradient(180deg,#118a40,#0a5c2a);font-size:calc(var(--s) * 19);font-weight:800;text-align:center}
+.tcdc-race-row.is-1{background:linear-gradient(100deg,#ffe27a,#f0a818 40%,#a81a08 78%,#7a0407)}
+.tcdc-race-row.is-2{background:linear-gradient(100deg,#ffffff,#b9c2cf 40%,#97141a 78%,#6a0407)}
+.tcdc-race-row.is-3{background:linear-gradient(100deg,#ffd3a8,#d2803f 40%,#8d1412 78%,#5e0306)}
+.tcdc-race-row.is-mine{border-color:#ffe14d;box-shadow:0 0 calc(var(--s) * 12) #ffb800}
+.tcdc-race-rank{display:grid;place-items:center}
+.tcdc-race-rank b{display:grid;place-items:center;width:calc(var(--s) * 52);height:calc(var(--s) * 52);border:calc(var(--s) * 3) solid #fff8e6;border-radius:50%;background:linear-gradient(180deg,#f21a1a,#9c0000);font-size:calc(var(--s) * 27);font-weight:800;line-height:1;color:#fff}
+.tcdc-race-name{display:flex;align-items:center;gap:calc(var(--s) * 10);min-width:0;font-size:calc(var(--s) * 23);font-weight:700}
+.tcdc-race-name>span:first-of-type{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tcdc-race-name>img{flex:none;width:calc(var(--s) * 42);height:calc(var(--s) * 42);object-fit:contain}
+.tcdc-race-name em{flex:none;padding:0 calc(var(--s) * 9);border-radius:99px;background:#ffe14d;color:#5a0305;font-size:calc(var(--s) * 15);font-style:normal;font-weight:800}
+.tcdc-race-name i,.tcdc-race-gifts>i{font-style:normal;font-weight:500;opacity:.75}
+.tcdc-race-row:is(.is-1,.is-2,.is-3)>.tcdc-race-name{color:#3a0a00}
+.tcdc-race-pts{text-align:center;font-size:calc(var(--s) * 27);font-weight:800;font-variant-numeric:tabular-nums;color:#ffe27a}
+.tcdc-race-row:is(.is-1,.is-2,.is-3)>.tcdc-race-pts{color:#7a0407}
+.tcdc-race-gifts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:center;gap:calc(var(--s) * 6);min-width:0;padding-left:calc(var(--s) * 12);font-size:calc(var(--s) * 17)}
+.tcdc-race-pz{display:flex;align-items:center;gap:calc(var(--s) * 10);min-width:0}
+.tcdc-race-pz>:is(img,.pack-img){flex:none;width:calc(var(--s) * 52);height:calc(var(--s) * 70);object-fit:contain}
+.tcdc-race-pz>b{min-width:0;font-weight:700;line-height:1.15;color:#fff;text-shadow:0 1px 2px #0009}
+.tcdc-race-me{display:flex;align-items:center;justify-content:center;gap:calc(var(--s) * 60);border-radius:calc(var(--s) * 10);background:linear-gradient(180deg,#f00 25%,#9c0000);box-shadow:inset 0 calc(var(--s) * -4) 0 #6b0000;color:#fff;font-size:calc(var(--s) * 21);font-weight:700;white-space:nowrap}
+.tcdc-race-me b{font-size:calc(var(--s) * 25);font-weight:800;color:#ffe27a}

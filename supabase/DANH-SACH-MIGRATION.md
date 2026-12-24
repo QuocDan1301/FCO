@@ -1,4 +1,4 @@
-# Danh sách migration (495 file)
+# Danh sách migration (498 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -643,3 +643,6 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612240023_fco_bp_div32_fast.sql](migrations/202612240023_fco_bp_div32_fast.sql): Chia BP cho 32, bản nhanh — chạy THAY CHO 202612220002, đúng ở vị trí của file đó
 - [202612240024_fco_bp_div100_fast.sql](migrations/202612240024_fco_bp_div100_fast.sql): Giảm BP lên 100 lần, bản nhanh — chạy THAY CHO 202612240015, đúng ở vị trí của file đó
 - [202612240025_fco_mkt_buys_expire.sql](migrations/202612240025_fco_mkt_buys_expire.sql): Chợ: lệnh đặt mua chưa khớp tự hoàn BP mỗi kỳ đổi giá (2 giờ)
+- [202612240026_fco_missing_bundle.sql](migrations/202612240026_fco_missing_bundle.sql): Gộp 25 file máy chủ thật còn thiếu ngày 24/12 — chạy THAY cho cả danh sách, không chạy lẻ từng file
+- [202612240027_fco_tcdc_race.sql](migrations/202612240027_fco_tcdc_race.sql): Đua top Thăng cấp đỉnh cao 2 đợt, Top 10 theo điểm kiếm trong đợt
+- [202612240028_fco_tcdc_race_rewards.sql](migrations/202612240028_fco_tcdc_race_rewards.sql): Quà Top 1–10 Đua top Thăng cấp đỉnh cao (chạy sau khi Đồng bộ dữ liệu có gói tdt-*)

@@ -13,13 +13,14 @@ export const TCDC_DRAFT: typeof TCSS_DRAFT = { ...TCSS_DRAFT, cap: 96_000_000, s
 const DRAFT = TCDC_DRAFT;
 const U = (file: string) => `${import.meta.env.BASE_URL}assets/tcdc/ui/${file}.webp`;
 const s = (n: number) => `calc(var(--s) * ${n})`;
-const at = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: s(x), top: s(y), width: s(w), height: s(h) });
 const bg = (file: string): CSSProperties => ({ backgroundImage: `url(${U(file)})` });
 const PITCH = 134;
 
-type Props = { badges: number; opened: number; say: (text: string) => void; onDetail: () => void; busy: boolean; onDraft: (ids: number[]) => Promise<TcdcDraftResult | null>; renderCard?: (card: Card) => ReactNode };
+// down: mục Đua top nằm phía trên thì cả mục Tuyển chọn dời xuống bấy nhiêu px thiết kế.
+type Props = { down?: number; badges: number; opened: number; say: (text: string) => void; onDetail: () => void; busy: boolean; onDraft: (ids: number[]) => Promise<TcdcDraftResult | null>; renderCard?: (card: Card) => ReactNode };
 
-export default function TcdcPick({ badges, opened, say, onDetail, busy, onDraft, renderCard }: Props) {
+export default function TcdcPick({ down = 0, badges, opened, say, onDetail, busy, onDraft, renderCard }: Props) {
+  const at = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: s(x), top: s(y + down), width: s(w), height: s(h) });
   const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState<number[]>([]);
   const [won, setWon] = useState<TcdcDraftResult | null>(null);

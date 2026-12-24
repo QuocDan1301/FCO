@@ -1,8 +1,26 @@
 // Thông tin cập nhật (banner ngay dưới băng chuyền sự kiện, trên "Ý nghĩa các mùa thẻ" ở trang chủ, người dùng 2026-12-06). Bản mới nhất đặt ĐẦU mảng.
 // Thêm bản mới: chèn { date, items } lên đầu — banner hiện nhãn MỚI cho tới khi người chơi mở xem (nhớ theo date ở localStorage).
-export type UpdateNote = { date: string; items: string[] };
+// title: chữ thay cho "Cập nhật ngày" ở đầu khối (đợt lớn).
+export type UpdateNote = { date: string; title?: string; items: string[] };
 
 export const UPDATE_NOTES: readonly UpdateNote[] = [
+  { date: '24/12/2026', title: 'BIG UPDATE', items: [
+    'Ra mắt 3 mức cộng Hắc kim: +14, +15, +16',
+    'Điều chỉnh toàn bộ giá cầu thủ, BP xuống 100 lần',
+    'Limit đa số cầu thủ từ +6 đến +16 (phôi vẫn bán bình thường)',
+    'Tăng OVR 1 số mùa cũ',
+    'Điều chỉnh cơ chế ghép trận và tính điểm GLXH',
+    'Giá cầu thủ sẽ reset sau mỗi 2 giờ',
+    'Giới hạn số lần bảo vệ cầu thủ',
+    'Điều chỉnh cách chọn chỉ số ẩn vàng',
+    'Thêm quà xếp hạng cho GLXH',
+    'Thêm chế độ GLXH 2.0',
+    'Thêm cảnh mở thẻ mới',
+    'Thêm hiệu ứng miniface cho mùa DB và Naruto',
+    'Ra mắt đặc quyền Imperial',
+    'Ra mắt mùa thẻ độc quyền mới - Blue Lock',
+    'Sự kiện tuần mới - Thăng Cấp Đỉnh Cao',
+  ] },
   { date: '15/12/2026', items: [
     'Ra mắt mùa độc quyền mới: PHOENIX RISING',
     'Thêm trạng thái khôi phục khi đập thẻ',

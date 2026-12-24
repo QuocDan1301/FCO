@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import type { Card } from './game';
-import { fetchJackpot, tcdcChoose, tcdcClaim, tcdcDraft, tcdcMission, tcdcPlay, tcdcShop, tcdcState, tcdcWheel, tcdcWheelClaim } from './wallet';
-import type { ServerJackpot, TcdcDraftResult, TcdcResult, TcdcShot, TcdcState } from './wallet-state';
+import { fetchJackpot, fetchTcdcRace, tcdcChoose, tcdcClaim, tcdcDraft, tcdcMission, tcdcPlay, tcdcShop, tcdcState, tcdcWheel, tcdcWheelClaim } from './wallet';
+import type { ServerJackpot, TcdcDraftResult, TcdcRace as TcdcRaceData, TcdcResult, TcdcShot, TcdcState } from './wallet-state';
 import { TCDC_DAILY, TCDC_GIFTS, TCDC_LEVELS, TCDC_MILESTONES, TCDC_RING, TCDC_SHOP } from './tcdc-prizes';
 import { ChooseDialog, DailyDialog, HistoryDialog, MilestoneDialog, MissionDialog, ResultDialog, ShopDialog, StageDialog, WheelDialog, extraTiles, msName, tcdcPicks, wheelAngle } from './TcdcDialogs';
 import type { Shown } from './TcdcDialogs';
@@ -11,6 +11,7 @@ import TcdcAccum from './TcdcAccum';
 import TcdcGuide, { TCDC_COST } from './TcdcGuide';
 import TcdcModal, { preloadTcdcModal } from './TcdcModal';
 import TcdcPick from './TcdcPick';
+import TcdcRace, { TCDC_RACE_GAP, TCDC_RACE_TOP } from './TcdcRace';
 import TcdcSnow from './TcdcSnow';
 import { CountUp, FlyStars, Glint, TcdcLights, TcdcLogo, TcdcTableFx, tcdcCalm, useRise } from './TcdcFx';
 import RollingNumber from './RollingNumber';
@@ -29,6 +30,9 @@ const TCDC_SLICES = [
   { file: 'bg-5.webp', y: 4007, h: 1136 }, // cây thông xoắn đỏ (trái), ngôi sao vàng (phải)
   { file: 'bg-6.webp', y: 5143, h: 1174 }, // sân vận động + pháo hoa
 ] as const;
+// Mục Đua top (src/TcdcRace.tsx) nằm giữa Shop và Tuyển chọn: khi có bảng, chèn mảng nền đỏ bg-4 ở hàng 4.007 và đẩy phần dưới xuống đúng bề cao đó.
+const RACE_AT = 4007, RACE_BG = 1396;
+const slices = (race: boolean) => race ? [...TCDC_SLICES.filter(p => p.y < RACE_AT), { file: 'bg-4.webp', y: RACE_AT, h: RACE_BG }, ...TCDC_SLICES.filter(p => p.y >= RACE_AT).map(p => ({ ...p, y: p.y + RACE_BG }))] : TCDC_SLICES;
 const slice = (y: number, h: number) => ({ '--y': y, '--h': h }) as CSSProperties;
 
 const U = (file: string) => A(`ui/${file}.webp`), Q = (file: string) => A(`qua/${file}.webp`);
@@ -121,6 +125,18 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
     const t = window.setInterval(load, JP_POLL_MS);
     return () => { alive = false; window.clearInterval(t); };
   }, []);
+  // Đua top 2 đợt: tải lúc mở trang + mỗi 60 giây (máy chủ chưa chạy migration thì không hiện mục này).
+  const [race, setRace] = useState<TcdcRaceData | null>(null);
+  useEffect(() => {
+    if (!run) return;
+    let on = true;
+    const get = () => { if (document.visibilityState === 'visible') fetchTcdcRace().then(r => { if (on) setRace(r.rounds.length ? r : null); }).catch(() => {}); };
+    get();
+    const t = window.setInterval(get, 60_000);
+    return () => { on = false; window.clearInterval(t); };
+  }, [!!run]);
+  const toRace = () => { const page = pageRef.current, el = page?.querySelector<HTMLElement>('.tcdc-race'); if (!page || !el) { say('Bảng đua top chưa mở.'); return; }
+    page.scrollTo({ top: page.scrollTop + el.getBoundingClientRect().top - page.getBoundingClientRect().top - (page.querySelector('.tcdc-bar')?.clientHeight ?? 0) - 8, behavior: live ? 'smooth' : 'auto' }); };
   useEffect(() => () => window.clearTimeout(timer.current), []);
   const say = (text: string) => { setNote(text); window.clearTimeout(timer.current); timer.current = window.setTimeout(() => setNote(''), 2600); };
 
@@ -232,6 +248,7 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
     <header className="tcdc-bar">
       <h1 className="tcdc-sr">Thăng cấp đỉnh cao</h1>
       {preview && <span className="tcdc-bar-note">Đang dựng · chỉ bản chạy thử</span>}
+      {race && <button type="button" className="tcdc-bar-tab" style={{ left: s(548) }} onClick={toRace}>ĐUA TOP</button>}
       <button type="button" className="tcdc-bar-tab" style={{ left: s(770) }} onClick={() => setPanel('guide')}>HƯỚNG DẪN</button>
       <button type="button" className="tcdc-bar-tab" style={{ left: s(1045) }} onClick={() => run ? setPanel('history') : say('Cần đăng nhập để xem lịch sử.')}>LỊCH SỬ</button>
       <span className="tcdc-bar-user"><span>Hi&nbsp; {name}</span><i aria-hidden="true">|</i><button type="button" onClick={onExit} title="Thoát sự kiện, về trang chủ">ĐĂNG XUẤT</button></span>
@@ -239,10 +256,10 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
     </header>
     {fx && <TcdcSnow/>}
     {note && <p className="tcdc-toast" role="status">{note}</p>}
-    <div className="tcdc-scene" style={{ '--total': TCDC_H } as CSSProperties}>
+    <div className="tcdc-scene" style={{ '--total': TCDC_H + (race ? RACE_BG : 0) } as CSSProperties}>
       <i className="tcdc-side" aria-hidden="true" style={{ backgroundImage: `url(${A('bg-1.webp')})`, ...slice(0, 1349) }}/>
       <div className="tcdc-canvas">
-        {TCDC_SLICES.map((p, i) => <img key={p.file} className="tcdc-bg" src={A(p.file)} style={slice(p.y, p.h)} alt="" draggable={false} loading={i ? 'lazy' : 'eager'} decoding="async"/>)}
+        {slices(!!race).map((p, i) => <img key={p.file} className="tcdc-bg" src={A(p.file)} style={slice(p.y, p.h)} alt="" draggable={false} loading={i ? 'lazy' : 'eager'} decoding="async"/>)}
         {live && <TcdcLights/>}
         <div className="tcdc-ui">
           {/* Bàn tròn: 8 ô quà của cấp đang xem */}
@@ -327,7 +344,8 @@ export default function TcdcPage({ preview, name, fc, run, renderCard, onExit }:
           <button type="button" className={`tcdc-mission${st.free > 0 ? ' is-ready' : ''}`} onClick={() => setPanel('mission')} style={{ ...box(1726, 862, 118, 48), backgroundImage: `url(${U('btn-mission')})` }}><span className="tcdc-sr">Nhận nhiệm vụ.</span><small>LƯỢT MIỄN PHÍ ĐANG CÓ:</small><b>{st.free}</b></button>
 
           <TcdcAccum st={{ ...st, points }} onMilestone={ms => setPanel({ ms })} onShop={shop => setPanel({ shop })}/>
-          <TcdcPick badges={st.badges} opened={st.draftOpened} say={say} onDetail={() => setPanel('guide')} busy={busy} onDraft={draft} renderCard={renderCard}/>
+          {race && <TcdcRace race={race} top={TCDC_RACE_TOP}/>}
+          <TcdcPick down={race ? TCDC_RACE_GAP : 0} badges={st.badges} opened={st.draftOpened} say={say} onDetail={() => setPanel('guide')} busy={busy} onDraft={draft} renderCard={renderCard}/>
         </div>
       </div>
     </div>
