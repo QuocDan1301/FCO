@@ -99,11 +99,11 @@ export const SUPREME_TOPUP_FC = 200_000;   // 2026-12-10 hạ từ 500.000 (2026
 export const IMPERIAL_TAX_DISCOUNT = 95;
 export const IMPERIAL_TOPUP_FC = 500_000;
 // Lượt bảo vệ nâng cấp bằng BP mỗi ngày: mọi tài khoản PROTECT_DAILY_LIMIT + phần thêm của hạng đang có PROTECT_TIER_BONUS (không cộng dồn hạng dưới);
-// khớp fco_protect_limit / fco_protect_tier_bonus ở 202612230006_fco_protect_tier_bonus.sql.
-// Mức gốc 10 lượt (người dùng 2026-12-23: "Mỗi ngày người chơi chỉ có 10 lượt bảo vệ bằng bp gốc mỗi ngày"; 202612230005_fco_protect_limit_10.sql) → Imperial 20.
-export const PROTECT_DAILY_LIMIT = 10;
+// khớp fco_protect_limit (202612250005_fco_protect_limit_20.sql) / fco_protect_tier_bonus (202612230006_fco_protect_tier_bonus.sql).
+// Mức gốc 10 lượt (người dùng 2026-12-23: "Mỗi ngày người chơi chỉ có 10 lượt bảo vệ bằng bp gốc mỗi ngày"; 202612230005_fco_protect_limit_10.sql); 2026-12-25 thêm 10 → 20.
+export const PROTECT_DAILY_LIMIT = 20;
 // Người dùng 2026-12-23: "Đạt hạng premium thêm 10 lượt mỗi ngày, đạt hạng luxury thêm 20 lượt mỗi ngày, đạt hạng Royal thêm 30 lượt mỗi ngày,
-// đạt hạng Supreme thêm 40 lượt mỗi ngày, đạt hạng Imperial thêm 60 lượt mỗi ngày" → tổng 10 / 20 / 30 / 40 / 50 / 70 lượt.
+// đạt hạng Supreme thêm 40 lượt mỗi ngày, đạt hạng Imperial thêm 60 lượt mỗi ngày" → tổng 20 / 30 / 40 / 50 / 60 / 80 lượt.
 export const PROTECT_TIER_BONUS = { classic: 0, premium: 10, luxury: 20, royal: 30, supreme: 40, imperial: 60 } as const;
 export const IMPERIAL_PROTECT_BONUS = PROTECT_TIER_BONUS.imperial;
 type TaxState = Pick<Save, 'membership' | 'premiumUntil' | 'luxuryUntil' | 'royal' | 'supreme' | 'imperial'>;

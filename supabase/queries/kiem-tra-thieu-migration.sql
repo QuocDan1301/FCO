@@ -1,4 +1,4 @@
--- KIỂM TRA MÁY CHỦ CÒN THIẾU MIGRATION NÀO (từ 01/12/2026 tới 202612250004_fco_mycard_team_color.sql).
+-- KIỂM TRA MÁY CHỦ CÒN THIẾU MIGRATION NÀO (từ 01/12/2026 tới 202612250005_fco_protect_limit_20.sql).
 -- CHỈ ĐỌC: không đổi gì trên máy chủ, chạy lúc nào cũng được. Dán cả file vào SQL Editor của ĐÚNG dự án rồi bấm Run.
 -- Cách dò: mỗi file để lại dấu hiệu riêng (dòng mã trong hàm, cột, dòng dữ liệu). Không thấy dấu hiệu = THIẾU, hoặc đã bị file cũ hơn chạy lại đè mất;
 -- cả hai trường hợp đều xử lý bằng cách chạy file đó. Chạy theo đúng thứ tự trong kết quả, xong thì chạy lại file kiểm tra này.
@@ -329,7 +329,8 @@ with probe(file, kind, a, b) as (values
   ($q$202612250003_fco_mycard_requests.sql$q$, 'fn', $q$fco_admin_mycard_return$q$, $q$FCO_MYCARD_CLOSED$q$),
   ($q$202612250003_fco_mycard_requests.sql$q$, 'fn', $q$fco_admin_mycard_use$q$, $q$and status = 'done' and closed_at = used;$q$),
   ($q$202612250004_fco_mycard_team_color.sql$q$, 'fn', $q$fco_mycard_row$q$, $q$'teamColor', true$q$),
-  ($q$202612250004_fco_mycard_team_color.sql$q$, 'fn', $q$fco_mycard_submit$q$, $q$club = v_club, nation = v_nation$q$)
+  ($q$202612250004_fco_mycard_team_color.sql$q$, 'fn', $q$fco_mycard_submit$q$, $q$club = v_club, nation = v_nation$q$),
+  ($q$202612250005_fco_protect_limit_20.sql$q$, 'fn', $q$fco_protect_limit$q$, $q$select 20$q$)
 ), fn as materialized (
   select p.proname::text as name, regexp_replace(p.prosrc, '\s+', ' ', 'g') as src from pg_proc p
   where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.proname like 'fco\_%'

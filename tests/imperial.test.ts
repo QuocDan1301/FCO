@@ -108,8 +108,8 @@ test('Imperial: lưới hiệu ứng mở mọi nhóm cho Imperial, khoá nhóm 
   assert.ok(profileCss.includes('.profile-avatar.fx-im{margin:') && profileCss.includes('.profile-avatar.is-imperial.fx-sp{margin:'));
 });
 
-test('Lượt bảo vệ nâng cấp mỗi ngày theo hạng (gốc 10; Premium +10, Luxury +20, Royal +30, Supreme +40, Imperial +60) khớp máy chủ; game ghi rõ', () => {
-  assert.equal(PROTECT_DAILY_LIMIT, 10); assert.equal(IMPERIAL_PROTECT_BONUS, 60);
+test('Lượt bảo vệ nâng cấp mỗi ngày theo hạng (gốc 20; Premium +10, Luxury +20, Royal +30, Supreme +40, Imperial +60) khớp máy chủ; game ghi rõ', () => {
+  assert.equal(PROTECT_DAILY_LIMIT, 20); assert.equal(IMPERIAL_PROTECT_BONUS, 60);
   // Người dùng 2026-12-23: "Đạt hạng premium thêm 10 lượt mỗi ngày, … luxury thêm 20 …, Royal thêm 30 …, Supreme thêm 40 …, Imperial thêm 60 lượt mỗi ngày".
   assert.deepEqual(PROTECT_TIER_BONUS, { classic: 0, premium: 10, luxury: 20, royal: 30, supreme: 40, imperial: 60 });
   const byTier = readFileSync('supabase/migrations/202612230006_fco_protect_tier_bonus.sql', 'utf8');
@@ -122,7 +122,8 @@ test('Lượt bảo vệ nâng cấp mỗi ngày theo hạng (gốc 10; Premium 
   assert.match(base, /function public\.fco_protect_limit\(\)[\s\S]{0,160}select 10 /);
   assert.ok(base.includes('revoke all on function public.fco_protect_limit() from public, anon, authenticated;'));
   const last = readdirSync('supabase/migrations').filter(f => f.endsWith('.sql') && f !== '202612240026_fco_missing_bundle.sql' /* file gộp: chép lại các file cũ */).sort().filter(f => /function public\.fco_protect_limit\(\)/.test(readFileSync(`supabase/migrations/${f}`, 'utf8'))).pop();
-  assert.equal(last, '202612230006_fco_protect_tier_bonus.sql', 'bản fco_protect_limit mới nhất phải là mức gốc 10');
+  assert.equal(last, '202612250005_fco_protect_limit_20.sql', 'bản fco_protect_limit mới nhất phải là mức gốc 20 (2026-12-25)');
+  assert.match(readFileSync(`supabase/migrations/${last}`, 'utf8'), /function public\.fco_protect_limit\(\)[\s\S]{0,160}select 20 /);
   assert.match(sql, /function public\.fco_protect_imperial_bonus\(\)[\s\S]{0,160}select 10/);
   assert.ok(sql.includes('FCO_PROTECT_DAILY_LIMIT'));
   const ui = readFileSync('src/UpgradeProtection.tsx', 'utf8'), server = readFileSync('src/inventory-server.ts', 'utf8');
