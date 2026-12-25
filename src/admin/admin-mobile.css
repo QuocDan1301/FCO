@@ -1,0 +1,137 @@
+/* Trang Quản trị trên điện thoại (người dùng 2026-12-25). Nạp sau pack-admin.css; máy tính không đổi.
+   Khung: thanh trên (.pam-top) · nội dung cuộn · thanh mục dưới (.pam-tabs). Danh sách mục (.pa-admin-nav) thành trang "Tất cả mục". */
+.pam-top,.pam-tabs,.pam-account,.pam-card{display:none}
+.pam-install{position:relative}
+.pam-install .secondary-button{display:inline-flex;align-items:center;gap:6px}
+.pam-steps{list-style:decimal;margin:0;padding:12px 14px 12px 32px;border:1px solid #2c3644;border-radius:10px;background:#111823;color:#dfe4ec;font-size:14px;line-height:1.55}
+.pam-install>.pam-steps{position:absolute;right:0;top:calc(100% + 8px);z-index:5;width:300px;box-shadow:0 16px 40px #000a}
+.pam-update{position:fixed;left:50%;bottom:20px;z-index:5000;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 18px;border:1px solid #d9ba7688;border-radius:14px;background:#17150f;color:#f0f1f3;font-size:14px;font-weight:600;white-space:nowrap;transform:translateX(-50%);box-shadow:0 12px 32px #000b}
+.pam-update .primary-button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px}
+
+@media (max-width:760px),(max-height:500px) and (pointer:coarse){
+  .pa-admin.is-page{height:100dvh;background:#080b10;font-family:var(--font-text,'Be Vietnam Pro',system-ui,sans-serif);-webkit-tap-highlight-color:transparent}
+  .is-page .pam-top{display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top)) calc(8px + env(safe-area-inset-right)) 8px calc(16px + env(safe-area-inset-left));border-bottom:1px solid #1d2632;background:#0c1119}
+  .pam-top>div{flex:1;min-width:0;display:grid}
+  .pam-top small{font-size:11.5px;color:#8f9bad}
+  .pam-top b{overflow:hidden;font-size:18px;font-weight:700;line-height:1.25;text-overflow:ellipsis;white-space:nowrap}
+  .pam-top .icon-button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:12px;background:none;color:#c5ccd6}
+  .pam-top .icon-button:active,.pam-top .icon-button[aria-expanded=true]{background:#1b2431;color:var(--gold)}
+
+  /* Đầu trang của máy tính: chỉ còn ô tìm người chơi, bấm kính lúp mới hiện. */
+  .is-page .pa-admin-header{display:none}
+  .is-page.is-searching .pa-admin-header{display:block;padding:10px 12px;border-bottom:1px solid #1d2632;background:#0c1119}
+  .is-page .pa-admin-header>:not(.pa-admin-search){display:none}
+  .is-page .pa-admin-search{max-width:none;margin:0;border-radius:12px}
+  .is-page .pa-admin-search input{min-height:46px;font-size:16px}
+  .is-page .pa-admin-search .primary-button{min-height:36px}
+
+  .is-page .pa-admin-body{position:relative;display:block;flex:1;min-height:0;overflow:hidden}
+  .is-page .pa-admin-main{height:100%;padding:14px calc(12px + env(safe-area-inset-right)) 28px calc(12px + env(safe-area-inset-left));overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .is-page .pa-admin-crumb{display:none}
+
+  /* Tất cả mục */
+  .is-page .pa-admin-nav{display:none}
+  .is-page.is-menu .pa-admin-nav{position:absolute;inset:0;z-index:6;display:flex;flex-flow:column nowrap;align-items:stretch;gap:20px;padding:16px calc(12px + env(safe-area-inset-right)) 28px calc(12px + env(safe-area-inset-left));border:0;background:#080b10;overflow:hidden auto;overscroll-behavior:contain}
+  .is-page .pa-nav-group{flex:none;flex-direction:column;align-items:stretch;gap:0;border:1px solid #1d2632;border-radius:14px;background:#0e141d}
+  .is-page .pa-nav-group h2{display:block;margin:0!important;padding:12px 14px 4px;font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:#8f9bad}
+  .is-page .pa-nav-item{width:100%;min-height:58px;padding:10px 14px;border:0;border-top:1px solid #1a222d;border-radius:0}
+  .is-page .pa-nav-group h2+.pa-nav-item{border-top:0}
+  .is-page .pa-nav-item:last-child{border-radius:0 0 14px 14px}
+  .is-page .pa-nav-item>svg{width:22px;height:22px}
+  .is-page .pa-nav-item b{font-size:15.5px;font-weight:600}
+  .is-page .pa-nav-item small{display:block;font-size:12.5px;white-space:normal}
+  .is-page .pa-nav-item[aria-current=page]::before{left:0;top:14px;bottom:14px}
+  .is-page .pa-nav-badge{padding:3px 9px;font-size:12px}
+  .is-page .pam-account{display:block}
+  .pam-account .pa-admin-account{display:grid;gap:10px}
+  .pam-account .pa-admin-account>span{display:block;max-width:none;padding:0 4px;font-size:13px}
+  .pam-account .pa-admin-account .secondary-button,.pam-account .sa-logout{display:flex;width:100%;min-height:48px;box-sizing:border-box;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-size:15px}
+  .pam-account .pam-install>.pam-steps{position:static;width:auto;margin-top:8px;box-shadow:none}
+
+  /* Thanh mục dưới cùng */
+  .is-page .pam-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:4px calc(4px + env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) calc(4px + env(safe-area-inset-left));border-top:1px solid #1d2632;background:#0c1119}
+  .pam-tabs button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;min-height:52px;padding:4px 2px;border:0;border-radius:12px;background:none;color:#8f9bad;font:inherit;font-size:11.5px;font-weight:600}
+  .pam-tabs button[aria-current=page]{color:var(--gold)}
+  .pam-tabs button:active{background:#1b2431}
+  .pam-tabs i{position:absolute;top:2px;left:calc(50% + 5px);min-width:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;background:#ffb35c;color:#1a1003;font-size:11px;font-style:normal;font-weight:800;line-height:18px;text-align:center}
+  .pam-tabs i.is-danger{background:#ff5b5b;color:#fff}
+  .pam-tabs i.is-dot{top:6px;left:calc(50% + 8px);min-width:9px;width:9px;height:9px;padding:0}
+  .pam-update{bottom:calc(74px + env(safe-area-inset-bottom))}
+
+  /* Mời cài về máy */
+  .is-page .pam-card{display:grid;gap:10px;padding:12px 8px 12px 14px;border:1px solid #d9ba7655;border-radius:14px;background:#17150f}
+  .pam-card>div{display:flex;align-items:center;gap:8px}
+  .pam-card b{flex:1;font-size:15px}
+  .pam-card .primary-button{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 16px}
+  .pam-card .icon-button{display:grid;place-items:center;width:40px;height:40px;border:0;background:none;color:#8f9bad}
+  .pam-card .pam-steps{margin-right:6px}
+
+  /* Nội dung chung: ô nhập 16px (nhỏ hơn thì iPhone tự phóng to trang), nút đủ lớn để chạm. */
+  .is-page :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){min-height:46px;box-sizing:border-box;font-size:16px!important}
+  .is-page textarea{min-height:96px}
+  .is-page .pa-admin-main :is(.primary-button,.secondary-button,.pa-gift-random,.pa-account-delete){min-height:44px;font-size:14px}
+  .is-page .pa-gift-title{font-size:17px}
+  .is-page .pa-gift-note{font-size:13px}
+  .is-page .pa-admin-main .pa-row{flex-wrap:wrap;gap:10px}
+  .is-page .pa-admin-main .pa-row>.pa-field{flex:1 1 150px;min-width:0;max-width:none}
+  .is-page .pa-admin-main>.pa-gift{grid-template-columns:minmax(0,1fr);gap:28px}
+  .is-page .pa-field input,.is-page .pa-field select{width:100%;min-width:0}
+  .is-page .pa-gift-item{padding:12px;border-radius:12px}
+  .is-page .pa-gift-item b{overflow-wrap:anywhere}
+
+  /* Bảng rộng → mỗi dòng một thẻ, nhãn lấy từ data-label. */
+  .is-page .pa-stat-players{max-height:none;overflow:visible;border:0;background:none}
+  .is-page .pa-stat-players table,.is-page .pa-stat-players tbody{display:block;width:100%;min-width:0}
+  .is-page .pa-stat-players tbody{display:grid;gap:10px;padding-top:8px}
+  .is-page .pa-stat-players thead{display:none}
+  .is-page .pa-stat-players tbody tr:not(.pa-account-detail){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 8px;padding:12px;border:1px solid #222c39;border-radius:14px;background:#0e141d}
+  .is-page .pa-stat-players tbody tr:not(.pa-account-detail) td{display:block;padding:0;border:0;font-size:14px;text-align:left;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+  .is-page .pa-stat-players td[data-label]::before{content:attr(data-label);display:block;margin-bottom:1px;font-size:11.5px;color:#8f9bad}
+  .is-page .pa-stat-players td.pa-account-who{grid-column:1/-1;font-size:15px!important;font-weight:600}
+
+  /* Dòng tiêu đề + nút tải lại */
+  .is-page .pa-admin-main .pa-row:has(>.pa-gift-title){align-items:center;justify-content:space-between;flex-wrap:nowrap}
+  .is-page .pa-admin-main .pa-row>.pa-gift-title{min-width:0}
+  .is-page .pa-admin-main .pa-row>.pa-gift-title~.secondary-button{flex:none;padding:0 14px}
+  .is-page .pa-gift-item .icon-button{width:44px;height:44px;flex:none}
+  .is-page .pa-gift-item:has(>.secondary-button){flex-wrap:wrap}
+  .is-page .pa-gift-item:has(>.secondary-button)>div{flex:1 1 100%}
+  .is-page .pa-gift-item>.secondary-button{flex:1 1 100%;margin:0}
+  .is-page .pa-account-tabs button{min-height:42px}
+  .is-page .pa-field input[type=datetime-local]{padding-inline:10px}
+  .is-page .pa-admin-main .pa-row>.pa-field:has([type=datetime-local]){flex-basis:100%}
+
+  /* Thống kê */
+  .is-page .pa-admin-main>.pa-stats .pa-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .is-page .pa-stat-grid>div{padding:10px 12px;border-radius:12px}
+  .is-page .pa-stat-grid b{font-size:clamp(15px,4.4vw,18px);overflow-wrap:anywhere}
+  .is-page .pa-stats .pa-stats>*,.is-page .pa-admin-main>.pa-stats>div{padding-inline:0;border:0;background:none}
+  .is-page .pa-stat-days{overflow-x:auto}
+  .is-page .pa-stat-days table{font-size:12.5px}
+  .is-page .pa-stat-days td:nth-child(3){min-width:70px}
+  .is-page .pa-stat-days :is(th,td){padding:9px 4px}
+  .is-page .pa-stat-days th{font-size:11px}
+
+  /* Tài khoản: ô chọn nằm cùng dòng với tên */
+  .is-page .pa-accounts .pa-stat-players tbody tr:not(.pa-account-detail){position:relative}
+  .is-page .pa-accounts .pa-stat-players tbody tr:not(.pa-account-detail)>td:first-child{position:absolute;top:4px;right:4px;display:grid;place-items:center;width:44px;height:44px}
+  .is-page .pa-accounts td.pa-account-who{padding-right:44px!important}
+  .is-page td.pa-account-open{align-self:end}
+  .is-page td.pa-account-open .secondary-button{width:100%;padding:0 8px}
+  .is-page tr.pa-account-detail,.is-page tr.pa-account-detail>td{display:block;padding:0;border:0;white-space:normal}
+
+  /* Chống gian lận, nghi clone */
+  .is-page .pa-guard-counts{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  .is-page .pa-guard-counts>*{min-width:0;padding:10px}
+  .is-page .pa-guard-suspect{flex-wrap:wrap}
+  .is-page .pa-guard-suspect>div:first-child{flex:1 1 100%}
+  .is-page .pa-clone-group{flex-direction:column;align-items:stretch}
+  .is-page .pa-clone-group>div{gap:0}
+  .is-page .pa-clone-row{padding:8px 0;border-top:1px solid #1a222d}
+  .is-page .pa-clone-row>:first-child{flex:1;min-width:0}
+  .is-page .pa-clone-group b{letter-spacing:0}
+
+  /* Tỷ lệ mở thẻ */
+  .is-page .poa-packs .pa-filters button{min-height:40px;padding:0 13px}
+  .is-page .poa-copy button{min-height:42px}
+}

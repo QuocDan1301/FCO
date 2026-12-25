@@ -1,6 +1,6 @@
 import { getPlayer, seasons } from './game';
 import type { Save } from './game';
-import { getLineups, lineupSlots, lineupTeamColor, samePersonKey, slotOvr, squadCards, SQUAD_WAGE_CAP, XI } from './squad';
+import { getLineups, lineupSlots, lineupTeamColor, samePerson, slotOvr, squadCards, SQUAD_WAGE_CAP, XI } from './squad';
 
 // Xếp hạng giả lập (supabase/migrations/202611120002_fco_ranked.sql). Máy chủ ghép đối thủ và quyết định kết quả; game diễn lại (ranked-sim.ts).
 export type RankedTierId = 'bronze' | 'silver' | 'gold' | 'platinum' | 'diamond' | 'elite' | 'legend';
@@ -92,21 +92,19 @@ export function weeklyLineup(save: Pick<Save, 'cards' | 'squad' | 'lineups'>, ru
     return season && !rules.bans.includes(season);
   });
   const cards = new Map(eligible.map(c => [c.uid, c]));
-  const key = (card: typeof eligible[number]) => {
-    const p = getPlayer(card);
-    return p.pos === 'GK' ? 'GK' : samePersonKey(p);
-  };
-  const chosen = new Set<string>();
+  // Chỉ một thủ môn; cầu thủ trên sân không trùng người (samePerson, squad.ts).
+  const chosen: ReturnType<typeof getPlayer>[] = [];
+  const taken = (card: typeof eligible[number]) => { const p = getPlayer(card); return chosen.some(q => p.pos === 'GK' || q.pos === 'GK' ? p.pos === q.pos : samePerson(p, q)); };
   const source = Array.isArray(current?.slots) && current.slots.length === XI ? current.slots : set.slots;
   const slots = source.map(uid => {
     const card = uid && cards.get(uid);
-    if (!card || chosen.has(key(card))) return null;
-    chosen.add(key(card));
+    if (!card || taken(card)) return null;
+    chosen.push(getPlayer(card));
     return card.uid;
   });
   lineups.active = index;
   lineups.sets[index] = { ...set, slots };
-  const options = (i: number) => eligible.filter(c => c.uid === slots[i] || !chosen.has(key(c)))
+  const options = (i: number) => eligible.filter(c => c.uid === slots[i] || !taken(c))
     .map(card => ({ card, value: slotOvr(card, spots[i].role) }))
     .sort((a, b) => b.value - a.value);
   return { team: rankedTeam({ ...save, lineups }), index, spots, slots, options };

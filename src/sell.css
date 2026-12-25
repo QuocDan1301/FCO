@@ -48,6 +48,8 @@
 .sd-row{display:flex;align-items:center;justify-content:space-between;margin-top:18px;font-size:18px;color:#3a3d42}
 .sd-stepper{display:flex;align-items:stretch;height:48px;background:#d6d6cf}
 .sd-stepper b{display:grid;place-items:center;min-width:70px;font-size:34px;font-weight:600;color:#111}
+.sd-stepper input{width:70px;padding:0;border:0;outline:0;background:none;text-align:center;font-family:inherit;font-size:34px;font-weight:600;color:#111}
+.sd-stepper:has(input:focus){outline:2px solid #1e88e5;outline-offset:-2px}
 .sd-stepper>span{display:flex;flex-direction:column;width:30px;background:#e4e4de}
 .sd-stepper button{flex:1;display:grid;place-items:center;color:#55595f}
 .sd-stepper button:disabled{color:#b3b3ad}

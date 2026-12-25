@@ -55,9 +55,9 @@ export default function Stats() {
       </form>
       <table><thead><tr><th>Tài khoản</th><th>Hoạt động</th><th>Giờ chơi</th><th>Đã nạp</th><th>FC còn</th><th>Đăng ký</th></tr></thead>
         <tbody>{players.map(p => <tr key={p.login} className={p.online ? 'is-online' : undefined}>
-          <td>{p.online && <i className="pa-dot" aria-label="đang online"/>}{p.login}</td><td>{ago(p.lastSeen, data.now)}</td>
-          <td>{hours(p.playSeconds)}{p.playSecondsToday ? <small> · {hours(p.playSecondsToday)} hôm nay</small> : null}</td>
-          <td>{p.topupFc ? vnd(p.topupVnd) : '—'}</td><td>{money(p.fc)}</td><td>{new Date(p.registered).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</td></tr>)}</tbody></table>
+          <td className="pa-account-who">{p.online && <i className="pa-dot" aria-label="đang online"/>}{p.login}</td><td data-label="Hoạt động">{ago(p.lastSeen, data.now)}</td>
+          <td data-label="Giờ chơi">{hours(p.playSeconds)}{p.playSecondsToday ? <small> · {hours(p.playSecondsToday)} hôm nay</small> : null}</td>
+          <td data-label="Đã nạp">{p.topupFc ? vnd(p.topupVnd) : '—'}</td><td data-label="FC còn">{money(p.fc)}</td><td data-label="Đăng ký">{new Date(p.registered).toLocaleDateString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}</td></tr>)}</tbody></table>
       {!players.length && <p className="pa-empty">Không có tài khoản nào.</p>}
     </div>}
   </section>;

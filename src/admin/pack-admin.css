@@ -348,6 +348,22 @@
 .pa-mycard-ticket.is-used{border-style:solid;border-color:#2ecc7166;background:#2ecc710f}
 .pa-mycard-ticket.is-used small{flex:1;color:#7ff0ad}
 .pa-mycard-ticket>span small{color:#8f99aa;font-size:11px;font-weight:400}   /* lần tạo thẻ trước khi đã có vé mới */
+/* Thông tin người chơi tự điền (202612250003). */
+.pa-mycard .pa-gift-list>.pa-row{flex-wrap:wrap}
+.pa-mycard .pa-gift-list>.pa-row h2{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.pa-mycard-pending{padding:2px 8px;border-radius:999px;background:#f4b740;color:#1d1300;font-size:12px;font-weight:800;white-space:nowrap}
+.pa-mycard-request{display:grid;gap:8px;padding:10px;border:1px solid #4aa3ff80;border-radius:6px;background:#0f1a29}
+.pa-mycard-request.is-returned{border-color:#ff9d5c80}.pa-mycard-request.is-done{border-color:#2c3644;background:none}
+.pa-mycard-request-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.pa-gift-item .pa-mycard-request-head b{color:#9fd4ff;font-size:13px;letter-spacing:0}.pa-gift-item .is-returned .pa-mycard-request-head b{color:#ffb27a}
+.pa-mycard-request-body{display:flex;flex-wrap:wrap;gap:12px}
+.pa-mycard-photo{width:150px;max-width:100%;height:180px;object-fit:contain;border-radius:6px;background:#060a10}
+.pa-mycard-request dl{flex:1 1 220px;display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px 12px;align-content:start;margin:0;min-width:0}
+.pa-mycard-request dl .is-wide{grid-column:1/-1}
+.pa-mycard-request dt{color:var(--muted);font-size:11.5px}
+.pa-mycard-request dd{display:flex;align-items:center;gap:5px;margin:2px 0 0;color:#fff;font-size:13.5px;font-weight:700;overflow-wrap:anywhere}
+.pa-mycard-request-actions{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pa-mycard-request-actions a{text-decoration:none}
 /* Form gọn (2026-12-13): ô ít dùng gom vào mục Nâng cao, tóm tắt giá trị tự điền ở dòng tiêu đề. */
 .pa-advanced{display:flex;flex-direction:column;gap:12px;padding:10px 12px;border:1px solid #2c3644;border-radius:6px;background:#0f141c}
 .pa-advanced[open]{padding-bottom:14px}

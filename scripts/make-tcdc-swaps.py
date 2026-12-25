@@ -1,4 +1,4 @@
-# Thăng cấp đỉnh cao: ghép lại ảnh quà mốc 1–1.200 và gói ở 8 ô quanh bàn (public/assets/tcdc/qua/<mã>-v3.webp) và ảnh phiếu thuế 20 / 25 % (thay TC ở quà hằng ngày cấp 1–2).
+# Thăng cấp đỉnh cao: ghép lại ảnh quà mốc 1–1.200, gói ở 8 ô quanh bàn và gói Shop (public/assets/tcdc/qua/<mã>-v3.webp) và ảnh phiếu thuế 20 / 25 % (thay TC ở quà hằng ngày cấp 1–2).
 #   PYTHONUTF8=1 python scripts/make-tcdc-swaps.py <thư mục vat-pham>   (chạy SAU build-tcdc-packs.py; cần ảnh gói tdm-*, phieu-thue-* của scripts/tcdc-packs.mts)
 # · Huy hiệu cấp in trên ảnh gốc được thay bằng huy hiệu của game theo cấp mới (+2 mức, người dùng 2026-12-24): cùng cỡ 44×28, cùng chỗ,
 #   gói nhiều cấp thì xếp chồng như ảnh gốc (cấp cao nhất ở trước, mỗi cấp sau lệch phải 5 / lên 5).
@@ -34,7 +34,9 @@ def rebp(im, m):
     return Image.fromarray(a.round().astype('uint8'), 'RGBA')
 
 text = open('src/tcdc-prizes.ts', encoding='utf-8').read()
-opts = sorted({(i, n) for n, i in re.findall(r'name: "([^"]+)", img: "([^"]+-v[34])"', text)}); assert len(opts) == len({i for i, _ in opts}) == 93, len(opts)
+opts = sorted({(i, n) for n, i in re.findall(r'name: "([^"]+)", img: "([^"]+-v[34])"', text)}); assert len(opts) == len({i for i, _ in opts}) == 108, len(opts)
+# --moi: chỉ làm ảnh chưa có (không ghi đè ảnh đã phát hành).
+if '--moi' in sys.argv: import os; opts = [o for o in opts if not os.path.exists(f'{Q}{o[0]}.webp')]
 PID = {'664272': 'tdm-150-2', '664306': 'tdm-800-3', '664277': 'tdm-250-1'}
 # LN (11~12) → chỉ còn +13: bớt một lớp huy hiệu, lấp chỗ lớp cũ bằng nền cùng khung LN của ảnh 664295 (một huy hiệu).
 PATCH = {'664274': '664295', '664310': '664295'}
@@ -44,8 +46,8 @@ def make(opt):
     if code in PID: o = swap(o, PID[code])
     if code in PATCH: o.paste(src(PATCH[code]).crop((140, 100, 199, 142)), (140, 100))
     m = re.search(r'\(\+?(\d+)(?:~(\d+))?\)', name); stamp(o, int(m[1]), int(m[2] or m[1]))
-    if (b := re.search(r'([\d,]+) BP', name)): o = rebp(o, int(b[1].replace(',', '')) // 10**6)
+    if img.endswith('-v4') and (b := re.search(r'([\d,]+) BP', name)): o = rebp(o, int(b[1].replace(',', '')) // 10**6)
     o.resize((170, 272) if single else (300, 246), Image.LANCZOS).save(f'{Q}{img}.webp', quality=90, method=5)
 with ThreadPoolExecutor(4) as ex: list(ex.map(make, opts))   # nén webp ~2 giây mỗi ảnh nên chạy 4 luồng
-for n in (20, 25): pack(f'{C}phieu-thue-{n}-back.webp').save(f'{Q}thue-{n}.webp', quality=90, method=6)
+for n in () if '--moi' in sys.argv else (20, 25): pack(f'{C}phieu-thue-{n}-back.webp').save(f'{Q}thue-{n}.webp', quality=90, method=6)
 print('da ghep', len(opts), 'anh')

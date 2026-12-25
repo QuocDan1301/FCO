@@ -132,11 +132,13 @@ test('TCDC: mốc 1–75 đã nhận ở vòng này thì hiện huy hiệu Đã 
   assert.match(readFileSync('src/TcdcAccum.tsx', 'utf8'), /done = tcdcMsDone\(st, m\.points\)/);
 });
 
-test('TCDC: gói mốc 1–1.200 và gói 8 ô quanh bàn đúng +2 mức so với danh sách gốc, tối đa +13; Shop, quà lên cấp, hộp quà giữ nguyên (người dùng 2026-12-24)', () => {
+test('TCDC: gói mốc 1–1.200, gói 8 ô quanh bàn và gói Shop đúng +2 mức so với danh sách gốc, tối đa +13; quà lên cấp, hộp quà giữ nguyên (người dùng 2026-12-24, Shop 2026-12-25)', () => {
   const lv = (id: string) => packs.find(p => p.id === id)!.levels!, shown = (name: string) => { const m = name.match(/\(\+?(\d+)(?:~(\d+))?\)/)!; return [Number(m[1]), Number(m[2] ?? m[1])]; };
   assert.deepEqual(['tdm-1', 'tdm-10', 'tdm-25', 'tdm-75', 'tdm-200-1', 'tdm-300-3', 'tdm-650-1', 'tdm-1200-2'].map(lv), [[8, 10], [7, 8], [11, 11], [13, 13], [13, 13], [12, 13], [13, 13], [10, 10]]);
   assert.deepEqual(['td-1-1', 'td-1-3', 'td-1-5', 'td-6-1', 'td-7-5'].map(lv), [[3, 3], [9, 10], [11, 11], [12, 12], [11, 12]]);
-  assert.deepEqual(['tdm-s1', 'tdm-s2', 'tdm-lv2', 'td-gift-2'].map(lv), [[11, 11], [8, 8], [6, 6], [9, 9]]);
+  assert.deepEqual(['tdm-lv2', 'td-gift-2'].map(lv), [[6, 6], [9, 9]]);
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 16].map(n => lv(`tdm-s${n}`)[0]), [13, 10, 12, 13, 3, 12, 12, 13, 13, 13, 12, 11, 11, 11, 10]);
+  TCDC_SHOP.forEach((g, i) => { const r = (data.shop[i].rewards as Reward[]).find(x => x.pack?.startsWith('tdm-')); if (r) { assert.deepEqual([shown(g.name), lv(r.pack!)[0]], [lv(r.pack!), lv(r.pack!)[1]], r.pack); assert.match(g.img, /-v3$/); } });
   const slot = (g: { name: string; img: string }, r: Reward) => { if (r.pack) { assert.deepEqual(shown(g.name), lv(r.pack), r.pack); assert.match(g.img, r.pack.startsWith('td-gift') ? /^\d+$/ : /-v3$/); } };
   TCDC_RING.forEach((ring, a) => ring.forEach((g, b) => slot(g, data.ring[a][b].reward)));
   TCDC_GIFTS.forEach((g, i) => slot(g, data.gifts[i]));

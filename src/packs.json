@@ -23102,7 +23102,7 @@
     },
     {
       "id": "tdm-s1",
-      "name": "UT chỉ định 60 (+11)",
+      "name": "UT chỉ định 60 (+13)",
       "short": "CHỈ ĐỊNH",
       "title": "UT",
       "seasons": [
@@ -23111,12 +23111,12 @@
       "minOvr": null,
       "topPrice": 60,
       "levels": [
-        11,
-        11
+        13,
+        13
       ],
-      "price": 74100000,
-      "description": "Gói chỉ định UT: tự chọn 1 trong 60 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "137–141",
+      "price": 271000000,
+      "description": "Gói chỉ định UT: tự chọn 1 trong 60 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "143–147",
       "back": "/assets/custom/tdm-s1-back.webp",
       "published": true,
       "eventOnly": true,
@@ -23124,7 +23124,7 @@
     },
     {
       "id": "tdm-s2",
-      "name": "DCB 114+ (+8)",
+      "name": "DCB 114+ (+10)",
       "short": "DCB",
       "title": "DRAMATIC COMEBACKS",
       "seasons": [
@@ -23133,19 +23133,19 @@
       "minOvr": 114,
       "topPrice": null,
       "levels": [
-        8,
-        8
+        10,
+        10
       ],
-      "price": 4630000,
-      "description": "Gói DCB, cầu thủ OVR từ 114, thẻ +8. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "129–135",
+      "price": 5570000,
+      "description": "Gói DCB, cầu thủ OVR từ 114, thẻ +10. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "133–139",
       "back": "/assets/custom/tdm-s2-back.webp",
       "published": true,
       "eventOnly": true
     },
     {
       "id": "tdm-s3",
-      "name": "CU chỉ định 100 (+10)",
+      "name": "CU chỉ định 100 (+12)",
       "short": "CHỈ ĐỊNH",
       "title": "CU",
       "seasons": [
@@ -23154,12 +23154,12 @@
       "minOvr": null,
       "topPrice": 100,
       "levels": [
-        10,
-        10
+        12,
+        12
       ],
-      "price": 33900000,
-      "description": "Gói chỉ định CU: tự chọn 1 trong 100 cầu thủ giá cao nhất, thẻ +10. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "135–139",
+      "price": 82300000,
+      "description": "Gói chỉ định CU: tự chọn 1 trong 100 cầu thủ giá cao nhất, thẻ +12. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "140–144",
       "back": "/assets/custom/tdm-s3-back.webp",
       "published": true,
       "eventOnly": true,
@@ -23167,7 +23167,7 @@
     },
     {
       "id": "tdm-s4",
-      "name": "JNM chỉ định 20 (+11)",
+      "name": "JNM chỉ định 20 (+13)",
       "short": "CHỈ ĐỊNH",
       "title": "JOURNEYMAN",
       "seasons": [
@@ -23176,12 +23176,12 @@
       "minOvr": null,
       "topPrice": 20,
       "levels": [
-        11,
-        11
+        13,
+        13
       ],
-      "price": 84000000,
-      "description": "Gói chỉ định JNM: tự chọn 1 trong 20 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "137–141",
+      "price": 312000000,
+      "description": "Gói chỉ định JNM: tự chọn 1 trong 20 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "143–147",
       "back": "/assets/custom/tdm-s4-back.webp",
       "published": true,
       "eventOnly": true,
@@ -23189,7 +23189,7 @@
     },
     {
       "id": "tdm-s5",
-      "name": "ICON TM 122+",
+      "name": "ICON TM 122+ (+3)",
       "short": "ICON TM",
       "title": "THE MOMENT",
       "seasons": [
@@ -23198,19 +23198,19 @@
       "minOvr": 122,
       "topPrice": null,
       "levels": [
-        1,
-        1
+        3,
+        3
       ],
-      "price": 468000,
-      "description": "Gói ICON TM, cầu thủ OVR từ 122, thẻ +1. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "122–128",
+      "price": 314000,
+      "description": "Gói ICON TM, cầu thủ OVR từ 122, thẻ +3. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "124–130",
       "back": "/assets/custom/tdm-s5-back.webp",
       "published": true,
       "eventOnly": true
     },
     {
       "id": "tdm-s6",
-      "name": "GRU chỉ định 40 (+10)",
+      "name": "GRU chỉ định 40 (+12)",
       "short": "CHỈ ĐỊNH",
       "title": "GRU",
       "seasons": [
@@ -23219,12 +23219,12 @@
       "minOvr": null,
       "topPrice": 40,
       "levels": [
-        10,
-        10
+        12,
+        12
       ],
-      "price": 42800000,
-      "description": "Gói chỉ định GRU: tự chọn 1 trong 40 cầu thủ giá cao nhất, thẻ +10. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "135–139",
+      "price": 104000000,
+      "description": "Gói chỉ định GRU: tự chọn 1 trong 40 cầu thủ giá cao nhất, thẻ +12. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "140–144",
       "back": "/assets/custom/tdm-s6-back.webp",
       "published": true,
       "eventOnly": true,
@@ -23232,7 +23232,7 @@
     },
     {
       "id": "tdm-s8",
-      "name": "CU 114+ (+10)",
+      "name": "CU 114+ (+12)",
       "short": "CU",
       "title": "CU",
       "seasons": [
@@ -23241,19 +23241,19 @@
       "minOvr": 114,
       "topPrice": null,
       "levels": [
-        10,
-        10
+        12,
+        12
       ],
-      "price": 15700000,
-      "description": "Gói CU, cầu thủ OVR từ 114, thẻ +10. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "133–139",
+      "price": 38100000,
+      "description": "Gói CU, cầu thủ OVR từ 114, thẻ +12. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "138–144",
       "back": "/assets/custom/tdm-s8-back.webp",
       "published": true,
       "eventOnly": true
     },
     {
       "id": "tdm-s9",
-      "name": "UT chỉ định 40 (+11)",
+      "name": "UT chỉ định 40 (+13)",
       "short": "CHỈ ĐỊNH",
       "title": "UT",
       "seasons": [
@@ -23262,12 +23262,12 @@
       "minOvr": null,
       "topPrice": 40,
       "levels": [
-        11,
-        11
+        13,
+        13
       ],
-      "price": 126000000,
-      "description": "Gói chỉ định UT: tự chọn 1 trong 40 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "138–141",
+      "price": 459000000,
+      "description": "Gói chỉ định UT: tự chọn 1 trong 40 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "144–147",
       "back": "/assets/custom/tdm-s9-back.webp",
       "published": true,
       "eventOnly": true,
@@ -23275,7 +23275,7 @@
     },
     {
       "id": "tdm-s10",
-      "name": "CC chỉ định 30 (+11)",
+      "name": "CC chỉ định 30 (+13)",
       "short": "CHỈ ĐỊNH",
       "title": "CC",
       "seasons": [
@@ -23284,12 +23284,12 @@
       "minOvr": null,
       "topPrice": 30,
       "levels": [
-        11,
-        11
+        13,
+        13
       ],
-      "price": 147000000,
-      "description": "Gói chỉ định CC: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "138–141",
+      "price": 537000000,
+      "description": "Gói chỉ định CC: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "144–147",
       "back": "/assets/custom/tdm-s10-back.webp",
       "published": true,
       "eventOnly": true,
@@ -23297,7 +23297,7 @@
     },
     {
       "id": "tdm-s11",
-      "name": "DC chỉ định 50 (+11)",
+      "name": "DC chỉ định 50 (+13)",
       "short": "CHỈ ĐỊNH",
       "title": "DC",
       "seasons": [
@@ -23306,12 +23306,12 @@
       "minOvr": null,
       "topPrice": 50,
       "levels": [
-        11,
-        11
+        13,
+        13
       ],
-      "price": 96600000,
-      "description": "Gói chỉ định DC: tự chọn 1 trong 50 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "137–141",
+      "price": 353000000,
+      "description": "Gói chỉ định DC: tự chọn 1 trong 50 cầu thủ giá cao nhất, thẻ +13. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "143–147",
       "back": "/assets/custom/tdm-s11-back.webp",
       "published": true,
       "eventOnly": true,
@@ -23319,7 +23319,7 @@
     },
     {
       "id": "tdm-s12",
-      "name": "CU chỉ định 50 (+10)",
+      "name": "CU chỉ định 50 (+12)",
       "short": "CHỈ ĐỊNH",
       "title": "CU",
       "seasons": [
@@ -23328,12 +23328,12 @@
       "minOvr": null,
       "topPrice": 50,
       "levels": [
-        10,
-        10
+        12,
+        12
       ],
-      "price": 61800000,
-      "description": "Gói chỉ định CU: tự chọn 1 trong 50 cầu thủ giá cao nhất, thẻ +10. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "136–139",
+      "price": 150000000,
+      "description": "Gói chỉ định CU: tự chọn 1 trong 50 cầu thủ giá cao nhất, thẻ +12. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "141–144",
       "back": "/assets/custom/tdm-s12-back.webp",
       "published": true,
       "eventOnly": true,
@@ -23341,7 +23341,7 @@
     },
     {
       "id": "tdm-s13",
-      "name": "WB chỉ định 30 (+9)",
+      "name": "WB chỉ định 30 (+11)",
       "short": "CHỈ ĐỊNH",
       "title": "WONDERBOYS",
       "seasons": [
@@ -23350,12 +23350,12 @@
       "minOvr": null,
       "topPrice": 30,
       "levels": [
-        9,
-        9
+        11,
+        11
       ],
-      "price": 19300000,
-      "description": "Gói chỉ định WB: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +9. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "133–137",
+      "price": 31400000,
+      "description": "Gói chỉ định WB: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "137–141",
       "back": "/assets/custom/tdm-s13-back.webp",
       "published": true,
       "eventOnly": true,
@@ -23363,7 +23363,7 @@
     },
     {
       "id": "tdm-s14",
-      "name": "LE chỉ định 30 (+9)",
+      "name": "LE chỉ định 30 (+11)",
       "short": "CHỈ ĐỊNH",
       "title": "LEGEND OF EUROPA",
       "seasons": [
@@ -23372,12 +23372,12 @@
       "minOvr": null,
       "topPrice": 30,
       "levels": [
-        9,
-        9
+        11,
+        11
       ],
-      "price": 32400000,
-      "description": "Gói chỉ định LE: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +9. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "135–137",
+      "price": 52600000,
+      "description": "Gói chỉ định LE: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +11. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "139–141",
       "back": "/assets/custom/tdm-s14-back.webp",
       "published": true,
       "eventOnly": true,
@@ -23385,7 +23385,7 @@
     },
     {
       "id": "tdm-s15",
-      "name": "No.7 116+ (+9)",
+      "name": "No.7 116+ (+11)",
       "short": "NO.7",
       "title": "NUMBER 7",
       "seasons": [
@@ -23394,19 +23394,19 @@
       "minOvr": 116,
       "topPrice": null,
       "levels": [
-        9,
-        9
+        11,
+        11
       ],
-      "price": 17100000,
-      "description": "Gói NO.7, cầu thủ OVR từ 116, thẻ +9. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "133–137",
+      "price": 29400000,
+      "description": "Gói NO.7, cầu thủ OVR từ 116, thẻ +11. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "137–141",
       "back": "/assets/custom/tdm-s15-back.webp",
       "published": true,
       "eventOnly": true
     },
     {
       "id": "tdm-s16",
-      "name": "DCB chỉ định 30 (+8)",
+      "name": "DCB chỉ định 30 (+10)",
       "short": "CHỈ ĐỊNH",
       "title": "DRAMATIC COMEBACKS",
       "seasons": [
@@ -23415,12 +23415,12 @@
       "minOvr": null,
       "topPrice": 30,
       "levels": [
-        8,
-        8
+        10,
+        10
       ],
-      "price": 12400000,
-      "description": "Gói chỉ định DCB: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +8. Quà mốc sự kiện Thăng cấp đỉnh cao.",
-      "range": "131–135",
+      "price": 13400000,
+      "description": "Gói chỉ định DCB: tự chọn 1 trong 30 cầu thủ giá cao nhất, thẻ +10. Quà mốc sự kiện Thăng cấp đỉnh cao.",
+      "range": "135–139",
       "back": "/assets/custom/tdm-s16-back.webp",
       "published": true,
       "eventOnly": true,

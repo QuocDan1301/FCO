@@ -112,7 +112,7 @@ export default function GuardPanel({ onOpenTab, onFind, api: custom }: Props) {
     <div className={`pa-guard-hero ${protectedAll ? 'is-ok' : 'is-bad'}`}>
       {protectedAll ? <ShieldCheck size={34} aria-hidden="true"/> : <ShieldOff size={34} aria-hidden="true"/>}
       <div><b>{summary ? protectedAll ? 'Đang được bảo vệ' : 'Chưa được bảo vệ đầy đủ' : 'Đang kiểm tra…'}</b>
-        <small>{protectedAll ? 'Kho thẻ do máy chủ giữ và dữ liệu khớp bản game.' : 'Bấm nút bên phải để đồng bộ dữ liệu và bắt buộc kho máy chủ.'}</small></div>
+        <small>{protectedAll ? 'Kho thẻ do máy chủ giữ và dữ liệu khớp bản game.' : 'Bấm Bật bảo vệ toàn diện để đồng bộ dữ liệu và bắt buộc kho máy chủ.'}</small></div>
       {summary && !protectedAll && <button type="button" className="primary-button" disabled={busy} onClick={() => void protect()}><ShieldCheck size={16}/>Bật bảo vệ toàn diện</button>}
       {summary && protectedAll && <button type="button" className="secondary-button" disabled={busy} onClick={() => void syncOnly()}><UploadCloud size={15}/>Đồng bộ lại</button>}
     </div>

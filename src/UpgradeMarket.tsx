@@ -39,6 +39,8 @@ function offers() {
   return catalog = list.sort((a, b) => a.price - b.price || b.ovr - a.ovr || a.level - b.level);
 }
 const LIST_LIMIT = 100, MAX_BULK = 100;   // mua hàng loạt tối đa 100 thẻ (người dùng 2026-11-28; máy chủ: 202611280002_fco_mkt_bulk_buy_100.sql)
+// Ô nhập giá phải hiện đủ số: money() viết gọn từ 1M ("123M") nên gõ tiếp sẽ bị đọc lại thành số nhỏ.
+const fullMoney = new Intl.NumberFormat('vi-VN').format;
 const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
 
 // Ô chọn kiểu FC Online (giá trị + ▼); danh sách đổ xuống, bấm ra ngoài hoặc Esc để đóng.
@@ -144,7 +146,7 @@ export default function UpgradeMarket({ mode, target, free, balance, onBuy, onBu
         <div className="um-bulk-row"><span>Lớp cầu thủ</span>{classPicker}</div>
       </div>
       <div className="um-bulk-group">
-        <label className="um-bulk-row um-max"><span>Giá trị tối đa mỗi thẻ</span><span className="um-max-field"><input inputMode="numeric" value={money(maxPrice)} onChange={e => setMaxPrice(Math.min(Number.MAX_SAFE_INTEGER, Number(e.target.value.replace(/\D/g, '')) || 0))} onFocus={e => e.target.select()}/><small>{pick ? `Mua với giá ${money(pick.price)}` : money(maxPrice)}</small></span></label>
+        <label className="um-bulk-row um-max"><span>Giá trị tối đa mỗi thẻ</span><span className="um-max-field"><input inputMode="numeric" value={fullMoney(maxPrice)} onChange={e => setMaxPrice(Math.min(Number.MAX_SAFE_INTEGER, Number(e.target.value.replace(/\D/g, '')) || 0))} onFocus={e => e.target.select()}/><small>{pick ? `Mua với giá ${money(pick.price)}` : money(maxPrice)}</small></span></label>
         <div className="um-bulk-row"><span>Số lượng</span><div className="um-stepper"><input aria-label="Số lượng thẻ mua" inputMode="numeric" value={countText} onChange={e => typeCount(e.target.value)} onBlur={() => setCountText(String(count))} onFocus={e => e.target.select()} onKeyDown={e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setCount(c => Math.min(MAX_BULK, Math.max(1, c + (e.key === 'ArrowUp' ? 1 : -1)))); } }}/><span><button aria-label="Tăng số lượng" disabled={count >= MAX_BULK} onClick={() => setCount(c => Math.min(MAX_BULK, c + 1))}><ChevronUp size={14}/></button><button aria-label="Giảm số lượng" disabled={count <= 1} onClick={() => setCount(c => Math.max(1, c - 1))}><ChevronDown size={14}/></button></span></div></div>
       </div>
       <div className="um-bulk-row um-total"><span>Tổng số tiền tiêu hao dự tính</span><strong>{money(estimate)}</strong></div>

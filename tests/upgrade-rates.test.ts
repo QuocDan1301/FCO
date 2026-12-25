@@ -24,6 +24,6 @@ test('Ô nhập tỉ lệ: dấu phẩy / chấm, 0–100, tối đa 2 số lẻ
 });
 test('Mục Tỉ lệ đập thẻ có trong trang Quản trị; hàm đặt chỉ admin', () => {
   assert.match(readFileSync('src/AdminPanel.tsx', 'utf8'), /tab === 'rates' \? <UpgradeRateAdmin\/>/);
-  assert.match(readFileSync('src/standalone/quan-tri-main.tsx', 'utf8'), /'rates'\]/);
+  assert.match(readFileSync('src/standalone/AdminApp.tsx', 'utf8'), /'rates'\]/);
   assert.match(readFileSync('supabase/migrations/202612220005_fco_upgrade_rates.sql', 'utf8'), /declare admin_id uuid := public\.fco_require_admin\(\)/);
 });

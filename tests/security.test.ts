@@ -144,7 +144,7 @@ test('Admin cần mã xác thực 2 lớp (202612020002): fco_require_admin ch�
   // Từ 2026-12-05 Quản trị là trang riêng quan-tri.html: game không còn dựng AdminPanel, trang riêng bọc trong AdminMfaGate.
   assert.doesNotMatch(app, /<AdminPanel|from '\.\/AdminPanel'/, 'Game không còn chứa bảng Quản trị');
   const page = readFileSync('src/standalone/quan-tri-main.tsx', 'utf8');
-  assert.match(page, /<AdminMfaGate><AdminOnly><Admin /, 'Trang Quản trị phải nằm trong AdminMfaGate');
+  assert.match(page, /<AdminMfaGate><AdminOnly><AdminApp /, 'Trang Quản trị phải nằm trong AdminMfaGate');
   assert.match(readFileSync('vite.config.ts', 'utf8'), /admin: "quan-tri\.html"/, 'quan-tri.html có trong bản build game');
   assert.match(readFileSync('quan-tri.html', 'utf8'), /src\/standalone\/quan-tri-main\.tsx/);
   assert.match(app, /!isAdmin \|\| !adminMfa \|\| !online/, 'Không tự đồng bộ dữ liệu khi chưa nhập mã');

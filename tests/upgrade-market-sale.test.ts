@@ -9,3 +9,11 @@ test('Mua cầu thủ (Nâng cấp thẻ): danh sách chỉ gồm cầu thủ h�
   // 2026-12-22: lặp tới systemSaleMaxLevel (0 = không bán, nhóm 2 / 3 tới +4) thay cho hasSystemSale.
   assert.match(src, /for \(const p of players\) for \(let level = 1, top = Math\.min\(MAX_LEVEL, systemSaleMaxLevel\(p\.id\)\); level <= top;/);
 });
+
+// Người dùng 2026-12-25: ô giá tối đa mỗi thẻ nhận được số trên 100M (money() viết gọn "123M" làm số gõ tiếp bị đọc thành 1.233); số lượng mua gõ tay được.
+test('Mua cầu thủ / Mua hàng loạt: ô nhập hiện đủ số, số lượng gõ tay được', () => {
+  const bulk = readFileSync('src/UpgradeMarket.tsx', 'utf8'), order = readFileSync('src/BuyOrderDialog.tsx', 'utf8');
+  assert.match(bulk, /value=\{fullMoney\(maxPrice\)\}/);
+  assert.doesNotMatch(bulk + order, /<input[^>]*value=\{money\(/);
+  assert.match(order, /<input aria-label="Số lượng mua"/);
+});

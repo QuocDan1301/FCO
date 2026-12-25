@@ -47,5 +47,5 @@ test('mã xác nhận: popup chặn trước intro / mật khẩu cấp 2, có n
   const panel = readFileSync('src/AdminPanel.tsx', 'utf8');
   assert.match(panel, /\{ id: 'verify', label: 'Mã xác nhận'/);
   assert.match(panel, /tab === 'verify' \? <VerifyCodeAdmin\/>/);
-  assert.match(readFileSync('src/standalone/quan-tri-main.tsx', 'utf8'), /'verify'/, 'mở thẳng tab bằng #verify');
+  assert.match(readFileSync('src/standalone/AdminApp.tsx', 'utf8'), /'verify'/, 'mở thẳng tab bằng #verify');
 });

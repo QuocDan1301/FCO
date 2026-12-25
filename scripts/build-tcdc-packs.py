@@ -2,8 +2,8 @@
 # scripts/tcdc-packs.mts), scripts/data/tcdc-rewards.json (quà thật từng ô, cho scripts/tcdc-sql-data.mts) và src/tcdc-prizes.ts (tên + ảnh hiển thị).
 #   PYTHONUTF8=1 python scripts/build-tcdc-packs.py <file danh-sach-qua.md>
 # Luật đã chốt với người dùng 2026-12-24:
-#   · Cấp thẻ trong gói GIỮ ĐÚNG danh sách, TRỪ gói mốc 1–1.200 và gói ở 8 ô quanh bàn: +2 mức so với danh sách, chặn ở +13 (người dùng 2026-12-24 "tăng
-#     tất cả gói mốc lên 2 mức cộng", "tăng cho cả các gói ở danh sách quà phía trên"). Shop, quà lên cấp, hộp quà không đổi, trừ hộp quà 1 dùng chung gói td-4-5. BP phát đúng số ghi trên ảnh (không chia 32); BP ở 8 ô quanh bàn và quà mốc gấp đôi danh sách.
+#   · Cấp thẻ trong gói GIỮ ĐÚNG danh sách, TRỪ gói mốc 1–1.200, gói ở 8 ô quanh bàn và gói Shop (thêm 2026-12-25): +2 mức so với danh sách, chặn ở +13 (người dùng 2026-12-24 "tăng
+#     tất cả gói mốc lên 2 mức cộng", "tăng cho cả các gói ở danh sách quà phía trên"). Quà lên cấp, hộp quà không đổi, trừ hộp quà 1 dùng chung gói td-4-5. BP phát đúng số ghi trên ảnh (không chia 32); BP ở 8 ô quanh bàn và quà mốc gấp đôi danh sách.
 #   · Bỏ qua vật phẩm game chưa có: TC, CP, ICON TM Coin, Gói HLV; phần còn lại của bộ quà vẫn phát.
 #   · RMA → AMBASSADOR JUVENTUS (game chưa có mùa Real Madrid). Quà hằng ngày cấp 1–2 (chỉ có TC) → phiếu giảm thuế 20 % / 25 %.
 # Claude tự chọn (báo người dùng): 25DP → 25TS; ICON 107+ → PRIME (mùa ICON thường, không phải INFINITE PRIME).
@@ -85,11 +85,12 @@ up = lambda v: min(MS_CAP, v + MS_UP)
 def up_name(t):
     def f(m):
         a, b = up(int(m[1])), up(int(m[2] or m[1])); return f'(+{b})' if a == b else f'({a}~{b})'
-    return re.sub(r'\(\+?(\d+)(?:~\+?(\d+))?\)', f, t) if re.search(r'\(\+?\d', t) else f'{t} (+{1 + MS_UP})'   # gói không ghi cấp = +1
+    if re.search(r'\(\+?\d', t): return re.sub(r'\(\+?(\d+)(?:~\+?(\d+))?\)', f, t)
+    head, amp, rest = t.partition(' & '); return f'{head} (+{1 + MS_UP}){amp}{rest}'   # gói không ghi cấp = +1; gói luôn đứng đầu bộ quà
 packs_of = lambda gs: {r['pack'] for g in gs for r in g['rewards'] if r.get('pack', '').startswith('td')}
-raised = [*(o for m in ms for o in m['options']), *(g for lv in ring for g in lv if packs_of([g]))]
+raised = [*(o for m in ms for o in m['options']), *(g for lv in ring for g in lv if packs_of([g])), *(s for s in shop if packs_of([s]))]
 own = packs_of(raised); raised += [g for g in gifts if packs_of([g]) & own]
-other = packs_of([*stage, *daily, *shop])
+other = packs_of([*stage, *daily])
 assert not own & other, own & other  # gói mốc dùng chung với chỗ khác thì chỗ đó cũng bị nâng
 for d in order:
     if d['id'] in own: d['lv'], d['excel'] = [up(v) for v in d['lv']], up_name(d['excel'])

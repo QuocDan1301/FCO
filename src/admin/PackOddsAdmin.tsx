@@ -73,6 +73,9 @@ function Editor({ pack, info, onChanged, dirty: dirtyRef }: { pack: Pack; info: 
     return () => { alive = false; };
   }, [pack, use]);
   useEffect(() => { if (!dirty) return; const warn = (e: BeforeUnloadEvent) => e.preventDefault(); addEventListener('beforeunload', warn); return () => removeEventListener('beforeunload', warn); }, [dirty]);
+  // Màn hẹp: phần sửa nằm dưới danh sách gói, chọn gói xong thì cuộn tới đó.
+  const ready = !!rules;
+  useEffect(() => { if (ready && matchMedia('(max-width: 800px)').matches) top.current?.scrollIntoView({ block: 'start' }); }, [ready]);
   const change = useCallback<Change>(patch => { setRules(r => r && { ...r, ...patch }); setDirty(true); }, [setDirty]);
   const slow = useDeferredValue(rules);
   const result = useMemo(() => slow && compile(slow, allCards(), MAX_LEVEL), [slow]);

@@ -1,4 +1,4 @@
-# Danh sách migration (501 file)
+# Danh sách migration (504 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -649,6 +649,9 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612240029_fco_change_password.sql](migrations/202612240029_fco_change_password.sql): Nút Đổi mật khẩu ở Cài đặt (admin cần mã Google Authenticator)
 - [202612240030_fco_session_pages.sql](migrations/202612240030_fco_session_pages.sql): Đăng nhập trang nạp / Quản trị không còn đẩy game ra (chạy sau 0026 và 0029)
 
-## 25/12/2026 (1 file)
+## 25/12/2026 (4 file)
 
 - [202612250001_fco_tcdc_chance_jackpot.sql](migrations/202612250001_fco_tcdc_chance_jackpot.sql): Thăng cấp đỉnh cao: Thẻ cơ hội trúng Giải đặc biệt / Giải mini hiện và trả đúng số FC (hết lỗi 0 FC)
+- [202612250002_fco_session_pages_fix.sql](migrations/202612250002_fco_session_pages_fix.sql): Đặt lại luật phiên: vào trang nạp không bị out khỏi game (gồm 0030, chạy sau 0026)
+- [202612250003_fco_mycard_requests.sql](migrations/202612250003_fco_mycard_requests.sql): Sự kiện Tạo thẻ: người chơi điền thông tin + gửi ảnh ngay trên trang, admin nhận ở Quản trị → Tạo thẻ riêng
+- [202612250004_fco_mycard_team_color.sql](migrations/202612250004_fco_mycard_team_color.sql): Sự kiện Tạo thẻ: mẫu thông tin có thêm team color CLB + quốc gia

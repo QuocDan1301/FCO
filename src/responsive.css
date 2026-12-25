@@ -146,6 +146,7 @@ button,a,label,select,input,[role=button],[role=option],[role=tab],[role=row],.p
   .sd-big{font-size:28px}
   .sd-stepper{height:42px}
   .sd-stepper b{min-width:54px;font-size:24px}
+  .sd-stepper input{width:54px;font-size:24px}
   .sd-bulk{margin:8px 8px 0}
   .sd-bulk-head,.sd-bulk-row{padding-left:4px}
   .sd-bulk-row input[type=checkbox]{width:20px;height:20px}

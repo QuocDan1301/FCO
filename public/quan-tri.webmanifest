@@ -1,0 +1,23 @@
+{
+  "id": "./quan-tri",
+  "name": "Quản trị TFC VIP",
+  "short_name": "Quản trị TFC",
+  "description": "Quản trị TFC VIP: đơn nạp, tài khoản, chống gian lận.",
+  "lang": "vi",
+  "start_url": "./quan-tri",
+  "scope": "./quan-tri",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#080b10",
+  "theme_color": "#080b10",
+  "icons": [
+    { "src": "icons/admin-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/admin-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/admin-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Đơn nạp", "url": "./quan-tri#topup" },
+    { "name": "Tài khoản", "url": "./quan-tri#accounts" },
+    { "name": "Chống gian lận", "url": "./quan-tri#guard" }
+  ]
+}

@@ -1,4 +1,4 @@
--- KIỂM TRA MÁY CHỦ CÒN THIẾU MIGRATION NÀO (từ 01/12/2026 tới 202612250001_fco_tcdc_chance_jackpot.sql).
+-- KIỂM TRA MÁY CHỦ CÒN THIẾU MIGRATION NÀO (từ 01/12/2026 tới 202612250004_fco_mycard_team_color.sql).
 -- CHỈ ĐỌC: không đổi gì trên máy chủ, chạy lúc nào cũng được. Dán cả file vào SQL Editor của ĐÚNG dự án rồi bấm Run.
 -- Cách dò: mỗi file để lại dấu hiệu riêng (dòng mã trong hàm, cột, dòng dữ liệu). Không thấy dấu hiệu = THIẾU, hoặc đã bị file cũ hơn chạy lại đè mất;
 -- cả hai trường hợp đều xử lý bằng cách chạy file đó. Chạy theo đúng thứ tự trong kết quả, xong thì chạy lại file kiểm tra này.
@@ -320,7 +320,16 @@ with probe(file, kind, a, b) as (values
   ($q$202612240030_fco_session_pages.sql$q$, 'fn', $q$fco_session_claim$q$, $q$fco_session_marks$q$),
   ($q$202612240030_fco_session_pages.sql$q$, 'fn', $q$fco_session_superseded$q$, $q$fco_session_status$q$),
   ($q$202612250001_fco_tcdc_chance_jackpot.sql$q$, 'fn', $q$fco_tcdc_roll$q$, $q$amount := pot / 10; pot := greatest((jr->>'reset')::bigint, pot - amount);$q$),
-  ($q$202612250001_fco_tcdc_chance_jackpot.sql$q$, 'fn', $q$fco_tcdc_settle$q$, $q$if not p_contrib then$q$)
+  ($q$202612250001_fco_tcdc_chance_jackpot.sql$q$, 'fn', $q$fco_tcdc_settle$q$, $q$if not p_contrib then$q$),
+  ($q$202612250002_fco_session_pages_fix.sql$q$, 'fn', $q$fco_session_claim$q$, $q$if public.fco_page_origin() then return$q$),
+  ($q$202612250002_fco_session_pages_fix.sql$q$, 'fn', $q$fco_session_page$q$, $q$if public.fco_page_origin() then update$q$),
+  ($q$202612250002_fco_session_pages_fix.sql$q$, 'fn', $q$fco_require_account$q$, $q$FCO_PAGE_SESSION$q$),
+  ($q$202612250003_fco_mycard_requests.sql$q$, 'fn', $q$fco_mycard_row$q$, $q$'requests', public.fco_mycard_requests_of(p_uid)$q$),
+  ($q$202612250003_fco_mycard_requests.sql$q$, 'fn', $q$fco_mycard_submit$q$, $q$FCO_MYCARD_NO_TURN$q$),
+  ($q$202612250003_fco_mycard_requests.sql$q$, 'fn', $q$fco_admin_mycard_return$q$, $q$FCO_MYCARD_CLOSED$q$),
+  ($q$202612250003_fco_mycard_requests.sql$q$, 'fn', $q$fco_admin_mycard_use$q$, $q$and status = 'done' and closed_at = used;$q$),
+  ($q$202612250004_fco_mycard_team_color.sql$q$, 'fn', $q$fco_mycard_row$q$, $q$'teamColor', true$q$),
+  ($q$202612250004_fco_mycard_team_color.sql$q$, 'fn', $q$fco_mycard_submit$q$, $q$club = v_club, nation = v_nation$q$)
 ), fn as materialized (
   select p.proname::text as name, regexp_replace(p.prosrc, '\s+', ' ', 'g') as src from pg_proc p
   where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.proname like 'fco\_%'

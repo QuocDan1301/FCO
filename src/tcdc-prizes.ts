@@ -66,22 +66,22 @@ export const TCDC_MILESTONES: { points: number; options: TcdcGift[] }[] = [
 // Mỗi vòng 1.300 điểm được chọn 1 quà trong Shop; rounds = số vòng cần hoàn thành cho mỗi lần chọn quà đó.
 export const TCDC_ROUND = 1300;
 export const TCDC_SHOP: (TcdcGift & { rounds: number })[] = [
-  { rounds: 1, name: "Gói UT chỉ định 60 (+11) & Phiếu giảm giá thuế các mùa 30% & 200,000,000 BP", img: "664325" },
-  { rounds: 1, name: "Gói DCB 114+ (+8) & Phiếu giảm giá thuế các mùa 30% & 200,000,000 BP", img: "664326" },
-  { rounds: 1, name: "Gói CU chỉ định 100 (+10) & Phiếu giảm giá thuế các mùa 30% & 200,000,000 BP", img: "664327" },
-  { rounds: 1, name: "Gói JNM chỉ định 20 (+11) & Phiếu giảm giá thuế các mùa 30% & 200,000,000 BP", img: "664328" },
-  { rounds: 5, name: "Gói ICON The Moment 122+ & Phiếu giảm giá thuế các mùa 35% & 230,000,000 BP", img: "664329" },
-  { rounds: 7, name: "Gói GRU chỉ định 40 (+10) & Phiếu giảm giá thuế các mùa 35% & 250,000,000 BP", img: "664330" },
+  { rounds: 1, name: "Gói UT chỉ định 60 (+13) & Phiếu giảm giá thuế các mùa 30% & 200,000,000 BP", img: "664325-v3" },
+  { rounds: 1, name: "Gói DCB 114+ (+10) & Phiếu giảm giá thuế các mùa 30% & 200,000,000 BP", img: "664326-v3" },
+  { rounds: 1, name: "Gói CU chỉ định 100 (+12) & Phiếu giảm giá thuế các mùa 30% & 200,000,000 BP", img: "664327-v3" },
+  { rounds: 1, name: "Gói JNM chỉ định 20 (+13) & Phiếu giảm giá thuế các mùa 30% & 200,000,000 BP", img: "664328-v3" },
+  { rounds: 5, name: "Gói ICON The Moment 122+ (+3) & Phiếu giảm giá thuế các mùa 35% & 230,000,000 BP", img: "664329-v3" },
+  { rounds: 7, name: "Gói GRU chỉ định 40 (+12) & Phiếu giảm giá thuế các mùa 35% & 250,000,000 BP", img: "664330-v3" },
   { rounds: 7, name: "Huy Hiệu Thăng Cấp Đỉnh Cao & Phiếu giảm giá thuế các mùa 35% & 250,000,000 BP", img: "664331" },
-  { rounds: 10, name: "Gói CU 114+ (+10) & Phiếu giảm giá thuế các mùa 40% & 280,000,000 BP", img: "664332" },
-  { rounds: 10, name: "Gói UT chỉ định 40 (+11) & Phiếu giảm giá thuế các mùa 40% & 280,000,000 BP", img: "664333" },
-  { rounds: 15, name: "Gói CC chỉ định 30 (+11) & Phiếu giảm giá thuế các mùa 40% & 300,000,000 BP", img: "664334" },
-  { rounds: 20, name: "Gói DC chỉ định 50 (+11) & Phiếu giảm giá thuế các mùa 40% & 330,000,000 BP", img: "664335" },
-  { rounds: 25, name: "Gói CU chỉ định 50 (+10) & Phiếu giảm giá thuế các mùa 40% & 350,000,000 BP", img: "664336" },
-  { rounds: 30, name: "Gói WB chỉ định 30 (+9) & Phiếu giảm giá thuế các mùa 40% & 380,000,000 BP", img: "664337" },
-  { rounds: 30, name: "Gói LE chỉ định 30 (+9) & Phiếu giảm giá thuế các mùa 40% & 380,000,000 BP", img: "664338" },
-  { rounds: 35, name: "Gói NO.7 116+ (+9) & Phiếu giảm giá thuế các mùa 40% & 400,000,000 BP", img: "664339" },
-  { rounds: 35, name: "Gói DCB chỉ định 30 (+8) & Phiếu giảm giá thuế các mùa 40% & 400,000,000 BP", img: "664340" },
+  { rounds: 10, name: "Gói CU 114+ (+12) & Phiếu giảm giá thuế các mùa 40% & 280,000,000 BP", img: "664332-v3" },
+  { rounds: 10, name: "Gói UT chỉ định 40 (+13) & Phiếu giảm giá thuế các mùa 40% & 280,000,000 BP", img: "664333-v3" },
+  { rounds: 15, name: "Gói CC chỉ định 30 (+13) & Phiếu giảm giá thuế các mùa 40% & 300,000,000 BP", img: "664334-v3" },
+  { rounds: 20, name: "Gói DC chỉ định 50 (+13) & Phiếu giảm giá thuế các mùa 40% & 330,000,000 BP", img: "664335-v3" },
+  { rounds: 25, name: "Gói CU chỉ định 50 (+12) & Phiếu giảm giá thuế các mùa 40% & 350,000,000 BP", img: "664336-v3" },
+  { rounds: 30, name: "Gói WB chỉ định 30 (+11) & Phiếu giảm giá thuế các mùa 40% & 380,000,000 BP", img: "664337-v3" },
+  { rounds: 30, name: "Gói LE chỉ định 30 (+11) & Phiếu giảm giá thuế các mùa 40% & 380,000,000 BP", img: "664338-v3" },
+  { rounds: 35, name: "Gói NO.7 116+ (+11) & Phiếu giảm giá thuế các mùa 40% & 400,000,000 BP", img: "664339-v3" },
+  { rounds: 35, name: "Gói DCB chỉ định 30 (+10) & Phiếu giảm giá thuế các mùa 40% & 400,000,000 BP", img: "664340-v3" },
 ];
 // 10 quà của Vòng quay đặc biệt.
 export const TCDC_GIFTS: TcdcGift[] = [

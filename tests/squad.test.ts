@@ -183,11 +183,11 @@ test('Thêm / bỏ cầu thủ vào đội hình riêng; thứ tự giữ nguyê
   assert.ok(validateSave(JSON.parse(JSON.stringify(state))));
 });
 
-test('Chặn thêm trùng thẻ, trùng cầu thủ, thẻ không có; cho phép vượt mốc lương 400', () => {
+test('Chặn thêm trùng thẻ, thẻ không có; Dự bị nhận thẻ trùng cầu thủ; cho phép vượt mốc lương 400', () => {
   const [a, b] = [makeCard(lowWage[0].id), makeCard(lowWage[0].id)];
   let state = addToSquad({ ...initialSave(), cards: [a, b] }, a.uid);
   assert.throws(() => addToSquad(state, a.uid), /đã có trong đội hình/);
-  assert.throws(() => addToSquad(state, b.uid), /thẻ khác/);
+  assert.deepEqual(getLineups(addToSquad(state, b.uid)).sets[0].reserve, [a.uid, b.uid], 'Dự bị nhận thẻ trùng cầu thủ (2026-12-25)');
   assert.throws(() => addToSquad(state, 'khong-co'), /không còn/);
   // Mỗi người một thẻ (2026-12-21: cùng cầu thủ khác mùa không vào chung đội hình) → lấy thẻ lương cao nhất của mỗi người.
   const people = new Set<string>(), pricey = [...players].filter(p => p.pos !== 'GK').sort((x, y) => (y.wage ?? 0) - (x.wage ?? 0)).filter(p => !people.has(samePersonKey(p)) && !!people.add(samePersonKey(p)));

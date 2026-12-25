@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { BarChart3, Boxes, Coins, Copy, Dices, Gift, IdCard, KeyRound, Percent, Receipt, RotateCcw, Search, ShieldAlert, ShieldCheck, Users, Wrench, X } from 'lucide-react';
+import { BarChart3, Boxes, Coins, Copy, Dices, Gift, IdCard, KeyRound, LayoutGrid, Percent, Receipt, RotateCcw, Search, ShieldAlert, ShieldCheck, Users, Wrench, X } from 'lucide-react';
 import TopupOrdersAdmin from './admin/TopupOrdersAdmin';
 import { money, packs } from './game';
 import GiftCodeAdmin from './admin/GiftCodeAdmin';
@@ -15,11 +15,12 @@ import InventoryAdmin from './InventoryAdmin';
 import UpgradeRateAdmin from './admin/UpgradeRateAdmin';
 import PackOddsAdmin from './admin/PackOddsAdmin';
 import Stats from './Stats';
-import { adminTopupOrders, adminAnomalies, adminCloneGroups, adminCredit, adminLedger, fetchMaintenanceState, LEDGER_REASONS, adminGuardSummary } from './wallet';
+import { adminTopupOrders, adminAnomalies, adminCloneGroups, adminCredit, adminLedger, adminMycardPending, fetchMaintenanceState, LEDGER_REASONS, adminGuardSummary } from './wallet';
 import { fetchInventoryState } from './inventory-server';
 import { catalogVersion } from './inventory-catalog';
 import type { LedgerRow } from './wallet';
 import './admin/pack-admin.css';
+import './admin/admin-mobile.css';
 import { TOPUP_VND_PER_1000_FC } from './config';
 import { CreditKindField, LedgerKindButton } from './LedgerKind';
 import type { CreditKind } from './LedgerKind';
@@ -85,7 +86,7 @@ function CreditFc() {
 // Mục quản trị, chia nhóm. Huy hiệu: việc đang cần xử lý (bất thường chưa xem, nhóm nghi clone, bảo trì đang bật, kho thẻ cần đồng bộ).
 export type AdminTab = 'stats' | 'accounts' | 'topup' | 'fc' | 'gift' | 'verify' | 'mycard' | 'guard' | 'audit' | 'clones' | 'maintenance' | 'inventory' | 'odds' | 'rates';
 type Tab = AdminTab;
-type Badges = { topup?: number; audit?: number; clones?: number; maintenance?: boolean; inventory?: 'sync' | 'off' | null; guard?: number | 'off' };
+type Badges = { topup?: number; mycard?: number; audit?: number; clones?: number; maintenance?: boolean; inventory?: 'sync' | 'off' | null; guard?: number | 'off' };
 const GROUPS: { title: string; items: { id: Tab; label: string; hint: string; icon: typeof Users }[] }[] = [
   { title: 'Tổng quan', items: [{ id: 'stats', label: 'Thống kê', hint: 'Người chơi, giờ chơi, doanh thu', icon: BarChart3 }] },
   { title: 'Người chơi', items: [
@@ -108,16 +109,19 @@ const GROUPS: { title: string; items: { id: Tab; label: string; hint: string; ic
     { id: 'maintenance', label: 'Bảo trì', hint: 'Đóng game, thông báo người chơi', icon: Wrench },
   ] },
 ];
+// Điện thoại (admin-mobile.css): 4 mục dùng nhiều nhất nằm ở thanh dưới cùng, các mục còn lại trong "Tất cả mục".
+const QUICK: { id: Tab; label: string }[] = [{ id: 'topup', label: 'Đơn nạp' }, { id: 'accounts', label: 'Tài khoản' }, { id: 'stats', label: 'Thống kê' }, { id: 'guard', label: 'Gian lận' }];
 const TAB_KEY = 'fco-admin-tab';
 const savedTab = (): Tab => { try { const v = localStorage.getItem(TAB_KEY) as Tab | null; return v && GROUPS.some(g => g.items.some(i => i.id === v)) ? v : 'stats'; } catch { return 'stats'; } };
 
 // Đếm việc cần xử lý cho huy hiệu thanh bên (mỗi phút một lần; lỗi thì bỏ qua huy hiệu đó).
 async function loadBadges(): Promise<Badges> {
-  const [audit, clones, maintenance, inventory, local, guard, topup] = await Promise.allSettled([adminAnomalies(), adminCloneGroups(), fetchMaintenanceState(), fetchInventoryState(), catalogVersion(), adminGuardSummary(), adminTopupOrders('open')]);
+  const [audit, clones, maintenance, inventory, local, guard, topup, mycard] = await Promise.allSettled([adminAnomalies(), adminCloneGroups(), fetchMaintenanceState(), fetchInventoryState(), catalogVersion(), adminGuardSummary(), adminTopupOrders('open'), adminMycardPending()]);
   const ok = <T,>(r: PromiseSettledResult<T>) => r.status === 'fulfilled' ? r.value : undefined;
   const inv = ok(inventory), ver = ok(local);
   return {
     topup: ok(topup) ? ok(topup)!.counts.paid + ok(topup)!.counts.pending : undefined,
+    mycard: ok(mycard),   // thông tin tạo thẻ người chơi gửi đang chờ
     audit: ok(audit)?.length,
     clones: ok(clones)?.filter(g => !g.allowed).length,
     maintenance: ok(maintenance)?.enabled,
@@ -129,13 +133,29 @@ async function loadBadges(): Promise<Badges> {
 
 // initialTab: nút khiên trên thanh trên cùng mở thẳng mục Chống gian lận (quan-tri.html#guard).
 // Trang riêng quan-tri.html (2026-12-05, src/standalone/quan-tri-main.tsx): không có onClose; account = tài khoản đang đăng nhập + nút về game / đăng xuất.
-export default function AdminPanel({ onClose, initialTab, account }: { onClose?: () => void; initialTab?: Tab; account?: ReactNode }) {
+// notice: thẻ mời cài về máy, chỉ hiện ở bố cục điện thoại.
+export default function AdminPanel({ onClose, initialTab, account, notice }: { onClose?: () => void; initialTab?: Tab; account?: ReactNode; notice?: ReactNode }) {
   const [tab, setTabState] = useState<Tab>(() => initialTab ?? savedTab());
   const [badges, setBadges] = useState<Badges>({});
   const [query, setQuery] = useState('');
   // Tìm người chơi ở đầu trang: mở Tài khoản với từ khoá (key đổi để danh sách tải lại theo từ khoá mới).
   const [find, setFind] = useState({ text: '', n: 0 });
-  const setTab = (next: Tab) => { setTabState(next); try { localStorage.setItem(TAB_KEY, next); } catch { /* chỉ nhớ trong phiên */ } };
+  // Bố cục điện thoại: trang "Tất cả mục", ô tìm kiếm mở / đóng, nút Tải lại (dựng lại mục đang xem).
+  const [menu, setMenu] = useState(false);
+  const [searching, setSearching] = useState(false);
+  const [reload, setReload] = useState(0);
+  const main = useRef<HTMLElement>(null);
+  const page = !onClose;
+  const setTab = (next: Tab) => {
+    setTabState(next); setSearching(false);
+    // Trang riêng: ghi mục vào địa chỉ để nút Quay lại của điện thoại về mục trước thay vì thoát ứng dụng. Đang mở "Tất cả mục" thì thay chính bước đó.
+    if (page && (menu || next !== tab)) { if (menu) history.replaceState(null, '', `#${next}`); else history.pushState(null, '', `#${next}`); }
+    setMenu(false);
+    main.current?.scrollTo({ top: 0 });
+    try { localStorage.setItem(TAB_KEY, next); } catch { /* chỉ nhớ trong phiên */ }
+  };
+  const openMenu = () => { if (menu) return history.back(); history.pushState({ adminMenu: true }, '', location.href); setMenu(true); };
+  useEffect(() => { if (!page) return; const back = () => setMenu(false); addEventListener('popstate', back); return () => removeEventListener('popstate', back); }, [page]);
   useEffect(() => { if (!onClose) return; const key = (event: KeyboardEvent) => event.key === 'Escape' && onClose(); addEventListener('keydown', key); return () => removeEventListener('keydown', key); }, [onClose]);
   useEffect(() => {
     let alive = true;
@@ -143,11 +163,12 @@ export default function AdminPanel({ onClose, initialTab, account }: { onClose?:
     refresh();
     const timer = setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 60_000);
     return () => { alive = false; clearInterval(timer); };
-  }, [tab]);
+  }, [tab, reload]);
   const badgeOf = (id: Tab) => {
     if (id === 'guard' && badges.guard === 'off') return <b className="pa-nav-badge is-danger">Chưa bảo vệ</b>;
     if (id === 'guard' && typeof badges.guard === 'number' && badges.guard > 0) return <b className="pa-nav-badge is-danger">{badges.guard > 99 ? '99+' : badges.guard}</b>;
     if (id === 'topup' && badges.topup) return <b className="pa-nav-badge is-warn">{badges.topup > 99 ? '99+' : badges.topup}</b>;
+    if (id === 'mycard' && badges.mycard) return <b className="pa-nav-badge is-warn">{badges.mycard > 99 ? '99+' : badges.mycard}</b>;
     if (id === 'audit' && badges.audit) return <b className="pa-nav-badge is-warn">{badges.audit > 99 ? '99+' : badges.audit}</b>;
     if (id === 'clones' && badges.clones) return <b className="pa-nav-badge is-warn">{badges.clones > 99 ? '99+' : badges.clones}</b>;
     if (id === 'maintenance' && badges.maintenance) return <b className="pa-nav-badge is-danger">Đang bật</b>;
@@ -156,8 +177,14 @@ export default function AdminPanel({ onClose, initialTab, account }: { onClose?:
     return null;
   };
   const current = GROUPS.flatMap(g => g.items).find(i => i.id === tab)!;
+  const urgent = GROUPS.some(g => g.items.some(i => !QUICK.some(q => q.id === i.id) && badgeOf(i.id)));
   const search = (event: FormEvent) => { event.preventDefault(); const text = query.trim(); setFind(f => ({ text, n: f.n + 1 })); setTab('accounts'); };
-  return <div className={`pack-admin pa-admin${onClose ? '' : ' is-page'}`} role={onClose ? 'dialog' : undefined} aria-modal={onClose ? true : undefined} aria-label="Quản trị TFC VIP">
+  return <div className={`pack-admin pa-admin${onClose ? '' : ' is-page'}${menu ? ' is-menu' : ''}${searching ? ' is-searching' : ''}`} role={onClose ? 'dialog' : undefined} aria-modal={onClose ? true : undefined} aria-label="Quản trị TFC VIP">
+    {page && <header className="pam-top">
+      <div><small>Quản trị TFC VIP</small><b>{menu ? 'Tất cả mục' : current.label}</b></div>
+      <button type="button" className="icon-button" aria-label="Tìm người chơi" aria-expanded={searching} onClick={() => setSearching(s => !s)}><Search size={20}/></button>
+      <button type="button" className="icon-button" aria-label="Tải lại mục này" onClick={() => { if (tab !== 'odds' || confirm('Tải lại mục này? Thay đổi chưa lưu sẽ mất.')) setReload(n => n + 1); }}><RotateCcw size={19}/></button>
+    </header>}
     <header className="pa-header pa-admin-header">
       <div className="pa-admin-title"><h1>Quản trị TFC VIP</h1><p>Chỉ tài khoản admin thấy trang này · mọi thao tác được máy chủ kiểm tra quyền</p></div>
       <form className="pa-admin-search" role="search" onSubmit={search}>
@@ -178,11 +205,19 @@ export default function AdminPanel({ onClose, initialTab, account }: { onClose?:
             {badgeOf(item.id)}
           </button>)}
         </div>)}
+        {page && <div className="pam-account">{account}</div>}
       </nav>
-      <main className="pa-admin-main" aria-label={current.label}>
+      <main className="pa-admin-main" aria-label={current.label} key={reload} ref={main}>
+        {page && notice}
         <div className="pa-admin-crumb"><current.icon size={16} aria-hidden="true"/><span>{GROUPS.find(g => g.items.includes(current))!.title}</span><b>{current.label}</b></div>
         {tab === 'stats' ? <Stats/> : tab === 'accounts' ? <Accounts key={find.n} initialSearch={find.text}/> : tab === 'topup' ? <TopupOrdersAdmin onChanged={() => void loadBadges().then(setBadges).catch(() => {})}/> : tab === 'fc' ? <CreditFc/> : tab === 'guard' ? <GuardPanel onOpenTab={setTab} onFind={text => { setFind(f => ({ text, n: f.n + 1 })); setTab('accounts'); }}/> : tab === 'audit' ? <Anomalies/> : tab === 'clones' ? <CloneSuspects/> : tab === 'maintenance' ? <MaintenancePanel/> : tab === 'inventory' ? <InventoryAdmin/> : tab === 'odds' ? <PackOddsAdmin/> : tab === 'rates' ? <UpgradeRateAdmin/> : tab === 'verify' ? <VerifyCodeAdmin/> : tab === 'mycard' ? <MycardAdmin/> : <GiftCodeAdmin packs={packs.filter(pack => !pack.draft).map(({ id, name, eventOnly, voucher }) => ({ id, name, eventOnly, voucher }))}/>}
       </main>
     </div>
+    {page && <nav className="pam-tabs" aria-label="Mục hay dùng">
+      {QUICK.map(q => { const Icon = GROUPS.flatMap(g => g.items).find(i => i.id === q.id)!.icon, badge = q.id === 'topup' ? badges.topup : q.id === 'guard' ? badges.guard : 0;
+        return <button key={q.id} type="button" aria-current={!menu && tab === q.id ? 'page' : undefined} onClick={() => setTab(q.id)}><Icon size={22} aria-hidden="true"/><span>{q.label}</span>
+          {!!badge && <i className={q.id === 'guard' ? 'is-danger' : ''} aria-label={badge === 'off' ? 'chưa bảo vệ' : `${badge} việc chờ`}>{badge === 'off' ? '!' : badge > 99 ? '99+' : badge}</i>}</button>; })}
+      <button type="button" aria-current={menu || !QUICK.some(q => q.id === tab) ? 'page' : undefined} aria-expanded={menu} onClick={openMenu}><LayoutGrid size={22} aria-hidden="true"/><span>Tất cả</span>{urgent && <i className="is-dot" aria-label="có việc cần xem"/>}</button>
+    </nav>}
   </div>;
 }

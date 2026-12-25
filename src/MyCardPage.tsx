@@ -1,14 +1,17 @@
-import { useEffect, useState } from 'react';
-import { BadgeCheck, Clock3, Crown, Info, Send, Sparkles, Ticket, UserRound } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { BadgeCheck, Clock3, Crown, Info, PencilLine, Send, Shield, Sparkles, Ticket, UserRound } from 'lucide-react';
 import { ZALO_GROUP } from './config';
 import { money } from './game';
 import ZaloIcon from './ZaloIcon';
-import { MYCARD_BASE_OVR, MYCARD_MAX_OVR, MYCARD_MILESTONES, MYCARD_STEP_FC, mycardNext, mycardProgress } from './mycard';
-import type { MycardState, MycardUse } from './mycard';
+import { MYCARD_BASE_OVR, MYCARD_MAX_OVR, MYCARD_MILESTONES, MYCARD_STEP_FC, mycardKinds, mycardNext, mycardOpenRequest, mycardProgress } from './mycard';
+import type { MycardKind, MycardState, MycardUse } from './mycard';
+import { mycardSeasonLabel, mycardTeamColor } from './mycard-labels';
+import MyCardForm from './MyCardForm';
+import type { MycardDrafts } from './MyCardForm';
 import './mycard.css';
 
 // Trang sự kiện "Tạo thẻ cầu thủ của bạn" (người dùng 2026-12-10). Mở từ banner trên băng chuyền trang chủ / menu Sự kiện.
-// Bước 1 có thanh tích luỹ FC nạp trong đợt (máy chủ tính, fco_mycard_me); bước 2 gửi thông tin cho admin qua Zalo; bước 3 admin dựng thẻ lúc 23h.
+// Bước 1 có thanh tích luỹ FC nạp trong đợt (máy chủ tính, fco_mycard_me); bước 2 điền thông tin ngay trên trang (MyCardForm, 2026-12-25) hoặc gửi qua Zalo; bước 3 admin dựng thẻ lúc 23h.
 type Props = { name: string; load: () => Promise<MycardState> };
 
 const day = (ms: number) => new Date(ms).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -18,6 +21,8 @@ const usedText = (u: NonNullable<MycardUse>) => `Đã tạo thẻ${u.ovr ? ` OVR
 export default function MyCardPage({ name, load }: Props) {
   const [state, setState] = useState<MycardState | null>(null);
   const [error, setError] = useState('');
+  const [form, setForm] = useState<MycardKind | null>(null);
+  const drafts = useRef<MycardDrafts>({});
   useEffect(() => {
     let live = true;
     load().then(s => { if (live) setState(s); }).catch(e => { if (live) setError((e as Error).message || 'Không tải được tiến độ.'); });
@@ -29,6 +34,21 @@ export default function MyCardPage({ name, load }: Props) {
   // Admin bấm "Đã tạo thẻ" (vé thường) → máy chủ tính nạp lại từ lúc đó (resetAt, 202612160014): thanh về 0, mốc mới cho thẻ tiếp theo.
   const reset = state?.resetAt && state.resetAt > state.startsAt ? state.resetAt : null;
   const period = state ? `Tính nạp từ ${reset ? `lần tạo thẻ gần nhất (${dayTime(reset)})` : day(state.startsAt)}${state.endsAt ? ` đến hết ${day(state.endsAt - 1)}` : ''}` : '';
+  // Lượt tạo thẻ còn lại (vé tạo thẻ + vé vạn năng). Gửi thông tin chưa trừ lượt, admin bấm "Đã tạo thẻ" mới trừ.
+  const kinds = state ? mycardKinds(state) : [];
+  const canFill = !!state?.requests;
+  const waiting = state ? kinds.filter(k => mycardOpenRequest(state, k)) : [];
+  const nextKind = kinds.find(k => !waiting.includes(k)) ?? kinds[0];
+  const requestOf = (kind: MycardKind) => {
+    const r = state && mycardOpenRequest(state, kind);
+    if (!r) return null;
+    return <div className={`mc-request is-${r.status}`}>
+      <b>{r.status === 'pending' ? 'Đã gửi thông tin · chờ admin' : 'Cần sửa thông tin'}</b>
+      {r.status === 'returned' && <p>{r.reason}</p>}
+      <span>{r.name} · {r.pos} · OVR {r.ovr} · {mycardSeasonLabel(r.season)}{mycardTeamColor(r) ? ` · ${mycardTeamColor(r)}` : ''}</span>
+      <button type="button" onClick={() => setForm(kind)}><PencilLine size={13} aria-hidden="true"/>{r.status === 'pending' ? 'Xem / sửa' : 'Sửa và gửi lại'}</button>
+    </div>;
+  };
 
   return <section className="workspace mycard-page" aria-label="Sự kiện Tạo thẻ cầu thủ của bạn">
     <div className="mc-scroll">
@@ -46,7 +66,7 @@ export default function MyCardPage({ name, load }: Props) {
           <li className="mc-step">
             <span className="mc-step-no">Bước 1</span>
             <h2>Nạp tích luỹ nhận vé tạo thẻ</h2>
-            <p>Nạp tích luỹ <b>{money(MYCARD_STEP_FC)} FC</b> nhận <b>1 vé tạo thẻ</b> bất kỳ mùa nào, OVR ở mức thẻ <b>+1</b> từ <b>{MYCARD_BASE_OVR}</b> trở xuống. Mỗi {money(MYCARD_STEP_FC)} FC tích luỹ thêm được tăng <b>2 OVR</b>, tối đa <b>{MYCARD_MAX_OVR}</b>.</p>
+            <p>Nạp tích luỹ <b>{money(MYCARD_STEP_FC)} FC</b> nhận <b>1 vé tạo thẻ</b> bất kỳ mùa nào (mùa <b>Blue Lock</b> chưa mở), OVR ở mức thẻ <b>+1</b> từ <b>{MYCARD_BASE_OVR}</b> trở xuống. Mỗi {money(MYCARD_STEP_FC)} FC tích luỹ thêm được tăng <b>2 OVR</b>, tối đa <b>{MYCARD_MAX_OVR}</b>.</p>
             <div className="mc-track" role="group" aria-label="Thanh nạp tích luỹ">
               <div className="mc-track-head"><span>{reset ? 'Đã nạp từ lần tạo thẻ trước' : 'Đã nạp trong sự kiện'}</span><b>{state ? `${money(fc)} FC` : error ? '—' : 'Đang tải…'}</b></div>
               <div className="mc-bar" role="progressbar" aria-valuemin={0} aria-valuemax={MYCARD_MILESTONES[MYCARD_MILESTONES.length - 1].fc} aria-valuenow={fc} aria-valuetext={`${money(fc)} FC`}>
@@ -74,8 +94,13 @@ export default function MyCardPage({ name, load }: Props) {
               <li><BadgeCheck size={15} aria-hidden="true"/>Vị trí</li>
               <li><Ticket size={15} aria-hidden="true"/>Mùa thẻ</li>
               <li><Crown size={15} aria-hidden="true"/>1 chỉ số ẩn vàng</li>
+              <li><Shield size={15} aria-hidden="true"/>Team color (CLB, quốc gia)</li>
             </ul>
-            <a className="mc-zalo" href={ZALO_GROUP} target="_blank" rel="noopener noreferrer"><ZaloIcon size={24}/><span>Gửi thông tin qua Zalo</span><Send size={15} aria-hidden="true"/></a>
+            {state && canFill && <p className="mc-turns-line">{kinds.length ? <>Bạn có <b>{kinds.length} lượt tạo thẻ</b>{waiting.length ? `, ${waiting.length} lượt đã gửi thông tin` : ''}.</> : 'Bạn chưa có lượt tạo thẻ.'}</p>}
+            <div className="mc-actions">
+              {canFill && <button type="button" className="mc-send" disabled={!nextKind} onClick={() => nextKind && setForm(nextKind)}><PencilLine size={16} aria-hidden="true"/>{nextKind && waiting.includes(nextKind) ? 'Sửa thông tin' : 'Điền thông tin'}</button>}
+              <a className="mc-zalo" href={ZALO_GROUP} target="_blank" rel="noopener noreferrer"><ZaloIcon size={24}/><span>Gửi thông tin qua Zalo</span><Send size={15} aria-hidden="true"/></a>
+            </div>
           </li>
           <li className="mc-step">
             <span className="mc-step-no">Bước 3</span>
@@ -86,15 +111,18 @@ export default function MyCardPage({ name, load }: Props) {
 
         <aside className="mc-side">
           <h2 className="mc-side-title"><Ticket size={17} aria-hidden="true"/>Vé của bạn</h2>
+          <p className="mc-turns"><span>Lượt tạo thẻ</span><b>{state ? kinds.length : error ? '—' : '…'}</b></p>
           {/* Có vé mới (nạp đủ mốc sau lần tạo thẻ trước) thì hiện vé mới; lần tạo trước ghi kèm bên dưới. */}
           <div className={`mc-ticket${state?.maxOvr ? ' is-on' : state?.normalUsed ? ' is-used' : ''}`}>
             <b>Vé tạo thẻ</b>
             <span>{!state ? '…' : state.maxOvr ? `OVR tối đa ${state.maxOvr}` : state.normalUsed ? usedText(state.normalUsed) : `Chưa có · cần ${money(MYCARD_STEP_FC)} FC`}</span>
             {state?.maxOvr && state.normalUsed ? <small>Lần trước: {usedText(state.normalUsed).toLowerCase()}</small> : null}
+            {requestOf('normal')}
           </div>
           <div className={`mc-ticket is-gold${state?.universalUsed ? ' is-used' : state?.universal ? ' is-on' : ''}`}>
             <b><Crown size={14} aria-hidden="true"/>Vé vạn năng</b>
             <span>{!state ? '…' : state.universalUsed ? usedText(state.universalUsed) : state.universal ? 'Không giới hạn OVR' : 'Dành cho hạng Luxury trở lên'}</span>
+            {requestOf('universal')}
           </div>
           <div className="mc-notes">
             <h2><Info size={16} aria-hidden="true"/>Lưu ý</h2>
@@ -107,5 +135,6 @@ export default function MyCardPage({ name, load }: Props) {
         </aside>
       </div>
     </div>
+    {form && state && <MyCardForm state={state} initialKind={form} drafts={drafts.current} onClose={() => setForm(null)} onSaved={next => { setState(next); setForm(null); }}/>}
   </section>;
 }

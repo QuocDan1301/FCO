@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { Shield } from 'lucide-react';
 import { clubFullName } from './club-names';
 import { money, players } from './game';
@@ -43,9 +44,13 @@ export function matchesTeamColor(p: { id: number; nation?: string }, filter: str
   return kind === 'nation' ? p.nation === name : (teamColorData().clubsOf.get(p.id) ?? []).some(c => clubFullName(c) === clubFullName(name));
 }
 
+// Khoá CLB / quốc gia theo tên hiển thị ('' = không có).
+export const teamColorKey = (kind: 'club' | 'nation', label: string) => teamColorData().options.find(o => o.groupId === kind && o.label === label)?.value.slice(kind.length + 1) ?? '';
+
 // kind: chỉ hiện CLB hoặc chỉ quốc gia (bảng Nâng cao chọn loại team color trước); không truyền = cả hai.
-export default function TeamColorPicker({ value, onChange, kind }: { value: string; onChange: (value: string) => void; kind?: 'club' | 'nation' }) {
-  const options = kind ? teamColorData().options.filter(o => o.groupId === kind) : teamColorData().options;
-  return <SearchPicker value={value} onChange={onChange} options={options} ariaLabel="Team color trên thị trường"
-    placeholder={kind === 'club' ? 'Gõ tên CLB…' : kind === 'nation' ? 'Gõ tên quốc gia…' : 'Gõ tên CLB / quốc gia…'} listLabel={kind === 'club' ? 'CLB' : kind === 'nation' ? 'Quốc gia' : 'CLB / quốc gia'} empty="Không tìm thấy kết quả"/>;
+// showCount=false: bỏ số cầu thủ + tiêu đề nhóm (mẫu Tạo thẻ, src/MyCardForm.tsx).
+export default function TeamColorPicker({ value, onChange, kind, ariaLabel = 'Team color trên thị trường', showCount = true }: { value: string; onChange: (value: string) => void; kind?: 'club' | 'nation'; ariaLabel?: string; showCount?: boolean }) {
+  const all = teamColorData().options, options = useMemo(() => { const list = kind ? all.filter(o => o.groupId === kind) : all; return showCount ? list : list.map(o => ({ ...o, hint: undefined, group: undefined })); }, [all, kind, showCount]);
+  return <SearchPicker value={value} onChange={onChange} options={options} ariaLabel={ariaLabel}
+    placeholder={!showCount ? kind === 'nation' ? 'Chọn hoặc gõ tên quốc gia…' : 'Chọn hoặc gõ tên CLB…' : kind === 'club' ? 'Gõ tên CLB…' : kind === 'nation' ? 'Gõ tên quốc gia…' : 'Gõ tên CLB / quốc gia…'} listLabel={kind === 'club' ? 'CLB' : kind === 'nation' ? 'Quốc gia' : 'CLB / quốc gia'} empty="Không tìm thấy kết quả"/>;
 }

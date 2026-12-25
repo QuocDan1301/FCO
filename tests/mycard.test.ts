@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MYCARD_MILESTONES, mycardMaxOvr, mycardNext, mycardProgress } from '../src/mycard.ts';
+import { MYCARD_MILESTONES, MYCARD_NAME_MAX, MYCARD_NOTE_MAX, MYCARD_OVR_LIMIT, MYCARD_OVR_MIN, MYCARD_POSITIONS, mycardInfoError, mycardKinds, mycardMaxOvr, mycardNext, mycardNoteJoin, mycardNoteSplit, mycardOpenRequest, mycardOvrMax, mycardProgress } from '../src/mycard.ts';
+import type { MycardRequest } from '../src/mycard.ts';
 
 // Người dùng 2026-12-10: trang sự kiện "Tạo thẻ cầu thủ của bạn", banner trên băng chuyền trang chủ; nạp tích luỹ 10k FC → vé OVR ≤ 130,
 // mỗi 10k FC +2 OVR tối đa 136; Luxury trở lên có vé vạn năng.
@@ -35,7 +36,7 @@ test('tạo thẻ riêng: banner đầu băng chuyền, trang sự kiện đủ 
   const panel = readFileSync('src/AdminPanel.tsx', 'utf8');
   assert.match(panel, /\{ id: 'mycard', label: 'Tạo thẻ riêng'/);
   assert.match(panel, /tab === 'mycard' \? <MycardAdmin\/>/);
-  assert.match(readFileSync('src/standalone/quan-tri-main.tsx', 'utf8'), /'mycard'/);
+  assert.match(readFileSync('src/standalone/AdminApp.tsx', 'utf8'), /'mycard'/);
 });
 test('tạo thẻ riêng: bấm Đã tạo thẻ (vé thường) thì thanh tích luỹ reset, nạp tiếp tính mốc mới; trả lại vé khôi phục (202612160014)', () => {
   const sql = readFileSync('supabase/migrations/202612160014_fco_mycard_reset_on_use.sql', 'utf8');
@@ -48,4 +49,39 @@ test('tạo thẻ riêng: bấm Đã tạo thẻ (vé thường) thì thanh tíc
   const page = readFileSync('src/MyCardPage.tsx', 'utf8'), admin = readFileSync('src/admin/MycardAdmin.tsx', 'utf8');
   assert.match(page, /state\.maxOvr \? `OVR tối đa \$\{state\.maxOvr\}` : state\.normalUsed \? usedText/);
   assert.match(admin, /if \(used && \(kind === 'universal' \|\| !has\)\)/);
+});
+test('tạo thẻ riêng: điền thông tin trên trang + lượt tạo thẻ (202612250003)', () => {
+  const used = { ovr: 130, at: 1 }, info = { name: 'Bao Bao', ovr: 130, pos: 'ST', season: 'el', gold: '52', note: '' };
+  const req = (patch: Partial<MycardRequest>): MycardRequest => ({ ...info, id: 1, kind: 'normal', status: 'pending', reason: '', at: 1, photo: true, ...patch });
+  const s = (maxOvr: number | null, universal: boolean, universalUsed: typeof used | null, requests?: MycardRequest[]) => ({ maxOvr, universal, universalUsed, requests });
+  assert.deepEqual(mycardKinds(s(null, false, null)), []);
+  assert.deepEqual(mycardKinds(s(132, true, null)), ['normal', 'universal']);
+  assert.deepEqual(mycardKinds(s(132, true, used)), ['normal'], 'vé vạn năng chỉ dùng một lần');
+  assert.equal(mycardOpenRequest(s(132, false, null, [req({})]), 'normal')?.id, 1);
+  assert.equal(mycardOpenRequest(s(132, false, null, [req({ status: 'done' })]), 'normal'), null, 'thẻ trước đã tạo → lượt mới điền từ đầu');
+  assert.equal(mycardOpenRequest(s(null, false, null, [req({})]), 'normal'), null);
+  assert.equal(mycardOvrMax(s(132, true, null), 'normal'), 132);
+  assert.equal(mycardOvrMax(s(132, true, null), 'universal'), MYCARD_OVR_LIMIT);
+  assert.equal(mycardInfoError(info, 130, true), null);
+  assert.ok(mycardInfoError(info, 130, false));
+  for (const bad of [{ name: ' ' }, { name: 'x'.repeat(25) }, { ovr: 131 }, { ovr: NaN }, { ovr: 59 }, { pos: '' }, { season: '' }, { season: 'bluelock' }, { gold: '' }, { note: 'x'.repeat(201) }]) assert.ok(mycardInfoError({ ...info, ...bad }, 130, true), JSON.stringify(bad));
+  assert.ok(mycardInfoError(info, 130, true, true), 'team color bắt buộc khi máy chủ đã hỗ trợ');
+  assert.equal(mycardInfoError({ ...info, club: 'Madrid', nation: 'Việt Nam' }, 130, true, true), null);
+  assert.deepEqual(mycardNoteSplit(mycardNoteJoin('Real Madrid · Việt Nam', 'Chân trái\nCao 1m80')), { club: 'Real Madrid', nation: 'Việt Nam', note: 'Chân trái\nCao 1m80' });
+  assert.deepEqual(mycardNoteSplit(mycardNoteJoin('Real Madrid · Việt Nam', '')), { club: 'Real Madrid', nation: 'Việt Nam', note: '' });
+  assert.equal(mycardNoteSplit('Chân trái'), null);
+  // Giới hạn trùng với máy chủ.
+  const sql = readFileSync('supabase/migrations/202612250003_fco_mycard_requests.sql', 'utf8');
+  for (const pos of MYCARD_POSITIONS) assert.ok(sql.includes(`'${pos}'`), pos);
+  assert.deepEqual([MYCARD_NAME_MAX, MYCARD_NOTE_MAX, MYCARD_OVR_MIN, MYCARD_OVR_LIMIT], [24, 200, 60, 200]);
+  assert.match(sql, /between 1 and 24/); assert.match(sql, /between 60 and 200/);
+  const team = readFileSync('supabase/migrations/202612250004_fco_mycard_team_color.sql', 'utf8');
+  assert.match(team, /'teamColor', true/); assert.match(team, /add column if not exists club/);
+  const page = readFileSync('src/MyCardPage.tsx', 'utf8'), form = readFileSync('src/MyCardForm.tsx', 'utf8'), errors = readFileSync('src/wallet-state.ts', 'utf8');
+  assert.ok(page.includes('Điền thông tin') && page.includes('Lượt tạo thẻ') && page.includes('<MyCardForm'));
+  assert.match(page, /const canFill = !!state\?\.requests;/, 'máy chủ chưa chạy migration thì chỉ còn nút Zalo');
+  assert.match(form, /if \(e\.target !== e\.currentTarget\) return;/, 'hủy chọn ảnh không đóng bảng');
+  for (const code of new Set(sql.match(/FCO_[A-Z_]+/g))) assert.ok(errors.includes(`${code}:`), code);
+  const panel = readFileSync('src/AdminPanel.tsx', 'utf8');
+  assert.match(panel, /id === 'mycard' && badges\.mycard/);
 });

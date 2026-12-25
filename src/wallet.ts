@@ -17,7 +17,7 @@ import { LOGIN_FOR_FC, walletMessage } from './wallet-state';
 import { MAINTENANCE_CHANGED } from './maintenance-state';
 import type { MaintenanceState } from './maintenance-state';
 import type { VerifyResult } from './account-verify';
-import type { MycardState, MycardUse } from './mycard';
+import type { MycardInfo, MycardKind, MycardRequest, MycardState, MycardUse } from './mycard';
 import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
@@ -207,7 +207,13 @@ export const adminVerifyDelete = (hash: string) => call<VerifyAdminState>('fco_a
 export const adminVerifyRequired = (required: boolean) => call<VerifyAdminState>('fco_admin_verify_required', { p_required: required });
 // Sự kiện Tạo thẻ cầu thủ của bạn (202612100021).
 export const fetchMycard = () => call<MycardState>('fco_mycard_me');
-export type MycardAdminPlayer = { id: string; name: string; fc: number; maxOvr: number | null; tier: string; universal: boolean; normalUsed: MycardUse; universalUsed: MycardUse; resetAt?: number | null };
+// Điền thông tin thẻ ngay trên trang (202612250003). photo = data URL ảnh mới, null = giữ ảnh đã gửi. Ảnh nặng nên chờ lâu hơn lệnh thường.
+export const submitMycard = (kind: MycardKind, info: MycardInfo, photo: string | null) => call<MycardState>('fco_mycard_submit', { p_kind: kind, p_info: info, p_photo: photo }, 90000);
+export const mycardPhoto = (id: number) => call<string | null>('fco_mycard_photo', { p_id: id }, 60000);
+export const adminMycardPhoto = (id: number) => call<string | null>('fco_admin_mycard_photo', { p_id: id }, 60000);
+export const adminMycardPending = () => call<number>('fco_admin_mycard_pending');
+export const adminMycardReturn = (id: number, reason: string) => call<MycardAdminState>('fco_admin_mycard_return', { p_id: id, p_reason: reason });
+export type MycardAdminPlayer = { id: string; name: string; fc: number; maxOvr: number | null; tier: string; universal: boolean; normalUsed: MycardUse; universalUsed: MycardUse; resetAt?: number | null; requests?: MycardRequest[] };
 export type MycardAdminState = { startsAt: number; endsAt: number | null; players: MycardAdminPlayer[] };
 export const adminMycardList = () => call<MycardAdminState>('fco_admin_mycard_list');
 export const adminMycardUse = (user: string, kind: 'normal' | 'universal', used: boolean, ovr: number | null = null, note = '') =>

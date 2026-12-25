@@ -44,6 +44,8 @@ export default function BuyOrderDialog({ card: initial, balance, renderCard, lev
   const [priceText, setPriceText] = useState(() => range ? fullFormat.format(range.price) : '');
   const [touched, setTouched] = useState(false);
   const [count, setCount] = useState(1);
+  // Ô số lượng gõ tay được: null = đang hiện số thật; lúc gõ cho để trống, rời ô thì về lại số hợp lệ.
+  const [countText, setCountText] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     let alive = true;
@@ -80,6 +82,8 @@ export default function BuyOrderDialog({ card: initial, balance, renderCard, lev
   const priceOk = tab === 'now' ? bestAsk !== null : !!range && price >= range.min && price <= range.max;
   const maxCount = tab === 'now' ? Math.max(1, Math.min(MAX_COUNT, atBest)) : MAX_COUNT;
   const shownCount = Math.min(count, maxCount);
+  const putCount = (n: number) => { setCountText(null); setCount(Math.min(maxCount, Math.max(1, n))); };
+  const typeCount = (text: string) => { const digits = text.replace(/\D/g, '').slice(0, 3); if (digits) putCount(Number(digits)); else setCountText(''); };
   const total = price * shownCount;
   const enough = balance >= total;
   const instant = tab === 'now' || (bestAsk !== null && price >= bestAsk);
@@ -136,7 +140,8 @@ export default function BuyOrderDialog({ card: initial, balance, renderCard, lev
             onKeyDown={e => { if (tab !== 'order') return; if (e.key === 'ArrowUp') { e.preventDefault(); step(1); } if (e.key === 'ArrowDown') { e.preventDefault(); step(-1); } }}/>
         </label>
         <p className="sd-price-note">{price ? money(price) : ''}</p>
-        <div className="sd-row"><span>Số lượng mua</span><div className="sd-stepper"><b>{shownCount}</b><span><button aria-label="Tăng số lượng" disabled={shownCount >= maxCount} onClick={() => setCount(Math.min(maxCount, shownCount + 1))}><ChevronUp size={14}/></button><button aria-label="Giảm số lượng" disabled={shownCount <= 1} onClick={() => setCount(Math.max(1, shownCount - 1))}><ChevronDown size={14}/></button></span></div></div>
+        <div className="sd-row"><span>Số lượng mua</span><div className="sd-stepper"><input aria-label="Số lượng mua" inputMode="numeric" autoComplete="off" value={countText ?? shownCount} onChange={e => typeCount(e.target.value)} onBlur={() => setCountText(null)} onFocus={e => e.target.select()}
+          onKeyDown={e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); putCount(shownCount + (e.key === 'ArrowUp' ? 1 : -1)); } }}/><span><button aria-label="Tăng số lượng" disabled={shownCount >= maxCount} onClick={() => putCount(shownCount + 1)}><ChevronUp size={14}/></button><button aria-label="Giảm số lượng" disabled={shownCount <= 1} onClick={() => putCount(shownCount - 1)}><ChevronDown size={14}/></button></span></div></div>
         <div className="bo-total"><span>Tổng giá trị</span><b>{money(total)}</b></div>
         <p className={`bo-note${range && (!priceOk || !enough) ? ' is-error' : ''}`}>{note}</p>
         <div className="sd-actions"><button className="sd-sell" disabled={!priceOk || !enough || busy} onClick={() => void submit()}>{busy ? 'Đang gửi…' : 'Mua cầu thủ'}</button><button className="sd-cancel" onClick={onClose}>Hủy</button></div>

@@ -13,7 +13,45 @@ export type MycardUse = { ovr: number | null; at: number } | null;
 export type MycardState = {
   fc: number; maxOvr: number | null; tier: string; universal: boolean;
   normalUsed: MycardUse; universalUsed: MycardUse; startsAt: number; endsAt: number | null; resetAt?: number | null;
+  teamColor?: boolean;   // máy chủ đã nhận team color (202612250004)
+  requests?: MycardRequest[];   // không có = máy chủ chưa chạy 202612250003 (chỉ gửi qua Zalo như trước)
 };
+
+// Thông tin thẻ người chơi điền ngay trên trang (202612250003): mỗi loại vé một bản, gửi không trừ lượt — admin bấm "Đã tạo thẻ" mới trừ.
+export type MycardKind = 'normal' | 'universal';
+export type MycardInfo = { name: string; ovr: number; pos: string; season: string; gold: string; note: string; club?: string; nation?: string };   // club / nation = team color (202612250004)
+export type MycardRequest = MycardInfo & { id: number; kind: MycardKind; status: 'pending' | 'returned' | 'done'; reason: string; at: number; photo: boolean };
+export const MYCARD_KIND_NAME: Record<MycardKind, string> = { normal: 'Vé tạo thẻ', universal: 'Vé vạn năng' };
+export const MYCARD_POSITIONS = ['ST', 'CF', 'LW', 'RW', 'CAM', 'LM', 'RM', 'CM', 'CDM', 'LWB', 'RWB', 'LB', 'RB', 'CB', 'GK'];
+// Mùa chưa mở tạo thẻ riêng (người dùng 2026-12-25: BLUE LOCK). Mở lại thì bỏ khỏi danh sách.
+export const MYCARD_LOCKED_SEASONS: ReadonlySet<string> = new Set(['bluelock']);
+export const MYCARD_NAME_MAX = 24, MYCARD_NOTE_MAX = 200, MYCARD_OVR_MIN = 60, MYCARD_OVR_LIMIT = 200;
+type Tickets = Pick<MycardState, 'maxOvr' | 'universal' | 'universalUsed' | 'requests'>;
+// Loại vé còn lượt; số lượt tạo thẻ = số phần tử.
+export const mycardKinds = (s: Tickets): MycardKind[] => [...(s.maxOvr !== null ? ['normal' as const] : []), ...(s.universal && !s.universalUsed ? ['universal' as const] : [])];
+// Thông tin đang mở (chờ admin / cần sửa) của một loại vé còn lượt.
+export const mycardOpenRequest = (s: Tickets, kind: MycardKind) => mycardKinds(s).includes(kind) ? s.requests?.find(r => r.kind === kind && r.status !== 'done') ?? null : null;
+export const mycardOvrMax = (s: Tickets, kind: MycardKind) => kind === 'normal' ? s.maxOvr ?? MYCARD_MAX_OVR : MYCARD_OVR_LIMIT;
+// Máy chủ chưa có hai ô team color (chưa chạy 202612250004) thì ghi vào dòng đầu của ghi chú để admin vẫn đọc được; mở lại để sửa thì tách ra.
+const TEAM_NOTE = /^Team color: (.+?) · ([^\n]+)(?:\n([\s\S]*))?$/;
+export const mycardNoteJoin = (team: string, note: string) => `Team color: ${team}${note ? `\n${note}` : ''}`.slice(0, MYCARD_NOTE_MAX);
+export const mycardNoteSplit = (note: string) => { const m = note.match(TEAM_NOTE); return m ? { club: m[1], nation: m[2], note: m[3] ?? '' } : null; };
+// Lỗi đầu tiên của mẫu thông tin (giống fco_mycard_submit); null = gửi được.
+export function mycardInfoError(info: MycardInfo, maxOvr: number, hasPhoto: boolean, teamColor = false): string | null {
+  const name = info.name.trim();
+  if (!hasPhoto) return 'Chọn ảnh mini face.';
+  if (!name) return 'Nhập tên trên thẻ.';
+  if (name.length > MYCARD_NAME_MAX) return `Tên trên thẻ tối đa ${MYCARD_NAME_MAX} ký tự.`;
+  if (!MYCARD_POSITIONS.includes(info.pos)) return 'Chọn vị trí.';
+  if (!Number.isInteger(info.ovr) || info.ovr < MYCARD_OVR_MIN || info.ovr > maxOvr) return `OVR phải từ ${MYCARD_OVR_MIN} đến ${maxOvr}.`;
+  if (!info.season) return 'Chọn mùa thẻ.';
+  if (MYCARD_LOCKED_SEASONS.has(info.season)) return 'Mùa này chưa mở tạo thẻ. Hãy chọn mùa khác.';
+  if (!info.gold) return 'Chọn chỉ số ẩn vàng.';
+  if (teamColor && !info.club) return 'Chọn team color CLB.';
+  if (teamColor && !info.nation) return 'Chọn team color quốc gia.';
+  if (info.note.trim().length > MYCARD_NOTE_MAX) return `Ghi chú tối đa ${MYCARD_NOTE_MAX} ký tự.`;
+  return null;
+}
 
 // Giống fco_mycard_max_ovr phía máy chủ.
 export const mycardMaxOvr = (fc: number) => fc < MYCARD_STEP_FC ? null : Math.min(MYCARD_MAX_OVR, MYCARD_BASE_OVR + MYCARD_OVR_STEP * (Math.floor(fc / MYCARD_STEP_FC) - 1));
