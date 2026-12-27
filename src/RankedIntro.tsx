@@ -6,6 +6,7 @@ import { getPlayer, players } from './game';
 import type { Card, Tier } from './game';
 import { seasonShort } from './badges';
 import { asset } from './asset';
+import { steadyInterval } from './steady-timer';
 import { FORMATIONS, DEFAULT_FORMATION, positionGroup } from './squad';
 import { PITCH_ART, Face as LineupFace, Wage, depth, project } from './LineupBoard';
 import './lineup.css';
@@ -78,7 +79,7 @@ function TeamSheet({ sheet }: { sheet: Sheet }) {
 export default function RankedIntro({ match, sheets, onDone }: { match: RankedMatch; sheets: [Sheet, Sheet]; onDone: () => void }) {
   const [start] = useState(() => Date.now());
   const [now, setNow] = useState(start);
-  useEffect(() => { const t = window.setInterval(() => setNow(Date.now()), 100); return () => window.clearInterval(t); }, []);
+  useEffect(() => steadyInterval(() => setNow(Date.now()), 100), []);
   const done = Math.min(1, (now - start) / 1000 / RANKED_INTRO_PREVIEW), left = Math.max(0, RANKED_INTRO_PREVIEW - (now - start) / 1000);
   useEffect(() => { if (done >= 1) onDone(); }, [done, onDone]);
   return <div className="rki" role="dialog" aria-label="Sơ đồ hai đội trước trận GLXH">

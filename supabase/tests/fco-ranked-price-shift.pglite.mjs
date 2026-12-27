@@ -49,8 +49,8 @@ const sh = (a, b) => one(`select public.fco_ranked_price_shift($1::double precis
 ok(near(await sh(2, 1), .5) && near(await sh(1, 2), -.5) && near(await sh(1, 1), 0) && near(await sh(99, 1), 1) && near(await sh(1, 99), -1) && near(await sh(null, 5), 0) && near(await sh(5, 0), 0), 'gấp đôi = 0,5 OVR, chặn ±1, thiếu giá = 0');
 const odds = async (d, bot, tr) => (await db.query(`select * from public.fco_ranked_odds($1, 0, $2, 'bronze', $3)`, [d, bot, tr])).rows[0];
 const o0 = await odds(3, false, 0), o1 = await odds(3, false, 1), o2 = await odds(3, false, 3), o3 = await odds(3, false, 9), lo = await odds(1, false, -3), b1 = await odds(3, true, .79), b9 = await odds(3, true, 9);
-ok(near(o0.win, .55) && near(o1.win, .60) && near(o2.win, .68) && near(o3.win, .68) && near(lo.win, .45), `hơn 3 OVR: ${pc(o0.win)} → giá tối đa ${pc(o1.win)} → cả CSA ${pc(o2.win)}; cửa trên không dưới 45%`);
-ok(near(b1.win, .61975) && near(b9.win, .675) && near(b9.draw, .2), `đội máy: 60% → toàn thẻ nhóm 3 ${pc(b1.win)}, trần chung ${pc(b9.win)}`);
+ok(near(o0.win, .78) && near(o1.win, .825) && near(o2.win, .886) && near(o3.win, .886) && near(lo.win, .65), `hơn 3 OVR: ${pc(o0.win)} → giá tối đa ${pc(o1.win)} → cả CSA ${pc(o2.win)}; cửa trên không dưới 65% (số của 202612250007)`);
+ok(near(b1.win, .71975) && near(b9.win, .775) && near(b9.draw, .2), `đội máy: 70% → toàn thẻ nhóm 3 ${pc(b1.win)}, trần chung ${pc(b9.win)}`);
 const sim = async tr => (await db.query(`select avg((s.gm > s.go)::int)::float w, avg((s.gm = s.go)::int)::float d, avg((s.gm < s.go)::int)::float l from generate_series(1, ${N}) g, lateral public.fco_ranked_score(0::double precision + g * 0, 0, false, 'bronze', $1) s`, [tr])).rows[0];
 const s0 = await sim(0), s1 = await sim(1);
 ok(s1.w > s0.w + .03 && s1.w < s0.w + .13 && Math.abs(s0.w - s0.l) < .05, `cùng OVR, ${N} trận: ${pc(s0.w)}/${pc(s0.d)}/${pc(s0.l)} → giá tối đa ${pc(s1.w)}/${pc(s1.d)}/${pc(s1.l)}`);

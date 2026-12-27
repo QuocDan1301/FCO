@@ -1,4 +1,4 @@
-import { getPlayer, ovr, players, seasons } from './game';
+import { INVENTORY_CARD_CAP, getPlayer, ovr, players, seasons } from './game';
 import type { Card, Lineup, LineupLayout, Lineups, Player, Save, Tactic } from './game';
 import { isCustomCard } from './custom-cards';
 import clubHistoryData from './player-club-history.json';
@@ -212,6 +212,10 @@ export function positionPenalty(pos: string, role: string): number {
 // Mọi vị trí của một cầu thủ qua tất cả mùa thẻ: có mùa đá ở đâu thì thẻ mùa nào cũng đá được ở đó (Messi: CF, CAM, RW).
 // Gộp theo tên + quốc tịch vì có tên trùng nhưng là hai người (A. Onana, L. Suárez); thủ môn không gộp với cầu thủ trên sân (Diego López).
 const positionKey = (p: Pick<Player, 'name' | 'nation'>) => `${p.name}|${p.nation}`;
+// Thẻ riêng xin đá thêm vị trí (ghi chú của người chơi, admin duyệt), khoá "tên|quốc tịch". Ba vị trí đầu hiện ở bảng Thông tin cầu thủ nên xếp xen kẽ công / giữa.
+const EXTRA_POSITIONS: Record<string, string[]> = {
+  'Florentino Pérez|Tây Ban Nha': ['ST', 'CAM', 'CM', 'CF', 'LW', 'RW', 'LM', 'RM', 'CDM'],   // 5655: "đá all vị trí af và mf" (2026-12-26)
+};
 let careerPositions: Map<string, Set<string>> | null = null;
 export function playerPositions(p: Pick<Player, 'name' | 'nation' | 'pos'>): string[] {
   if (p.pos === 'GK') return ['GK'];
@@ -223,7 +227,7 @@ export function playerPositions(p: Pick<Player, 'name' | 'nation' | 'pos'>): str
       if (known) known.add(player.pos); else careerPositions.set(key, new Set([player.pos]));
     }
   }
-  return [...new Set([p.pos, ...(careerPositions.get(positionKey(p)) ?? [])])];
+  return [...new Set([p.pos, ...(EXTRA_POSITIONS[positionKey(p)] ?? []), ...(careerPositions.get(positionKey(p)) ?? [])])];
 }
 // Mức trừ của cầu thủ ở một vị trí: tính theo vị trí gần nhất trong các vị trí cầu thủ có.
 export const playerPenalty = (p: Pick<Player, 'name' | 'nation' | 'pos'>, role: string) => Math.min(...playerPositions(p).map(pos => positionPenalty(pos, role)));
@@ -257,6 +261,18 @@ export const membersOf = (set: Lineup): string[] => [...set.slots.filter((u): u 
 export function inventoryCount(state: Pick<Save, 'cards' | 'squad' | 'lineups'> & { squadRules?: number }): number {
   const l = getLineups(state), team = new Set(membersOf(l.sets[l.active]));
   return state.cards.length - Math.min(SQUAD_LIMIT, state.cards.filter(c => team.has(c.uid)).length);
+}
+// Chỗ trống của kho (người dùng 2026-12-26: mở nhiều thẻ thì số tối đa theo số lượng kho trống) — như máy chủ fco_inv_room (202612260005).
+// noCap: tài khoản được miễn giới hạn (fco_inv_no_cap); null = chưa biết: kho đang vượt 500 thì coi như được miễn, máy chủ vẫn là nơi quyết định.
+export function inventoryRoom(state: Parameters<typeof inventoryCount>[0], noCap: boolean | null = null): number {
+  const count = inventoryCount(state);
+  return noCap || (noCap === null && count > INVENTORY_CARD_CAP) ? Infinity : Math.max(0, INVENTORY_CARD_CAP - count);
+}
+// Số món mở được trong một lượt từ các gói đã chọn: tối đa max món, thẻ không vượt chỗ trống; phiếu giảm thuế không phải thẻ nên không cần chỗ.
+export function openableCount(items: { stock: number; voucher?: unknown }[], room: number, max: number): number {
+  let total = 0, cards = 0;
+  for (const item of items) { const n = Math.max(0, Math.min(item.stock, max - total, item.voucher ? Infinity : room - cards)); total += n; if (!item.voucher) cards += n; }
+  return total;
 }
 export const setCards = (state: Pick<Save, 'cards'>, set: Lineup): Card[] => { const byUid = new Map(state.cards.map(c => [c.uid, c])); return membersOf(set).flatMap(uid => byUid.get(uid) ?? []); };
 const compose = (base: Lineup, slots: (string | null)[], subs: string[], reserve: string[]): Lineup => {

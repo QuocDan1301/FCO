@@ -29,7 +29,7 @@ export const accountTierOf = (tier: unknown): AccountTier => tier === 'premium' 
 // Royal (tự lên khi nạp đủ 100.000 FC, vĩnh viễn; migration 202611240003): đứng trên Luxury, thêm 6 hiệu ứng độc quyền.
 // Supreme (tự lên khi nạp đủ 200.000 FC, vĩnh viễn; migration 202612100017_fco_supreme.sql): đứng trên Royal, thêm 4 hiệu ứng khung cánh độc quyền.
 // Imperial (tự lên khi nạp đủ 500.000 FC, vĩnh viễn; migration 202612230004_fco_imperial.sql): hạng cao nhất, thêm 4 hiệu ứng khung rồng,
-// giảm 95% thuế bán và +10 lượt bảo vệ nâng cấp bằng BP mỗi ngày.
+// giảm 95% thuế bán.
 // Premium / Luxury tự gia hạn khi tổng FC nạp trong kỳ vừa qua đủ mốc (migration 202611240005_fco_tier_auto_renew.sql, fco_tier_renew_rules): khớp máy chủ.
 // Từ 202612100018_fco_tier_permanent.sql Premium / Luxury vĩnh viễn nên không còn tự gia hạn; giữ mốc cũ để đối chiếu migration 202611240005.
 // TIER_FOREVER: hạn "vĩnh viễn" trong bản lưu (máy chủ gửi tierUntil null) = mốc ngày lớn nhất của Date, vẫn là số nguyên an toàn.

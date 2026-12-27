@@ -3,7 +3,7 @@ import type { Pack } from './game';
 import priceData from './player-prices.json';
 import { MARKET_FEE_PERCENT, MAX_BULK_SELL, PRICE_EPOCH, PRICE_PERIOD_MS, PRICE_SWING_MIN_PERCENT, PRICE_SWING_PERCENT, SELL_BAND_PERCENT, fixedPricePlayers, marketQuote } from './market';
 import { FLAT_PRICE } from './group-price';
-import { insuranceRate } from './pricing';
+import { INSURANCE_RATE } from './pricing';
 import { customProtectPrices } from './protect-price';
 import { MEMBERSHIPS } from './membership';
 import { BRIDGE_CONFIG } from './upgrade/config';
@@ -105,7 +105,7 @@ export function catalogPlayers(): CatalogPlayer[] {
     const ovrs = levels.map(level => ovr({ playerId: player.id, level }));
     if (!ovrs.every(Number.isInteger)) throw new Error(`OVR của ${player.name} phải là số nguyên.`);
     const prices = levels.map(level => recordedPrices[String(player.id)]?.[level - 1] ?? null);
-    return [player.id, player.name, ovrs, prices, fixedPricePlayers.has(player.id), insuranceRate(player.ovr), player.wage ?? 0, player.pos,
+    return [player.id, player.name, ovrs, prices, fixedPricePlayers.has(player.id), INSURANCE_RATE, player.wage ?? 0, player.pos,
       playerPositions(player), playerClubs(player), player.nation ?? '', seasons[player.tier] ?? '', marketQuote({ playerId: player.id, level: 1 }).group ?? 0, goldTraitId(player.id) ?? '', [...statGroups(player)]];
   });
 }

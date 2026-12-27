@@ -1,8 +1,8 @@
--- KIỂM TRA MÁY CHỦ CÒN THIẾU MIGRATION NÀO (từ 01/12/2026 tới 202612250005_fco_protect_limit_20.sql).
+-- KIỂM TRA MÁY CHỦ CÒN THIẾU MIGRATION NÀO (từ 01/12/2026 tới 202612260002_fco_feedback.sql).
 -- CHỈ ĐỌC: không đổi gì trên máy chủ, chạy lúc nào cũng được. Dán cả file vào SQL Editor của ĐÚNG dự án rồi bấm Run.
 -- Cách dò: mỗi file để lại dấu hiệu riêng (dòng mã trong hàm, cột, dòng dữ liệu). Không thấy dấu hiệu = THIẾU, hoặc đã bị file cũ hơn chạy lại đè mất;
 -- cả hai trường hợp đều xử lý bằng cách chạy file đó. Chạy theo đúng thứ tự trong kết quả, xong thì chạy lại file kiểm tra này.
--- Không dò được 69 file dưới đây (đã bị file mới hơn thay hẳn, hoặc của sự kiện đã đóng):
+-- Không dò được 71 file dưới đây (đã bị file mới hơn thay hẳn, hoặc của sự kiện đã đóng):
 --     202612010004_fco_ranked_loss_extra5.sql
 --     202612040002_fco_dcss.sql
 --     202612040004_fco_dcss_tactics.sql
@@ -50,7 +50,7 @@
 --     202612110004_fco_bilac_prizes_v2.sql
 --     202612110006_fco_bilac_race_rewards.sql
 --     202612120001_fco_ranked_bot_harder.sql
---     202612120003_fco_naruto_system_sale.sql
+--     202612120003_fco_naruto_system_sale.sql   (đã bị 202612260007 thay: KHÔNG chạy lại)
 --     202612120004_fco_gold_db.sql
 --     202612130002_fco_topup_gift_count_today.sql
 --     202612130006_fco_topup_gift_count_yesterday.sql
@@ -69,9 +69,11 @@
 --     202612190004_fco_tcss_reopen.sql
 --     202612220001_fco_protect_daily_limit_off.sql
 --     202612230005_fco_protect_limit_10.sql
+--     202612230006_fco_protect_tier_bonus.sql
 --     202612230008_fco_upgrade_leap.sql
 --     202612240005_fco_ranked_fifteen_bans.sql
 --     202612240016_fco_tcdc_ring_bp_x2.sql
+--     202612250005_fco_protect_limit_20.sql
 with probe(file, kind, a, b) as (values
   ($q$202612010001_fco_voucher_packs.sql$q$, 'fn', $q$fco_admin_catalog_packs$q$, $q$draft = excluded.draft, draft_size = excluded.draft_size, draft_level = excluded.draft_level, fixed_levels = excluded.fixed_levels, voucher = excluded.voucher;$q$),
   ($q$202612010001_fco_voucher_packs.sql$q$, 'fn', $q$fco_inv_open$q$, $q$d := public.fco_inv_history(d, 'pack', 'Dùng ' || n || ' ' || pk.label, '+' || n || ' phiếu giảm giá thuế ' || pk.voucher || '%');$q$),
@@ -116,7 +118,7 @@ with probe(file, kind, a, b) as (values
   ($q$202612080001_fco_pk_cup_8.sql$q$, 'fn', $q$fco_pk_cup_create$q$, $q$if p_size is null or not (public.fco_pk_cup_rules()->'sizes' @> to_jsonb(p_size)) then raise exception 'FCO_CUP_BAD_SIZE' using errcode = '22023'; end if;$q$),
   ($q$202612090001_fco_season_db.sql$q$, 'sql', $q$fco_player_tiers$q$, $q$select (exists (select 1 from public.fco_player_tiers where player_id = 4785 and tier = 'db')) as c$q$),
   ($q$202612090002_fco_admin_pin_set.sql$q$, 'fn', $q$fco_admin_pin_set$q$, $q$if not exists (select 1 from auth.users where id = p_user) then raise exception 'FCO_USER_NOT_FOUND' using errcode = 'P0002'; end if;$q$),
-  ($q$202612090005_fco_market_tax_at_claim.sql$q$, 'fn', $q$fco_mkt_fill$q$, $q$'Nhận BP · ' || label, 'Khớp lệnh bán · Giá ' || public.fco_inv_money(at) || ' BP' || case when due then '' else ' · Phí ' || public.fco_inv_num(p_sell.tax) || '%: '$q$),
+  ($q$202612090005_fco_market_tax_at_claim.sql$q$, 'fn', $q$fco_mkt_fill$q$, $q$case when due then '' else ' · Phí ' || public.fco_inv_num(p_sell.tax) || '%: '$q$),
   ($q$202612090005_fco_market_tax_at_claim.sql$q$, 'fn', $q$fco_mkt_mine$q$, $q$left join lateral (select count(*) as n, sum(bp) filter (where kind = 'sell') as bp, bool_or(kind = 'sell' and tax_due) as due from public.fco_mkt_deliveries$q$),
   ($q$202612090006_fco_goat_spin.sql$q$, 'fn', $q$fco_goat_config$q$, $q$return jsonb_build_object('open', public.fco_goat_open(), 'rules', public.fco_goat_rules(), 'state', public.fco_goat_view(uid));$q$),
   ($q$202612090006_fco_goat_spin.sql$q$, 'fn', $q$fco_goat_open$q$, $q$or (exists (select 1 from public.fco_admins a where a.user_id = auth.uid()) and coalesce(auth.jwt()->>'aal', '') = 'aal2')$q$),
@@ -255,11 +257,9 @@ with probe(file, kind, a, b) as (values
   ($q$202612210001_fco_trait_picks.sql$q$, 'fn', $q$fco_game_saves_pick_clean$q$, $q$if new.data is not null and jsonb_path_exists(new.data, '$.cards[*].pick') then new.data := public.fco_pick_clean(new.data); end if;$q$),
   ($q$202612210001_fco_trait_picks.sql$q$, 'fn', $q$fco_inv_pick$q$, $q$select coalesce(jsonb_agg(case when c->>'uid' = p_uid then fixed else c end order by o), '[]') into cards from jsonb_array_elements(d->'cards') with ordinality x(c, o);$q$),
   ($q$202612210002_fco_tcss_draft_itm.sql$q$, 'sql', $q$fco_tcss_draft_pool$q$, $q$select (exists (select 1 from public.fco_tcss_draft_pool where player_id = 4834)) as c$q$),
-  ($q$202612210003_fco_protect_daily_limit.sql$q$, 'fn', $q$fco_inv_upgrade$q$, $q$insert into public.fco_protect_daily as d (user_id, day, used) values (uid, public.fco_protect_day(), 1)$q$),
   ($q$202612210003_fco_protect_daily_limit.sql$q$, 'fn', $q$fco_inv_upgrade_core$q$, $q$on conflict (user_id) do update set best_ovr = excluded.best_ovr, best_player = excluded.best_player, best_level = excluded.best_level, best_at = excluded.best_at$q$),
   ($q$202612220002_fco_bp_div32.sql$q$, 'sql', $q$fco_bp_rescales$q$, $q$select (exists (select 1 from public.fco_bp_rescales where key = 'div32')) as c$q$),
-  ($q$202612220003_fco_mkt_no_system_high_group.sql$q$, 'fn', $q$fco_mkt_sys_offer$q$, $q$if p_level >= 14 or (coalesce(g, 0) = 3 and p_level >= 5 and not (p_player between 4346 and 4386 and coalesce(o1, 0) >= 133)) then return null; end if;$q$),
-  ($q$202612220004_fco_protect_daily_counter.sql$q$, 'fn', $q$fco_inv_upgrade$q$, $q$res := public.fco_inv_upgrade_core(p_catalog, p_target, p_materials, p_protect);$q$),
+  ($q$202612220003_fco_mkt_no_system_high_group.sql$q$, 'fn', $q$fco_mkt_sys_offer$q$, $q$if p_level >= 14 or (coalesce(g, 0) = 3 and p_level >= 5$q$),
   ($q$202612220004_fco_protect_daily_counter.sql$q$, 'fn', $q$fco_inv_upgrade_core$q$, $q$on conflict (user_id) do update set best_ovr = excluded.best_ovr, best_player = excluded.best_player, best_level = excluded.best_level, best_at = excluded.best_at$q$),
   ($q$202612220004_fco_season_ucl25.sql$q$, 'sql', $q$fco_player_tiers$q$, $q$select (exists (select 1 from public.fco_player_tiers where player_id = 4924 and tier = 'ucl25')) as c$q$),
   ($q$202612220005_fco_upgrade_rates.sql$q$, 'fn', $q$fco_inv_check$q$, $q$c.rules := jsonb_set(c.rules, array['chances', (r.level - 1)::text], to_jsonb(r.chance), false);$q$),
@@ -277,8 +277,6 @@ with probe(file, kind, a, b) as (values
   ($q$202612230003_fco_mkt_old_cards_system_only.sql$q$, 'fn', $q$fco_mkt_system_take$q$, $q$old bigint := case when public.fco_mkt_old_card(r.card) then (select b.prices[r.level] from public.fco_mkt_sys_buy b where b.player_id = r.player_id) end;$q$),
   ($q$202612230004_fco_imperial.sql$q$, 'fn', $q$fco_account_tier$q$, $q$select case when exists (select 1 from public.fco_admins a where a.user_id = p_uid) then 'imperial'$q$),
   ($q$202612230004_fco_imperial.sql$q$, 'fn', $q$fco_inv_tax$q$, $q$when 'imperial' then (p_rules->>'marketFee')::double precision * (100 - 95) / 100$q$),
-  ($q$202612230006_fco_protect_tier_bonus.sql$q$, 'fn', $q$fco_protect_imperial_bonus$q$, $q$select public.fco_protect_tier_bonus('imperial')$q$),
-  ($q$202612230006_fco_protect_tier_bonus.sql$q$, 'fn', $q$fco_protect_limit_for$q$, $q$select public.fco_protect_limit() + public.fco_protect_tier_bonus(public.fco_account_tier(p_uid))$q$),
   ($q$202612230007_fco_ranked_gold_traits.sql$q$, 'fn', $q$fco_admin_catalog_players$q$, $q$wage = excluded.wage, pos = excluded.pos, positions = excluded.positions, clubs = excluded.clubs, nation = excluded.nation, season = excluded.season, grp = excluded.grp,$q$),
   ($q$202612230007_fco_ranked_gold_traits.sql$q$, 'fn', $q$fco_ranked_odds$q$, $q$select o.win, o.draw, o.loss from public.fco_ranked_odds(p_d, p_edge, p_bot, p_tier, 0::double precision) o$q$),
   ($q$202612230009_fco_upgrade_leap_clone.sql$q$, 'fn', $q$fco_upgrade_leap$q$, $q$select case when coalesce(p_clone, false) and p_level between 1 and 5 and random() < .05 then 2 else 1 end;$q$),
@@ -330,7 +328,41 @@ with probe(file, kind, a, b) as (values
   ($q$202612250003_fco_mycard_requests.sql$q$, 'fn', $q$fco_admin_mycard_use$q$, $q$and status = 'done' and closed_at = used;$q$),
   ($q$202612250004_fco_mycard_team_color.sql$q$, 'fn', $q$fco_mycard_row$q$, $q$'teamColor', true$q$),
   ($q$202612250004_fco_mycard_team_color.sql$q$, 'fn', $q$fco_mycard_submit$q$, $q$club = v_club, nation = v_nation$q$),
-  ($q$202612250005_fco_protect_limit_20.sql$q$, 'fn', $q$fco_protect_limit$q$, $q$select 20$q$)
+  ($q$202612250006_fco_ranked_ovr_favor.sql$q$, 'fn', $q$fco_ranked_odds$q$, $q$abs(p_d) + greatest(-1, (.25 *$q$),
+  ($q$202612250007_fco_ranked_ovr_favor_2.sql$q$, 'fn', $q$fco_ranked_odds$q$, $q$array[.65, .78, .87, .95, .98]$q$),
+  ($q$202612250008_fco_anniv_names.sql$q$, 'fn', $q$fco_anniv_send$q$, $q$FCO_ANNIV_DUP$q$),
+  ($q$202612250008_fco_anniv_names.sql$q$, 'fn', $q$fco_admin_anniv_toggle$q$, $q$fco_anniv_config$q$),
+  ($q$202612260001_fco_save_settings_guard.sql$q$, 'fn', $q$fco_game_saves_settings_clean$q$, $q$'save_probe'$q$),
+  ($q$202612260002_fco_feedback.sql$q$, 'fn', $q$fco_feedback_send$q$, $q$FCO_FEEDBACK_LIMIT$q$),
+  ($q$202612260002_fco_feedback.sql$q$, 'fn', $q$fco_admin_feedback_seen$q$, $q$FCO_FEEDBACK_GONE$q$),
+  ($q$202612260004_fco_mkt_old_cards_to_players.sql$q$, 'fn', $q$fco_mkt_sell$q$, $q$fco_mkt_old_price$q$),
+  ($q$202612260004_fco_mkt_old_cards_to_players.sql$q$, 'fn', $q$fco_mkt_fill$q$, $q$fco_mkt_old_price$q$),
+  ($q$202612260005_fco_inv_open_room.sql$q$, 'fn', $q$fco_inv_open$q$, $q$fco_inv_room$q$),
+  ($q$202612260005_fco_inv_open_room.sql$q$, 'fn', $q$fco_inv_no_cap$q$, $q$fco_inv_cap_free$q$),
+  ($q$202612260007_fco_naruto_system_sale_133.sql$q$, 'fn', $q$fco_mkt_sys_offer$q$, $q$and not (p_player between 4346 and 4386)) then return null$q$),
+  ($q$202612260007_fco_naruto_system_sale_133.sql$q$, 'sql', $q$fco_mkt_no_system$q$, $q$select (count(*) = 5) as c from public.fco_mkt_no_system where label like 'NARUTO_'$q$),
+  ($q$202612260008_fco_custom_card_florentino_perez.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5655)) as c$q$),
+  ($q$202612260009_fco_custom_card_banh_bao.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5656)) as c$q$),
+  ($q$202612260010_fco_custom_card_r_gullit.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5657)) as c$q$),
+  ($q$202612260011_fco_custom_card_hoang_bao.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5658)) as c$q$),
+  ($q$202612260012_fco_custom_card_patrick.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5659)) as c$q$),
+  ($q$202612260013_fco_custom_card_mohamed_thanhkha.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5660)) as c$q$),
+  ($q$202612260014_fco_custom_card_gwen.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5661)) as c$q$),
+  ($q$202612260015_fco_custom_card_ahri.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5662)) as c$q$),
+  ($q$202612260016_fco_custom_card_luu_quoc_anh.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5663)) as c$q$),
+  ($q$202612260017_fco_mycard_universal_136.sql$q$, 'fn', $q$fco_mycard_submit$q$, $q$top := 136;$q$),
+  ($q$202612260018_fco_custom_card_duc_cris.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5664)) as c$q$),
+  ($q$202612260019_fco_custom_card_tran_binh_prime.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5665)) as c$q$),
+  ($q$202612260020_fco_custom_card_mck.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5666)) as c$q$),
+  ($q$202612260021_fco_custom_card_lelouch.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5667)) as c$q$),
+  ($q$202612260022_fco_custom_card_dyadia.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5668)) as c$q$),
+  ($q$202612270001_fco_custom_card_phung_khanh_linh.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5669)) as c$q$),
+  ($q$202612270002_fco_custom_card_keria.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5670)) as c$q$),
+  ($q$202612270003_fco_custom_card_van_trong_lw.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5671)) as c$q$),
+  ($q$202612270004_fco_custom_card_su_tu_nha.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5672)) as c$q$),
+  ($q$202612270005_fco_custom_card_su_tu_nha_name.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5672 and label = 'sư tử nhà · PXR')) as c$q$),
+  ($q$202612270006_fco_goat_hide.sql$q$, 'sql', $q$fco_goat_state$q$, $q$select (not exists (select 1 from public.fco_goat_state where id = 1 and open)) as c$q$),
+  ($q$202612270007_fco_protect_no_limit.sql$q$, 'fn', $q$fco_inv_upgrade$q$, $q$-- 202612270007: không giới hạn lượt bảo vệ$q$)
 ), fn as materialized (
   select p.proname::text as name, regexp_replace(p.prosrc, '\s+', ' ', 'g') as src from pg_proc p
   where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.proname like 'fco\_%'

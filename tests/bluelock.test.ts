@@ -78,7 +78,7 @@ test('Mùa BLUE LOCK: 102 thẻ id 5553–5654 theo thứ tự người dùng g�
     else if (sp.length) assert.equal(p.ovr, Math.min(139, Math.max(...sp.map(x => x.ovr)) + 1), `${p.name}: MY / DB + 1`);
     if (p.name !== 'Hulk') assert.ok(players.some(x => x.tier !== 'bluelock' && x.name === p.name && x.nation === p.nation), `${p.name}: không khớp thẻ nào`);
     assert.ok(existsSync(`public${p.cardFace!.replace(/^\/FCO/, '')}`), p.cardFace);
-    assert.ok(existsSync(`public/assets/bluelock-over/${p.id}.webp`), `lớp khung động ${p.id}`);
+    assert.ok(existsSync(`public/assets/bluelock-over/${p.id}-v2.webp`), `lớp khung động ${p.id}`);
     assert.equal(p.teamLogo!.replace(/^\/FCO/, ''), '/assets/bluelock-team.webp');
   }
   assert.equal(base.range, `${Math.min(...r.map(p => p.ovr))}–139`);
@@ -193,7 +193,8 @@ test('BLUE LOCK: mặt thẻ in ảnh nhân vật + cầu thủ người dùng g
   assert.match(py, /OWN, OWN_X0 = 250, 146/);
   assert.match(py, /def face_of\(pid, row\):\s+own = own_face\(pid\)\s+if own: return own/);
   for (const p of players.filter(p => p.tier === 'bluelock')) {
-    assert.ok(existsSync(new URL(`../public/assets/bluelock-${p.id}-card.webp`, import.meta.url)), `thẻ ${p.id}`);
-    assert.ok(existsSync(new URL(`../public/assets/bluelock-over/${p.id}.webp`, import.meta.url)), `lớp trên ${p.id}`);
+    assert.match(p.cardFace!, /-card-v2\.webp$/); // vẽ lại chữ vị trí hết răng cưa 2026-12-27; lớp trên lấy cùng đuôi (overRev trong App.tsx)
+    assert.ok(existsSync(new URL(`../public/assets/bluelock-${p.id}-card-v2.webp`, import.meta.url)), `thẻ ${p.id}`);
+    assert.ok(existsSync(new URL(`../public/assets/bluelock-over/${p.id}-v2.webp`, import.meta.url)), `lớp trên ${p.id}`);
   }
 });

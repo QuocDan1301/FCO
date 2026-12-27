@@ -456,3 +456,26 @@ test('Bỏ trận GLXH: chỉ dừng trận khi máy chủ đã nhận, lỗi hi
   assert.ok(quit.includes("walletMessage('FCO_RANKED_NO_MATCH')") && /finish\(\)\.then\(r => \{ stopped\.current = true; setOutcome\(r\); setFinished\(true\); \}\)/.test(quit));
   assert.equal(walletMessage(new Error('FCO_RANKED_NO_MATCH')), walletMessage('FCO_RANKED_NO_MATCH'));
 });
+// Lỗi 2026-12-26: "khi ẩn tab game thì GLXH cũng dừng lại" — trận chỉ chạy theo requestAnimationFrame, tab ẩn thì trình duyệt ngừng gọi.
+test('GLXH chạy tiếp khi ẩn tab: mọi hẹn giờ của chuỗi Auto dùng đồng hồ nền, không phụ thuộc khung hình', async () => {
+  const page = readFileSync('src/RankedPage.tsx', 'utf8').replace(/\r\n/g, '\n'), intro = readFileSync('src/RankedIntro.tsx', 'utf8');
+  assert.match(page, /const stopIdle = steadyInterval\(/);
+  assert.match(page, /steadyTimeout\(send, 3000\)/);
+  assert.match(page, /const stop = steadyInterval\(\(\) => \{ const now = Date\.now\(\); setAutoNow\(now\)/);
+  assert.match(page, /steadyTimeout\(done, \(RANKED_INTRO_SEARCH/);
+  assert.match(page, /return steadyInterval\(\(\) => setIntroNow/);
+  assert.match(intro, /steadyInterval\(\(\) => setNow/);
+  assert.ok(!/start < 0/.test(page), 'giờ trận tính từ lúc mở trận, không chờ khung hình đầu');
+});
+test('Đồng hồ nền: không có Worker thì dùng hẹn giờ thường, huỷ được, hẹn một lần chỉ gọi một lần', async () => {
+  const g = globalThis as Record<string, unknown>, had = { window: g.window, Worker: g.Worker };
+  g.window = globalThis; g.Worker = class { constructor() { throw new Error('không có Worker'); } };
+  try {
+    const { steadyInterval, steadyTimeout } = await import('../src/steady-timer.ts');
+    let many = 0, once = 0, never = 0;
+    const stop = steadyInterval(() => { if (++many === 3) stop(); }, 10);
+    steadyTimeout(() => { once++; }, 10); steadyTimeout(() => { never++; }, 10)();
+    await new Promise(r => setTimeout(r, 150));
+    assert.deepEqual([many, once, never], [3, 1, 0]);
+  } finally { g.window = had.window; g.Worker = had.Worker; }
+});

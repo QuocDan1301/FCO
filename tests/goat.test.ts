@@ -10,8 +10,8 @@ test('sự kiện G.O.A.T: có nền, trang riêng, nút riêng chạy song song
   const page = readFileSync('src/GoatPage.tsx', 'utf8'), app = readFileSync('src/App.tsx', 'utf8'), config = readFileSync('src/config.ts', 'utf8');
   assert.match(page, /\{ id: 'hero', file: 'bg-1\.webp', h: 1080 \}/);
   assert.match(page, /import '\.\/goat\.css';/);
-  assert.match(config, /export const EVENT_GOAT_ENABLED = true;/, 'đã mở cho người chơi (2026-12-10)');
-  assert.match(config, /export const EVENT_GOAT_PREVIEW = !!import\.meta\.env\?\.DEV;/);
+  assert.match(config, /export const EVENT_GOAT_ENABLED = false;\r?\nexport const EVENT_GOAT_PREVIEW = false;/, 'ẩn từ 2026-12-27');
+  assert.match(readFileSync('supabase/migrations/202612270006_fco_goat_hide.sql', 'utf8'), /update public\.fco_goat_state set open = false where id = 1;/, 'máy chủ cũng khoá quay');
   assert.match(config, /export const EVENT_DCSS_ENABLED = false;/, 'Đường chuyền siêu sao ẩn từ 2026-12-11 (thay bằng Bi Lắc)');
   // Chung nút "Sự kiện" với Đường chuyền siêu sao, chọn trong bảng banner (người dùng 2026-12-09).
   assert.match(app, /\{ id: 'goat' as View, name: 'G\.O\.A\.T', preview: !EVENT_GOAT_ENABLED, banner: <GoatHomeBanner/);
@@ -374,7 +374,7 @@ test('G.O.A.T quà BP: ô 2 / 3 / 5 / 7 = 15B, ô 10 giữ 1000B (từ 2026-12-2
 // Người dùng 2026-12-10: "Tăng cả 3 gói mức vừa" (0,9 / 0,9 / 0,31), rồi cùng ngày "Giảm tỉ lệ mở thẻ ovr cao xuống"
 // → mức 'nhẹ' 0,86 / 1,45 / 0,25, rồi "giảm nhẹ xuống nữa" → 0,84 / 1,7 / 0,22.
 test('G.O.A.T gói quà ô: tỉ lệ OVR cao đã giảm (0,84 / 1,7 / cấp 0,22)', async () => {
-  const { PACK_ODDS, isGoatPrizePack, ovrDecayOf, priceAlphaOf, levelDecayOf, packOdds, ovr } = await import('../src/game.ts');
+  const { PACK_ODDS, isGoatPrizePack, ovrDecayOf, priceAlphaOf, levelDecayOf, packOdds, ovr, shareCap } = await import('../src/game.ts');
   const { findPack } = await import('../src/event.ts');
   for (const id of ['goat-db-all', 'goat-prm-all-8', 'goat-itm-all-7-8']) {
     const pack = findPack(id)!;
@@ -383,11 +383,14 @@ test('G.O.A.T gói quà ô: tỉ lệ OVR cao đã giảm (0,84 / 1,7 / cấp 0,
     assert.equal(priceAlphaOf(pack), PACK_ODDS.goatPriceAlpha);
     assert.equal(levelDecayOf(pack), PACK_ODDS.goatLevelDecay);
   }
-  // Đo lại như lúc báo người dùng: DB All OVR ≥ 135 ≈ 8,8 % (gốc 5 %, nhẹ 13,9 %, vừa 32,8 %), PRIME All +8 OVR ≥ 138 ≈ 7,5 % (gốc 4,2 %, nhẹ 12,2 %, vừa 30 %).
+  // Từ 2026-12-24 mỗi thẻ có trần tỷ lệ (shareCap: DB All 49 thẻ → 5,1 %, PRIME All 20 thẻ → 12,5 %) để bớt ra trùng; phần dư của các thẻ rẻ dồn lên thẻ
+  // kế tiếp nên mốc đo cũ (DB ≥ 135 ≈ 8,8 %, PRIME ≥ 138 ≈ 7,5 %) không còn đạt được: chỉ 12 thẻ DB ≤ 134 và 5 thẻ PRIME ≤ 137, chạm trần hết cũng chỉ 61 % / 62,5 %.
+  // Đo lại ở nhóm OVR cao nhất: DB All OVR ≥ 136 ≈ 2,9 %, PRIME All +8 OVR ≥ 139 ≈ 4,4 %.
   const share = (id: string, lv: number, min: number) => packOdds(findPack(id)!).pool.filter(r => ovr({ playerId: r.player.id, level: lv }) >= min).reduce((s, r) => s + r.chance, 0);
-  const db = share('goat-db-all', 1, 135), prm = share('goat-prm-all-8', 8, 138);
-  assert.ok(db > .075 && db < .1, `DB All OVR ≥ 135: ${db}`);
-  assert.ok(prm > .065 && prm < .085, `PRIME All OVR ≥ 138: ${prm}`);
+  const db = share('goat-db-all', 1, 136), prm = share('goat-prm-all-8', 8, 139);
+  assert.ok(db > .02 && db < .035, `DB All OVR ≥ 136: ${db}`);
+  assert.ok(prm > .035 && prm < .055, `PRIME All OVR ≥ 139: ${prm}`);
+  for (const id of ['goat-db-all', 'goat-prm-all-8']) { const { pool } = packOdds(findPack(id)!); assert.ok(pool.every(r => r.chance <= shareCap(pool.length) + 1e-9), `${id}: không thẻ nào vượt trần`); }
   assert.ok(Math.abs(packOdds(findPack('goat-itm-all-7-8')!).levels[1].chance - .22 / 1.22) < 1e-9, 'ITM All ra +8 = 0,22 / 1,22 ≈ 18 %');
 });
 

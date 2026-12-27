@@ -86,11 +86,12 @@ import './responsive.css';
 // Điện thoại cầm ngang: nạp sau cùng.
 import './landscape.css';
 import './settings-panel.css';
-import './screen-lock.css';
 import './card-geometry.css';
 import './card-identity.css';
 import './fco-layout.css';
 import './missions-layout.css';
+// Luôn là file CSS nạp SAU CÙNG (dấu --fco-css báo CSS đã vào đủ, tests/styles-guard.test.ts): thêm CSS mới thì đặt phía trên dòng này.
+import './screen-lock.css';
 
 // Khoá phóng to bằng 2 ngón trên iOS (Safari bỏ qua user-scalable=no); xem screen-lock.css.
 for (const type of ['gesturestart', 'gesturechange']) document.addEventListener(type, event => event.preventDefault(), { passive: false });

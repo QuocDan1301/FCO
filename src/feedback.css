@@ -1,0 +1,52 @@
+/* Góp ý (FeedbackPanel.tsx): nút cạnh hộp quà trên thanh trên cùng + bảng gửi. */
+.app>.topbar .topbar-feedback{flex:none;display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #ffffff14;border-radius:50%;background:#ffffff0a;color:#d7dde6;cursor:pointer;transition:background-color .2s,color .2s}
+.app>.topbar .topbar-feedback:hover{background:#ffffff1a;color:#fff}
+.app>.topbar .topbar-feedback:focus-visible{outline:2px solid #7bc9ff;outline-offset:1px}
+
+.fb-modal .modal-panel{width:min(540px,100%);max-height:88dvh;display:flex;flex-direction:column;overflow:hidden;padding:22px 24px 20px}
+.fb-modal .modal-heading{flex:none;margin-bottom:12px}
+.fb-modal .modal-heading h2{font-size:22px;font-weight:700;letter-spacing:0}
+.fb-wrap{display:flex;flex-direction:column;gap:12px;min-height:0}
+.fb{display:flex;flex-direction:column;gap:18px;min-height:0}
+.fb-form{flex:none;display:grid;gap:8px}
+.fb-kinds{flex:none;display:flex;gap:8px;min-width:0;margin:0;padding:0;border:0}
+.fb-kinds legend,.fb-label{padding:0;margin-bottom:6px;font-size:14px;font-weight:700;color:#f0f1f3}
+.fb-label{margin:0}
+.fb-kinds label{position:relative;flex:1;display:grid;place-items:center;min-height:44px;padding:0 6px;text-align:center;border:1px solid #3a4454;border-radius:5px;background:#0f141c;color:#c3cbd7;font-size:15px;font-weight:700;cursor:pointer}
+.fb-kinds label:hover{border-color:#62c3ff80}
+.fb-kinds label.is-on{border-color:#62c3ff;background:#62c3ff24;color:#fff}
+.fb-kinds label:focus-within{outline:2px solid #7bc9ff;outline-offset:1px}
+.fb-kinds input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.fb-form textarea{width:100%;min-height:118px;padding:11px 14px;box-sizing:border-box;border:1px solid #4a5667;border-radius:5px;background:#0a0e14;color:#fff;font:inherit;font-size:16px;line-height:1.45;resize:none}
+.fb-form textarea::placeholder{color:#8994a4}
+.fb-form textarea:focus-visible{outline:2px solid #62c3ff;outline-offset:1px;border-color:#62c3ff}
+.fb-form textarea[aria-invalid=true]{border-color:#ff7b86}
+.fb-foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.fb-foot p,.fb-sent>p{margin:0;font-size:13px;line-height:1.45;color:#a9b4c2}
+.fb-foot p.is-error{color:#ff9aa2}
+.fb-send{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:112px;min-height:44px;padding:0 18px;border:0;border-radius:5px;background:#62c3ff;color:#04121d;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.fb-send:hover:not(:disabled){background:#8bd3ff}
+.fb-send:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.fb-send:disabled{opacity:.5;cursor:default}
+.fb-sent{display:flex;flex-direction:column;gap:8px;min-height:0}
+.fb-sent h3{flex:none;margin:0;font-size:14px;font-weight:700;color:#dbe2ec}
+.fb-retry{min-height:32px;padding:0 8px;border:0;background:none;color:#7bc9ff;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
+.fb-sent ul{min-height:0;margin:0;padding:0;overflow-y:auto;list-style:none;border-top:1px solid #242c38;scrollbar-width:thin;scrollbar-color:#4a5667 #10151d}
+.fb-sent li{padding:10px 6px 10px 2px;border-bottom:1px solid #242c38}
+.fb-sent li>div{display:flex;align-items:center;gap:10px;font-size:13px;color:#929cab}
+.fb-sent li b{color:#dbe2ec}
+.fb-sent li time{font-variant-numeric:tabular-nums}
+.fb-sent li span{margin-left:auto}
+.fb-sent li span.is-seen{color:#7ff0ad}
+.fb-sent li>p{margin:4px 0 0;font-size:15px;line-height:1.45;color:#fff;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb-sent li.is-new{animation:fb-new 1.6s ease-out}
+@keyframes fb-new{from{background:#62c3ff40}to{background:#62c3ff00}}
+.reduced-motion .fb-sent li.is-new{animation:none}
+@media (prefers-reduced-motion:reduce){.fb-sent li.is-new{animation:none}}
+/* Điện thoại cầm ngang: ô viết trái, danh sách phải để bàn phím không che hết. */
+@media(max-height:560px){
+  .fb-modal .modal-panel{width:min(780px,100%);max-height:94dvh;padding:14px 18px}
+  .fb{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px}
+  .fb-form{align-self:start}
+  .fb-form textarea{min-height:84px}
+}

@@ -3,10 +3,13 @@ import type { ReactNode } from 'react';
 import { ChevronUp, Search } from 'lucide-react';
 import { getPackStock, isPackAvailable, MAX_INVENTORY_OPEN } from './game';
 import type { Pack, Save } from './game';
+import { openableCount } from './squad';
 import Progressive from './Progressive';
 
 type Props = {
   save: Save;
+  // Chỗ trống của kho cầu thủ (inventoryRoom): mở nhiều gói thì tối đa bấy nhiêu thẻ; Infinity = tài khoản không giới hạn.
+  room: number;
   packs: Pack[];
   onUse: (pack: Pack) => void;
   onShop: () => void;
@@ -36,7 +39,7 @@ const sorts: { id: Sort; label: string }[] = [{ id: 'new', label: 'Mới nhất'
 const categoryOf = (pack: Pack) => pack.voucher ? ['coupon'] : ['pack', 'player'];
 
 // Kho vật phẩm kiểu FC Online: khung giữa màn (thanh tiêu đề + nút đóng), tab Kho / Vật phẩm, bộ lọc thu gọn được, lưới gói 4 cột.
-export default function Inventory({ save, packs, onUse, onShop, onUseSelected, renderArt }: Props) {
+export default function Inventory({ save, room, packs, onUse, onShop, onUseSelected, renderArt }: Props) {
   const [checked, setChecked] = useState<string[]>(['player']);
   const [sort, setSort] = useState<Sort>('new');
   const [selected, setSelected] = useState<string[]>([]);
@@ -58,7 +61,8 @@ export default function Inventory({ save, packs, onUse, onShop, onUseSelected, r
   const toggleItem = (id: string) => setSelected(list => list.includes(id) ? list.filter(x => x !== id) : isChoose(id) ? [id] : [...list.filter(x => !isChoose(x)), id]);
   const toggleFold = (id: string) => setFolded(list => list.includes(id) ? list.filter(x => x !== id) : [...list, id]);
   const selectedItems = shown.filter(x => selected.includes(x.pack.id));
-  const selectedStock = Math.min(MAX_INVENTORY_OPEN, selectedItems.reduce((sum, x) => sum + x.stock, 0));
+  const selectedStock = openableCount(selectedItems.map(x => ({ stock: x.stock, voucher: x.pack.voucher })), room, MAX_INVENTORY_OPEN);
+  const openLimit = selectedItems.length > 0 && selectedItems.every(x => x.pack.voucher) ? MAX_INVENTORY_OPEN : Math.min(MAX_INVENTORY_OPEN, room);
   // "Chọn tất cả" bỏ qua gói chỉ định (choose): gói đó cần chọn cầu thủ riêng, vẫn tự bấm chọn từng gói được.
   const selectable = shown.filter(x => !x.pack.choose);
   const allSelected = selectable.length > 0 && selectable.every(x => selected.includes(x.pack.id));
@@ -99,8 +103,8 @@ export default function Inventory({ save, packs, onUse, onShop, onUseSelected, r
     <div className="inv-foot">
       <button className="inv-foot-btn" disabled={!selected.length} onClick={() => setSelected([])}>Hủy</button>
       <button className="inv-foot-btn" disabled={!selectable.length} onClick={() => setSelected(allSelected ? [] : selectable.map(x => x.pack.id))}>{allSelected ? 'Bỏ chọn' : 'Chọn tất cả'}</button>
-      <span className="inv-selected">Số lượng lựa chọn : {selectedStock} / {MAX_INVENTORY_OPEN} món</span>
-      <button className="inv-foot-btn inv-open" disabled={!selectedStock} onClick={() => onUseSelected(selectedItems.map(x => x.pack))}>{selectedStock ? `Mở ${selectedStock} vật phẩm` : 'Chọn VP để mở'}</button>
+      <span className="inv-selected">Số lượng lựa chọn : {selectedStock} / {openLimit} món{room < MAX_INVENTORY_OPEN && <small title="Số thẻ mở tối đa mỗi lượt theo chỗ trống của kho cầu thủ (không tính đội hình đang dùng)"> · {room > 0 ? `Kho cầu thủ còn ${room} chỗ` : 'Kho cầu thủ đã đầy'}</small>}</span>
+      <button className="inv-foot-btn inv-open" disabled={!selectedStock} onClick={() => onUseSelected(selectedItems.map(x => x.pack))}>{selectedStock ? `Mở ${selectedStock} vật phẩm` : selectedItems.length > 0 && room < 1 ? 'Kho đã đầy' : 'Chọn VP để mở'}</button>
     </div>
   </section>;
 }

@@ -45,18 +45,27 @@ function realRow(id: number): number[] | null {
 /** Thẻ có chỉ số thật (của chính thẻ, hoặc mượn của thẻ cùng cầu thủ). */
 export const hasRealStats = (id: number) => realRow(id) !== null;
 
+// Thẻ riêng xin chỉ số giống một cầu thủ khác: mã thẻ → mã thẻ lấy chỉ số (cùng nhóm vị trí). 5664 Đức Cris → C. Ronaldo mùa MY 4711 (người chơi 2026-12-26: "chỉ số kiểu như anh bảy").
+const STATS_LIKE: Record<number, number> = { 5664: 4711 };
+
+// Thẻ riêng xin hẳn một nhóm chỉ số bằng 0: luôn hiện 0 ở mọi cấp thẻ; ở GLXH nhóm đó rơi xuống sàn (GROUP_FLOOR). 5667 Lelouch -Vi Britannia (người chơi 2026-12-26: "thủ = 0").
+const ZERO = -1000;
+const STATS_ZERO: Record<number, { face: number; details: string[] }> = { 5667: { face: 4, details: ['Kèm người', 'Lấy bóng', 'Cắt bóng', 'Xoạc bóng'] } };
+
 const cache = new Map<string, number[]>();
 /** Độ lệch so với OVR: 6 chỉ số chính (thủ môn: Đổ người, Bắt bóng, Phát bóng, Phản xạ, Tốc độ, Chọn vị trí) rồi 34 chỉ số chi tiết (DETAIL_STATS). */
 export function statDeltas(player: Pick<Player, 'id' | 'pos'>): number[] {
-  const real = realRow(player.id);
+  const id = STATS_LIKE[player.id] ?? player.id, real = realRow(id);
   if (real) return real;
   const profile = statProfile(player.pos), base = table.profiles[profile];
   if (!player.id) return base;   // đội máy / thẻ không rõ
-  const key = `${player.id}|${profile}`;
+  const key = `${id}|${profile}`;
   let row = cache.get(key);
   if (!row) {
     // 6 chỉ số chính giữ nguyên dáng nhóm vị trí; 34 chỉ số chi tiết lệch nhẹ theo mã cầu thủ.
-    row = base.map((v, i) => i < FACE ? v : v + jitter(player.id, i - FACE));
+    row = base.map((v, i) => i < FACE ? v : v + jitter(id, i - FACE));
+    const zero = STATS_ZERO[player.id];
+    if (zero) { row[zero.face] = ZERO; for (const name of zero.details) row[statIndex.get(name)!] = ZERO; }
     cache.set(key, row);
   }
   return row;
@@ -67,7 +76,7 @@ export function rawStats(player: Pick<Player, 'id' | 'pos'>, overall: number): {
   const names = statProfile(player.pos) === 'gk' ? GK_STATS : OUTFIELD_STATS, deltas = statDeltas(player);
   return { names, values: names.map(name => overall + deltas[statIndex.get(name)!]) };
 }
-const shown = (value: number) => Math.max(1, Math.round(value));
+const shown = (value: number) => value < ZERO / 2 ? 0 : Math.max(1, Math.round(value));
 export function playerStats(player: Pick<Player, 'id' | 'pos'>, overall: number): { name: string; value: number }[] {
   const { names, values } = rawStats(player, overall);
   return names.map((name, i) => ({ name, value: shown(values[i]) }));

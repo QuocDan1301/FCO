@@ -4,7 +4,7 @@ import { getPlayer, money, ovr } from '../game';
 import { CUSTOM_CARD_IDS } from '../custom-cards';
 import { adminMycardEvent, adminMycardGrant, adminMycardList, adminMycardPhoto, adminMycardReturn, adminMycardUse } from '../wallet';
 import type { MycardAdminPlayer, MycardAdminState } from '../wallet';
-import { MYCARD_KIND_NAME } from '../mycard';
+import { MYCARD_KIND_NAME, MYCARD_MAX_OVR } from '../mycard';
 import type { MycardRequest } from '../mycard';
 import { mycardSeasonLabel, mycardTeamColor } from '../mycard-labels';
 import { goldTraitIcon, goldTraitName } from '../gold-traits';
@@ -82,7 +82,7 @@ export default function MycardAdmin() {
   const requestOf = (p: MycardAdminPlayer, kind: Kind) => p.requests?.find(r => r.kind === kind) ?? null;
   const pendingOf = (p: MycardAdminPlayer) => p.requests?.filter(r => r.status === 'pending') ?? [];
   // Người chơi đã điền thông tin thì điền sẵn OVR + ghi chú theo đó.
-  const filled = (p: MycardAdminPlayer, kind: Kind) => { const r = requestOf(p, kind); return r && r.status !== 'done' ? { ovr: String(r.ovr), note: `${r.name} · ${r.pos} · ${mycardSeasonLabel(r.season)}` } : null; };
+  const filled = (p: MycardAdminPlayer, kind: Kind) => { const r = requestOf(p, kind); return r && r.status !== 'done' ? { ovr: String(Math.min(r.ovr, MYCARD_MAX_OVR)), note: `${r.name} · ${r.pos} · ${mycardSeasonLabel(r.season)}` } : null; };
   const field = (p: MycardAdminPlayer, kind: Kind) => draft[key(p, kind)] ?? filled(p, kind) ?? { ovr: kind === 'normal' && p.maxOvr ? String(p.maxOvr) : '', note: '' };
   const setField = (p: MycardAdminPlayer, kind: Kind, patch: Partial<{ ovr: string; note: string }>) => setDraft({ ...draft, [key(p, kind)]: { ...field(p, kind), ...patch } });
   const use = (p: MycardAdminPlayer, kind: Kind) => {
@@ -143,7 +143,7 @@ export default function MycardAdmin() {
     <div className="pa-form">
       <div className="pa-row"><h2 className="pa-gift-title">Tạo thẻ cầu thủ của bạn</h2><button type="button" className="secondary-button pa-gift-random" disabled={busy} onClick={load}><RotateCcw size={15}/>Tải lại</button></div>
       {status && <p className={`pa-message is-${status.kind}`} role={status.kind === 'error' ? 'alert' : 'status'}>{status.text}</p>}
-      <p className="pa-gift-note">Vé tạo thẻ: FC nạp (sổ cái lý do nạp, như ô Đã nạp) trong khung giờ dưới đây ≥ 10.000 FC → OVR tối đa 130, mỗi 10.000 FC thêm +2, tối đa 136. Vé vạn năng: hạng Luxury trở lên, không giới hạn OVR. Dựng thẻ xong bấm <b>Đã tạo thẻ</b> để đánh dấu vé đã dùng — vé tạo thẻ thì thanh tích luỹ của người đó về 0 ngay, nạp tiếp tính mốc mới cho thẻ sau (Trả lại vé thì khôi phục tiến độ cũ).</p>
+      <p className="pa-gift-note">Vé tạo thẻ: FC nạp (sổ cái lý do nạp, như ô Đã nạp) trong khung giờ dưới đây ≥ 10.000 FC → OVR tối đa 130, mỗi 10.000 FC thêm +2, tối đa 136. Vé vạn năng: hạng Luxury trở lên, OVR tối đa 136. Dựng thẻ xong bấm <b>Đã tạo thẻ</b> để đánh dấu vé đã dùng — vé tạo thẻ thì thanh tích luỹ của người đó về 0 ngay, nạp tiếp tính mốc mới cho thẻ sau (Trả lại vé thì khôi phục tiến độ cũ).</p>
       <div className="pa-row">
         <label className="pa-field"><span>Tính nạp từ</span><input type="datetime-local" value={starts} onChange={e => setStarts(e.target.value)}/></label>
         <label className="pa-field"><span>Đến <small>bỏ trống = chưa kết thúc</small></span><input type="datetime-local" value={ends} onChange={e => setEnds(e.target.value)}/></label>

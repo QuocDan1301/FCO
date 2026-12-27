@@ -14852,6 +14852,27 @@
       "eventOnly": true
     },
     {
+      "id": "the-moment",
+      "name": "ITM All 122+",
+      "short": "ITM",
+      "title": "THE MOMENT",
+      "seasons": [
+        "eternal"
+      ],
+      "minOvr": 122,
+      "topPrice": null,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 3000,
+      "description": "Gói TM, quà điểm danh ngày 7.",
+      "range": "122–128",
+      "back": "/assets/custom/the-moment-back.webp",
+      "published": true,
+      "eventOnly": true
+    },
+    {
       "id": "the-moment-2",
       "name": "THE MOMENT",
       "short": "THE",

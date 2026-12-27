@@ -241,9 +241,12 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
   const column = ([first, second]: [string, string], label: string, align = '') => { const on = sort === first || sort === second, desc = DESCENDING.has(sort);
     return <button className={`market-col ${align} ${on ? 'on' : ''}`} aria-sort={on ? (desc ? 'descending' : 'ascending') : 'none'} onClick={() => { setSort(sort === first ? second : first); setPage(0); }}>{label}{on && <ChevronDown size={12} className={desc ? '' : 'up'}/>}</button>; };
 
-  // Tìm ở thanh trên: đang ở Cầu thủ phổ biến / DS của bạn thì chuyển sang danh sách mua (bỏ trống = xem tất cả cầu thủ).
-  const pickSuggestion = (name: string) => { setQuery(name); setPage(0); setSugOpen(false); setSugIndex(-1); if (mode !== 'buy' && mode !== 'sell') switchMode('buy'); };
-  const openSearch = () => { setSugOpen(false); setFiltersExpanded(false); if (mode !== 'buy' && mode !== 'sell') switchMode('buy'); };
+  // Tìm cầu thủ ở bất cứ tab nào (kể cả Cầu thủ của tôi / Cầu thủ yêu thích) cũng hiện ngay Danh sách tìm kiếm gồm mọi cầu thủ (người dùng 2026-12-26);
+  // gõ chữ đầu tiên là chuyển luôn. Cấp thẻ đang lọc ở Cầu thủ của tôi được giữ lại. Bấm tìm khi bỏ trống = xem tất cả cầu thủ.
+  const showSearchList = () => { if (mode === 'buy' && !favOnly) return; if (mode === 'sell' && sellLevel) setBuyLevel(sellLevel); switchMode('buy'); };
+  const typeQuery = (value: string) => { setQuery(value); setPage(0); if (normalize(value)) showSearchList(); };
+  const pickSuggestion = (name: string) => { setQuery(name); setPage(0); setSugOpen(false); setSugIndex(-1); showSearchList(); };
+  const openSearch = () => { setSugOpen(false); setFiltersExpanded(false); showSearchList(); };
   const hasOrders = !!((loadMine && onCancelOrder) || ordersNotice);
   // Hai tab con Đội hình chính / Cầu thủ: hiện cả khi danh sách trống (người dùng 2026-12-01: chuyển sang tab con không có cầu thủ thì
   // không còn nút quay lại — trước đây hai tab nằm trong khung danh sách, danh sách trống là mất luôn).
@@ -253,7 +256,7 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
     <div className="mk-top">
       <form className="mk-search" role="search" onSubmit={e => { e.preventDefault(); openSearch(); }}>
         <input aria-label="Tìm cầu thủ trên thị trường" placeholder="Nhập tên cầu thủ" value={query} autoComplete="off" role="combobox" aria-expanded={sugOpen && suggestions.length > 0} aria-controls="mk-suggest"
-          onChange={e => { setQuery(e.target.value); setPage(0); setSugOpen(true); setSugIndex(-1); }} onFocus={() => setSugOpen(true)} onBlur={() => setSugOpen(false)}
+          onChange={e => { typeQuery(e.target.value); setSugOpen(true); setSugIndex(-1); }} onFocus={() => setSugOpen(true)} onBlur={() => setSugOpen(false)}
           onKeyDown={e => {
             if (e.key === 'Escape') setSugOpen(false);
             else if (e.key === 'ArrowDown' && suggestions.length) { e.preventDefault(); setSugOpen(true); setSugIndex(i => (i + 1) % suggestions.length); }
@@ -286,7 +289,7 @@ export default function TransferMarket({ save, free, onTrade, onHistory, onOpenP
     <div className={mode === 'spotlight' ? 'mk-body' : 'mk-pad'}>
     {mode === 'orders' && !(loadMine && onCancelOrder) && ordersNotice ? <div className="mo-empty"><p>Chưa xem được lịch sử chuyển nhượng.</p><small>{ordersNotice}</small></div> : mode === 'orders' && loadMine && onCancelOrder ? <MarketOrders load={loadMine} onCancel={onCancelOrder} onRefreshClaims={onRefreshClaims} onRelist={onRelist} pending={pending} onTake={onTake} levelBadge={levelBadge} renderCard={renderCard} loadQuote={loadTakeQuote} voucherOptions={takeVouchers} vouchers={voucherTotal(save)}/> : mode === 'spotlight' ? <MarketHome renderCard={renderCard} levelBadge={levelBadge} viewed={viewedRows} onOpen={card => onDetail ? onDetail(card) : viewInList(card)}/> : <>
     <div className={`market-filters ${filtersExpanded ? 'filters-open' : ''}`}>
-      <div className="search-field"><Search size={17}/><input aria-label="Tìm cầu thủ trên thị trường" placeholder="Tìm tên cầu thủ…" value={query} onChange={e => { setQuery(e.target.value); setPage(0); }}/></div>
+      <div className="search-field"><Search size={17}/><input aria-label="Tìm cầu thủ trên thị trường" placeholder="Tìm tên cầu thủ…" value={query} onChange={e => typeQuery(e.target.value)}/></div>
       <button className="market-filter-toggle" aria-expanded={filtersExpanded} aria-controls="market-filter-fields" onClick={() => setFiltersExpanded(value => !value)}>{filtersExpanded ? 'Ẩn bộ lọc' : 'Bộ lọc'}<span>{[position, season, !buying && sellLevel, buying && buyLevel !== '1' ? buyLevel : '', ovrMin || ovrMax, teamColor].filter(Boolean).length || ''}</span></button>
       <div className="market-filter-fields" id="market-filter-fields"><label>Vị trí<select aria-label="Vị trí trên thị trường" value={position} onChange={e => { setPosition(e.target.value); setPage(0); }}><option value="">Mọi vị trí</option>{[...new Set(players.map(p => p.pos))].sort().map(pos => <option key={pos}>{pos}</option>)}</select></label>
       <label>Mùa thẻ<SearchPicker value={season} onChange={v => { setSeason(v); setPage(0); }} options={seasonOptions()} ariaLabel="Mùa thẻ trên thị trường" placeholder="Gõ tên mùa…" empty="Không có mùa"/></label>

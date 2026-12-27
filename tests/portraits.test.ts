@@ -242,3 +242,20 @@ test('Miniface Chelsea 2: 5 ảnh mới, chọn được bên cạnh ảnh Chels
     }
   }
 });
+
+// Người dùng 2026-12-26 gửi 4 ảnh Barça (logo + chữ ký vàng) "thêm mini face": cùng nhãn và kiểu với bộ Barça đầu, là lựa chọn thêm.
+test('Miniface Barça 2026-12-26: Szczęsny, Casadó, Balde, Araujo chọn được ở mọi thẻ, không tự thành mặc định', async () => {
+  const data = JSON.parse(readFileSync('src/minifaces-custom.json', 'utf8')) as { items: Record<string, { person: string; label: string }> };
+  const { faceOf, minifaceOptions, personKey, customDefaultOf } = await import('../src/portraits.ts');
+  for (const id of ['barca-szczesny', 'barca-casado', 'barca-balde', 'barca-araujo']) {
+    assert.equal(data.items[id].label, 'Barça');
+    assert.ok(existsSync(`public/assets/portraits/custom/${id}.webp`), `thiếu ảnh ${id}.webp`);
+    const cards = players.filter(p => personKey(p) === data.items[id].person);
+    assert.ok(cards.length > 0, id);
+    for (const p of cards) {
+      assert.ok(minifaceOptions(p).some(o => o.value === id), `${id} chọn được ở ${p.name} (${p.tier})`);
+      assert.notEqual(customDefaultOf(p.id), id);
+      assert.ok(faceOf(p, { [personKey(p)]: id }).src.endsWith(`/custom/${id}.webp`));
+    }
+  }
+});

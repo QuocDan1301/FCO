@@ -7,7 +7,7 @@ import AdminInstall from './AdminInstall';
 import AdminUpdate from './AdminUpdate';
 
 // Nội dung trang Quản trị sau khi đã qua đăng nhập + mã 2 lớp (quan-tri-main.tsx). #guard, #accounts… trên địa chỉ mở thẳng mục đó.
-const TABS: AdminTab[] = ['stats', 'accounts', 'topup', 'fc', 'gift', 'verify', 'mycard', 'guard', 'audit', 'clones', 'maintenance', 'inventory', 'odds', 'rates'];
+const TABS: AdminTab[] = ['stats', 'accounts', 'topup', 'fc', 'gift', 'verify', 'mycard', 'anniv', 'feedback', 'guard', 'audit', 'clones', 'maintenance', 'inventory', 'odds', 'rates'];
 const hashTab = (): AdminTab | undefined => { const h = location.hash.slice(1) as AdminTab; return TABS.includes(h) ? h : undefined; };
 
 export default function AdminApp({ email, logout }: { email: string; logout: ReactNode }) {

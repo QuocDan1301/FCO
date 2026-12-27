@@ -95,11 +95,13 @@ test('EL và TSUBASA mở giao dịch giữa người chơi nhưng hệ thống 
   // 2026-12-12: mở lại hệ thống bán NARUTO — 202612120003_fco_naruto_system_sale.sql xoá dòng 'NARUTO'.
   assert.match(readFileSync('supabase/migrations/202612120003_fco_naruto_system_sale.sql', 'utf8'), /delete from public\.fco_mkt_no_system where label = 'NARUTO';/);
   for (let i = ranges.length - 1; i >= 0; i--) if (ranges[i][0] === 'NARUTO') ranges.splice(i, 1);
+  // 2026-12-26: NARUTO chỉ bán thẻ OVR +1 ≤ 133 (202612260007).
+  ranges.push(...[...readFileSync('supabase/migrations/202612260007_fco_naruto_system_sale_133.sql', 'utf8').matchAll(/\('(\w+)', (\d+), (\d+)\)/g)].map(m => [m[1], +m[2], +m[3]] as const));
   // Thẻ riêng sự kiện Tạo thẻ (Nani 4836) khóa giao dịch hẳn (fco_trade_locks 'MYCARD-4836'), test ở custom-cards.test.ts.
   const { isCustomCard } = await import('../src/custom-cards.ts');
   for (const p of players.filter(q => !isCustomCard(q.id))) {
     const inRange = ranges.some(([, a, b]) => p.id >= a && p.id <= b);
-    assert.equal(inRange, p.id === 4834 || p.id === 4835 || p.tier === 'el' || p.tier === 'tsubasa' || p.tier === 'tkl' || p.tier === 'ml' || p.tier === 'my' || p.tier === 'db' || p.tier === 'pxr' || p.tier === 'bluelock', `${p.name} (${p.tier}, id ${p.id})`);
+    assert.equal(inRange, p.id === 4834 || p.id === 4835 || p.tier === 'el' || p.tier === 'tsubasa' || (p.tier === 'naruto' && p.ovr > 133) || p.tier === 'tkl' || p.tier === 'ml' || p.tier === 'my' || p.tier === 'db' || p.tier === 'pxr' || p.tier === 'bluelock', `${p.name} (${p.tier}, id ${p.id})`);
     assert.equal(isTradeLocked({ playerId: p.id }), false, p.name);
     assert.equal(hasSystemSale({ playerId: p.id }), !inRange, p.name);
   }

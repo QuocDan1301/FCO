@@ -34,6 +34,9 @@ CARDS = [
     # Chạy riêng: python -I scripts/add-itm-cards.py --id 4900 (không ghi lại 2 thẻ trên).
     dict(id=4900, slug='khoi-nguyen', base='ribery', pos='ribery', wage='pele', name='muller', flag='ribery', zoom=1.3, dx=14, dy=22,
          crop=(150, 0, 1086, 1130), flagimg='VN', mini=(170, 0, 560), mini_out='mycard-khoi-nguyen'),
+    # 2026-12-26 thẻ riêng: MCK (ITM, GK, OVR 132, Việt Nam, CSA vàng Phản ứng nhanh (GK), team color Real) — selfie gương tách bằng mycard-src/mck-mask.py; lương 34 của Pelé.
+    dict(id=5666, slug='mck', base='pele', pos='yashin', wage='pele', name='muller', flag='ribery', zoom=1.2, dx=12, dy=12, keep_level=True, wage_y=105, flagbox=(99, 242, 122, 257),
+         crop=(0, 0, 736, 640), flagimg='VN', mini=(-10, 0, 600), mini_out='mycard-mck'),
 ]
 ONLY = int(sys.argv[sys.argv.index('--id') + 1]) if '--id' in sys.argv else None
 if ONLY: CARDS = [c for c in CARDS if c['id'] == ONLY]
@@ -91,6 +94,7 @@ def new_frame(c):
     # Ảnh nguồn ghép từng vùng (nét + nền cũ quanh nét), mặt nạ phần riêng cộng dồn; compose đổi nền cũ sang nền khung mới.
     rgb = np.zeros((H, W, 3), np.float32); own = np.zeros((H, W), np.float32)
     for key, (x0, y0, x1, y1) in REGION.items():
+        if key == 'wage': y0 = c.get('wage_y', y0)   # wage_y: vùng lương bắt đầu thấp hơn cho khỏi đè chân chữ vị trí (GK)
         src = card(c[key]); k = own_mask(src[..., :3].astype(np.uint8)) * (src[..., 3] / 255)
         rgb[y0:y1, x0:x1] = src[y0:y1, x0:x1, :3]; own[y0:y1, x0:x1] = np.maximum(own[y0:y1, x0:x1], k[y0:y1, x0:x1])
     # Phần nền ngoài các vùng: thẻ nền (để trung vị 41 px quanh nét đúng là nền thẻ cũ).
@@ -100,12 +104,15 @@ def new_frame(c):
     z = np.asarray(Image.open(A('portraits', 'blank', 'eternal.webp')).convert('RGBA'))[..., 3].astype(np.float32) / 255
     por = place(portrait_square(source(c)), c)
     pa = por[..., 3] / 255 * z * fa
+    if c.get('keep_level'): pa[164:210, :110] = 0   # người không lấn vào ô cấp
+    own[(pa > 0) & (pa < .98) & (np.arange(W)[None, :] >= 96) & (np.arange(H)[:, None] < 164)] *= 0 if c.get('keep_level') else 1   # mép tóc đè lên phần sót của thẻ nguồn cạnh chữ vị trí → đốm đen
     # Người: compose lấy điểm ảnh card_rgb theo độ phủ pa → vùng có người dùng thẳng màu chân dung mới (không trộn nền cũ).
     rgb[pa > 0] = por[..., :3][pa > 0]
     face, ov = compose(f0, rgb, own * (1 - pa), pa)
-    face, ov = Image.fromarray(face.astype(np.uint8), 'RGBA'), Image.fromarray(ov.astype(np.uint8), 'RGBA')
+    # clip trước khi về uint8: màu chia cho độ phủ nhỏ ở mép người vượt 0–255 thì tràn số thành đốm màu (thấy ở MCK 5666)
+    face, ov = (Image.fromarray(np.clip(v, 0, 255).astype(np.uint8), 'RGBA') for v in (face, ov))
     if c.get('flagimg'):
-        x0, y0, x1, y1 = FLAG_BOX
+        x0, y0, x1, y1 = c.get('flagbox', FLAG_BOX)   # flagbox: thẻ nguồn có cờ lệch / to hơn ô chuẩn → phủ kín cờ cũ
         fl = Image.open(os.path.join(r'D:/FCOvv-tmp/ch/flags', f"{c['flagimg']}.png")).convert('RGBA').resize((x1 - x0, y1 - y0), Image.Resampling.LANCZOS)
         face.alpha_composite(fl, (x0, y0)); ov.alpha_composite(fl, (x0, y0))
     return face, ov

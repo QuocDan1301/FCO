@@ -40,8 +40,9 @@ test('Đơn nạp trên máy chủ (202611200002): FC tính ở máy chủ, gố
   assert.doesNotMatch(app, /nap\.html/);
   const vite = readFileSync('vite.config.ts', 'utf8');
   // Trang nạp build riêng cho Cloudflare Pages (mode nap), không nằm trong bản GitHub Pages của game.
-  assert.match(vite, /input: \{ nap: 'nap\.html', quanLyNap: 'quan-ly-nap\.html' \}/);
-  assert.doesNotMatch(vite.slice(vite.indexOf("} : {")), /nap\.html/);
+  assert.match(vite, /input: \{ nap: ["']nap\.html["'], quanLyNap: ["']quan-ly-nap\.html["'] \}/);
+  const game = vite.slice(vite.search(/mode === ["']nap["']\)?\s*\?/)).split(/\}\s*:\s*\{/).slice(1).join('');   // nhánh bản game sau dấu ":"
+  assert.match(game, /BASE_PATH/); assert.doesNotMatch(game, /nap\.html/);
   assert.match(readFileSync('package.json', 'utf8'), /"build:nap": "vite build --mode nap"/);
 });
 

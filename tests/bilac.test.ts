@@ -35,8 +35,9 @@ test('Bi Lắc: gộp và hiển thị quà', () => {
   assert.equal(bilacRewardText({ fc: 6274, jackpot: 'special' }), 'Giải Đặc Biệt 6.274 FC');
 });
 
+// Bỏ 202611070005: quà khởi tạo, bị 0006 (đủ 11 hàng) + 0007 (xoá mốc rồi ghi lại) thay hết nên không còn phát; bộ quà đang dùng là 202612110004.
 test('Bi Lắc: mọi gói trong dữ liệu quà của các migration có trong game', () => {
-  const sql = ['202611070005_fco_bilac.sql', '202611070006_fco_bilac_prizes.sql', '202611070007_fco_bilac_milestones.sql'].map(f => readFileSync(`supabase/migrations/${f}`, 'utf8')).join('\n');
+  const sql = ['202611070006_fco_bilac_prizes.sql', '202611070007_fco_bilac_milestones.sql', '202612110004_fco_bilac_prizes_v2.sql'].map(f => readFileSync(`supabase/migrations/${f}`, 'utf8')).join('\n');
   const ids = [...sql.matchAll(/"pack":"([^"]+)"/g)].map(m => m[1]);
   assert.ok(ids.length > 10);
   for (const id of new Set(ids)) assert.ok(packs.some(p => p.id === id), `gói ${id}`);

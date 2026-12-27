@@ -4,6 +4,7 @@ import type { CSSProperties } from 'react';
 import { CheckCircle2, FerrisWheel, Gift, LoaderCircle, Medal, RefreshCw, Repeat, Shield, Swords, Trophy, Users, Volume2, VolumeX, X } from 'lucide-react';
 import { getPlayer, money, players } from './game';
 import type { Save, Tier } from './game';
+import { steadyInterval, steadyTimeout } from './steady-timer';
 import { seasonShort } from './badges';
 import LineupViewer from './LineupViewer';
 import { teamRating } from './ranked-ratings';
@@ -382,7 +383,7 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
   const audio = useRef<CrowdAudio | null>(null);
   useEffect(() => {
     const a = new CrowdAudio(savedRankedMute()); audio.current = a;
-    a.start();
+    if (document.visibilityState === 'visible') a.start();
     const unlock = () => a.start();
     const visible = () => { if (document.visibilityState === 'visible') a.start(); else a.pause(); };
     document.addEventListener('pointerdown', unlock, { once: true });
@@ -397,8 +398,8 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
   useEffect(() => { setAutoAt(autoReady ? Date.now() : null); }, [autoReady]);
   useEffect(() => {
     if (autoAt === null) return;
-    const id = window.setInterval(() => { const now = Date.now(); setAutoNow(now); if (autoLeft(autoAt, now) <= 0) { window.clearInterval(id); onAgain(); } }, 250);
-    return () => window.clearInterval(id);
+    const stop = steadyInterval(() => { const now = Date.now(); setAutoNow(now); if (autoLeft(autoAt, now) <= 0) { stop(); onAgain(); } }, 250);
+    return stop;
   }, [autoAt, onAgain]);
   // Hết trận: khán đài nhỏ dần sau tiếng còi mãn cuộc.
   useEffect(() => { if (!finished) return; const t = window.setTimeout(() => audio.current?.pause(), 4000); return () => clearTimeout(t); }, [finished]);
@@ -417,7 +418,7 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
     return out;
   }, [sim]);
   // Trận chạy theo đồng hồ thật (không tua, không dừng), bắt đầu từ chỗ máy chủ báo trận đã diễn (mở lại sau khi tải lại tab / tắt máy).
-  // Ẩn tab thì lúc quay lại trận đã trôi tới đúng thời điểm. Chỉ nút Bỏ trận mới bị xử thua.
+  // Ẩn tab thì trận vẫn chạy bằng đồng hồ nền (steady-timer.ts): hết trận vẫn lưu kết quả, Auto vẫn đá tiếp; lúc quay lại trận đã trôi tới đúng thời điểm. Chỉ nút Bỏ trận mới bị xử thua.
   // 2026-11-29 (lỗi "bấm huỷ không được"): trước đây dừng hình trận NGAY khi bấm rồi mới hỏi máy chủ; máy chủ từ chối thì trận đứng yên,
   // lỗi bị giấu, bấm lại vẫn vậy. Giờ trận chạy tiếp tới khi máy chủ nhận bỏ trận; trận đã được máy chủ tính xong
   // (FCO_RANKED_NO_MATCH: mở GLXH ở tab / máy khác sau mốc giờ tối thiểu) thì lấy kết quả đã lưu và kết thúc trận luôn.
@@ -438,29 +439,31 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
     let alive = true, tries = 0;
     const send = () => { finish().then(r => { if (alive) setOutcome(r); }).catch(e => {
       if (!alive) return;
-      if (tries++ < 20) { setSaveError('Đang lưu kết quả…'); window.setTimeout(send, 3000); } else setSaveError((e as Error).message);
+      if (tries++ < 20) { setSaveError('Đang lưu kết quả…'); steadyTimeout(send, 3000); } else setSaveError((e as Error).message);
     }); };
     send();
     return () => { alive = false; };
   }, [finished, outcome, abandoned, finish]);
   useEffect(() => {
-    // Mốc thời gian lấy từ khung hình đầu (đồng hồ rAF có thể lệch performance.now, dt âm làm trận đứng yên).
-    let raf = 0, start = -1;
-    const offset = rankedPlayed(match.elapsed);
-    const frame = (now: number) => {
-      if (start < 0) start = now;
-      const target = offset + Math.max(0, (now - start) / 1000);
+    // Chỉ dùng performance.now cho giờ trận (đồng hồ rAF có thể lệch, dt âm làm trận đứng yên). Tính từ lúc mở trận chứ không từ khung hình đầu:
+    // trận Auto mở lúc tab ẩn chưa có khung hình nào vẫn phải chạy.
+    let raf = 0, last = performance.now(), over = false;
+    const start = last, offset = rankedPlayed(match.elapsed);
+    // paint = false: nhịp nền lúc tab ẩn, chỉ đẩy giờ trận + diễn biến, không vẽ sân và không phát tiếng.
+    const tick = (now: number, paint: boolean) => {
+      last = performance.now();
+      const target = offset + Math.max(0, (last - start) / 1000);
       const before = sim.t;
       if (target > sim.t) sim.step(target - sim.t);
       // Còi: chỉ cho sự kiện vừa xảy ra (mở lại giữa trận không thổi bù các pha đã qua).
-      const justNow = (at: number) => at > before && at <= sim.t && sim.t - at < .6;
+      const justNow = (at: number) => paint && at > before && at <= sim.t && sim.t - at < .6;
       for (const at of kicks) if (justNow(at)) audio.current?.whistle('kickoff');
       for (const h of touches) if (justNow(h.t)) audio.current?.kick(h.level);
       for (const e of sim.tl.events) if (justNow(e.t)) {
         if (e.kind === 'foul' || e.kind === 'offside') audio.current?.whistle('foul'); else if (e.kind === 'half') audio.current?.whistle('half'); else if (e.kind === 'end') audio.current?.whistle('full');
         else if (e.kind === 'goal') audio.current?.netHit(); else if (e.kind === 'save') audio.current?.save();
       }
-      const c = canvas.current, wrap = c?.parentElement;
+      const c = paint ? canvas.current : null, wrap = c?.parentElement;
       if (c && wrap) {
         // Sân dọc tỉ lệ 68 × 105, co vừa cả chiều ngang lẫn chiều dọc của khung (không để CSS tự tính chiều cao theo bề ngang).
         const boxW = wrap.clientWidth, boxH = wrap.clientHeight;
@@ -479,16 +482,18 @@ function MatchView({ match, names: liveNames, info: liveInfo, onClose, onAgain, 
         setScore([events.filter(e => e.kind === 'goal' && e.side === 'me').length, events.filter(e => e.kind === 'goal' && e.side === 'opp').length]);
         // Chỉ bàn vừa ghi (2 giây gần đây): mở lại trận đang dở / quay lại tab thì không hiện lại băng rôn bàn cũ.
         const goal = [...fresh].reverse().find(e => e.kind === 'goal' && sim.t - e.t < 2);
-        if (goal && !sim.done) setBanner(goal);
+        if (paint && goal && !sim.done) setBanner(goal);
       }
       let nt = shownTraits.current; const tr = sim.tl.traits;
       while (nt < tr.length && tr[nt].t <= sim.t) nt++;
       if (nt !== shownTraits.current) { shownTraits.current = nt; setTraitLog(tr.slice(0, nt)); }
-      if (sim.done || stopped.current) { if (sim.done) setFinished(true); setBanner(null); return; }
-      raf = requestAnimationFrame(frame);
+      if (sim.done || stopped.current) { over = true; if (sim.done) setFinished(true); setBanner(null); stopIdle(); }
     };
+    const frame = (now: number) => { tick(now, true); if (!over) raf = requestAnimationFrame(frame); };
+    // Hơn 0,9 giây không có khung hình nào (tab ẩn, cửa sổ bị che kín) thì đồng hồ nền đẩy trận đi tiếp.
+    const stopIdle = steadyInterval(() => { if (!over && performance.now() - last > 900) tick(performance.now(), false); }, 1000);
     raf = requestAnimationFrame(frame);
-    return () => cancelAnimationFrame(raf);
+    return () => { cancelAnimationFrame(raf); stopIdle(); };
   }, [sim, fx, kicks, touches]);
   useEffect(() => { if (!banner) return; const t = window.setTimeout(() => setBanner(null), 2200); return () => clearTimeout(t); }, [banner]);
   const who = (e: SimEvent, i: number | null | undefined) => i === null || i === undefined ? '' : e.side === 'me' ? teams.me[i]?.name ?? '' : oppPlayers[i]?.name ?? 'Cầu thủ đối phương';
@@ -678,8 +683,7 @@ export default function RankedPage({ save, online, board, onBoard, draftKey, loa
   const introPhase = !intro ? null : !intro.match || !intro.foundAt ? 'search' : introNow - intro.foundAt < RANKED_INTRO_FOUND * 1000 ? 'found' : 'preview';
   useEffect(() => {
     if (introPhase !== 'search' && introPhase !== 'found') return;
-    const t = window.setInterval(() => setIntroNow(Date.now()), 200);
-    return () => window.clearInterval(t);
+    return steadyInterval(() => setIntroNow(Date.now()), 200);
   }, [introPhase]);
   const introClock = (() => { if (!intro) return ''; const sec = Math.max(0, Math.floor(((intro.foundAt ?? introNow) - intro.startedAt) / 1000)); return `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; })();
   const request = useRef(0);
@@ -722,7 +726,7 @@ export default function RankedPage({ save, online, board, onBoard, draftKey, loa
     setIntro({ startedAt, match: null });
     try {
       // Hiện "Đang tìm đối thủ" tối thiểu vài giây (đồng hồ chạy), máy chủ ghép trận song song.
-      const wait = new Promise(done => window.setTimeout(done, (RANKED_INTRO_SEARCH + Math.random() * 1.5) * 1000));
+      const wait = new Promise<void>(done => steadyTimeout(done, (RANKED_INTRO_SEARCH + Math.random() * 1.5) * 1000));
       const [found] = await Promise.all([play({ board, week: rules?.week, formation: team.formation, slots: team.slots.map(({ uid, role, x, y, ovr }) => ({ uid, role, x: x ?? 50, y: y ?? 50, ovr })) }), wait]);
       const foundAt = Date.now();
       setIntroNow(foundAt);

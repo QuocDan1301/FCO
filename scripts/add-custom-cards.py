@@ -183,6 +183,43 @@ CARDS = [
     # 2026-12-20: Trường con (id 4922, mùa JUVENTUS, CB, OVR 135, Việt Nam tự chọn, CSA vàng Chặn đà tấn công, club Juventus → team color Juventus) — thẻ riêng ĐẦU TIÊN mùa JUVENTUS:
     # ảnh mũ lưỡi trai trắng nền xám đen đặc (bg = màu nền, cut_flat_bg); nền + chữ CB + logo Juventus của J. Kohler 3731; lương 36 (như MY OVR 135) vẽ lại, cờ VN dán đè.
     dict(id=4922, slug='mycard-truong-con', src='truong-con.png', season='juventus', base=3731, pos='CB', wage='36', flagpng='VN', bg=(34, 31, 30), width=138, cx=154, bottom=205, bfade=18),
+    # 2026-12-26: Florentino Pérez (id 5655, mùa PXR, ST, OVR 136, Tây Ban Nha, CSA vàng Bậc thầy chạy chỗ, club Madrid → team color Real) — thẻ riêng ĐẦU TIÊN mùa PXR:
+    # chân dung vest đen đã tách nền sẵn; bố cục + khung của scripts/import-pxr-cards.py; lương 36 như PXR OVR 136; face = ô vuông (x, y, cạnh) đầu tới ngực.
+    dict(id=5655, slug='mycard-florentino-perez', src='florentino-perez.png', season='pxr', pos='ST', wage='36', flag='ES', face=(40, 40, 1100)),
+    # 2026-12-26: Bánh bao (id 5656, mùa PXR, RW, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ, club Madrid → team color Real) — ảnh chụp phố đêm cầm kem ốc quế, tách người bằng u2net (cut='person'); lương 36 như PXR OVR 136.
+    dict(id=5656, slug='mycard-banh-bao', src='banh-bao.png', season='pxr', pos='RW', wage='36', flag='VN', cut='person', erase=((788, 0, 1179, 640), (826, 600, 1179, 664), (872, 600, 1179, 745)), face=(80, 60, 1000)),   # erase = người đi đường phía sau bên phải
+    # 2026-12-26: R. Gullit (id 5657, mùa MY, ST, OVR 136, Hà Lan, CSA vàng Sát thủ băng cắt, club Chelsea) — tranh áo Chelsea, nền xám + xanh có logo Chelsea, viền sáng quanh người: tách người bằng u2net; lương 36 như MY OVR 136.
+    dict(id=5657, slug='mycard-r-gullit', src='gullit-chelsea.png', season='my', pos='ST', wage='36', flag='NL', cut='person', strands=((250, 180, 412, 690, 'max', 60, 110), (880, 180, 960, 640, 'max', 70, 120), (905, 640, 1060, 775, 'min', 50, 100)), face=(80, 0, 1130)),
+    # 2026-12-26: Hoàng Bảo (id 5658, mùa MY, ST, OVR 132, Việt Nam, CSA vàng Bậc thầy chạy chỗ, club Madrid → team color Real) — selfie gương đeo kính, áo xanh tia chớp, nền nhà kho: tách người bằng u2net; lương 34 như MY OVR 132.
+    dict(id=5658, slug='mycard-hoang-bao', src='hoang-bao.png', season='my', pos='ST', wage='34', flag='VN', cut='person', clear=((586, 871, 720, 1010),), strands=((680, 325, 735, 382, 'max', 85, 120), (520, 868, 700, 1010, 'max', 85, 120)), face=(182, 312, 640), mini_face=(262, 312, 640)),   # strands = vệt cam cạnh tóc + nền be dưới tay áo phải
+    # 2026-12-26: Patrick (id 5659, mùa PXR, GK, OVR 136, Tây Ban Nha, CSA vàng GK Bắt bài Sút xa, club Barcelona + lịch sử CLB Madrid) — ảnh hoạt hình sao biển hồng, nền tàu gỗ: tách bằng u2net, lấy cả người; lương 36 như PXR OVR 136.
+    dict(id=5659, slug='mycard-patrick', src='patrick.png', season='pxr', pos='GK', wage='36', flag='ES', cut='person', clear=((364, 649, 443, 710),), face=(100, 62, 690), mini_face=(66, 62, 680)),   # clear = sàn xanh giữa hai chân; dời phải né ô cấp
+    # 2026-12-26: Mohamed ThanhKha (id 5660, mùa PXR, ST, OVR 130, Ả Rập Xê Út, CSA vàng Bậc thầy chạy chỗ, club Al Fayha) — ảnh gốc là icon ghép (nhân vật Liên Quân + người áo đỏ + bảng Garena): nguồn đã cắt phần người áo đỏ (225,125,475,345) phóng ×4,
+    # bảng Garena che từ ngực xuống nên chỉ lấy đầu + vai; lương 32 như MY / DB OVR 130.
+    dict(id=5660, slug='mycard-mohamed-thanhkha', src='mohamed-thanhkha.png', season='pxr', pos='ST', wage='32', flag='SA', cut='person', strands=((100, 40, 665, 330, 'min', 110, 165), (100, 330, 185, 450, 'min', 60, 110)), face=(-32, -100, 980), mini_face=(60, 0, 880)),
+    # 2026-12-26: Gwen (id 5661, mùa EL, CAM, OVR 136, Việt Nam, CSA vàng Nhạc trưởng, club Madrid → team color Real) — tranh Gwen (LMHT) cầm kéo, nền đen (tách viền vẽ tay bằng mycard-src/gwen-mask.py, bỏ kéo): nền + chữ CAM của Z. Zidane 4088, lương 37 của F. Beckenbauer 4091, cờ VN dán đè; đầu + ngực.
+    dict(id=5661, slug='mycard-gwen', src='gwen.png', season='el', base=4088, pos=4088, wage=4091, alpha=True, flagpng='VN', width=166, cx=160, bottom=212, bfade=24),
+    # 2026-12-26: Ahri (id 5662, mùa EL, RB, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid → team color Real) — tranh Ahri (LMHT) tách viền vẽ tay (mycard-src/ahri-mask.py), đầu + vai: nền + chữ B của A. Nesta 4114, chữ R của D. Beckham 4116
+    # (mùa EL không có thẻ RB; ba thẻ 4114 / 4115 / 4116 cùng nền ô chữ nên ghép được), lương 37 của F. Beckenbauer 4091, cờ VN dán đè.
+    dict(id=5662, slug='mycard-ahri', src='ahri.png', season='el', base=4114, pos=4114, wage=4091, pos_rb=True, alpha=True, flagpng='VN', width=160, cx=172, bottom=212, bfade=26),
+    # 2026-12-26: Lưu Quốc Anh (id 5663, mùa MY, ST, OVR 136, Việt Nam, CSA vàng Sát thủ băng cắt, club Manchester Đỏ → team color MU) — selfie đeo kính râm, áo đen trên nền đen tuyệt đối: tách bằng mycard-src/luu-quoc-anh-mask.py; lương 36 như MY OVR 136.
+    dict(id=5663, slug='mycard-luu-quoc-anh', src='luu-quoc-anh.png', season='my', pos='ST', wage='36', flag='VN', sfade=(250, 220), face=(20, 0, 1110), mini_face=(70, 0, 1000)),
+    # 2026-12-26: Đức Cris (id 5664, mùa MY, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ, club Madrid → team color Real) — poster nền đỏ hai hình cùng một người: lấy chân dung lớn (mycard-src/duc-cris-mask.py, viền tóc vẽ tay); lương 36 như MY OVR 136.
+    dict(id=5664, slug='mycard-duc-cris', src='duc-cris.png', season='my', pos='ST', wage='36', flag='VN', face=(-122, 20, 940), mini_face=(-18, 45, 770)),
+    # 2026-12-26: Trần Bình Prime (id 5665, mùa PXR, LW, OVR 132, Việt Nam, CSA vàng Ảo thuật gia, club Barcelona) — ảnh stream tóc vàng đeo kính + khẩu trang, ngồi ghế gaming đen: bỏ ghế bằng viền vẽ tay (mycard-src/tran-binh-prime-mask.py); lương 34 như MY / DB OVR 132.
+    dict(id=5665, slug='mycard-tran-binh-prime', src='tran-binh-prime.png', season='pxr', pos='LW', wage='34', flag='VN', sfade=(170, 60), face=(148, 50, 1180), mini_face=(188, 60, 1100)),
+    # 2026-12-26: Lelouch -Vi Britannia (id 5667, mùa PXR, CAM, OVR 132, Đức, CSA vàng Ảo thuật gia, club Nhật Bản) — tranh anime nền bản đồ tím: cắt theo viền vẽ tay (mycard-src/lelouch-mask.py); lương 34 như MY / DB OVR 132.
+    dict(id=5667, slug='mycard-lelouch', src='lelouch.png', season='pxr', pos='CAM', wage='34', flag='DE', sfade=(120, 120), face=(470, 0, 1000), mini_face=(578, 0, 700)),
+    # 2026-12-26: Dyadia (id 5668, mùa MY, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ, club Milano) — tranh anime cô gái tai cáo ngậm bánh mì: cắt theo viền vẽ tay (mycard-src/dyadia-mask.py); lương 36 như MY OVR 136.
+    dict(id=5668, slug='mycard-dyadia', src='dyadia.png', season='my', pos='ST', wage='36', flag='VN', sfade=(160, 200), face=(64, 0, 1660), mini_face=(270, 0, 1240)),
+    # 2026-12-27: Phùng Khánh Linh (id 5669, mùa MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm, club Barcelona) — ảnh sân khấu tóc trắng cầm micro: u2net + viền vẽ tay (mycard-src/phung-khanh-linh-mask.py); lương 36 như MY OVR 136.
+    dict(id=5669, slug='mycard-phung-khanh-linh', src='phung-khanh-linh.png', season='my', pos='CM', wage='36', flag='VN', rfade=70, sfade=(100, 0), face=(-125, 20, 1200), mini_face=(230, 40, 780)),
+    # 2026-12-27: Keria (id 5670, mùa PXR, CM, OVR 132, Hàn Quốc, CSA vàng Chặn đà tấn công, club Tottenham) — ảnh ôm cúp trên sân khấu: u2net + viền cúp vẽ tay (mycard-src/keria-mask.py), mini face không dính cúp; lương 34 như MY / DB OVR 132.
+    dict(id=5670, slug='mycard-keria', src='keria.png', season='pxr', pos='CM', wage='34', flag='KR', lfade=60, face=(-120, -50, 1140), mini_face=(2, 70, 520), mini_src='keria-mini.png'),
+    # 2026-12-27: Văn Trọng LW (id 5671, mùa PXR, LW, OVR 125, Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid → team color Real) — thẻ thứ hai cùng tên 4886, ảnh chụp sân bóng (mycard-src/van-trong-lw-mask.py); lương 32.
+    dict(id=5671, slug='mycard-van-trong-lw', src='van-trong-lw.png', season='pxr', pos='LW', wage='32', flag='VN', face=(130, 30, 1000), mini_face=(280, 60, 620)),
+    # 2026-12-27: sư tử nhà (id 5672, mùa PXR, GK, OVR 136, Việt Nam, CSA vàng Phản ứng nhanh (GK), club Madrid → team color Real) — selfie trong xe, áo ren trắng (mycard-src/su-tu-nha-mask.py); lương 36 như MY OVR 136.
+    dict(id=5672, slug='mycard-su-tu-nha', src='su-tu-nha.png', season='pxr', pos='GK', wage='36', flag='VN', lfade=110, tfade=30, sfade=(60, 40), face=(-60, -100, 1180), mini_face=(115, -20, 790)),
 ]
 MY_SRC, MY_FLAGS = r'D:/FCOvv-tmp/my/src', r'D:/FCOvv-tmp/ch/flags'
 DB_SRC = r'D:/FCOvv-tmp/db/src'   # frame.png + logo.png như import-db.py
@@ -273,6 +310,8 @@ def build(c, art):
         if c[key] == c['base']: continue
         src = card(c[key]); m = m[..., None]
         out[..., :3] = out[..., :3] * (1 - m) + src[..., :3] * m
+    if c.get('pos_rb'):   # nền Nesta 4114 (chữ CB): C → R của Beckham 4116 (RM) dời phải 1 px; cột 78 lấy của R. Carlos 4115 (LB) cho sạch nét C cũ
+        out[86:101, 70:78, :3] = card(4116)[86:101, 69:77, :3]; out[86:101, 78, :3] = card(4115)[86:101, 78, :3]
     t = c['width']
     p = art.resize((t, t), Image.Resampling.LANCZOS)
     layer = Image.new('RGBA', (W, H), (0, 0, 0, 0))
@@ -344,6 +383,26 @@ def db_layout():
     return _db
 
 
+_pxr = {}
+def pxr_layout():
+    """Phần bố cục của scripts/import-pxr-cards.py (khung, chữ, logo, hàm build) — chỉ lấy đoạn trước khi ghi file."""
+    if not _pxr:
+        path = os.path.join(ROOT, 'scripts', 'import-pxr-cards.py'); src = open(path, encoding='utf-8').read()
+        head = src[:src.index('\nif PREVIEW:')]
+        argv = sys.argv; sys.argv = [path, MY_FLAGS, MY_FLAGS]   # thư mục chân dung không dùng: thẻ riêng tự đưa ảnh qua own_face
+        _pxr['__file__'] = path
+        try: exec(compile(head, path, 'exec'), _pxr)
+        finally: sys.argv = argv
+    return _pxr
+
+
+def build_pxr(c, face):
+    L = pxr_layout()
+    L['own_face'] = lambda pid: face.resize((L['FACE'], L['FACE']), Image.Resampling.LANCZOS)
+    over_, cardimg = L['build'](c['id'], dict(spid='', pos=c['pos'], wage=c['wage'], flag=c['flag']))
+    return cardimg, over_
+
+
 def db_art(c):
     """Ảnh thẻ riêng DB (PNG đã tách nền): clean = chỉ giữ mảng hình liền lớn nhất (bỏ vụn trắng sót quanh hình), rồi cắt sát."""
     im = Image.open(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])).convert('RGBA')
@@ -401,6 +460,9 @@ def my_face(c):
     a[..., 3] = cv2.GaussianBlur(al, (0, 0), 1.0)
     for x0_, y0_, x1_, y1_ in c.get('clear', ()):   # vật thừa dính mép ảnh đã tách nền (vd. ghế cạnh Bao Bao CM 4908): xoá hẳn ô (x0, y0, x1, y1) trên ảnh gốc
         a[y0_:y1_, x0_:x1_, 3] = 0
+    for x0_, y0_, x1_, y1_, kind_, lo_, hi_ in c.get('strands', ()):   # nền sáng lọt giữa các lọn tóc đen: trong khung (x0, y0, x1, y1), độ trong giảm dần khi max / min rgb đi từ lo tới hi (vd. R. Gullit 5657)
+        q = a[y0_:y1_, x0_:x1_]; v = getattr(q[..., :3], kind_)(axis=2).astype(np.float32)
+        q[..., 3] = (q[..., 3] * np.clip((hi_ - v) / (hi_ - lo_), 0, 1)).astype(np.uint8)
     if c.get('lfade'):   # ảnh bị cắt ở mép trái (thân chạm khung ảnh): mờ dần lfade px đầu để dời sang phải không lộ đường cắt thẳng
         n = c['lfade']; a[:, :n, 3] = (a[:, :n, 3] * np.linspace(0, 1, n)[None, :]).astype(np.uint8)
     if c.get('rfade'):   # như lfade, mép phải ảnh gốc
@@ -723,10 +785,28 @@ for c in CARDS:
         mini.save(A('portraits', 'custom', f"{c.get('file', c['slug'])}.webp"), quality=90, method=6)   # file: tên ảnh đổi khi sửa ảnh đã lên bản chạy thật (cache)
         print(c['id'], c['slug'], 'ok')
         continue
+    if c['season'] == 'pxr':
+        face = my_face(c)
+        cardimg, ov = build_pxr(c, face)
+        mini = (my_face({**c, 'src': c.get('mini_src', c['src']), 'face': c['mini_face']}) if c.get('mini_face') else face).resize((160, 160), Image.Resampling.LANCZOS)
+        if len(sys.argv) > 2 and sys.argv[1] == '--preview':
+            d = sys.argv[2]; os.makedirs(d, exist_ok=True)
+            ref = Image.open(A('pxr-4861-card-v2.webp')).convert('RGBA')
+            sheet = Image.new('RGBA', (cardimg.width * 2 + 180, cardimg.height), (60, 60, 60, 255))
+            sheet.alpha_composite(cardimg, (0, 0)); sheet.alpha_composite(ref, (cardimg.width + 10, 0)); sheet.alpha_composite(mini, (cardimg.width * 2 + 15, 60))
+            sheet.save(os.path.join(d, f"{c['slug']}.png"))
+            continue
+        rv = c.get('rev', '')   # rev='-v2': sửa ảnh đã lên bản chạy thật → đổi tên cả hai lớp (App.tsx OVER_REV)
+        cardimg.save(A(f"pxr-{c['id']}-card{rv}.webp"), quality=92, method=6)
+        ov.save(A('pxr-over', f"{c['id']}{rv}.webp"), quality=90, method=6)
+        mini.save(A('portraits', 'custom', f"{c['slug']}.webp"), quality=90, method=6)
+        print(c['id'], c['slug'], 'ok')
+        continue
     if c['season'] == 'my':
         face = my_face(c)
         cardimg, ov = build_my(c, face)
         mini = face.resize((160, 160), Image.Resampling.LANCZOS)
+        if c.get('mini_face'): mini = my_face({**c, 'face': c['mini_face']}).resize((160, 160), Image.Resampling.LANCZOS)   # ô vuông riêng cho miniface khi người trên thẻ phải dời sang phải né cột thông số (vd. Hoàng Bảo 5658)
         if c.get('mini_src'):   # miniface riêng từ ảnh khác đã tách nền (vd. Bao Bao CB 4910, người dùng 2026-12-19): ô vuông mini=(x, y, cạnh) trên ảnh đó
             x0, y0, sd = c['mini']; msrc = Image.open(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['mini_src'])).convert('RGBA')
             if c.get('mini_rfade'):   # mép phải ảnh gốc cắt thẳng (vd. ATHU 4913): mờ hẹp riêng cho miniface (rfade của thẻ quá rộng, ăn mất tóc)

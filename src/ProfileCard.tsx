@@ -7,7 +7,7 @@ import RenameCoach from './RenameCoach';
 import type { RenameInfo } from './wallet';
 import { isLegacyEmail, maskEmail } from './account-identity';
 import { NAME_EFFECTS, avatarEffectClass, isImperialEffect, isLuxuryEffect, isRoyalEffect, isSupremeEffect, nameEffectClass } from './name-effects';
-import { IMPERIAL_TAX_DISCOUNT, PROTECT_TIER_BONUS, IMPERIAL_TOPUP_FC, LUXURY_TOPUP_FC, PREMIUM_TOPUP_FC, ROYAL_TAX_DISCOUNT, ROYAL_TOPUP_FC, SUPREME_TAX_DISCOUNT, SUPREME_TOPUP_FC } from './market';
+import { IMPERIAL_TAX_DISCOUNT, IMPERIAL_TOPUP_FC, LUXURY_TOPUP_FC, PREMIUM_TOPUP_FC, ROYAL_TAX_DISCOUNT, ROYAL_TOPUP_FC, SUPREME_TAX_DISCOUNT, SUPREME_TOPUP_FC } from './market';
 import type { NameEffect } from './name-effects';
 import type { Profile, Save } from './game';
 import { ACCOUNT_TIERS, GENDERS, MONTH_DAYS, TIER_FOREVER, accountTierOf, pad, paidTier, playedDays } from './profile';
@@ -129,10 +129,10 @@ export default function ProfileCard({ save, accountId, accountEmail = null, club
       <div><dt><CalendarCheck size={15}/>Đã chơi</dt><dd>{joined ? `${playedDays(joined).toLocaleString('vi-VN')} ngày` : '—'}</dd></div>
       {/* Gmail đã gắn với tài khoản (che bớt). Tài khoản cũ đăng nhập bằng tên thì không có dòng này mà có ô Liên kết Gmail bên dưới. */}
       {accountEmail && !isLegacyEmail(accountEmail) && <div><dt><Mail size={15}/>Gmail</dt><dd>{maskEmail(accountEmail)}<small className="profile-locked">Đã liên kết</small></dd></div>}
-      <div><dt><Crown size={15}/>Loại tài khoản</dt><dd>{tier.name}{imperial ? <small className="profile-tier-until"> · vĩnh viễn · giảm {IMPERIAL_TAX_DISCOUNT}% thuế bán · +{PROTECT_TIER_BONUS.imperial} lượt bảo vệ nâng cấp mỗi ngày · khung rồng độc quyền</small> : supreme ? <small className="profile-tier-until"> · vĩnh viễn · giảm {SUPREME_TAX_DISCOUNT}% thuế bán · +{PROTECT_TIER_BONUS.supreme} lượt bảo vệ nâng cấp mỗi ngày · hiệu ứng khung cánh độc quyền</small> : null}{royal ? <small className="profile-tier-until"> · vĩnh viễn · giảm {ROYAL_TAX_DISCOUNT}% thuế bán · +{PROTECT_TIER_BONUS.royal} lượt bảo vệ nâng cấp mỗi ngày · hiệu ứng độc quyền</small> : null}{!royal && !supreme && premium ? (() => {
+      <div><dt><Crown size={15}/>Loại tài khoản</dt><dd>{tier.name}{imperial ? <small className="profile-tier-until"> · vĩnh viễn · giảm {IMPERIAL_TAX_DISCOUNT}% thuế bán · khung rồng độc quyền</small> : supreme ? <small className="profile-tier-until"> · vĩnh viễn · giảm {SUPREME_TAX_DISCOUNT}% thuế bán · hiệu ứng khung cánh độc quyền</small> : null}{royal ? <small className="profile-tier-until"> · vĩnh viễn · giảm {ROYAL_TAX_DISCOUNT}% thuế bán · hiệu ứng độc quyền</small> : null}{!royal && !supreme && premium ? (() => {
         // Premium / Luxury vĩnh viễn từ 202612100018_fco_tier_permanent.sql (máy chủ gửi hạn null → TIER_FOREVER); hạn cũ còn sót thì vẫn ghi ngày.
         const until = luxury ? save.luxuryUntil : save.premiumUntil;
-        return <small className="profile-tier-until"> · {!until || until >= TIER_FOREVER ? 'vĩnh viễn' : `hết hạn ${new Date(until).toLocaleDateString('vi-VN')}`} · giảm {luxury ? 75 : 65}% thuế bán · +{luxury ? PROTECT_TIER_BONUS.luxury : PROTECT_TIER_BONUS.premium} lượt bảo vệ nâng cấp mỗi ngày</small>;
+        return <small className="profile-tier-until"> · {!until || until >= TIER_FOREVER ? 'vĩnh viễn' : `hết hạn ${new Date(until).toLocaleDateString('vi-VN')}`} · giảm {luxury ? 75 : 65}% thuế bán</small>;
       })() : null}</dd></div>
     </dl>
     {onClub && <ClubLogoPicker value={club} onChoose={onClub}/>}

@@ -17,6 +17,8 @@ import { LOGIN_FOR_FC, walletMessage } from './wallet-state';
 import { MAINTENANCE_CHANGED } from './maintenance-state';
 import type { MaintenanceState } from './maintenance-state';
 import type { VerifyResult } from './account-verify';
+import type { AnnivAdminState, AnnivState } from './anniv';
+import type { FeedbackAdminState, FeedbackKind, FeedbackState } from './feedback';
 import type { MycardInfo, MycardKind, MycardRequest, MycardState, MycardUse } from './mycard';
 import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
@@ -221,6 +223,17 @@ export const adminMycardUse = (user: string, kind: 'normal' | 'universal', used:
 export const adminMycardEvent = (starts: string, ends: string | null) => call<MycardAdminState>('fco_admin_mycard_event', { p_starts: starts, p_ends: ends });
 // Tặng thẻ riêng (src/custom-cards.ts) vào hàng chờ Quà từ Admin của tài khoản (202612100023_fco_custom_card_nani.sql).
 export const adminMycardGrant = (user: string, player: number, level = 1, note = '') => call<{ id: number }>('fco_admin_mycard_grant', { p_user: user, p_player: player, p_level: level, p_note: note });
+// Mùa kỷ niệm TFC VIP: tên cầu thủ người chơi muốn thêm (202612250008).
+export const fetchAnniv = () => call<AnnivState>('fco_anniv_me');
+export const sendAnniv = (name: string) => call<AnnivState>('fco_anniv_send', { p_name: name });
+export const adminAnnivList = (search: string, limit: number, offset: number) => call<AnnivAdminState>('fco_admin_anniv_list', { p_search: search || null, p_limit: limit, p_offset: offset });
+export const adminAnnivToggle = (on: boolean) => call<boolean>('fco_admin_anniv_toggle', { p_on: on });
+// Góp ý của người chơi (202612260002_fco_feedback.sql).
+export const fetchFeedback = () => call<FeedbackState>('fco_feedback_me');
+export const sendFeedback = (kind: FeedbackKind, body: string, page: string) => call<FeedbackState>('fco_feedback_send', { p_kind: kind, p_body: body, p_page: page });
+export const adminFeedbackList = (fresh: boolean, kind: FeedbackKind | null, search: string, limit: number, before: number | null) => call<FeedbackAdminState>('fco_admin_feedback_list', { p_new: fresh, p_kind: kind, p_search: search || null, p_limit: limit, p_before: before });
+export const adminFeedbackSeen = (id: number, seen: boolean) => call<number>('fco_admin_feedback_seen', { p_id: id, p_seen: seen });
+export const adminFeedbackNew = () => call<number>('fco_admin_feedback_new');
 export const adminMaintenanceSet = (enabled: boolean, message: string) => call<MaintenanceState>('fco_admin_maintenance_set', { p_enabled: enabled, p_message: message });
 export const adminAccounts = (search: string, sort: string, limit: number, offset: number, status: string | null = null) => call<AdminAccountList>('fco_admin_accounts', { p_search: search || null, p_sort: sort, p_limit: limit, p_offset: offset, p_status: status });
 // target: danh sách id, hoặc all = mọi tài khoản khớp tìm kiếm + bộ lọc đang xem (kể cả ở trang khác).

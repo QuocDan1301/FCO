@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { calculatePrice, insuranceRate } from '../src/pricing';
+import { calculatePrice, INSURANCE_RATE } from '../src/pricing';
 
 test('Giá 0 hợp lệ cho mọi nhóm/cấp; ô trống và giá âm được xử lý riêng', () => {
   for (const group of [1, 2, 3] as const) for (let level = 1; level <= 13; level++) {
@@ -35,8 +35,8 @@ test('Phôi: giảm giá sớm, +5 = 7.5 lần gốc, +8 giảm 45%, +9 đóng b
   assert.equal(calculatePrice(1e9, 9, { group: 3 }).liquidityNote, 'Đóng băng thanh khoản');
   for (let level = 2; level <= 13; level++) assert.ok(calculatePrice(1e9, level, { group: 3 }).price! > calculatePrice(1e9, level - 1, { group: 3 }).price!);
 });
-test('Bảo hiểm dùng OVR gốc ở đúng các ranh giới; chặn cấu hình sai và tràn số', () => {
-  assert.deepEqual([92, 93, 100, 101].map(insuranceRate), [.95, .8, .8, .6]);
+test('Phí bảo vệ 80% giá trị cầu thủ (2026-12-26); chặn cấu hình sai và tràn số', () => {
+  assert.deepEqual(INSURANCE_RATE, .8);
   for (const level of [0, 17, 1.5, NaN]) assert.throws(() => calculatePrice(1000, level));
   assert.throws(() => calculatePrice(1000, 5, { group: 1, metaHeatPercent: 40 }));
   assert.throws(() => calculatePrice(Number.MAX_SAFE_INTEGER, 13));

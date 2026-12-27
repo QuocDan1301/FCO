@@ -868,7 +868,7 @@ export function buyPacks(state: Save, requested: Pack, count: number, free = fal
   };
 }
 
-export function openSelectedPacks(state: Save, selected: Pack[], rng = random): { state: Save; cards: Card[]; pack: Pack } {
+export function openSelectedPacks(state: Save, selected: Pack[], rng = random, room = Infinity): { state: Save; cards: Card[]; pack: Pack } {
   let next = state;
   const cards: Card[] = [];
   const seen = new Set<string>();
@@ -876,7 +876,7 @@ export function openSelectedPacks(state: Save, selected: Pack[], rng = random): 
   for (const pack of selected) {
     if (seen.has(pack.id) || pack.choose || !isPackAvailable(pack)) continue;
     seen.add(pack.id);
-    const count = Math.min(getPackStock(next, pack), MAX_INVENTORY_OPEN - cards.length);
+    const count = Math.min(getPackStock(next, pack), MAX_INVENTORY_OPEN - cards.length, pack.voucher ? Infinity : room - cards.length);
     if (count < 1) continue;
     const result = openPacks(next, pack, count, rng);
     next = result.state;
@@ -977,10 +977,10 @@ export function upgradeInfo(target: Card, materials: Card[]) {
   return { energy, bars: energy / 20, chance: energy < minUpgradeEnergy(target) ? 0 : Math.round(base * energy) / 100 };
 }
 // rng quyết định thành công / mức rớt; patternRng chọn cầu ngầm. Tách hai luồng để chuỗi roll kết quả giữ nguyên khi thêm bắt cầu.
-// protection: bảo vệ nâng cấp (thẻ từ PROTECT_MIN_LEVEL = +5) — pct% cơ hội giữ nguyên cấp khi thất bại, cost BP trả trước dù kết quả thế nào; tính phí ở insurance.ts.
+// protection: bảo vệ nâng cấp (thẻ từ PROTECT_MIN_LEVEL = +6) — pct% cơ hội giữ nguyên cấp khi thất bại, cost BP trả trước dù kết quả thế nào; tính phí ở insurance.ts.
 // restore: khôi phục khi thất bại (thẻ từ +2 — người dùng 2026-11-28, trước là +5; tính theo bậc phôi ở restore.ts) — chance% cơ hội; trúng thì thẻ không rớt dưới +floor.
-// Bảo vệ nâng cấp bằng BP áp dụng cho thẻ từ +5 (người dùng 2026-12-01; trước +8). Máy chủ đọc rules.protectMin từ bộ dữ liệu → đồng bộ dữ liệu.
-export const PROTECT_MIN_LEVEL = 5;
+// Bảo vệ nâng cấp bằng BP áp dụng cho thẻ từ +6 (người dùng 2026-12-27; +5 từ 2026-12-01, trước nữa +8). Máy chủ đọc rules.protectMin từ bộ dữ liệu → đồng bộ dữ liệu.
+export const PROTECT_MIN_LEVEL = 6;
 export const RESTORE_MIN_LEVEL = 2;
 export function upgrade(state: Save, targetId: string, materialIds: string[], rng: Rng = random, free = false, options: { role?: UpgradeRole; patternRng?: Rng; leapRng?: Rng; protection?: { pct: number; cost: number }; restore?: { chance: number; floor: number } } = {}) {
   const target = state.cards.find(c => c.uid === targetId);

@@ -199,13 +199,11 @@ test('Nhóm giá 3: hệ thống chỉ bán tới +4 ở mọi mùa, nhóm 1 / 2
     for (const level of [14, 15, 16]) assert.equal(hasSystemSaleAt({ playerId: p.id, level }), false, `nhóm ${group} +${level}`);
   }
   assert.equal(hasSystemSaleAt({ playerId: 4834, level: 1 }), false, 'ITM Messi vẫn không bán cấp nào');
-  // NARUTO OVR +1 ≥ 133 bán tới +13 dù nhóm 3 (khoảng id ở migration phải khớp mùa NARUTO của game).
-  const { ovr } = await import('../src/game.ts');
-  const naruto = players.filter(p => p.tier === 'naruto' && !isNaN(p.id) && p.id >= 4346 && p.id <= 4386);
-  assert.equal(naruto.length, 41);
-  assert.ok(players.filter(p => p.tier === 'naruto').every(p => (p.id >= 4346 && p.id <= 4386) || !hasSystemSale({ playerId: p.id })), 'thẻ NARUTO ngoài 4346–4386 phải là thẻ không bán');
-  for (const p of naruto) for (const level of [5, 13, 14])
-    assert.equal(hasSystemSaleAt({ playerId: p.id, level }), level <= (ovr({ playerId: p.id, level: 1 }) >= 133 || marketQuote({ playerId: p.id, level: 1 }).group !== 3 ? 13 : 4), `${p.name} +${level}`);
-  assert.equal(hasSystemSaleAt({ playerId: 4363, level: 13 }), true, 'Messi NARUTO 136');
-  assert.equal(hasSystemSaleAt({ playerId: 4380, level: 5 }), false, 'Courtois NARUTO 132 nhóm 3');
+  // 2026-12-26: NARUTO OVR +1 ≤ 133 bán +1…+13 kể cả nhóm 3; từ 134 không bán cấp nào; +14…+16 không bán (202612260007).
+  const naruto = players.filter(p => p.tier === 'naruto' && p.id >= 4346 && p.id <= 4386);
+  assert.deepEqual([naruto.length, naruto.filter(p => p.ovr <= 133).length], [41, 14]);
+  for (const p of naruto) for (const level of [1, 4, 5, 13, 14, 15, 16])
+    assert.equal(hasSystemSaleAt({ playerId: p.id, level }), p.ovr <= 133 && level <= 13, `${p.name} +${level}`);
+  assert.equal(hasSystemSaleAt({ playerId: 4380, level: 13 }), true, 'Courtois 132 nhóm 3');
+  assert.equal(hasSystemSaleAt({ playerId: 4840, level: 1 }), false, 'thẻ riêng Faker vẫn khóa giao dịch');
 });

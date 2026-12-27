@@ -22,6 +22,7 @@ const STALE = 'Tab này đang chạy bản game cũ (đã có bản mới trên 
 
 export const CHEAT_KINDS: Record<string, { label: string; tone: 'danger' | 'warn'; hint: string }> = {
   save_tamper: { label: 'Sửa bản lưu', tone: 'danger', hint: 'Gửi bản lưu có BP / gói / thẻ vượt xa máy chủ (máy chủ đã giữ nguyên số thật).' },
+  save_probe: { label: 'Dò bản lưu', tone: 'danger', hint: 'Gửi thẳng lên máy chủ mục cài đặt sai kiểu mà game không bao giờ gửi (máy chủ đã bỏ giá trị sai).' },
   ranked_ovr: { label: 'GLXH khai OVR quá mức', tone: 'danger', hint: 'Game gửi OVR cầu thủ cao hơn số máy chủ tự tính (vị trí + team color); trận vẫn dùng số thật.' },
   squad_value: { label: 'Khai khống giá trị đội hình', tone: 'danger', hint: 'Gửi giá trị đội hình cao hơn hẳn số máy chủ tự tính (BXH dùng số thật).' },
   gift_guess: { label: 'Dò gift code', tone: 'warn', hint: 'Nhập sai gift code; sai 10 lần / 10 phút bị khoá thử 10 phút.' },
@@ -35,6 +36,7 @@ function detailText(k: CheatKind) {
   if (k.kind === 'squad_value') return `khai ${num(d.claimed)} BP · thật ${num(d.real)} BP`;
   if (k.kind === 'ranked_ovr') return `khai OVR ${num(d.claimed)} · tối đa ${num(d.max)}`;
   if (k.kind === 'save_tamper') return `gửi ${num(d.bp)} BP / ${num(d.cards)} thẻ · máy chủ ${num(d.serverBp)} BP / ${num(d.serverCards)} thẻ`;
+  if (k.kind === 'save_probe') return Object.entries((d.fields ?? {}) as Record<string, unknown>).map(([key, value]) => `${key} = ${String(value)}`).join(' · ');
   if (k.kind === 'views_spam') return `cách lần trước ${num(d.gapMs)} ms`;
   if (k.kind === 'linked_trade') return `${d.side === 'sell' ? 'bán cho' : 'mua của'} ${String(d.other ?? '?')} · ${String(d.player ?? '')} · ${num(d.price)} BP · chung ${String(d.shared ?? '').startsWith('ip') ? String(d.shared) : 'thiết bị'}`;
   return '';

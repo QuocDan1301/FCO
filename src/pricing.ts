@@ -16,7 +16,9 @@ export type PricingOptions = {
   fodderPlus5Multiple?: number;
   fodderPlus8DiscountPercent?: number;
 };
-export const insuranceRate = (baseOvr: number) => baseOvr <= 92 ? .95 : baseOvr <= 100 ? .8 : .6;
+// Phí Bảo vệ nâng cấp mức 100% = 80% giá trị cầu thủ, mọi thẻ như nhau (người dùng 2026-12-26: "tăng số bp bảo vệ cầu thủ lên 80% giá trị
+// cầu thủ"; trước đó OVR gốc ≤ 92: 95%, 93–100: 80%, > 100: 60%). Máy chủ đọc cột insurance của bộ dữ liệu → đổi thì admin Đồng bộ dữ liệu.
+export const INSURANCE_RATE = .8;
 const range = (n: number, min: number, max: number) => {
   if (!Number.isFinite(n) || n < min || n > max) throw new Error('Cấu hình giá không hợp lệ.');
   return n;

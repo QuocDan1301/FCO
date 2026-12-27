@@ -6,35 +6,13 @@ import type { Card } from './game';
 import { marketQuote } from './market';
 import { isCustomCard } from './custom-cards';
 import { PROTECT_STEP, protectionCost } from './insurance';
-import type { ProtectionDaily } from './inventory-server';
-import { IMPERIAL_PROTECT_BONUS } from './market';
 import './upgrade-protection.css';
 
-type Props = { card: Card; pct: number; fixed: boolean; balance: number; free: boolean; loadDaily?: () => Promise<ProtectionDaily>; renderCard: (card: Card) => ReactNode; onChange: (pct: number, fixed: boolean) => void; onClose: () => void };
+type Props = { card: Card; pct: number; fixed: boolean; balance: number; free: boolean; renderCard: (card: Card) => ReactNode; onChange: (pct: number, fixed: boolean) => void; onClose: () => void };
 const formatBP = (value: number) => value.toLocaleString('en-US');
 
-export default function UpgradeProtection({ card, pct, fixed, balance, free, loadDaily, renderCard, onChange, onClose }: Props) {
+export default function UpgradeProtection({ card, pct, fixed, balance, free, renderCard, onChange, onClose }: Props) {
   const root = useRef<HTMLDivElement>(null);
-  const [daily, setDaily] = useState<ProtectionDaily | null>(null);
-  const [dailyFailed, setDailyFailed] = useState(false);
-  const [dailyRetry, setDailyRetry] = useState(0);
-  useEffect(() => {
-    setDaily(null); setDailyFailed(false);
-    if (!loadDaily) return;
-    let alive = true, pending = false;
-    const refresh = async () => {
-      if (pending) return;
-      pending = true;
-      try { const result = await loadDaily(); if (alive) { setDaily(result); setDailyFailed(false); } }
-      catch { if (alive) setDailyFailed(true); }
-      finally { pending = false; }
-    };
-    void refresh();
-    const timer = window.setInterval(() => { if (!document.hidden) void refresh(); }, 30_000);
-    const focus = () => { void refresh(); };
-    window.addEventListener('focus', focus);
-    return () => { alive = false; window.clearInterval(timer); window.removeEventListener('focus', focus); };
-  }, [loadDaily, dailyRetry]);
   const [draftPct, setDraftPct] = useState(pct);
   const [draftFixed, setDraftFixed] = useState(fixed);
   useEffect(() => { setDraftPct(pct); setDraftFixed(fixed); }, [card.uid, pct, fixed]);
@@ -58,12 +36,6 @@ export default function UpgradeProtection({ card, pct, fixed, balance, free, loa
     <section className="bp-protect-player" aria-label="Cầu thủ được bảo vệ">
       <h2>Bảo vệ nâng cấp</h2>
       <div className="bp-protect-card" aria-label={`${getPlayer(card).name} +${card.level}`}>{renderCard(card)}</div>
-      <div className="bp-protect-daily" role="status" aria-live="polite">
-        <span>{daily?.limit != null ? 'Lượt bảo vệ còn lại hôm nay' : 'Bảo vệ bằng BP hôm nay'}</span>
-        <strong>{daily ? daily.limit === null ? `${daily.used} lần` : `${Math.max(0, daily.limit - daily.used)} / ${daily.limit}` : !loadDaily ? 'Bản thử' : dailyFailed ? 'Chưa tải được' : 'Đang tải…'}</strong>
-        <small>{daily ? `${daily.limit === null ? 'Không giới hạn lượt.' : `Đã dùng ${daily.used} lần.${daily.bonus ? ` Gồm +${daily.bonus} lượt của hạng tài khoản.` : ` Lên hạng Premium trở lên để có thêm lượt (Imperial +${IMPERIAL_PROTECT_BONUS}).`}`} Đặt lại lúc 0h (giờ Việt Nam).` : !loadDaily ? 'Bản thử không ghi nhận lượt bảo vệ.' : 'Lấy số lượt từ máy chủ, không tính khi chỉ thay đổi thiết lập.'}</small>
-        {dailyFailed && <button type="button" className="bp-protect-retry" onClick={() => setDailyRetry(value => value + 1)}>Thử lại</button>}
-      </div>
     </section>
     <section className="bp-protect-settings" aria-label="Thiết lập bảo vệ bằng BP">
       <div className="bp-protect-tabs" role="tablist" aria-label="Phương thức bảo vệ">

@@ -13,7 +13,7 @@ test('Bản cập nhật: chỉ báo khi máy chủ có mã build khác mã đan
 });
 
 test('Bản cập nhật: build ghi version.json, máy chủ không lưu đệm file này', () => {
-  assert.match(readFileSync('vite.config.ts', 'utf8'), /fileName: 'version\.json'/);
+  assert.match(readFileSync('vite.config.ts', 'utf8'), /fileName: ["']version\.json["']/);
   assert.match(readFileSync('public/_headers', 'utf8'), /\/version\.json\r?\n\s+Cache-Control: no-store/);
 });
 

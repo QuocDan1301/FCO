@@ -30,7 +30,7 @@ export default function MyCardForm({ state, initialKind, drafts, onClose, onSave
   const start = (k: MycardKind): Draft => {
     const r = mycardOpenRequest(state, k);
     const old = r && !r.club ? mycardNoteSplit(r.note) : null;   // máy chủ chưa chạy 202612250004: team color nằm ở dòng đầu ghi chú
-    return drafts[k] ?? (r ? { name: r.name, ovr: String(r.ovr), pos: r.pos, season: r.season, gold: r.gold, note: old?.note ?? r.note, club: r.club || (old ? teamColorKey('club', old.club) : ''), nation: r.nation || old?.nation || 'Việt Nam', photo: null } : { name: '', ovr: k === 'normal' ? String(state.maxOvr ?? '') : '', pos: '', season: '', gold: '', note: '', club: '', nation: 'Việt Nam', photo: null });
+    return drafts[k] ?? (r ? { name: r.name, ovr: String(r.ovr), pos: r.pos, season: r.season, gold: r.gold, note: old?.note ?? r.note, club: r.club || (old ? teamColorKey('club', old.club) : ''), nation: r.nation || old?.nation || 'Việt Nam', photo: null } : { name: '', ovr: String(mycardOvrMax(state, k)), pos: '', season: '', gold: '', note: '', club: '', nation: 'Việt Nam', photo: null });
   };
   const [draft, setDraftState] = useState<Draft>(() => start(initialKind));
   // Bản nháp giữ ở trang sự kiện: lỡ đóng bảng thì mở lại vẫn còn.
@@ -80,7 +80,7 @@ export default function MyCardForm({ state, initialKind, drafts, onClose, onSave
         {request?.status === 'returned' && <p className="mc-form-reason" role="note"><b>Admin yêu cầu sửa:</b> {request.reason}</p>}
         <fieldset className="mc-form-kinds"><legend>Dùng lượt ({kinds.length} lượt tạo thẻ)</legend>
           {kinds.map(k => <label key={k} className={kind === k ? 'is-on' : ''}><input type="radio" name="mc-kind" checked={kind === k} disabled={busy} onChange={() => pickKind(k)}/>
-            {k === 'normal' ? <Ticket size={16} aria-hidden="true"/> : <Crown size={16} aria-hidden="true"/>}<span><b>{MYCARD_KIND_NAME[k]}</b><small>{k === 'normal' ? `OVR tối đa ${state.maxOvr}` : 'Không giới hạn OVR'}{mycardOpenRequest(state, k) ? ' · đã gửi' : ''}</small></span></label>)}
+            {k === 'normal' ? <Ticket size={16} aria-hidden="true"/> : <Crown size={16} aria-hidden="true"/>}<span><b>{MYCARD_KIND_NAME[k]}</b><small>OVR tối đa {mycardOvrMax(state, k)}{mycardOpenRequest(state, k) ? ' · đã gửi' : ''}</small></span></label>)}
         </fieldset>
         <div className="mc-form-main">
           <label className={`mc-form-photo${preview ? ' has-photo' : ''}`}>
@@ -91,7 +91,7 @@ export default function MyCardForm({ state, initialKind, drafts, onClose, onSave
           <div className="mc-form-fields">
             <label className="is-wide"><span>Tên trên thẻ</span><input value={draft.name} maxLength={MYCARD_NAME_MAX} autoComplete="off" disabled={busy} onChange={e => setDraft({ name: e.target.value })}/></label>
             <label><span>Vị trí</span><select value={draft.pos} disabled={busy} onChange={e => pickPos(e.target.value)}><option value="" disabled>Chọn</option>{MYCARD_POSITIONS.map(p => <option key={p}>{p}</option>)}</select></label>
-            <label><span>OVR ở mức +1 <small className={Number(draft.ovr) > max ? 'is-over' : 'is-limit'}>{kind === 'normal' ? `Vé của bạn: tối đa ${max}` : Number(draft.ovr) > max ? `tối đa ${max}` : 'Vé vạn năng: không giới hạn'}</small></span><input inputMode="numeric" aria-invalid={Number(draft.ovr) > max} placeholder={kind === 'normal' ? `${MYCARD_OVR_MIN}–${max}` : 'Nhập OVR'} value={draft.ovr} autoComplete="off" disabled={busy} onChange={e => setDraft({ ovr: e.target.value.replace(/\D/g, '').slice(0, 3) })}/></label>
+            <label><span>OVR ở mức +1 <small className={Number(draft.ovr) > max ? 'is-over' : 'is-limit'}>Vé của bạn: tối đa {max}</small></span><input inputMode="numeric" aria-invalid={Number(draft.ovr) > max} placeholder={`${MYCARD_OVR_MIN}–${max}`} value={draft.ovr} autoComplete="off" disabled={busy} onChange={e => setDraft({ ovr: e.target.value.replace(/\D/g, '').slice(0, 3) })}/></label>
             <label className="is-wide"><span>Mùa thẻ</span><select value={draft.season} disabled={busy} onChange={e => setDraft({ season: e.target.value })}><option value="" disabled>Chọn mùa thẻ</option>
               <optgroup label={EXCLUSIVE_LABEL}>{TIERS.filter(t => EXCLUSIVE_SEASONS.has(t)).map(t => <option key={t} value={t} disabled={MYCARD_LOCKED_SEASONS.has(t)}>{mycardSeasonLabel(t)}{MYCARD_LOCKED_SEASONS.has(t) ? ' (chưa mở tạo thẻ)' : ''}</option>)}</optgroup>
               <optgroup label="Mùa khác">{TIERS.filter(t => !EXCLUSIVE_SEASONS.has(t)).map(t => <option key={t} value={t} disabled={MYCARD_LOCKED_SEASONS.has(t)}>{mycardSeasonLabel(t)}{MYCARD_LOCKED_SEASONS.has(t) ? ' (chưa mở tạo thẻ)' : ''}</option>)}</optgroup></select></label>

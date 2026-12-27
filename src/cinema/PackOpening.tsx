@@ -21,7 +21,7 @@ import { videoCapable } from '../device';
 
 type Props = {
   cards: Card[]; pack: Pack; phase: number; quick: boolean; reduced: boolean; light: boolean; medium?: boolean; sound: boolean;
-  canSkip: boolean; sceneReady: boolean; onSound: () => void; onMode: () => void; onClose: () => void; onAgain: () => void; onAgainMany: () => void; onSave: () => void; onTrade: () => void; stock: number;
+  canSkip: boolean; sceneReady: boolean; onSound: () => void; onMode: () => void; onClose: () => void; onAgain: () => void; onAgainMany: () => void; onSave: () => void; onTrade: () => void; stock: number; room: number;
   renderCard: (card: Card, compact?: boolean) => ReactNode; renderFlag: (code: string, large?: boolean) => ReactNode;
 };
 // Giá gọn trên màn kết quả: từ 1 tỷ ghi B (tối đa 2 số lẻ), dưới đó theo money().
@@ -207,8 +207,8 @@ export default function PackOpening(props: Props) {
       </section>}
       <div className="reveal-actions">
         <button className="reveal-btn reveal-trade" onClick={props.onTrade}>Trao đổi<ArrowRight size={18}/></button>
-        <button className="reveal-btn reveal-again" onClick={props.onAgain} disabled={props.stock < 1}>{props.stock < 1 ? 'Hết vật phẩm' : 'Mở 1 vật phẩm'}</button>
-        <button className="reveal-btn reveal-again reveal-many" onClick={props.onAgainMany} disabled={props.stock < 2}>{props.stock < 1 ? 'Hết vật phẩm' : `Mở ${Math.min(10, props.stock)} vật phẩm`}</button>
+        <button className="reveal-btn reveal-again" onClick={props.onAgain} disabled={props.stock < 1 || props.room < 1}>{props.stock < 1 ? 'Hết vật phẩm' : props.room < 1 ? 'Kho đã đầy' : 'Mở 1 vật phẩm'}</button>
+        <button className="reveal-btn reveal-again reveal-many" onClick={props.onAgainMany} disabled={Math.min(props.stock, props.room) < 2}>{props.stock < 1 ? 'Hết vật phẩm' : props.room < 1 ? 'Kho đã đầy' : `Mở ${Math.min(10, props.stock, props.room)} vật phẩm`}</button>
         <span className="reveal-right"><button className="reveal-btn reveal-manage" onClick={props.onSave}>Quản lí C.Thủ<ArrowRight size={18}/></button><button className="reveal-btn reveal-done" onClick={props.onClose}>Hoàn thành<Check size={18} strokeWidth={2.6}/></button></span>
       </div>
     </motion.div>}

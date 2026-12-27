@@ -1,4 +1,4 @@
-# Danh sách migration (505 file)
+# Danh sách migration (537 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -649,10 +649,48 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612240029_fco_change_password.sql](migrations/202612240029_fco_change_password.sql): Nút Đổi mật khẩu ở Cài đặt (admin cần mã Google Authenticator)
 - [202612240030_fco_session_pages.sql](migrations/202612240030_fco_session_pages.sql): Đăng nhập trang nạp / Quản trị không còn đẩy game ra (chạy sau 0026 và 0029)
 
-## 25/12/2026 (5 file)
+## 25/12/2026 (8 file)
 
 - [202612250001_fco_tcdc_chance_jackpot.sql](migrations/202612250001_fco_tcdc_chance_jackpot.sql): Thăng cấp đỉnh cao: Thẻ cơ hội trúng Giải đặc biệt / Giải mini hiện và trả đúng số FC (hết lỗi 0 FC)
 - [202612250002_fco_session_pages_fix.sql](migrations/202612250002_fco_session_pages_fix.sql): Đặt lại luật phiên: vào trang nạp không bị out khỏi game (gồm 0030, chạy sau 0026)
 - [202612250003_fco_mycard_requests.sql](migrations/202612250003_fco_mycard_requests.sql): Sự kiện Tạo thẻ: người chơi điền thông tin + gửi ảnh ngay trên trang, admin nhận ở Quản trị → Tạo thẻ riêng
 - [202612250004_fco_mycard_team_color.sql](migrations/202612250004_fco_mycard_team_color.sql): Sự kiện Tạo thẻ: mẫu thông tin có thêm team color CLB + quốc gia
 - [202612250005_fco_protect_limit_20.sql](migrations/202612250005_fco_protect_limit_20.sql): Bảo vệ nâng cấp bằng BP: mức gốc 10 → 20 lượt / ngày
+- [202612250006_fco_ranked_ovr_favor.sql](migrations/202612250006_fco_ranked_ovr_favor.sql): GLXH + GLXH 2.0: đội OVR cao hơn thắng nhiều hơn, bớt thua đội máy (chạy sau 202612240022)
+- [202612250007_fco_ranked_ovr_favor_2.sql](migrations/202612250007_fco_ranked_ovr_favor_2.sql): GLXH + GLXH 2.0: tăng thêm tỉ lệ thắng cho đội OVR cao hơn (đã gồm 0006)
+- [202612250008_fco_anniv_names.sql](migrations/202612250008_fco_anniv_names.sql): Mùa kỷ niệm TFC VIP: người chơi nhập tên cầu thủ muốn thêm, admin xem tên HLV + Gmail và bật / tắt nhập
+
+## 26/12/2026 (22 file)
+
+- [202612260001_fco_save_settings_guard.sql](migrations/202612260001_fco_save_settings_guard.sql): Chặn bản lưu có mục cài đặt sai kiểu (lỗi "Bản lưu trên máy chủ không hợp lệ"), ghi người gửi vào sổ Chống gian lận
+- [202612260002_fco_feedback.sql](migrations/202612260002_fco_feedback.sql): Nút Góp ý cạnh hộp quà: người chơi gửi góp ý / báo lỗi, admin xem ở Quản trị → Góp ý
+- [202612260003_fco_feedback_anniv.sql](migrations/202612260003_fco_feedback_anniv.sql): GỘP nhập tên cầu thủ mùa mới (202612250008) + góp ý (202612260002); chạy file này thì khỏi chạy hai file kia
+- [202612260004_fco_mkt_old_cards_to_players.sql](migrations/202612260004_fco_mkt_old_cards_to_players.sql): Thẻ có từ trước khi nâng OVR bán được cho người chơi khác, theo giá cũ (cần 202612230003 trước)
+- [202612260005_fco_inv_open_room.sql](migrations/202612260005_fco_inv_open_room.sql): Mở nhiều gói: số thẻ tối đa theo chỗ trống của kho (cần 202612060007 + 202612240009 trước)
+- [202612260006_fco_naruto_no_system_sale.sql](migrations/202612260006_fco_naruto_no_system_sale.sql): (đã bị 202612260007 thay, bỏ qua) Mùa NARUTO: hệ thống không bán ở cấp nào
+- [202612260007_fco_naruto_system_sale_133.sql](migrations/202612260007_fco_naruto_system_sale_133.sql): Mùa NARUTO: hệ thống bán +1…+13 cầu thủ OVR +1 từ 133 trở xuống (cần 202612220003 trước)
+- [202612260008_fco_custom_card_florentino_perez.sql](migrations/202612260008_fco_custom_card_florentino_perez.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5655 Florentino Pérez (mùa PXR, ST, OVR 136, Tây Ban Nha, CSA vàng Bậc thầy chạy chỗ)
+- [202612260009_fco_custom_card_banh_bao.sql](migrations/202612260009_fco_custom_card_banh_bao.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5656 Bánh bao (mùa PXR, RW, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
+- [202612260010_fco_custom_card_r_gullit.sql](migrations/202612260010_fco_custom_card_r_gullit.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5657 R. Gullit (mùa MY, ST, OVR 136, Hà Lan, CSA vàng Sát thủ băng cắt)
+- [202612260011_fco_custom_card_hoang_bao.sql](migrations/202612260011_fco_custom_card_hoang_bao.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5658 Hoàng Bảo (mùa MY, ST, OVR 132, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
+- [202612260012_fco_custom_card_patrick.sql](migrations/202612260012_fco_custom_card_patrick.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5659 Patrick (mùa PXR, GK, OVR 136, Tây Ban Nha, CSA vàng GK Bắt bài Sút xa)
+- [202612260013_fco_custom_card_mohamed_thanhkha.sql](migrations/202612260013_fco_custom_card_mohamed_thanhkha.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5660 Mohamed ThanhKha (mùa PXR, ST, OVR 130, Ả Rập Xê Út, CSA vàng Bậc thầy chạy chỗ)
+- [202612260014_fco_custom_card_gwen.sql](migrations/202612260014_fco_custom_card_gwen.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5661 Gwen (mùa EL, CAM, OVR 136, Việt Nam, CSA vàng Nhạc trưởng)
+- [202612260015_fco_custom_card_ahri.sql](migrations/202612260015_fco_custom_card_ahri.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5662 Ahri (mùa EL, RB, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc)
+- [202612260016_fco_custom_card_luu_quoc_anh.sql](migrations/202612260016_fco_custom_card_luu_quoc_anh.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5663 Lưu Quốc Anh (mùa MY, ST, OVR 136, Việt Nam, CSA vàng Sát thủ băng cắt)
+- [202612260017_fco_mycard_universal_136.sql](migrations/202612260017_fco_mycard_universal_136.sql): Sự kiện "Tạo thẻ cầu thủ của bạn": vé vạn năng giới hạn OVR (+1) tối đa 136 (trước đây không giới hạn)
+- [202612260018_fco_custom_card_duc_cris.sql](migrations/202612260018_fco_custom_card_duc_cris.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5664 Đức Cris (mùa MY, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
+- [202612260019_fco_custom_card_tran_binh_prime.sql](migrations/202612260019_fco_custom_card_tran_binh_prime.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5665 Trần Bình Prime (mùa PXR, LW, OVR 132, Việt Nam, CSA vàng Ảo thuật gia)
+- [202612260020_fco_custom_card_mck.sql](migrations/202612260020_fco_custom_card_mck.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5666 MCK (mùa ITM, GK, OVR 132, Việt Nam, CSA vàng Phản ứng nhanh (GK))
+- [202612260021_fco_custom_card_lelouch.sql](migrations/202612260021_fco_custom_card_lelouch.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5667 Lelouch -Vi Britannia (mùa PXR, CAM, OVR 132, Đức, CSA vàng Ảo thuật gia)
+- [202612260022_fco_custom_card_dyadia.sql](migrations/202612260022_fco_custom_card_dyadia.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5668 Dyadia (mùa MY, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
+
+## 27/12/2026 (7 file)
+
+- [202612270001_fco_custom_card_phung_khanh_linh.sql](migrations/202612270001_fco_custom_card_phung_khanh_linh.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5669 Phùng Khánh Linh (mùa MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm)
+- [202612270002_fco_custom_card_keria.sql](migrations/202612270002_fco_custom_card_keria.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5670 Keria (mùa PXR, CM, OVR 132, Hàn Quốc, CSA vàng Chặn đà tấn công)
+- [202612270003_fco_custom_card_van_trong_lw.sql](migrations/202612270003_fco_custom_card_van_trong_lw.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5671 Văn Trọng (mùa PXR, LW, OVR 125, Việt Nam, CSA vàng Siêu Bứt Tốc)
+- [202612270004_fco_custom_card_su_tu_nha.sql](migrations/202612270004_fco_custom_card_su_tu_nha.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5672 sử tử nhà (mùa PXR, GK, OVR 136, Việt Nam, CSA vàng Phản ứng nhanh (GK))
+- [202612270005_fco_custom_card_su_tu_nha_name.sql](migrations/202612270005_fco_custom_card_su_tu_nha_name.sql): Đổi tên thẻ riêng 5672 thành "sư tử nhà" (thay cho 202612270004, chạy một mình cũng đủ)
+- [202612270006_fco_goat_hide.sql](migrations/202612270006_fco_goat_hide.sql): Ẩn sự kiện G.O.A.T: tắt công tắc quay trên máy chủ
+- [202612270007_fco_protect_no_limit.sql](migrations/202612270007_fco_protect_no_limit.sql): Bỏ hẳn giới hạn lượt Bảo vệ nâng cấp bằng BP mỗi ngày (thay 202612230005, 202612230006, 202612250005)

@@ -39,18 +39,12 @@ export async function serverOpen(packIds: string[], count: number | null, call: 
     }
   }
 }
+// Tài khoản được miễn giới hạn kho 500 thẻ (202612260005_fco_inv_open_room.sql).
+export const fetchInventoryNoCap = () => rpcCall<boolean>('fco_inv_no_cap');
 export const serverOpenDraft = (packId: string, playerIds: number[], count: number) => withVersion<{ cards: Card[]; pack: string } & WithSave>('fco_inv_open_draft', { p_pack: packId, p_players: playerIds, p_count: count });
 export type ServerUpgrade = { success: boolean; card: Card; before: number; drop: number | null; restored: number | null; shielded: boolean; cost: number; rate: number; energy: number; restoreChance: number; keep: number } & WithSave;
 export const serverUpgrade = (targetId: string, materialIds: string[], protect: number) => withVersion<ServerUpgrade>('fco_inv_upgrade', { p_target: targetId, p_materials: materialIds, p_protect: protect });
 
-// bonus: số lượt cộng thêm của hạng Imperial đã nằm trong limit (202612230004_fco_imperial.sql); máy chủ cũ không gửi → 0.
-export type ProtectionDaily = { used: number; limit: number | null; bonus?: number };
-export const fetchProtectionDaily = async (): Promise<ProtectionDaily> => {
-  const result = await rpcCall<ProtectionDaily>('fco_protect_today');
-  const bonus = Number.isInteger(result.bonus) && result.bonus! > 0 ? result.bonus! : 0;
-  if (!Number.isInteger(result.used) || result.used < 0 || (result.limit != null && (!Number.isInteger(result.limit) || result.limit < 0))) throw new Error('Invalid protection daily counter');
-  return { used: result.used, limit: result.limit ?? null, bonus };
-};
 
 // voucher: phiếu giảm thuế 10 / 20 / 30 (migration 202611110007); không dùng phiếu thì không gửi để chạy được cả khi chưa có migration.
 export const serverSell = (items: SellItem[], voucher: number | null = null) => withVersion<{ sold: number; total: number; fees: number; proceeds: number; tax: number } & WithSave>('fco_inv_sell', { p_items: items, ...(voucher ? { p_voucher: voucher } : {}) });

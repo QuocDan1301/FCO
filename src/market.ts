@@ -4,7 +4,7 @@ import { getPlayer, makeCard, money, ovr, players, MAX_LEVEL, PROTECT_MIN_LEVEL,
 import { isCustomCard } from './custom-cards';
 import type { Card, Entry, Save } from './game';
 import priceData from './player-prices.json';
-import { calculatePrice, insuranceRate, playerPricingOptions, playerClassification } from './pricing';
+import { calculatePrice, INSURANCE_RATE, playerPricingOptions, playerClassification } from './pricing';
 import { bestMembership } from './membership';
 import { FLAT_PRICE, seasonPriceTable } from './group-price';
 import type { PriceGroup } from './group-price';
@@ -98,14 +98,7 @@ export const SUPREME_TOPUP_FC = 200_000;   // 2026-12-10 hạ từ 500.000 (2026
 // người dùng 2026-12-23 "được hưởng 95% thuế bán cầu thủ" → giảm 95% thuế bán (40% → 2%, bán hệ thống 50% → 2,5%), KHÔNG cộng dồn.
 export const IMPERIAL_TAX_DISCOUNT = 95;
 export const IMPERIAL_TOPUP_FC = 500_000;
-// Lượt bảo vệ nâng cấp bằng BP mỗi ngày: mọi tài khoản PROTECT_DAILY_LIMIT + phần thêm của hạng đang có PROTECT_TIER_BONUS (không cộng dồn hạng dưới);
-// khớp fco_protect_limit (202612250005_fco_protect_limit_20.sql) / fco_protect_tier_bonus (202612230006_fco_protect_tier_bonus.sql).
-// Mức gốc 10 lượt (người dùng 2026-12-23: "Mỗi ngày người chơi chỉ có 10 lượt bảo vệ bằng bp gốc mỗi ngày"; 202612230005_fco_protect_limit_10.sql); 2026-12-25 thêm 10 → 20.
-export const PROTECT_DAILY_LIMIT = 20;
-// Người dùng 2026-12-23: "Đạt hạng premium thêm 10 lượt mỗi ngày, đạt hạng luxury thêm 20 lượt mỗi ngày, đạt hạng Royal thêm 30 lượt mỗi ngày,
-// đạt hạng Supreme thêm 40 lượt mỗi ngày, đạt hạng Imperial thêm 60 lượt mỗi ngày" → tổng 20 / 30 / 40 / 50 / 60 / 80 lượt.
-export const PROTECT_TIER_BONUS = { classic: 0, premium: 10, luxury: 20, royal: 30, supreme: 40, imperial: 60 } as const;
-export const IMPERIAL_PROTECT_BONUS = PROTECT_TIER_BONUS.imperial;
+// Bảo vệ nâng cấp bằng BP không giới hạn lượt, không khác nhau theo hạng (người dùng 2026-12-27, 202612270007_fco_protect_no_limit.sql).
 type TaxState = Pick<Save, 'membership' | 'premiumUntil' | 'luxuryUntil' | 'royal' | 'supreme' | 'imperial'>;
 export const premiumActive = (state: Pick<Save, 'premiumUntil'>, at = marketNow()) => (state.premiumUntil ?? 0) > at;
 export const luxuryActive = (state: Pick<Save, 'luxuryUntil'>, at = marketNow()) => (state.luxuryUntil ?? 0) > at;
@@ -140,7 +133,7 @@ function quoteBase(card: Pick<Card, 'playerId' | 'level'>) {
   const calculated = calculatePrice(null, card.level, playerPricingOptions(player.id, player));
   const classification = playerClassification(player);
   const groupNote = `Nhóm ${calculated.group}${classification.provisional && calculated.group === classification.group ? ' · Tạm tính, thiếu dữ liệu tiêu chí' : ''}`;
-  base = { player, calculated, rate: insuranceRate(player.ovr), classification, groupNote };
+  base = { player, calculated, rate: INSURANCE_RATE, classification, groupNote };
   quoteBases.set(key, base);
   return base;
 }
@@ -168,23 +161,26 @@ export const isTradeLocked = (card: Pick<Card, 'playerId'>) => isCustomCard(card
 // 2026-11-26: TKL cũng không có hệ thống bán (migration 202611260002_fco_tkl_no_system_sale.sql).
 // 2026-12-04: ML (G. Bale) cũng không có hệ thống bán (migration 202612040015_fco_ml_no_system_sale.sql).
 // 2026-12-12: MỞ LẠI hệ thống bán mùa NARUTO (migration 202612120003_fco_naruto_system_sale.sql xoá dòng chặn 'NARUTO').
+// 2026-12-26: NARUTO chỉ bán cầu thủ OVR +1 từ 133 trở xuống (NARUTO_SALE_MAX_OVR bên dưới, migration 202612260007_fco_naruto_system_sale_133.sql).
 export const NO_SYSTEM_SALE_TIERS: ReadonlySet<string> = new Set(['el', 'tsubasa', 'tkl', 'ml', 'my', 'db', 'pxr', 'bluelock']);
 // 2026-12-09: riêng 2 thẻ ICON TM L. Messi (4834) / Cristiano Ronaldo (4835) cũng không có hệ thống bán, các thẻ ITM khác vẫn bán (migration 202612090004_fco_itm_messi_ronaldo_no_system_sale.sql).
 export const NO_SYSTEM_SALE_IDS: ReadonlySet<number> = new Set([4834, 4835]);
 export const NO_SYSTEM_SALE = 'Hệ thống không bán thẻ này: chỉ mua được từ người chơi khác (đặt mua trên TTCN).';
-export const hasSystemSale = (card: Pick<Card, 'playerId'>) => !isTradeLocked(card) && !NO_SYSTEM_SALE_TIERS.has(getPlayer(card).tier) && !NO_SYSTEM_SALE_IDS.has(card.playerId);
+// Người dùng 2026-12-26: "Mở bán cầu thủ mùa Naruto từ ovr 133 trở xuống, trừ +14 đến +16". OVR tính ở +1; từ 134 không bán cấp nào.
+export const NARUTO_SALE_MAX_OVR = 133;
+const isNaruto = (playerId: number) => getPlayer({ playerId }).tier === 'naruto';
+export const hasSystemSale = (card: Pick<Card, 'playerId'>) => !isTradeLocked(card) && !NO_SYSTEM_SALE_TIERS.has(getPlayer(card).tier) && !NO_SYSTEM_SALE_IDS.has(card.playerId)
+  && !(isNaruto(card.playerId) && ovr({ playerId: card.playerId, level: 1 }) > NARUTO_SALE_MAX_OVR);
 // 2026-12-22: cầu thủ nhóm giá 2 và 3 hệ thống chỉ bán tới +4 ở mọi mùa, từ +5 trở lên chỉ mua được từ người chơi khác
 // (người dùng: "Hệ thống không bán các cầu thủ ở nhóm 3 và nhóm 2 từ mức thẻ +5 trở lên ở tất cả mùa thẻ").
 // Máy chủ: fco_mkt_sys_offer trả null (migration 202612220003_fco_mkt_no_system_high_group.sql). Nhóm 1 giữ nguyên.
 // Cùng ngày: +14…+16 hệ thống không bán ở mọi cầu thủ (người dùng: "mức thẻ từ +14 đến +16 ở tất cả các cầu thủ đều không bán").
 // Sau đó người dùng "Mở bán nhóm 2": nhóm 2 bán lại tới +13, chỉ nhóm 3 dừng ở +4.
-// Ngoại lệ ("Mùa Naruto ovr +1 từ 133 sẽ mở bán từ +1 đến +13"): thẻ NARUTO có OVR +1 ≥ 133 bán tới +13 dù nhóm 3.
-export const NARUTO_FULL_SALE_OVR = 133;
-const fullSaleException = (playerId: number) => getPlayer({ playerId }).tier === 'naruto' && ovr({ playerId, level: 1 }) >= NARUTO_FULL_SALE_OVR;
+// Ngoại lệ: thẻ NARUTO được bán (OVR +1 ≤ 133) bán tới +13 dù nhóm 3 (202612260007).
 export const HIGH_GROUP_SYSTEM_MAX_LEVEL = 4;
 export const SYSTEM_SALE_MAX_LEVEL = 13;
 export const systemSaleMaxLevel = (playerId: number) => !hasSystemSale({ playerId }) ? 0
-  : marketQuote({ playerId, level: 1 }).group === 3 && !fullSaleException(playerId) ? HIGH_GROUP_SYSTEM_MAX_LEVEL : SYSTEM_SALE_MAX_LEVEL;
+  : marketQuote({ playerId, level: 1 }).group === 3 && !isNaruto(playerId) ? HIGH_GROUP_SYSTEM_MAX_LEVEL : SYSTEM_SALE_MAX_LEVEL;
 export const hasSystemSaleAt = (card: Pick<Card, 'playerId' | 'level'>) => card.level <= systemSaleMaxLevel(card.playerId);
 
 export function buyPlayer(state: Save, playerId: number, level: number, free = false) {

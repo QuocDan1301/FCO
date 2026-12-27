@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent, ReactNode } from 'react';
-import { BarChart3, Boxes, Coins, Copy, Dices, Gift, IdCard, KeyRound, LayoutGrid, Percent, Receipt, RotateCcw, Search, ShieldAlert, ShieldCheck, Users, Wrench, X } from 'lucide-react';
+import { BarChart3, Boxes, Cake, Coins, Copy, Dices, Gift, IdCard, KeyRound, LayoutGrid, MessageSquareText, Percent, Receipt, RotateCcw, Search, ShieldAlert, ShieldCheck, Users, Wrench, X } from 'lucide-react';
 import TopupOrdersAdmin from './admin/TopupOrdersAdmin';
 import { money, packs } from './game';
 import GiftCodeAdmin from './admin/GiftCodeAdmin';
 import VerifyCodeAdmin from './admin/VerifyCodeAdmin';
 import MycardAdmin from './admin/MycardAdmin';
+import AnnivAdmin from './admin/AnnivAdmin';
+import FeedbackAdmin from './admin/FeedbackAdmin';
 import Accounts from './Accounts';
 import Anomalies from './Anomalies';
 import GuardPanel from './GuardPanel';
@@ -15,7 +17,7 @@ import InventoryAdmin from './InventoryAdmin';
 import UpgradeRateAdmin from './admin/UpgradeRateAdmin';
 import PackOddsAdmin from './admin/PackOddsAdmin';
 import Stats from './Stats';
-import { adminTopupOrders, adminAnomalies, adminCloneGroups, adminCredit, adminLedger, adminMycardPending, fetchMaintenanceState, LEDGER_REASONS, adminGuardSummary } from './wallet';
+import { adminTopupOrders, adminAnomalies, adminCloneGroups, adminCredit, adminLedger, adminFeedbackNew, adminMycardPending, fetchMaintenanceState, LEDGER_REASONS, adminGuardSummary } from './wallet';
 import { fetchInventoryState } from './inventory-server';
 import { catalogVersion } from './inventory-catalog';
 import type { LedgerRow } from './wallet';
@@ -84,9 +86,9 @@ function CreditFc() {
 }
 
 // Mục quản trị, chia nhóm. Huy hiệu: việc đang cần xử lý (bất thường chưa xem, nhóm nghi clone, bảo trì đang bật, kho thẻ cần đồng bộ).
-export type AdminTab = 'stats' | 'accounts' | 'topup' | 'fc' | 'gift' | 'verify' | 'mycard' | 'guard' | 'audit' | 'clones' | 'maintenance' | 'inventory' | 'odds' | 'rates';
+export type AdminTab = 'stats' | 'accounts' | 'topup' | 'fc' | 'gift' | 'verify' | 'mycard' | 'anniv' | 'feedback' | 'guard' | 'audit' | 'clones' | 'maintenance' | 'inventory' | 'odds' | 'rates';
 type Tab = AdminTab;
-type Badges = { topup?: number; mycard?: number; audit?: number; clones?: number; maintenance?: boolean; inventory?: 'sync' | 'off' | null; guard?: number | 'off' };
+type Badges = { topup?: number; mycard?: number; feedback?: number; audit?: number; clones?: number; maintenance?: boolean; inventory?: 'sync' | 'off' | null; guard?: number | 'off' };
 const GROUPS: { title: string; items: { id: Tab; label: string; hint: string; icon: typeof Users }[] }[] = [
   { title: 'Tổng quan', items: [{ id: 'stats', label: 'Thống kê', hint: 'Người chơi, giờ chơi, doanh thu', icon: BarChart3 }] },
   { title: 'Người chơi', items: [
@@ -96,6 +98,8 @@ const GROUPS: { title: string; items: { id: Tab; label: string; hint: string; ic
     { id: 'gift', label: 'Gift code', hint: 'Tạo và quản lý mã quà', icon: Gift },
     { id: 'verify', label: 'Mã xác nhận', hint: 'Mã cho người chơi vào game lần đầu', icon: KeyRound },
     { id: 'mycard', label: 'Tạo thẻ riêng', hint: 'Vé sự kiện Tạo thẻ cầu thủ của bạn', icon: IdCard },
+    { id: 'anniv', label: 'Mùa kỷ niệm', hint: 'Tên cầu thủ người chơi muốn thêm', icon: Cake },
+    { id: 'feedback', label: 'Góp ý', hint: 'Góp ý và báo lỗi của người chơi', icon: MessageSquareText },
   ] },
   { title: 'An ninh', items: [
     { id: 'guard', label: 'Chống gian lận', hint: 'Bảo vệ một chạm, sổ nghi vấn, khoá nhanh', icon: ShieldCheck },
@@ -116,12 +120,13 @@ const savedTab = (): Tab => { try { const v = localStorage.getItem(TAB_KEY) as T
 
 // Đếm việc cần xử lý cho huy hiệu thanh bên (mỗi phút một lần; lỗi thì bỏ qua huy hiệu đó).
 async function loadBadges(): Promise<Badges> {
-  const [audit, clones, maintenance, inventory, local, guard, topup, mycard] = await Promise.allSettled([adminAnomalies(), adminCloneGroups(), fetchMaintenanceState(), fetchInventoryState(), catalogVersion(), adminGuardSummary(), adminTopupOrders('open'), adminMycardPending()]);
+  const [audit, clones, maintenance, inventory, local, guard, topup, mycard, feedback] = await Promise.allSettled([adminAnomalies(), adminCloneGroups(), fetchMaintenanceState(), fetchInventoryState(), catalogVersion(), adminGuardSummary(), adminTopupOrders('open'), adminMycardPending(), adminFeedbackNew()]);
   const ok = <T,>(r: PromiseSettledResult<T>) => r.status === 'fulfilled' ? r.value : undefined;
   const inv = ok(inventory), ver = ok(local);
   return {
     topup: ok(topup) ? ok(topup)!.counts.paid + ok(topup)!.counts.pending : undefined,
     mycard: ok(mycard),   // thông tin tạo thẻ người chơi gửi đang chờ
+    feedback: ok(feedback),   // góp ý chưa xem
     audit: ok(audit)?.length,
     clones: ok(clones)?.filter(g => !g.allowed).length,
     maintenance: ok(maintenance)?.enabled,
@@ -169,6 +174,7 @@ export default function AdminPanel({ onClose, initialTab, account, notice }: { o
     if (id === 'guard' && typeof badges.guard === 'number' && badges.guard > 0) return <b className="pa-nav-badge is-danger">{badges.guard > 99 ? '99+' : badges.guard}</b>;
     if (id === 'topup' && badges.topup) return <b className="pa-nav-badge is-warn">{badges.topup > 99 ? '99+' : badges.topup}</b>;
     if (id === 'mycard' && badges.mycard) return <b className="pa-nav-badge is-warn">{badges.mycard > 99 ? '99+' : badges.mycard}</b>;
+    if (id === 'feedback' && badges.feedback) return <b className="pa-nav-badge is-warn">{badges.feedback > 99 ? '99+' : badges.feedback}</b>;
     if (id === 'audit' && badges.audit) return <b className="pa-nav-badge is-warn">{badges.audit > 99 ? '99+' : badges.audit}</b>;
     if (id === 'clones' && badges.clones) return <b className="pa-nav-badge is-warn">{badges.clones > 99 ? '99+' : badges.clones}</b>;
     if (id === 'maintenance' && badges.maintenance) return <b className="pa-nav-badge is-danger">Đang bật</b>;
@@ -210,7 +216,7 @@ export default function AdminPanel({ onClose, initialTab, account, notice }: { o
       <main className="pa-admin-main" aria-label={current.label} key={reload} ref={main}>
         {page && notice}
         <div className="pa-admin-crumb"><current.icon size={16} aria-hidden="true"/><span>{GROUPS.find(g => g.items.includes(current))!.title}</span><b>{current.label}</b></div>
-        {tab === 'stats' ? <Stats/> : tab === 'accounts' ? <Accounts key={find.n} initialSearch={find.text}/> : tab === 'topup' ? <TopupOrdersAdmin onChanged={() => void loadBadges().then(setBadges).catch(() => {})}/> : tab === 'fc' ? <CreditFc/> : tab === 'guard' ? <GuardPanel onOpenTab={setTab} onFind={text => { setFind(f => ({ text, n: f.n + 1 })); setTab('accounts'); }}/> : tab === 'audit' ? <Anomalies/> : tab === 'clones' ? <CloneSuspects/> : tab === 'maintenance' ? <MaintenancePanel/> : tab === 'inventory' ? <InventoryAdmin/> : tab === 'odds' ? <PackOddsAdmin/> : tab === 'rates' ? <UpgradeRateAdmin/> : tab === 'verify' ? <VerifyCodeAdmin/> : tab === 'mycard' ? <MycardAdmin/> : <GiftCodeAdmin packs={packs.filter(pack => !pack.draft).map(({ id, name, eventOnly, voucher }) => ({ id, name, eventOnly, voucher }))}/>}
+        {tab === 'stats' ? <Stats/> : tab === 'accounts' ? <Accounts key={find.n} initialSearch={find.text}/> : tab === 'topup' ? <TopupOrdersAdmin onChanged={() => void loadBadges().then(setBadges).catch(() => {})}/> : tab === 'fc' ? <CreditFc/> : tab === 'guard' ? <GuardPanel onOpenTab={setTab} onFind={text => { setFind(f => ({ text, n: f.n + 1 })); setTab('accounts'); }}/> : tab === 'audit' ? <Anomalies/> : tab === 'clones' ? <CloneSuspects/> : tab === 'maintenance' ? <MaintenancePanel/> : tab === 'inventory' ? <InventoryAdmin/> : tab === 'odds' ? <PackOddsAdmin/> : tab === 'rates' ? <UpgradeRateAdmin/> : tab === 'verify' ? <VerifyCodeAdmin/> : tab === 'mycard' ? <MycardAdmin/> : tab === 'anniv' ? <AnnivAdmin/> : tab === 'feedback' ? <FeedbackAdmin onChanged={() => void loadBadges().then(setBadges).catch(() => {})}/> : <GiftCodeAdmin packs={packs.filter(pack => !pack.draft).map(({ id, name, eventOnly, voucher }) => ({ id, name, eventOnly, voucher }))}/>}
       </main>
     </div>
     {page && <nav className="pam-tabs" aria-label="Mục hay dùng">

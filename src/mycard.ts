@@ -1,5 +1,5 @@
 // Sự kiện "Tạo thẻ cầu thủ của bạn" (người dùng 2026-12-10; máy chủ: supabase/migrations/202612100021_fco_mycard.sql).
-// Nạp tích luỹ trong đợt 10.000 FC → vé tạo thẻ OVR (+1) tối đa 130; mỗi 10.000 FC thêm +2 OVR, tối đa 136. Luxury trở lên có thêm vé vạn năng.
+// Nạp tích luỹ trong đợt 10.000 FC → vé tạo thẻ OVR (+1) tối đa 130; mỗi 10.000 FC thêm +2 OVR, tối đa 136. Luxury trở lên có thêm vé vạn năng (cũng tối đa 136 từ 2026-12-26, 202612260017).
 export const MYCARD_STEP_FC = 10_000;
 export const MYCARD_BASE_OVR = 130;
 export const MYCARD_MAX_OVR = 136;
@@ -25,13 +25,13 @@ export const MYCARD_KIND_NAME: Record<MycardKind, string> = { normal: 'Vé tạo
 export const MYCARD_POSITIONS = ['ST', 'CF', 'LW', 'RW', 'CAM', 'LM', 'RM', 'CM', 'CDM', 'LWB', 'RWB', 'LB', 'RB', 'CB', 'GK'];
 // Mùa chưa mở tạo thẻ riêng (người dùng 2026-12-25: BLUE LOCK). Mở lại thì bỏ khỏi danh sách.
 export const MYCARD_LOCKED_SEASONS: ReadonlySet<string> = new Set(['bluelock']);
-export const MYCARD_NAME_MAX = 24, MYCARD_NOTE_MAX = 200, MYCARD_OVR_MIN = 60, MYCARD_OVR_LIMIT = 200;
+export const MYCARD_NAME_MAX = 24, MYCARD_NOTE_MAX = 200, MYCARD_OVR_MIN = 60;
 type Tickets = Pick<MycardState, 'maxOvr' | 'universal' | 'universalUsed' | 'requests'>;
 // Loại vé còn lượt; số lượt tạo thẻ = số phần tử.
 export const mycardKinds = (s: Tickets): MycardKind[] => [...(s.maxOvr !== null ? ['normal' as const] : []), ...(s.universal && !s.universalUsed ? ['universal' as const] : [])];
 // Thông tin đang mở (chờ admin / cần sửa) của một loại vé còn lượt.
 export const mycardOpenRequest = (s: Tickets, kind: MycardKind) => mycardKinds(s).includes(kind) ? s.requests?.find(r => r.kind === kind && r.status !== 'done') ?? null : null;
-export const mycardOvrMax = (s: Tickets, kind: MycardKind) => kind === 'normal' ? s.maxOvr ?? MYCARD_MAX_OVR : MYCARD_OVR_LIMIT;
+export const mycardOvrMax = (s: Tickets, kind: MycardKind) => kind === 'normal' ? s.maxOvr ?? MYCARD_MAX_OVR : MYCARD_MAX_OVR;
 // Máy chủ chưa có hai ô team color (chưa chạy 202612250004) thì ghi vào dòng đầu của ghi chú để admin vẫn đọc được; mở lại để sửa thì tách ra.
 const TEAM_NOTE = /^Team color: (.+?) · ([^\n]+)(?:\n([\s\S]*))?$/;
 export const mycardNoteJoin = (team: string, note: string) => `Team color: ${team}${note ? `\n${note}` : ''}`.slice(0, MYCARD_NOTE_MAX);

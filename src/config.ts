@@ -56,8 +56,9 @@ export const EVENT_DCSS_PREVIEW = false;
 // Sự kiện G.O.A.T (src/GoatPage.tsx, 2026-12-09 ĐANG DỰNG): chạy SONG SONG với Đường chuyền siêu sao (nút "G.O.A.T" riêng ở thanh dưới, không thay nút "Sự kiện").
 // false = người chơi chưa thấy; bản chạy thử (npm run dev) vẫn có nút xem trước (EVENT_GOAT_PREVIEW).
 // Người dùng 2026-12-10 "sao vẫn chưa hiện sự kiện" → mở cho người chơi (máy chủ: update public.fco_goat_state set open = true where id = 1).
-export const EVENT_GOAT_ENABLED = true;
-export const EVENT_GOAT_PREVIEW = !!import.meta.env?.DEV;
+// 2026-12-27 ẨN (người dùng), kể cả nút xem trước ở bản chạy thử; máy chủ: 202612270006_fco_goat_hide.sql. Mở lại: đặt true + câu trên.
+export const EVENT_GOAT_ENABLED = false;
+export const EVENT_GOAT_PREVIEW = false;
 // Sự kiện "Tạo thẻ cầu thủ của bạn" (người dùng 2026-12-10; src/MyCardPage.tsx, migration 202612100021_fco_mycard.sql): banner trên băng chuyền trang chủ + menu Sự kiện.
 export const EVENT_MYCARD_ENABLED = true;
 // Sự kiện Tuyển chọn siêu sao (src/TcssPage.tsx, 2026-12-18 ĐANG DỰNG — mới có 4 ảnh nền public/assets/tcss/bg-1..4.webp): thay Bi Lắc trên nút "Sự kiện".

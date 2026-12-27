@@ -39,7 +39,7 @@ const ok = (cond, msg) => { console.log(cond ? 'PASS' : 'FAIL', msg); if (!cond)
 const MIG = '202612250003_fco_mycard_requests.sql';
 ok(!errs.some(e => e.startsWith('202612250003')), `Migration chạy được ${errs.filter(e => e.startsWith('202612250003')).join(' ')}`);
 ok(!errs.some(e => e.startsWith('202612250004')), 'Migration team color chạy được');
-try { for (const f of [MIG, '202612250004_fco_mycard_team_color.sql']) await db.exec(readFileSync(`${dir}/${f}`, 'utf8')); ok(true, 'chạy lại được'); } catch (e) { ok(false, 'chạy lại: ' + e.message); process.exit(1); }
+try { for (const f of [MIG, '202612250004_fco_mycard_team_color.sql', '202612260017_fco_mycard_universal_136.sql', '202612260017_fco_mycard_universal_136.sql']) await db.exec(readFileSync(`${dir}/${f}`, 'utf8')); ok(true, 'chạy lại được'); } catch (e) { ok(false, 'chạy lại: ' + e.message); process.exit(1); }
 const ADMIN = 'eeeeeeee-0000-0000-0000-0000000000a1', P = 'eeeeeeee-0000-0000-0000-000000000001', Q = 'eeeeeeee-0000-0000-0000-000000000002', L = 'eeeeeeee-0000-0000-0000-000000000003';
 for (const [u, e] of [[P, 'mycardplayeronetest@gmail.com'], [Q, 'mycardplayertwotest@gmail.com'], [L, 'mycardluxuryusertest@gmail.com'], [ADMIN, 'mycardadminusertest@gmail.com']]) await db.exec(`
   insert into auth.users(id, email) values ('${u}', '${e}');
@@ -88,7 +88,8 @@ r = await call(ADMIN, `public.fco_admin_mycard_return($1, 'Ảnh mờ')`, [id]);
 ok(r.r?.players.find(p => p.id === P)?.requests[0].reason === 'Ảnh mờ' && (await call(ADMIN, 'public.fco_admin_mycard_pending()')).r === 0, 'admin yêu cầu sửa');
 await later(); r = await send(P, 'normal', info, jpg);
 ok(r.r?.requests[0].status === 'pending' && r.r.requests[0].reason === '', 'gửi lại sau khi sửa ' + (r.e ?? ''));
-r = await send(L, 'universal', { ...info, ovr: 150, club: 'Barcelona' }, jpg); ok(r.r?.requests[0].club === 'Barcelona' && !r.e, 'vé vạn năng OVR 150 ' + (r.e ?? ''));
+await bad('vé vạn năng OVR 137', 'FCO_MYCARD_OVR', send(L, 'universal', { ...info, ovr: 137 }, jpg));   // 202612260017: tối đa 136
+r = await send(L, 'universal', { ...info, ovr: 136, club: 'Barcelona' }, jpg); ok(r.r?.requests[0].club === 'Barcelona' && r.r.requests[0].ovr === 136 && !r.e, 'vé vạn năng OVR 136 ' + (r.e ?? ''));
 // Đã tạo thẻ → đóng; trả vé → mở lại; vé mới → thông tin mới, ảnh cũ bị xoá.
 r = await call(ADMIN, `public.fco_admin_mycard_use($1::uuid, 'normal', true, 130, '')`, [P]);
 ok(r.r?.players.find(p => p.id === P)?.requests[0].status === 'done', 'Đã tạo thẻ → đóng thông tin ' + (r.e ?? ''));

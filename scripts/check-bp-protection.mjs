@@ -41,7 +41,7 @@ try {
     if(size.width>620&&geometry.actions.bottom>geometry.panel.bottom+1)throw new Error('Actions overflow modal '+JSON.stringify(geometry));
     await writeFile(path.join(here,`bp-protection-${size.width}.png`),Buffer.from((await send('Page.captureScreenshot',{format:'png'})).data,'base64'));
     reports.push({size,...geometry});console.log(size.width+'×'+size.height+': modal '+geometry.panel.w.toFixed(1)+'×'+geometry.panel.h.toFixed(1));
-    if(!await evaluate("document.querySelector('.bp-protect-daily strong').textContent==='Bản thử'"))throw new Error('Daily protection preview status is not visible');
+    if(await evaluate("!!document.querySelector('.bp-protect-daily')"))throw new Error('Daily protection limit was removed');
     if(!await evaluate("document.querySelector('.bp-protect-confirm').disabled"))throw new Error('Unchanged settings should not confirm');
     await evaluate("document.querySelector('[aria-label=\"Tăng tỷ lệ bảo vệ\"]').click();true");
     await waitFor("document.querySelector('#bp-protect-range').value==='10'");

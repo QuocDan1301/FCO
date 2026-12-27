@@ -25,7 +25,7 @@ test('Giá hệ thống trả: mùa vừa nâng thấp hơn giá mới, mùa kh�
   }
 });
 
-test('Thẻ cũ của mùa vừa nâng OVR chỉ bán cho hệ thống (người dùng 2026-12-23: chặn giao dịch với người mua); thẻ nhận sau mốc mua bán bình thường', () => {
+test('Thẻ cũ của mùa vừa nâng OVR bán theo giá cũ, cho cả người chơi (người dùng 2026-12-26) lẫn hệ thống; thẻ nhận sau mốc mua bán bình thường', () => {
   const at = 1_000_000, old = { playerId: 3502, level: 8, received: at - 1 }, fresh = { ...old, received: at }, other = { playerId: 5000, level: 1, received: 0 };
   assert.equal(isOldCard(fresh), true);   // chưa tải được mốc: coi là thẻ cũ, không báo giá cao hơn thực nhận
   setOldCardCut(at);
@@ -36,4 +36,8 @@ test('Thẻ cũ của mùa vừa nâng OVR chỉ bán cho hệ thống (người
   const src = readFileSync('src/SellDialog.tsx', 'utf8'), mig = readFileSync('supabase/migrations/202612230003_fco_mkt_old_cards_system_only.sql', 'utf8');
   assert.doesNotMatch(src, /hang: true|Treo bán/);
   assert.match(mig, /and price >= asked and not public\.fco_mkt_old_card\(o\.card\) and user_id <> uid/);
+  assert.doesNotMatch(src, /chỉ bán cho hệ thống|không giao dịch với người chơi/);
+  const open = readFileSync('supabase/migrations/202612260004_fco_mkt_old_cards_to_players.sql', 'utf8');
+  assert.match(open, /and price >= coalesce\(public\.fco_mkt_old_price\(o\.card\), asked\)/);
+  assert.match(open, /case when old is null then to_jsonb\(public\.fco_now_ms\(\)\) else coalesce\(p_sell\.card->'received'/, 'thẻ cũ sang tay vẫn là thẻ cũ');
 });

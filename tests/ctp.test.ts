@@ -6,6 +6,8 @@ import { findPack } from '../src/event';
 import { isBilacPrizePack } from '../src/game';
 import { CTP_DRAFT, CTP_RULES, ctpAvailable, ctpCellKind, ctpDraftChances, ctpDraftSize, ctpPath, ctpPrice } from '../src/ctp';
 import { players, TIERS } from '../src/game';
+import { isCustomCard } from '../src/custom-cards';
+import { marketQuote } from '../src/market';
 import { TAX_VOUCHERS } from '../src/stp';
 import { isVqtgMilestonePack } from '../src/game';
 
@@ -117,7 +119,10 @@ test('Cờ tỷ phú · Tuyển chọn (202611220004_fco_ctp_draft.sql): danh s�
   const itm = readFileSync('supabase/migrations/202612090003_fco_itm_messi_ronaldo.sql', 'utf8');
   const itmPool = itm.slice(itm.indexOf('fco_ctp_draft_pool (player_id, level) values'), itm.indexOf('on conflict (player_id) do update set level'));
   rows.push(...[...itmPool.matchAll(/\((\d+),(\d+)\)/g)].map(m => [Number(m[1]), Number(m[2])]));
-  const expected = players.filter(p => CTP_DRAFT.levels[p.tier] !== undefined).map(p => [p.id, CTP_DRAFT.levels[p.tier]]);
+  // Thẻ riêng (sự kiện Tạo thẻ, vd 4900 / 5666 mùa ITM) không được tuyển chọn: máy chủ không có trong danh sách, game cũng không cho chọn (giá 0).
+  assert.ok(!rows.some(r => isCustomCard(r[0])), 'danh sách máy chủ không có thẻ riêng');
+  for (const p of players) if (isCustomCard(p.id) && CTP_DRAFT.levels[p.tier] !== undefined) assert.ok(!marketQuote({ playerId: p.id, level: CTP_DRAFT.levels[p.tier] }).price, `${p.id}: có giá thì hộp chọn cầu thủ (CtpDraft.tsx draftCandidates) sẽ hiện thẻ riêng`);
+  const expected = players.filter(p => !isCustomCard(p.id) && CTP_DRAFT.levels[p.tier] !== undefined).map(p => [p.id, CTP_DRAFT.levels[p.tier]]);
   assert.deepEqual(new Set(rows.map(r => r.join(':'))), new Set(expected.map(r => r.join(':'))));
   assert.match(sql, /when w\.ctp_draft_count = 0 then 10 when w\.ctp_draft_count = 1 then 9 when w\.ctp_draft_count = 2 then 7 else 5/);
   assert.match(sql, /if total > 6000000000 then/);

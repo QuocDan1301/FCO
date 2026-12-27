@@ -6,7 +6,7 @@ import type { UpgradeRole } from './upgrade/engine';
 import type { Rng } from './upgrade/rng';
 
 // Bảo vệ nâng cấp: chọn 0–100% (nấc 10%). Phí = phí bảo hiểm của thẻ × mức %;
-// phí bảo hiểm = giá thẻ × 95% / 80% / 60% theo OVR gốc (market.ts), nên mức 100% tốn tối đa khoảng 95% giá trị thẻ.
+// phí bảo hiểm = giá thẻ × 80% (INSURANCE_RATE ở pricing.ts), nên mức 100% tốn 80% giá trị thẻ.
 export const PROTECT_STEP = 10;
 export const protectionApplies = (card: Pick<Card, 'level'>) => card.level >= PROTECT_MIN_LEVEL && card.level < MAX_LEVEL;
 
@@ -21,7 +21,7 @@ export function setProtection(state: Save, pct: number, fixed: boolean): Save {
   return { ...state, protection: { pct, fixed } };
 }
 
-// Mức đang áp dụng cho thẻ chính: 0 nếu thẻ dưới +5 (PROTECT_MIN_LEVEL) hoặc chưa chọn.
+// Mức đang áp dụng cho thẻ chính: 0 nếu thẻ dưới +6 (PROTECT_MIN_LEVEL) hoặc chưa chọn.
 export const activeProtection = (state: Pick<Save, 'protection'>, card: Pick<Card, 'level'> | undefined) => card && protectionApplies(card) ? state.protection?.pct ?? 0 : 0;
 
 // Nâng cấp kèm bảo vệ: tính phí từ giá thị trường rồi gọi game.upgrade; chưa "cố định chi phí" thì mức tự về 0% sau lượt đập.

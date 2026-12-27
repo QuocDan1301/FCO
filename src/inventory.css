@@ -50,5 +50,5 @@
 .inv-foot-btn:hover:not(:disabled){background:#747983}
 .inv-foot-btn:disabled{background:#33363c;color:#7a7f87;opacity:1}
 .inv-foot-btn.inv-open:not(:disabled){background:#12d86c;color:#06231a}
-.inv-selected{margin-left:auto;font-size:14px;color:#d7dde6}
+.inv-selected{margin-left:auto;font-size:14px;color:#d7dde6}.inv-selected small{font-size:1em;color:#ffd27a}
 @media(max-width:850px){.inv-body{grid-template-columns:minmax(0,1fr)}.inv-side{display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid #1d2531}.inv-side h2{display:none}.inv-side ul{display:flex;padding:0}.inv-side label{white-space:nowrap}.inv-tip{display:none}.inv-use{visibility:visible;pointer-events:auto}.inv-item h3{visibility:hidden}.inv-tick{display:block}.inv-foot{flex-wrap:wrap}.inv-foot-btn{min-width:0;flex:1}.inv-selected{order:-1;width:100%;margin:0}.inv-top{gap:16px;flex-wrap:wrap}.inv-capacity{margin-left:0;width:100%;padding-bottom:10px}}

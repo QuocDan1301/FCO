@@ -32,8 +32,9 @@ ONLY = {int(x) for x in sys.argv[sys.argv.index('--preview') + 2].split(',')} if
 FACES = Path(sys.argv[sys.argv.index('--faces') + 1]) if '--faces' in sys.argv else None
 FACE_MAP = json.loads((Path(__file__).resolve().parent / 'data/bluelock-faces.json').read_text(encoding='utf-8'))
 ONLY_WRITE = {int(x) for x in sys.argv[sys.argv.index('--only') + 1].split(',')} if '--only' in sys.argv else (set() if '--data-only' in sys.argv else None)
-# Ảnh đã lên bản người chơi mà vẽ lại thì đổi tên (cache trình duyệt): hậu tố cho cả ảnh thẻ lẫn bluelock-over (thêm cùng lúc vào OVER_REV trong src/App.tsx).
-REV = {}
+# Ảnh đã lên bản người chơi mà vẽ lại thì đổi tên (cache trình duyệt): hậu tố cho cả ảnh thẻ lẫn bluelock-over (App.tsx tự lấy hậu tố từ tên ảnh thẻ cardFace).
+# 2026-12-27: sửa chữ vị trí răng cưa → vẽ lại cả 102 thẻ.
+REV = {pid: '-v2' for pid in range(5553, 5655)}
 ASSETS = ROOT / 'public/assets'
 ROWS = list(csv.DictReader((ROOT / 'scripts/data/bluelock.csv').open(encoding='utf-8'), delimiter='|'))
 FIRST_ID = 5553
@@ -80,8 +81,10 @@ def glyphs(text, var, height, color, glow=None):
     if glow is not None:
         halo = np.clip(cv2.GaussianBlur(core, (0, 0), 1.8) * 2.4, 0, 1) * .85
         out[..., :3] = np.float32(glow) / 255; out[..., 3] = halo
-    out[..., :3] = np.where(core[..., None] > 0, np.float32(color) / 255, out[..., :3])
-    out[..., 3] = np.maximum(out[..., 3], core)
+    # Chữ đè lên quầng theo độ mờ của nét (2026-12-27): trước đây mọi điểm có core > 0 bị tô đặc màu chữ → mép chữ răng cưa.
+    ha = out[..., 3] * (1 - core); al = core + ha
+    out[..., :3] = (np.float32(color) / 255 * core[..., None] + out[..., :3] * ha[..., None]) / np.maximum(al, 1e-4)[..., None]
+    out[..., 3] = al
     return Image.fromarray((out * 255).clip(0, 255).astype(np.uint8), 'RGBA')
 
 

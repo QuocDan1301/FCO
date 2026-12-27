@@ -179,3 +179,9 @@ test('Bán theo giá tự đặt: trong ±10% giá thị trường, trừ phí 4
   assert.throws(() => sellCards(state, Array.from({ length: MAX_BULK_SELL + 1 }, (_, i) => ({ uid: `x${i}`, price: 1 }))), /tối đa/);
   assert.equal(state.cards.length, 3);
 });
+test('TTCN: tìm cầu thủ ở tab nào cũng hiện Danh sách tìm kiếm gồm mọi cầu thủ (người dùng 2026-12-26)', () => {
+  const src = readFileSync('src/TransferMarket.tsx', 'utf8');
+  assert.match(src, /const showSearchList = \(\) => \{ if \(mode === 'buy' && !favOnly\) return;[^\n]*switchMode\('buy'\); \};/, 'cả Cầu thủ của tôi lẫn Cầu thủ yêu thích đều chuyển sang danh sách chung');
+  for (const fn of ['typeQuery', 'pickSuggestion', 'openSearch']) assert.match(src, new RegExp(`const ${fn} = [^\\n]*showSearchList\\(\\)`), `${fn} phải mở danh sách chung`);
+  assert.equal(src.match(/setQuery\(e\.target\.value\)/g), null, 'ô tìm phải đi qua typeQuery');
+});

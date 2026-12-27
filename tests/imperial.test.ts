@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { IMPERIAL_PROTECT_BONUS, IMPERIAL_TAX_DISCOUNT, IMPERIAL_TOPUP_FC, MARKET_FEE_PERCENT, PROTECT_DAILY_LIMIT, PROTECT_TIER_BONUS, SUPREME_TOPUP_FC, SYSTEM_SALE_FEE_PERCENT, saleTaxPercent, voucherHelps } from '../src/market.ts';
+import { IMPERIAL_TAX_DISCOUNT, IMPERIAL_TOPUP_FC, MARKET_FEE_PERCENT, SUPREME_TOPUP_FC, SYSTEM_SALE_FEE_PERCENT, saleTaxPercent, voucherHelps } from '../src/market.ts';
 import { applyWallet, walletMessage } from '../src/wallet-state.ts';
 import { ACCOUNT_TIERS, accountTierOf, paidTier } from '../src/profile.ts';
 import { NAME_EFFECTS, avatarEffectClass, isImperialEffect, isSupremeEffect, nameEffectClass } from '../src/name-effects.ts';
@@ -97,7 +97,7 @@ test('Imperial: lưới hiệu ứng mở mọi nhóm cho Imperial, khoá nhóm 
   const im = card('imperial', 'kimlong');
   assert.match(im, /profile-tier is-imperial/);
   assert.match(im, /profile-avatar is-imperial fx-avatar fx-kimlong fx-lux fx-im/);
-  assert.match(im, /vĩnh viễn · giảm 95% thuế bán · \+60 lượt bảo vệ nâng cấp mỗi ngày/);
+  assert.match(im, /vĩnh viễn · giảm 95% thuế bán · khung rồng độc quyền/);
   assert.doesNotMatch(im, /giảm 90% thuế bán|giảm 85% thuế bán/, 'không ghi thêm dòng Supreme / Royal');
   assert.match(card('imperial', 'seraph'), /fx-seraph/, 'Imperial hiện cả hiệu ứng Supreme');
   assert.match(card('imperial', 'emperor'), /fx-emperor/, 'Imperial hiện cả hiệu ứng Royal');
@@ -108,31 +108,14 @@ test('Imperial: lưới hiệu ứng mở mọi nhóm cho Imperial, khoá nhóm 
   assert.ok(profileCss.includes('.profile-avatar.fx-im{margin:') && profileCss.includes('.profile-avatar.is-imperial.fx-sp{margin:'));
 });
 
-test('Lượt bảo vệ nâng cấp mỗi ngày theo hạng (gốc 20; Premium +10, Luxury +20, Royal +30, Supreme +40, Imperial +60) khớp máy chủ; game ghi rõ', () => {
-  assert.equal(PROTECT_DAILY_LIMIT, 20); assert.equal(IMPERIAL_PROTECT_BONUS, 60);
-  // Người dùng 2026-12-23: "Đạt hạng premium thêm 10 lượt mỗi ngày, … luxury thêm 20 …, Royal thêm 30 …, Supreme thêm 40 …, Imperial thêm 60 lượt mỗi ngày".
-  assert.deepEqual(PROTECT_TIER_BONUS, { classic: 0, premium: 10, luxury: 20, royal: 30, supreme: 40, imperial: 60 });
-  const byTier = readFileSync('supabase/migrations/202612230006_fco_protect_tier_bonus.sql', 'utf8');
-  assert.ok(byTier.includes(`select case p_tier ${Object.entries(PROTECT_TIER_BONUS).filter(([, n]) => n).map(([t, n]) => `when '${t}' then ${n}`).join(' ')} else 0 end`), 'bảng lượt theo hạng khớp máy chủ');
-  assert.match(byTier, /function public\.fco_protect_limit\(\)[\s\S]{0,160}select 10 /);
-  assert.ok(byTier.includes('select public.fco_protect_limit() + public.fco_protect_tier_bonus(public.fco_account_tier(p_uid))'));
-  for (const fn of ['fco_protect_limit()', 'fco_protect_tier_bonus(text)', 'fco_protect_limit_for(uuid)']) assert.ok(byTier.includes(`revoke all on function public.${fn} from public, anon, authenticated;`), fn);
-  // Người dùng 2026-12-23: "Mỗi ngày người chơi chỉ có 10 lượt bảo vệ bằng bp gốc mỗi ngày" → file sau hạ mức gốc từ 20 (migration Imperial) xuống 10.
-  const base = readFileSync('supabase/migrations/202612230005_fco_protect_limit_10.sql', 'utf8');
-  assert.match(base, /function public\.fco_protect_limit\(\)[\s\S]{0,160}select 10 /);
-  assert.ok(base.includes('revoke all on function public.fco_protect_limit() from public, anon, authenticated;'));
-  const last = readdirSync('supabase/migrations').filter(f => f.endsWith('.sql') && f !== '202612240026_fco_missing_bundle.sql' /* file gộp: chép lại các file cũ */).sort().filter(f => /function public\.fco_protect_limit\(\)/.test(readFileSync(`supabase/migrations/${f}`, 'utf8'))).pop();
-  assert.equal(last, '202612250005_fco_protect_limit_20.sql', 'bản fco_protect_limit mới nhất phải là mức gốc 20 (2026-12-25)');
-  assert.match(readFileSync(`supabase/migrations/${last}`, 'utf8'), /function public\.fco_protect_limit\(\)[\s\S]{0,160}select 20 /);
-  assert.match(sql, /function public\.fco_protect_imperial_bonus\(\)[\s\S]{0,160}select 10/);
-  assert.ok(sql.includes('FCO_PROTECT_DAILY_LIMIT'));
-  const ui = readFileSync('src/UpgradeProtection.tsx', 'utf8'), server = readFileSync('src/inventory-server.ts', 'utf8');
-  assert.ok(ui.includes('Gồm +${daily.bonus} lượt của hạng tài khoản.') && ui.includes('(Imperial +${IMPERIAL_PROTECT_BONUS})'));
-  const topup = readFileSync('src/TopUp.tsx', 'utf8');
-  for (const t of ['premium', 'luxury', 'royal', 'supreme', 'imperial']) assert.ok(topup.includes(`PROTECT_TIER_BONUS.${t}`), `trang nạp chưa ghi lượt bảo vệ của ${t}`);
-  const card = (tier: string) => renderToStaticMarkup(createElement(ProfileCard, { save: initialSave(), accountId: 'abc', joined: null, tier: tier as never, effect: null, onEffect: () => true, onSave() {}, onSettings() {}, onClose() {} }));
-  for (const [t, n] of Object.entries(PROTECT_TIER_BONUS)) n ? assert.match(card(t), new RegExp(`\\+${n} lượt bảo vệ nâng cấp mỗi ngày`), t) : assert.doesNotMatch(card(t), /lượt bảo vệ nâng cấp mỗi ngày/);
-  assert.match(server, /limit: result\.limit \?\? null, bonus \}/);
+// Người dùng 2026-12-27: "Thôi bỏ toàn bộ cơ chế lượt giới hạn đi" (trước đó gốc 20 lượt + thêm theo hạng, 202612230006 / 202612250005).
+test('Bảo vệ nâng cấp bằng BP không giới hạn lượt: máy chủ không đếm / chặn, game không còn ghi số lượt', () => {
+  const off = readFileSync('supabase/migrations/202612270007_fco_protect_no_limit.sql', 'utf8');
+  const last = readdirSync('supabase/migrations').filter(f => f.endsWith('.sql')).sort().filter(f => /function public\.fco_inv_upgrade\(p_catalog/.test(readFileSync(`supabase/migrations/${f}`, 'utf8'))).pop();
+  assert.equal(last, '202612270007_fco_protect_no_limit.sql', 'hàm bọc fco_inv_upgrade mới nhất là bản không giới hạn');
+  assert.doesNotMatch(off, /raise exception 'FCO_PROTECT_DAILY_LIMIT'|insert into public\.fco_protect_daily/);
+  for (const fn of ['fco_protect_limit_for(uuid)', 'fco_protect_imperial_bonus()', 'fco_protect_tier_bonus(text)', 'fco_protect_limit()']) assert.ok(off.includes(`drop function if exists public.${fn};`), fn);
+  for (const f of ['TopUp.tsx', 'ProfileCard.tsx', 'UpgradeProtection.tsx', 'market.ts', 'inventory-server.ts']) assert.doesNotMatch(readFileSync(`src/${f}`, 'utf8'), /PROTECT_TIER_BONUS|PROTECT_DAILY_LIMIT|IMPERIAL_PROTECT_BONUS|ProtectionDaily|lượt bảo vệ nâng cấp/, f);
 });
 
 test('Imperial: trang nạp có thẻ tiến độ 500.000 FC (không dùng ảnh ngoài bản nạp); admin thấy hạng Imperial; GLXH có vòng rồng', () => {

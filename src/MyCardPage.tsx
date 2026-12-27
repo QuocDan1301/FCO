@@ -121,13 +121,13 @@ export default function MyCardPage({ name, load }: Props) {
           </div>
           <div className={`mc-ticket is-gold${state?.universalUsed ? ' is-used' : state?.universal ? ' is-on' : ''}`}>
             <b><Crown size={14} aria-hidden="true"/>Vé vạn năng</b>
-            <span>{!state ? '…' : state.universalUsed ? usedText(state.universalUsed) : state.universal ? 'Không giới hạn OVR' : 'Dành cho hạng Luxury trở lên'}</span>
+            <span>{!state ? '…' : state.universalUsed ? usedText(state.universalUsed) : state.universal ? `OVR tối đa ${MYCARD_MAX_OVR}` : 'Dành cho hạng Luxury trở lên'}</span>
             {requestOf('universal')}
           </div>
           <div className="mc-notes">
             <h2><Info size={16} aria-hidden="true"/>Lưu ý</h2>
             <ul>
-              <li>Đặc quyền từ <b>Luxury</b> trở lên sẽ nhận được <b>1 vé vạn năng</b> (không giới hạn OVR khi tạo thẻ).</li>
+              <li>Đặc quyền từ <b>Luxury</b> trở lên sẽ nhận được <b>1 vé vạn năng</b> (OVR tối đa {MYCARD_MAX_OVR} khi tạo thẻ, không cần nạp đủ mốc).</li>
               <li>Thẻ <b>không thể giao dịch</b> và <b>mở ra từ gói</b>, không hiện lên BXH và có <b>BP = 0</b> ở mọi cấp.</li>
               <li>Thẻ có thể dùng để đá <b>GLXH</b>.</li>
             </ul>

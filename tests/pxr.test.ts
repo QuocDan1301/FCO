@@ -72,8 +72,9 @@ test('Mùa PXR: 31 thẻ id 4855–4885 theo thứ tự người dùng gửi, OV
     if (sp.length && ![4856, 4860, 4874].includes(p.id)) assert.equal(p.ovr, Math.max(...sp.map(x => x.ovr)) + 1, p.name);
     // cùng tên + quốc tịch với thẻ mùa khác → ngày sinh / thể hình / chân dung lấy được qua FILL_FROM_LATEST
     assert.ok(players.some(x => x.tier !== 'pxr' && x.name === p.name && x.nation === p.nation), `${p.name}: không khớp thẻ nào`);
+    assert.match(p.cardFace!, [4856, 4860, 4874].includes(p.id) ? /-card-v3\.webp$/ : /-card-v2\.webp$/);
     assert.ok(existsSync(`public${p.cardFace!.replace(/^\/FCO/, '')}`), p.cardFace);
-    assert.ok(existsSync(`public/assets/pxr-over/${p.id}${[4856, 4860, 4874].includes(p.id) ? '-v2' : ''}.webp`), `lớp khung động ${p.id}`); // -v2: vẽ lại lương 38 (2026-12-16, OVER_REV trong App.tsx)
+    assert.ok(existsSync(`public/assets/pxr-over/${p.id}${[4856, 4860, 4874].includes(p.id) ? '-v3' : '-v2'}.webp`), `lớp khung động ${p.id}`); // cùng đuôi với ảnh thẻ (overRev trong App.tsx); vẽ lại chữ vị trí hết răng cưa 2026-12-27
     assert.equal(p.teamLogo!.replace(/^\/FCO/, ''), '/assets/pxr-team.webp');
   }
   assert.equal(base.range, `${Math.min(...r.map(p => p.ovr))}–139`);
@@ -98,7 +99,7 @@ test('Thẻ PXR: CSA vàng (GK chỉ CSA thủ môn), ngày sinh, chiều cao; m
 });
 
 test('PXR: miniface độc quyền (người dùng 2026-12-15, đủ 31 ảnh) là mặc định của thẻ PXR, chọn được ở thẻ khác cùng cầu thủ', () => {
-  const pxr = players.filter(p => p.tier === 'pxr');
+  const pxr = roster();
   for (const p of pxr) {
     const id = customDefaultOf(p.id);
     assert.match(id ?? '', /^pxr-[a-z0-9]+(-[a-z0-9]+)*$/, p.name);
@@ -127,7 +128,7 @@ test('PXR: khung Thông tin cầu thủ riêng pd-pxr (người dùng 2026-12-15
 
 test('PXR có số thứ tự sở hữu #n như EL / MY (người dùng 2026-12-15): máy chủ cấp cho 31 cầu thủ PXR, thẻ hiện "#n" chữ nghiêng', () => {
   const sql = readFileSync('supabase/migrations/202612150010_fco_pxr_serial.sql', 'utf8');
-  const ids = players.filter(p => p.tier === 'pxr').map(p => p.id);
+  const ids = roster().map(p => p.id);   // thẻ riêng mùa PXR (5655…) không đánh số
   assert.ok(sql.includes(`generate_series(${Math.min(...ids)}, ${Math.max(...ids)})`), 'dãy số phủ đúng mọi id PXR');
   assert.equal(Math.max(...ids) - Math.min(...ids) + 1, ids.length, 'id PXR liền nhau');
   assert.match(sql, /not public\.fco_is_sub\(s\.user_id\)/, 'acc phụ không đánh số bù');

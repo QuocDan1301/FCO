@@ -126,7 +126,7 @@ test('Off quá 5 giờ thì phải nhập lại mật khẩu cấp 2; còn onlin
   assert.equal(localStorage.getItem('fco-pin-ok:u9'), null); assert.equal(localStorage.getItem('khac'), 'x', 'không đụng dữ liệu khác');
   assert.equal(pin.PIN_IDLE_MS, 5 * H);
   const app = readFileSync('src/AccountApp.tsx', 'utf8');
-  assert.match(app, /const ok = touchPinOk\(uid\);\n\s+if \(!ok && pinWasOk\.current\) setUser/, 'đang trong game mà hết hạn → hiện lại bảng mật khẩu');
+  assert.match(app, /const ok = touchPinOk\(uid\);\r?\n\s+if \(!ok && pinWasOk\.current\) setUser/, 'đang trong game mà hết hạn → hiện lại bảng mật khẩu');
   assert.match(app, /window\.addEventListener\('pagehide', unload\)/, 'rời trang thì ghi giờ online cuối');
 });
 

@@ -27,9 +27,10 @@ ONLY = {int(x) for x in sys.argv[sys.argv.index('--preview') + 2].split(',')} if
 FACES = Path(sys.argv[sys.argv.index('--faces') + 1]) if '--faces' in sys.argv else None
 # --only id,id…: chỉ ghi lại ảnh thẻ / lớp khung của các thẻ này (thẻ khác giữ file cũ); các file dữ liệu vẫn ghi đủ.
 ONLY_WRITE = {int(x) for x in sys.argv[sys.argv.index('--only') + 1].split(',')} if '--only' in sys.argv else None
-# Ảnh đã lên bản người chơi mà vẽ lại thì đổi tên (cache trình duyệt): hậu tố cho cả ảnh thẻ lẫn pxr-over (khớp OVER_REV trong src/App.tsx).
+# Ảnh đã lên bản người chơi mà vẽ lại thì đổi tên (cache trình duyệt): hậu tố cho cả ảnh thẻ lẫn pxr-over (cùng một hậu tố).
 # 2026-12-16: Ronaldo / Z. Ibrahimović / R. Gullit lên OVR 139, lương 38 (lương in trên ảnh).
-REV = {4856: '-v2', 4860: '-v2', 4874: '-v2'}
+# 2026-12-27: sửa chữ vị trí răng cưa → vẽ lại cả 31 thẻ. App.tsx lấy hậu tố lớp pxr-over từ tên ảnh thẻ (cardFace), không cần thêm vào OVER_REV nữa.
+REV = {pid: '-v2' for pid in range(4855, 4886)} | {4856: '-v3', 4860: '-v3', 4874: '-v3'}
 ASSETS = ROOT / 'public/assets'
 ROWS = list(csv.DictReader((ROOT / 'scripts/data/pxr.csv').open(encoding='utf-8'), delimiter='|'))
 FIRST_ID = 4855
@@ -77,8 +78,10 @@ def glyphs(text, var, height, color, glow=None):
     if glow is not None:
         halo = np.clip(cv2.GaussianBlur(core, (0, 0), 1.8) * 2.4, 0, 1) * .8
         out[..., :3] = np.float32(glow) / 255; out[..., 3] = halo
-    out[..., :3] = np.where(core[..., None] > 0, np.float32(color) / 255, out[..., :3])
-    out[..., 3] = np.maximum(out[..., 3], core)
+    # Chữ đè lên quầng theo độ mờ của nét (2026-12-27): trước đây mọi điểm có core > 0 bị tô đặc màu chữ → mép chữ răng cưa.
+    ha = out[..., 3] * (1 - core); al = core + ha
+    out[..., :3] = (np.float32(color) / 255 * core[..., None] + out[..., :3] * ha[..., None]) / np.maximum(al, 1e-4)[..., None]
+    out[..., 3] = al
     return Image.fromarray((out * 255).clip(0, 255).astype(np.uint8), 'RGBA')
 
 
@@ -203,7 +206,7 @@ css = ['/* PXR (PHOENIX RISING, mùa độc quyền TFC VIP): tạo bởi script
        '.secondary-player:has(>.player-card.season-pxr)>.player-card{width:100%}',
        # Số thứ tự sở hữu #n (người dùng 2026-12-15 "làm số thứ tự cho mùa PXR giống vậy"): chữ nghiêng in thẳng lên thẻ như EL / MY; giữa mép trên đã có
        # phượng hoàng + đầu cầu thủ nên đặt ở góc trên trái lòng khung, trên chữ vị trí.
-       ".season-pxr .card-serial{position:absolute;left:31%;top:24.5%;z-index:4;transform:translateX(-50%);padding:0 .2em;background:none;color:#ffd880;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-style:italic;font-weight:800;font-size:5.2cqw;line-height:1.1;letter-spacing:.02em;text-shadow:0 0 .2em #1e0602,0 .04em .1em #000c;white-space:nowrap;pointer-events:auto}",
+       ".season-pxr .card-serial{position:absolute;left:auto;right:27%;top:24.5%;z-index:4;transform:none;padding:0 .2em;background:none;color:#ffd880;font-family:Bahnschrift,'Segoe UI',Arial,sans-serif;font-style:italic;font-weight:800;font-size:5.2cqw;line-height:1.1;letter-spacing:.02em;text-shadow:0 0 .2em #1e0602,0 .04em .1em #000c;white-space:nowrap;pointer-events:auto}",
        '.season-pxr .card-serial::after{content:"";position:absolute;left:-.25em;right:-.25em;bottom:-.06em;height:.08em;border-radius:1px;background:linear-gradient(90deg,transparent,currentColor 18% 82%,transparent);box-shadow:0 1px 0 #ffffff59;opacity:.85}']
 (ROOT / 'src/pxr-cards.css').write_text('\n'.join(css) + '\n', encoding='utf-8', newline='\n')
 
