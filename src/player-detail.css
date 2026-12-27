@@ -468,6 +468,8 @@ span.pd-season-check{background:none}
 @media(max-width:900px){.pd-modal.pd-my .modal-panel{aspect-ratio:auto;background:#fbf0ec;border:2px solid #d9b39a}.pd-modal.pd-my .modal-panel::before{display:none}}
 /* Miniface DB (ảnh nhân vật + cầu thủ, portraits/custom/db-*.webp) rộng hơn chân dung thường nên trông to: thu còn 80%, vẫn canh đáy giữa (người dùng 2026-12-09 "hơi to"). */
 .pd-modal .pd-mini img[src*="/portraits/custom/db-"]{max-width:80%;max-height:80%}
+/* Thẻ riêng mùa DB (mycard-*, ảnh 240 px): cùng cỡ với ảnh DB chính thức, không tràn khỏi bảng / nằm dưới logo mùa (2026-12-27). */
+.pd-modal.pd-db .pd-mini img[src*="/portraits/custom/mycard-"]{max-width:80%;max-height:80%}
 /* Miniface PXR (ảnh cánh phượng người dùng gửi, portraits/custom/pxr-*.webp) cắt sát đầu vai nên trông to, tràn đè ô chọn cấp: thu còn 80% như DB (người dùng 2026-12-15 "hơi to"). */
 .pd-modal .pd-mini img[src*="/portraits/custom/pxr-"]{max-width:80%;max-height:80%}
 /* Miniface BLUE LOCK (ảnh nhân vật + cầu thủ người dùng gửi 2026-12-23, portraits/custom/bl-*.webp): cùng kiểu ảnh rộng như DB / PXR → thu còn 80%. */

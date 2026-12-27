@@ -81,5 +81,14 @@
 // 2026-12-27: 5670 Keria (mùa PXR, CM, OVR 132, Hàn Quốc, CSA vàng Chặn đà tấn công, club Tottenham) — migration 202612270002_fco_custom_card_keria.sql.
 // 2026-12-27: 5671 Văn Trọng (mùa PXR, LW, OVR 125, Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid) — migration 202612270003_fco_custom_card_van_trong_lw.sql.
 // 2026-12-27: 5672 sư tử nhà (mùa PXR, GK, OVR 136, Việt Nam, CSA vàng Phản ứng nhanh (GK), club Madrid) — migration 202612270004_fco_custom_card_su_tu_nha.sql (nhãn tên cũ "sử tử nhà"), đổi tên: 202612270005_fco_custom_card_su_tu_nha_name.sql.
-export const CUSTOM_CARD_IDS: ReadonlySet<number> = new Set([4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4886, 4887, 4888, 4889, 4890, 4891, 4892, 4893, 4894, 4895, 4896, 4897, 4898, 4899, 4900, 4901, 4902, 4903, 4904, 4905, 4906, 4907, 4908, 4909, 4910, 4911, 4912, 4913, 4914, 4915, 4916, 4917, 4918, 4919, 4920, 4921, 4922, 4923, 5655, 5656, 5657, 5658, 5659, 5660, 5661, 5662, 5663, 5664, 5665, 5666, 5667, 5668, 5669, 5670, 5671, 5672]);
+// 2026-12-27: 5673 G. Müller (mùa PXR, ST, OVR 130, Đức, CSA vàng Sát thủ băng cắt, club Bayern) — migration 202612270010_fco_custom_card_g_muller.sql.
+// 2026-12-27: 5674 Michu (mùa PXR, LW, OVR 136, Tây Ban Nha, CSA vàng Bậc thầy chạy chỗ, club Barcelona) — migration 202612270014_fco_custom_card_michu.sql.
+// 2026-12-27: 5675 Trần Hà Linh (mùa PXR, RB, OVR 136, Việt Nam, CSA vàng Chuyên gia đeo bám, club Manchester Đỏ) — migration 202612270015_fco_custom_card_tran_ha_linh.sql.
+// 2026-12-27: 5676 P.Cam (mùa DB, CB, OVR 130, Việt Nam, CSA vàng Siêu đánh chặn, club Milano) — migration 202612270016_fco_custom_card_p_cam.sql.
+// 2026-12-27: 5677 NOBITA (mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Siêu đánh chặn, club Manchester Đỏ) — migration 202612270017_fco_custom_card_nobita.sql.
+// 2026-12-27: 5678 Cha Già (mùa PXR, ST, OVR 136, Hàn Quốc, CSA vàng Sát thủ băng cắt, club Tottenham) — migration 202612270018_fco_custom_card_cha_gia.sql.
+// 2026-12-27: 5679 E. Cambiasso (mùa PXR, CDM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm, club Madrid) — migration 202612270019_fco_custom_card_e_cambiasso.sql.
+// 2026-12-27: 5680 Gia Cát Lượng (mùa TKL, CAM, OVR 130, Trung Quốc, CSA vàng Bậc thầy chạy chỗ, club Chelsea) — migration 202612270020_fco_custom_card_gia_cat_luong.sql.
+// 2026-12-27: 5681 Acheron (mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Sát thủ băng cắt, club Madrid) — migration 202612270021_fco_custom_card_acheron.sql.
+export const CUSTOM_CARD_IDS: ReadonlySet<number> = new Set([4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4886, 4887, 4888, 4889, 4890, 4891, 4892, 4893, 4894, 4895, 4896, 4897, 4898, 4899, 4900, 4901, 4902, 4903, 4904, 4905, 4906, 4907, 4908, 4909, 4910, 4911, 4912, 4913, 4914, 4915, 4916, 4917, 4918, 4919, 4920, 4921, 4922, 4923, 5655, 5656, 5657, 5658, 5659, 5660, 5661, 5662, 5663, 5664, 5665, 5666, 5667, 5668, 5669, 5670, 5671, 5672, 5673, 5674, 5675, 5676, 5677, 5678, 5679, 5680, 5681]);
 export const isCustomCard = (playerId: number) => CUSTOM_CARD_IDS.has(playerId);

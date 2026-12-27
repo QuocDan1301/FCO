@@ -9,9 +9,10 @@ import { SEASON_IDS } from '../src/admin/pack-rules.ts';
 import { goldTraitOf } from '../src/gold-traits.ts';
 import { cardSwapOf, customDefaultOf, portraitOf } from '../src/portraits.ts';
 import { emblemLogo } from '../src/teamLogos.ts';
+import { isCustomCard } from '../src/custom-cards.ts';
 
 // Mùa TKL (THREE KINGDOMS LEGEND, 2026-11-25): scripts/import-tkl.py, ảnh thẻ hoàn chỉnh người dùng gửi.
-const roster = players.filter(p => p.tier === 'tkl');
+const roster = players.filter(p => p.tier === 'tkl' && !isCustomCard(p.id));
 const rows = readFileSync('scripts/data/tkl.csv', 'utf8').trim().split('\n').slice(1).map(l => l.split('|'));
 const base = defaultPacks.find(p => p.id === 'tkl')!;
 

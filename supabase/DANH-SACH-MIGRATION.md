@@ -1,4 +1,4 @@
-# Danh sách migration (537 file)
+# Danh sách migration (548 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -685,7 +685,7 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612260021_fco_custom_card_lelouch.sql](migrations/202612260021_fco_custom_card_lelouch.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5667 Lelouch -Vi Britannia (mùa PXR, CAM, OVR 132, Đức, CSA vàng Ảo thuật gia)
 - [202612260022_fco_custom_card_dyadia.sql](migrations/202612260022_fco_custom_card_dyadia.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5668 Dyadia (mùa MY, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
 
-## 27/12/2026 (9 file)
+## 27/12/2026 (18 file)
 
 - [202612270001_fco_custom_card_phung_khanh_linh.sql](migrations/202612270001_fco_custom_card_phung_khanh_linh.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5669 Phùng Khánh Linh (mùa MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm)
 - [202612270002_fco_custom_card_keria.sql](migrations/202612270002_fco_custom_card_keria.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5670 Keria (mùa PXR, CM, OVR 132, Hàn Quốc, CSA vàng Chặn đà tấn công)
@@ -696,3 +696,12 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612270007_fco_protect_no_limit.sql](migrations/202612270007_fco_protect_no_limit.sql): Bỏ hẳn giới hạn lượt Bảo vệ nâng cấp bằng BP mỗi ngày (thay 202612230005, 202612230006, 202612250005)
 - [202612270008_fco_custom_protect_free.sql](migrations/202612270008_fco_custom_protect_free.sql): Miễn phí Bảo vệ nâng cấp cho thẻ đặc biệt (thẻ riêng) + hoàn BP bảo vệ đã trả ngày 27/12 vào hộp quà (cần 202612240001 + 202612240010 trước)
 - [202612270009_fco_custom_protect_2bars.sql](migrations/202612270009_fco_custom_protect_2bars.sql): Thẻ đặc biệt (thẻ riêng) dưới 2 vạch năng lượng thì không được Bảo vệ nâng cấp
+- [202612270010_fco_custom_card_g_muller.sql](migrations/202612270010_fco_custom_card_g_muller.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5673 G. Müller (mùa PXR, ST, OVR 130, Đức, CSA vàng Sát thủ băng cắt)
+- [202612270014_fco_custom_card_michu.sql](migrations/202612270014_fco_custom_card_michu.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5674 Michu (mùa PXR, LW, OVR 136, Tây Ban Nha, CSA vàng Bậc thầy chạy chỗ)
+- [202612270015_fco_custom_card_tran_ha_linh.sql](migrations/202612270015_fco_custom_card_tran_ha_linh.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5675 Trần Hà Linh (mùa PXR, RB, OVR 136, Việt Nam, CSA vàng Chuyên gia đeo bám)
+- [202612270016_fco_custom_card_p_cam.sql](migrations/202612270016_fco_custom_card_p_cam.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5676 P.Cam (mùa DB, CB, OVR 130, Việt Nam, CSA vàng Siêu đánh chặn)
+- [202612270017_fco_custom_card_nobita.sql](migrations/202612270017_fco_custom_card_nobita.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5677 NOBITA (mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Siêu đánh chặn)
+- [202612270018_fco_custom_card_cha_gia.sql](migrations/202612270018_fco_custom_card_cha_gia.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5678 Cha Già (mùa PXR, ST, OVR 136, Hàn Quốc, CSA vàng Sát thủ băng cắt)
+- [202612270019_fco_custom_card_e_cambiasso.sql](migrations/202612270019_fco_custom_card_e_cambiasso.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5679 E. Cambiasso (mùa PXR, CDM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm)
+- [202612270020_fco_custom_card_gia_cat_luong.sql](migrations/202612270020_fco_custom_card_gia_cat_luong.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5680 Gia Cát Lượng (mùa TKL, CAM, OVR 130, Trung Quốc, CSA vàng Bậc thầy chạy chỗ)
+- [202612270021_fco_custom_card_acheron.sql](migrations/202612270021_fco_custom_card_acheron.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5681 Acheron (mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Sát thủ băng cắt)

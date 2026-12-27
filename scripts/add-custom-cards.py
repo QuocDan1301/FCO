@@ -220,6 +220,25 @@ CARDS = [
     dict(id=5671, slug='mycard-van-trong-lw', src='van-trong-lw.png', season='pxr', pos='LW', wage='32', flag='VN', face=(130, 30, 1000), mini_face=(280, 60, 620)),
     # 2026-12-27: sư tử nhà (id 5672, mùa PXR, GK, OVR 136, Việt Nam, CSA vàng Phản ứng nhanh (GK), club Madrid → team color Real) — selfie trong xe, áo ren trắng (mycard-src/su-tu-nha-mask.py); lương 36 như MY OVR 136.
     dict(id=5672, slug='mycard-su-tu-nha', src='su-tu-nha.png', season='pxr', pos='GK', wage='36', flag='VN', lfade=110, tfade=30, sfade=(60, 40), face=(-60, -100, 1180), mini_face=(115, -20, 790)),
+    # 2026-12-27: G. Müller (id 5673, mùa PXR, ST, OVR 130, Đức, CSA vàng Sát thủ băng cắt, club Bayern) — ảnh áo tuyển Đức trên nền đen tuyệt đối (mycard-src/g-muller-mask.py); lương 32 như PXR ST OVR 130 (5660).
+    dict(id=5673, slug='mycard-g-muller', src='g-muller.png', season='pxr', pos='ST', wage='32', flag='DE', lfade=200, face=(0, 25, 960), mini_face=(150, 70, 620)),
+    # 2026-12-27: Michu (id 5674, mùa PXR, LW, OVR 136, Tây Ban Nha, CSA vàng Bậc thầy chạy chỗ, club Barcelona) — ảnh áo Swansea trắng, găng đen (mycard-src/michu-mask.py; ảnh mini bỏ bàn tay); lương 36 như PXR OVR 136 (5656).
+    dict(id=5674, slug='mycard-michu', src='michu.png', season='pxr', pos='LW', wage='36', flag='ES', face=(-20, 40, 1150), mini_src='michu-mini.png', mini_face=(320, 45, 600)),
+    # 2026-12-27: Trần Hà Linh (id 5675, mùa PXR, RB, OVR 136, Việt Nam, CSA vàng Chuyên gia đeo bám, club Manchester Đỏ → team color MU) — mũ bảo hiểm + áo thun đen, nền ca rô in sẵn trong ảnh (mycard-src/tran-ha-linh-mask.py, bỏ thùng bia); lương 36 như PXR OVR 136 (5656).
+    dict(id=5675, slug='mycard-tran-ha-linh', src='tran-ha-linh.png', season='pxr', pos='RB', wage='36', flag='VN', face=(150, -30, 740), mini_face=(283, -30, 500)),
+    # 2026-12-27: P.Cam (id 5676, mùa DB, CB, OVR 130, Việt Nam, CSA vàng Siêu đánh chặn, club Milano → team color AC Milan) — ảnh chụp tối, mờ nhoè, nhìn nghiêng: viền vẽ tay + nâng sáng (mycard-src/p-cam-mask.py); lương 32 như DB OVR 130 (4919).
+    dict(id=5676, slug='mycard-p-cam', src='p-cam.png', season='db', pos='CB', wage='32', flag='VN', clean=True, crop=(60, 380, 760, 1280)),
+    # 2026-12-27: NOBITA (id 5677, mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Siêu đánh chặn, club Manchester Đỏ → team color MU) — poster áo vàng kính tròn, bỏ huy hiệu + chữ ký (mycard-src/nobita-mask.py); lương 36 như PXR OVR 136 (5656).
+    dict(id=5677, slug='mycard-nobita', src='nobita.png', season='pxr', pos='CM', wage='36', flag='VN', face=(80, 160, 960), mini_face=(293, 165, 540)),
+    # 2026-12-27: Cha Già (id 5678, mùa PXR, ST, OVR 136, Hàn Quốc, CSA vàng Sát thủ băng cắt, club Tottenham) — ảnh Faker ra dấu im lặng, bỏ cúp, chèn logo T1 kèm sao theo yêu cầu (mycard-src/cha-gia-mask.py + t1-logo.png); lương 36 như PXR OVR 136 (5656).
+    dict(id=5678, slug='mycard-cha-gia', src='cha-gia.png', season='pxr', pos='ST', wage='36', flag='KR', face=(440, 40, 700), mini_src='cha-gia-mini.png', mini_face=(455, 5, 460)),
+    # 2026-12-27: E. Cambiasso (id 5679, mùa PXR, CDM, OVR 136, Việt Nam theo phiếu, CSA vàng Dứt điểm 1 chạm, club Madrid → team color Real) — ảnh áo Argentina hét ăn mừng (mycard-src/e-cambiasso-mask.py); lương 36 như PXR OVR 136 (5656).
+    dict(id=5679, slug='mycard-e-cambiasso', src='e-cambiasso.png', season='pxr', pos='CDM', wage='36', flag='VN', bfade=60, sfade=(150, 0), face=(400, 30, 990), mini_face=(610, 30, 680)),
+    # 2026-12-27: Gia Cát Lượng (id 5680, mùa TKL — thẻ riêng TKL đầu tiên, CAM, OVR 130, Trung Quốc, CSA vàng Bậc thầy chạy chỗ, club Chelsea) — tranh cầm quạt lông vũ (mycard-src/gia-cat-luong-mask.py); lương 32 như thẻ riêng OVR 130 khác.
+    # Mùa TKL: at = (x, y, bề rộng) đặt cả ảnh nguồn trên thẻ 548×656; phần ngoài ô người (x ≤ 441, y ≤ 461) bị cắt.
+    dict(id=5680, slug='mycard-gia-cat-luong', src='gia-cat-luong.png', season='tkl', pos='CAM', wage='32', flag='CN', at=(92, 128, 355), mini=(170, 0, 640)),
+    # 2026-12-27: Acheron (id 5681, mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Sát thủ băng cắt, club Madrid + team color MU theo ghi chú) — tranh nhìn từ phía sau, tóc dài + kiếm (mycard-src/acheron-mask.py); lương 36 như PXR OVR 136 (5656).
+    dict(id=5681, slug='mycard-acheron', src='acheron.png', season='pxr', pos='ST', wage='36', flag='VN', sfade=(330, 0), face=(400, 60, 1230), mini_face=(660, 45, 620)),
 ]
 MY_SRC, MY_FLAGS = r'D:/FCOvv-tmp/my/src', r'D:/FCOvv-tmp/ch/flags'
 DB_SRC = r'D:/FCOvv-tmp/db/src'   # frame.png + logo.png như import-db.py
@@ -682,6 +701,51 @@ def cut_flat_bg(path, rgb, tol=22):
     return Image.fromarray(np.dstack([im.astype(np.uint8), (a * 255).astype(np.uint8)]), 'RGBA')
 
 
+def tkl_blank():
+    """Khung TKL trống dựng từ 5 thẻ mùa (cùng khổ, cùng vị trí): điểm ảnh nào từ 2 thẻ trở lên giống nhau là nền; chỗ người luôn che thì vá loang."""
+    S = np.stack([np.asarray(Image.open(A(f'tkl-{i}-card.webp')).convert('RGBA')).astype(np.int16) for i in range(4454, 4459)])
+    best = np.zeros(S.shape[1:3], int); val = np.median(S, 0)
+    for i in range(5):
+        near = np.abs(S - S[i]).max(3) <= 16; n = near.sum(0); m = n > best
+        val[m] = ((S * near[..., None]).sum(0) / n[..., None])[m]; best[m] = n[m]
+    body = np.zeros(best.shape, bool); body[150:470, 180:446] = True
+    out = S[0].astype(np.uint8).copy(); out[body] = val.astype(np.uint8)[body]; out[..., 3] = S[0][..., 3]
+    hole = cv2.dilate(((best < 3) & body).astype(np.uint8), np.ones((7, 7), np.uint8))
+    for x0, y0, x1, y1 in ((124, 216, 216, 256), (150, 288, 186, 320)):   # chữ vị trí + số lương (vàng kem, giữ viền lục giác)
+        q = out[y0:y1, x0:x1].astype(int)
+        hole[y0:y1, x0:x1] = cv2.dilate(((q[..., 0] > 185) & (q[..., 1] > 125) & (q[..., 1] - q[..., 2] > 15)).astype(np.uint8), np.ones((5, 5), np.uint8))
+    hole[404:463, 119:214] = 0   # ô cấp "1"
+    rgb = cv2.inpaint(out[..., 2::-1].copy(), hole, 5, cv2.INPAINT_TELEA)
+    return Image.fromarray(np.dstack([rgb[..., ::-1], out[..., 3]]), 'RGBA')
+
+
+def build_tkl(c):
+    """Thẻ riêng mùa TKL (THREE KINGDOMS LEGEND): khung trống + ảnh đã tách nền + vị trí / lương / cờ; ô cấp nằm trên người như thẻ mùa. OVR / tên vẽ bằng HTML."""
+    blank = tkl_blank(); src = Image.open(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src'])).convert('RGBA')
+    x, y, wd = c['at']; art = src.resize((wd, round(src.height * wd / src.width)), Image.Resampling.LANCZOS)
+    layer = Image.new('RGBA', blank.size, (0, 0, 0, 0)); layer.alpha_composite(art, (x, y))
+    la = np.asarray(layer).copy(); la[:, 442:, 3] = 0; la[462:, :, 3] = 0; la[:, :126, 3] = 0
+    out = blank.copy(); out.alpha_composite(Image.fromarray(la, 'RGBA'))
+    for box in ((119, 404, 214, 462),): out.paste(blank.crop(box), box[:2])   # ô cấp
+    hexa = np.asarray(blank)[272:334, 138:200].copy(); g = hexa[..., :3].astype(int)   # viền lục giác lương nằm trên áo
+    hexa[..., 3] = cv2.GaussianBlur(((g[..., 0] > 185) & (g[..., 1] > 125)).astype(np.uint8) * 255, (0, 0), .6)
+    out.alpha_composite(Image.fromarray(hexa, 'RGBA'), (138, 272))
+    fl = Image.open(os.path.join(MY_FLAGS, c['flag'] + '.png')).convert('RGB'); fw, fh = fl.size; ch = min(fh, round(fw * 24 / 41))
+    out.paste(fl.crop((0, (fh - ch) // 2, fw, (fh - ch) // 2 + ch)).resize((41, 24), Image.Resampling.LANCZOS), (206, 545))
+    d = ImageDraw.Draw(out)
+    def put(text, cx, top, cap, var):
+        size = cap * 2
+        def f():
+            t = ImageFont.truetype(r'C:\Windows\Fonts\bahnschrift.ttf', size); t.set_variation_by_name(var); return t
+        for _ in range(3):
+            hb = d.textbbox((0, 0), 'H', font=f()); size = max(8, round(size * cap / (hb[3] - hb[1])))
+        t = f(); hb = d.textbbox((0, 0), 'H', font=t)
+        d.text((cx - d.textlength(text, font=t) / 2, top - hb[1]), text, font=t, fill=(244, 214, 148, 255), stroke_width=1, stroke_fill=(90, 20, 10, 160))
+    put(c['pos'], 167, 224, 22, 'Bold SemiCondensed'); put(c['wage'], 168, 293, 21, 'Bold')
+    x0, y0, sd = c['mini']; sq = Image.new('RGBA', (sd, sd), (0, 0, 0, 0)); sq.alpha_composite(src.crop((x0, y0, x0 + sd, y0 + sd)))
+    return out, sq.resize((160, 160), Image.Resampling.LANCZOS)
+
+
 def build_juv(c):
     """Thẻ riêng mùa JUVENTUS (259×282, OVR / tên vẽ HTML, CSS .face-<id> trong juventus-cards.css): nền = thẻ `base` (chữ vị trí, ô cấp,
     logo Juventus), người cũ xoá bằng khung trống portraits/blank/juventus.webp; ảnh mới đặt rộng `width`, tâm x `cx`, đáy `bottom` (mờ đáy bfade),
@@ -783,6 +847,19 @@ for c in CARDS:
             continue
         cardimg.save(A(f"naruto-{c['id']}-card.webp"), quality=92, method=6)
         mini.save(A('portraits', 'custom', f"{c.get('file', c['slug'])}.webp"), quality=90, method=6)   # file: tên ảnh đổi khi sửa ảnh đã lên bản chạy thật (cache)
+        print(c['id'], c['slug'], 'ok')
+        continue
+    if c['season'] == 'tkl':
+        cardimg, mini = build_tkl(c)
+        if len(sys.argv) > 2 and sys.argv[1] == '--preview':
+            d = sys.argv[2]; os.makedirs(d, exist_ok=True)
+            ref = Image.open(A('tkl-4454-card.webp')).convert('RGBA')
+            sheet = Image.new('RGBA', (cardimg.width * 2 + 180, cardimg.height), (60, 60, 60, 255))
+            sheet.alpha_composite(cardimg, (0, 0)); sheet.alpha_composite(ref, (cardimg.width + 10, 0)); sheet.alpha_composite(mini, (cardimg.width * 2 + 15, 60))
+            sheet.save(os.path.join(d, f"{c['slug']}.png"))
+            continue
+        cardimg.save(A(f"tkl-{c['id']}-card.webp"), quality=92, method=6)
+        mini.save(A('portraits', 'custom', f"{c['slug']}.webp"), quality=90, method=6)
         print(c['id'], c['slug'], 'ok')
         continue
     if c['season'] == 'pxr':

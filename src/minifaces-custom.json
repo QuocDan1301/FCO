@@ -1186,6 +1186,51 @@
    "label": "Thẻ riêng",
    "card": 5672
   },
+  "mycard-g-muller": {
+   "person": "G. Müller|Đức",
+   "label": "Thẻ riêng",
+   "card": 5673
+  },
+  "mycard-michu": {
+   "person": "Michu|Tây Ban Nha",
+   "label": "Thẻ riêng",
+   "card": 5674
+  },
+  "mycard-tran-ha-linh": {
+   "person": "Trần Hà Linh|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5675
+  },
+  "mycard-p-cam": {
+   "person": "P.Cam|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5676
+  },
+  "mycard-nobita": {
+   "person": "NOBITA|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5677
+  },
+  "mycard-cha-gia": {
+   "person": "Cha Già|Hàn Quốc",
+   "label": "Thẻ riêng",
+   "card": 5678
+  },
+  "mycard-e-cambiasso": {
+   "person": "E. Cambiasso|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5679
+  },
+  "mycard-gia-cat-luong": {
+   "person": "Gia Cát Lượng|Trung Quốc",
+   "label": "Thẻ riêng",
+   "card": 5680
+  },
+  "mycard-acheron": {
+   "person": "Acheron|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5681
+  },
   "pxr-cristiano-ronaldo": {
    "person": "Cristiano Ronaldo|Bồ Đào Nha",
    "label": "PXR"
