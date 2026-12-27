@@ -294,7 +294,6 @@ with probe(file, kind, a, b) as (values
   ($q$202612240009_fco_pack_odds.sql$q$, 'fn', $q$fco_inv_open$q$, $q$stock bigint; n integer; total integer := 0; fresh jsonb; all_cards jsonb := '[]'; first_pack text; card jsonb; k integer; odds jsonb;$q$),
   ($q$202612240009_fco_pack_odds.sql$q$, 'fn', $q$fco_inv_open_draft$q$, $q$fresh := fresh || jsonb_build_array(public.fco_inv_new_card(p_players[1 + least(size - 1, public.fco_secure_int(size)::integer)], pk.draft_level));$q$),
   ($q$202612240010_fco_custom_protect_fee.sql$q$, 'fn', $q$fco_inv_upgrade_core$q$, $q$price := public.fco_protect_price(rules, t_player, t_level); /* 202612240010: thẻ riêng trả phí theo giá tham chiếu */$q$),
-  ($q$202612240010_fco_custom_protect_fee.sql$q$, 'fn', $q$fco_protect_price$q$, $q$if exists (select 1 from public.fco_custom_cards c where c.player_id = p_player) or coalesce(p_rules->'protectPrices' ? p_player::text, false) then$q$),
   ($q$202612240011_fco_tcss_end.sql$q$, 'sql', $q$fco_tcss_players$q$, $q$select not coalesce((select bool_or(has_function_privilege('authenticated', p.oid, 'execute')) from pg_proc p where p.pronamespace = 'public'::regnamespace and p.proname = 'fco_tcss_play'), false) as c$q$),
   ($q$202612240012_fco_tcdc.sql$q$, 'fn', $q$fco_admin_account_reset$q$, $q$/* 202612240012: Thăng cấp đỉnh cao */ delete from public.fco_tcdc_players where user_id = p_user; delete from public.fco_tcdc_log where user_id = p_user;$q$),
   ($q$202612240012_fco_tcdc.sql$q$, 'fn', $q$fco_tcdc_auto_claim$q$, $q$s := public.fco_tcdc_give(p_uid, rewards, 'Thăng cấp đỉnh cao · Quà lên cấp ' || lv, 'accum', jsonb_build_object('stage', lv, 'rewards', rewards));$q$),
@@ -362,7 +361,9 @@ with probe(file, kind, a, b) as (values
   ($q$202612270004_fco_custom_card_su_tu_nha.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5672)) as c$q$),
   ($q$202612270005_fco_custom_card_su_tu_nha_name.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5672 and label = 'sư tử nhà · PXR')) as c$q$),
   ($q$202612270006_fco_goat_hide.sql$q$, 'sql', $q$fco_goat_state$q$, $q$select (not exists (select 1 from public.fco_goat_state where id = 1 and open)) as c$q$),
-  ($q$202612270007_fco_protect_no_limit.sql$q$, 'fn', $q$fco_inv_upgrade$q$, $q$-- 202612270007: không giới hạn lượt bảo vệ$q$)
+  ($q$202612270007_fco_protect_no_limit.sql$q$, 'fn', $q$fco_inv_upgrade$q$, $q$-- 202612270007: không giới hạn lượt bảo vệ$q$),
+  ($q$202612270008_fco_custom_protect_free.sql$q$, 'fn', $q$fco_protect_price$q$, $q$-- 202612270008: thẻ đặc biệt bảo vệ miễn phí$q$),
+  ($q$202612270009_fco_custom_protect_2bars.sql$q$, 'fn', $q$fco_inv_upgrade_core$q$, $q$/* 202612270009: thẻ riêng cần ít nhất 2 vạch mới được bảo vệ */$q$)
 ), fn as materialized (
   select p.proname::text as name, regexp_replace(p.prosrc, '\s+', ' ', 'g') as src from pg_proc p
   where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and p.proname like 'fco\_%'

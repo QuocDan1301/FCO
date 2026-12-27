@@ -60,11 +60,11 @@ test('Bảo vệ 50%: roll bảo vệ dưới 50% giữ cấp, trên thì rớt 
 test('Cố định chi phí giữ mức cho lần sau; không cố định thì về 0% sau lượt đập; lưu / khôi phục an toàn', () => {
   const { target, material, state } = setup();
   const loose = setProtection(state, 60, false), fixed = setProtection(state, 60, true);
-  assert.equal(activeProtection(loose, target), 60);
-  assert.equal(activeProtection(loose, { level: 5 }), 0, 'Thẻ dưới +6 không áp dụng');
-  const a = upgradeWithProtection(loose, target.uid, [material.uid], script(0), true, { pct: activeProtection(loose, target), patternRng: () => .5 });
+  assert.equal(activeProtection(loose, target, 100), 60);
+  assert.equal(activeProtection(loose, { playerId: target.playerId, level: 5 }, 100), 0, 'Thẻ dưới +6 không áp dụng');
+  const a = upgradeWithProtection(loose, target.uid, [material.uid], script(0), true, { pct: activeProtection(loose, target, 100), patternRng: () => .5 });
   assert.deepEqual(a.state.protection, { pct: 0, fixed: false });
-  const b = upgradeWithProtection(fixed, target.uid, [material.uid], script(0), true, { pct: activeProtection(fixed, target), patternRng: () => .5 });
+  const b = upgradeWithProtection(fixed, target.uid, [material.uid], script(0), true, { pct: activeProtection(fixed, target, 100), patternRng: () => .5 });
   assert.deepEqual(b.state.protection, { pct: 60, fixed: true });
   assert.throws(() => setProtection(state, 55, true), /nấc 10%/);
   for (const bad of [{ pct: 120, fixed: true }, { pct: 35, fixed: false }, { pct: 50 }, 'abc']) {
@@ -93,17 +93,28 @@ test('Không chọn bảo vệ thì đập thẻ từ +8 với 0 BP vẫn đư�
   assert.throws(() => upgradeWithProtection({ ...state, balance: 0 }, target.uid, [material.uid], script(0), false, { pct: 100 }), /phí bảo vệ/);
 });
 
-test('Thẻ riêng sự kiện Tạo thẻ trả phí bảo vệ theo giá thẻ thường cùng mùa, cùng OVR; giá thẻ vẫn 0 BP (2026-12-24)', () => {
-  const card = { ...makeCard(4917), level: 12 }, quote = marketQuote(card);
-  assert.equal(quote.price, 0);
-  const same = players.filter(p => p.tier === 'my' && !CUSTOM_CARD_IDS.has(p.id) && p.ovr === getPlayer(card).ovr).map(p => priceData.players[String(p.id) as '1'][11]);
-  assert.ok(same.includes(quote.insuranceBase!), 'giá tham chiếu là giá chuẩn của thẻ MY cùng OVR');
-  assert.equal(protectionCost(card, 100), Math.round(quote.insuranceBase! * quote.insuranceRate));
+test('Thẻ riêng sự kiện Tạo thẻ được bảo vệ miễn phí, thẻ thường vẫn trả phí (2026-12-27)', () => {
   const rules = catalogRules().protectPrices;
   assert.deepEqual(Object.keys(rules).map(Number).sort(), [...CUSTOM_CARD_IDS].sort());
-  for (const id of CUSTOM_CARD_IDS) for (let level = 6; level <= 15; level++) {
-    const fee = protectionCost({ ...makeCard(id), level }, 10)!;
-    assert.ok(Number.isSafeInteger(rules[id][level - 1]) && fee > 0, `${id} +${level}`);
-    assert.equal(marketQuote({ playerId: id, level }).insuranceBase, rules[id][level - 1]);
+  for (const id of CUSTOM_CARD_IDS) {
+    assert.ok(rules[id].every(v => v === 0), `${id}`);
+    for (let level = 6; level <= 15; level++) assert.equal(protectionCost({ ...makeCard(id), level }, 100), 0, `${id} +${level}`);
+    assert.equal(protectionCost({ ...makeCard(id), level: 5 }, 100), null, 'dưới +6 vẫn không bảo vệ được');
   }
+  const { state } = setup(), card = { ...makeCard(4917), level: 12 }, materials = Array.from({ length: 5 }, () => ({ ...makeCard(4917), level: 12 }));
+  const result = upgradeWithProtection({ ...state, balance: 0, cards: [card, ...materials] }, card.uid, materials.map(m => m.uid), () => .9999, false, { pct: 100, patternRng: () => .5 });
+  assert.equal(result.success, false); assert.equal(result.state.balance, 0);
+});
+
+test('Thẻ đặc biệt dưới 2 vạch thì không được bảo vệ; thẻ thường không đổi (2026-12-27)', () => {
+  const { target, state } = setup(), card = { ...makeCard(4917), level: 12 };
+  const on = setProtection(state, 100, true);
+  assert.deepEqual([0, 20, 39.9, 40, 100].map(energy => activeProtection(on, card, energy)), [0, 0, 0, 100, 100]);
+  assert.equal(activeProtection(on, target, 5), 100, 'thẻ thường: bao nhiêu vạch cũng bảo vệ được');
+  const same = (n: number) => Array.from({ length: n }, () => ({ ...makeCard(4917), level: 12 })); // mỗi phôi ngang OVR = 1 vạch
+  const hit = (n: number, pct: number) => { const mats = same(n); return upgradeWithProtection({ ...on, balance: 0, cards: [card, ...mats] }, card.uid, mats.map(m => m.uid), () => .9999, false, { pct, patternRng: () => .5 }); };
+  assert.throws(() => hit(1, 100), /ít nhất 2 vạch/);
+  assert.equal(hit(1, 0).success, false, 'vẫn đập được khi không bảo vệ');
+  assert.equal(hit(2, 100).state.cards.find(c => c.uid === card.uid)!.level, 12, 'đủ 2 vạch: được bảo vệ, giữ cấp');
+  assert.match(walletMessage({ message: 'FCO_PROTECT_BARS' }), /2 vạch/);
 });

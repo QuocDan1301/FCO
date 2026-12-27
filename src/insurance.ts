@@ -1,4 +1,4 @@
-import { MAX_LEVEL, PROTECT_MIN_LEVEL, random, upgrade } from './game';
+import { MAX_LEVEL, PROTECT_MIN_LEVEL, protectionBlocked, random, upgrade } from './game';
 import type { Card, Save } from './game';
 import { marketQuote } from './market';
 import { evaluateRestore } from './restore';
@@ -21,8 +21,9 @@ export function setProtection(state: Save, pct: number, fixed: boolean): Save {
   return { ...state, protection: { pct, fixed } };
 }
 
-// Mức đang áp dụng cho thẻ chính: 0 nếu thẻ dưới +6 (PROTECT_MIN_LEVEL) hoặc chưa chọn.
-export const activeProtection = (state: Pick<Save, 'protection'>, card: Pick<Card, 'level'> | undefined) => card && protectionApplies(card) ? state.protection?.pct ?? 0 : 0;
+// Mức đang áp dụng cho thẻ chính: 0 nếu thẻ dưới +6 (PROTECT_MIN_LEVEL), chưa chọn, hoặc thẻ đặc biệt chưa nạp đủ 2 vạch (energy = năng lượng % của lượt đập).
+export const activeProtection = (state: Pick<Save, 'protection'>, card: Pick<Card, 'playerId' | 'level'> | undefined, energy: number) =>
+  card && protectionApplies(card) && !protectionBlocked(card, energy) ? state.protection?.pct ?? 0 : 0;
 
 // Nâng cấp kèm bảo vệ: tính phí từ giá thị trường rồi gọi game.upgrade; chưa "cố định chi phí" thì mức tự về 0% sau lượt đập.
 // Khôi phục cấp thẻ (thẻ từ +2, theo bậc phôi) cũng tính ở đây nên mọi lượt đập trong game đều đi qua hàm này.

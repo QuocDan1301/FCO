@@ -5,6 +5,7 @@ import { getPlayer } from './game';
 import type { Card } from './game';
 import { marketQuote } from './market';
 import { isCustomCard } from './custom-cards';
+import { CUSTOM_PROTECT_FREE } from './protect-price';
 import { PROTECT_STEP, protectionCost } from './insurance';
 import './upgrade-protection.css';
 
@@ -24,8 +25,8 @@ export default function UpgradeProtection({ card, pct, fixed, balance, free, ren
     return () => window.removeEventListener('resize', fit);
   }, []);
   const quote = marketQuote(card);
-  // Thẻ riêng không có giá bán: hiện giá thẻ thường cùng mùa, cùng OVR mà phí được tính theo.
-  const custom = isCustomCard(card.playerId), value = quote.insuranceBase;
+  // Thẻ đặc biệt (thẻ riêng) bảo vệ miễn phí; nếu thu phí lại thì hiện giá thẻ thường cùng mùa, cùng OVR mà phí được tính theo.
+  const gratis = isCustomCard(card.playerId) && CUSTOM_PROTECT_FREE, custom = isCustomCard(card.playerId) && !gratis, value = quote.insuranceBase;
   const full = protectionCost(card, 100), cost = protectionCost(card, draftPct);
   const insufficient = !free && cost !== null && cost > balance;
   const changed = draftPct !== pct || draftFixed !== fixed;
@@ -45,7 +46,7 @@ export default function UpgradeProtection({ card, pct, fixed, balance, free, ren
       <p className="bp-protect-description">Bạn có thể thiết lập bảo vệ cầu thủ mục tiêu bằng cách sử dụng BP. Khi nâng cấp thất bại, tỷ lệ bảo vệ quyết định cơ hội giữ nguyên mức cộng hiện tại của cầu thủ.</p>
       <dl className="bp-protect-prices">
         <div><dt>{custom ? 'Giá tham chiếu' : 'Giá trị cầu thủ'}</dt><dd><strong>{value === null ? 'Chưa có giá' : formatBP(value)}</strong>{custom && <small>(thẻ thường cùng mùa, cùng OVR)</small>}</dd></div>
-        <div><dt>BP cần thiết để bảo vệ 100%</dt><dd><strong>{full === null ? '—' : formatBP(full)}</strong>{full !== null && <small>({Math.round(quote.insuranceRate * 100)}% {custom ? 'giá tham chiếu' : 'giá trị cầu thủ'})</small>}</dd></div>
+        <div><dt>BP cần thiết để bảo vệ 100%</dt><dd><strong>{full === null ? '—' : formatBP(full)}</strong>{gratis ? <small>(miễn phí cho thẻ đặc biệt)</small> : full !== null && <small>({Math.round(quote.insuranceRate * 100)}% {custom ? 'giá tham chiếu' : 'giá trị cầu thủ'})</small>}</dd></div>
       </dl>
       <div className="bp-protect-controls">
         <label htmlFor="bp-protect-range">Tỷ lệ bảo vệ</label>
@@ -61,7 +62,7 @@ export default function UpgradeProtection({ card, pct, fixed, balance, free, ren
       <div className="bp-protect-notices" aria-live="polite">
         {full === null && <p role="alert">Thẻ chưa có giá nên chưa dùng được bảo vệ nâng cấp.</p>}
         {insufficient && <p className="is-warning" role="alert">Số dư không đủ trả phí bảo vệ.</p>}
-        <p>Phí BP được trừ khi nâng cấp, dù thành công hay thất bại.{free ? ' Chế độ thử không trừ BP.' : ''}</p>
+        <p>{gratis ? 'Thẻ đặc biệt được bảo vệ miễn phí, không trừ BP. Cần ít nhất 2 vạch năng lượng thì lượt đập mới được bảo vệ.' : `Phí BP được trừ khi nâng cấp, dù thành công hay thất bại.${free ? ' Chế độ thử không trừ BP.' : ''}`}</p>
       </div>
       <div className="bp-protect-actions"><button type="button" className="bp-protect-confirm" disabled={!changed || invalid} onClick={confirm}>Xác nhận</button><button type="button" onClick={onClose}>Hủy</button></div>
     </section>

@@ -59,6 +59,7 @@
 // 2026-12-21: 4921 Thànhh thêm team color Real ("Madrid" trong player-club-history.json).
 // 2026-12-21: 4906 An thêm team color Paris (khoá "An|Việt Nam" trong player-club-history.json — tên ngắn, tránh dính thẻ An khác).
 // 2026-12-21: 4917 Phan Đình Tùng thêm team color MU ("Manchester Đỏ" trong player-club-history.json); 2026-12-26 thêm Real ("Madrid").
+// 2026-12-27: 4903 Hndzai thêm team color Real ("Madrid" trong player-club-history.json).
 // 2026-12-21: 4919 N.Tungr thêm team color Barça ("Barcelona" trong player-club-history.json).
 // 2026-12-20: 4922 Trường con (mùa JUVENTUS, CB, OVR 135, Việt Nam tự chọn, CSA vàng Chặn đà tấn công; thẻ riêng đầu tiên mùa JUVENTUS, ảnh mũ lưỡi trai trắng; club Juventus → team color Juventus; nền + CB của J. Kohler 3731, lương 36 vẽ lại; hồ sơ phụ chép 4914 (đổi CSA)) — migration 202612200012_fco_custom_card_truong_con.sql.
 // 2026-12-20: 4923 Nha Vy (mùa EL, CAM, OVR 130, Việt Nam tự chọn, CSA vàng Ảo thuật gia; selfie hiệu ứng râu + mèo trên đầu; nền + CAM Sneijder 4156, lương 33 Zamorano 4163, cờ VN dán đè; hồ sơ phụ chép 4914 (đổi CSA)) — migration 202612200013_fco_custom_card_nha_vy.sql.

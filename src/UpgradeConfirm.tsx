@@ -184,7 +184,8 @@ type Props = {
   target: Card;
   materials: Card[];
   energy: number;
-  protection: { pct: number; cost: number | null } | null;
+  // blocked: đã chọn mức bảo vệ nhưng thẻ đặc biệt chưa đủ 2 vạch nên lượt này không được bảo vệ.
+  protection: { pct: number; cost: number | null; blocked?: boolean } | null;
   // Khôi phục khi thất bại: chance% cơ hội, giữ tối thiểu +floor; null nếu thẻ dưới +2.
   restore: { chance: number; floor: number } | null;
   reduced: boolean;
@@ -1919,7 +1920,7 @@ export default function UpgradeConfirm({
           <b className={protection?.pct ? "on" : ""}>
             {protection?.pct
               ? `${protection.pct}%${protection.cost ? ` · ${money(protection.cost)} BP` : ""}`
-              : "Không sử dụng"}
+              : protection?.blocked ? "Không có (cần 2 vạch)" : "Không sử dụng"}
           </b>
         </div>
         {restore !== null && (

@@ -15,7 +15,7 @@ export function parseCareer(leaves) {
   return out;
 }
 if (process.argv[2]) {
-  const raw = JSON.parse(readFileSync(process.argv[2], 'utf8')), out = {};
+  const raw = JSON.parse(readFileSync(process.argv[2], 'utf8')), out = JSON.parse(readFileSync('src/player-career.json', 'utf8')); // giữ các mục nhập tay (D. Dumfries)
   let empty = 0;
   for (const [name, leaves] of Object.entries(raw)) { const rows = parseCareer(leaves ?? []); if (rows.length) out[name] = rows; else empty++; }
   writeFileSync('src/player-career.json', JSON.stringify(out));

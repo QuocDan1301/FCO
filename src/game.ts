@@ -964,6 +964,10 @@ export function materialGauge(targetOvr: number, materialOvr: number) {
 // Thẻ riêng (sự kiện Tạo thẻ) phải nạp ít nhất 1 vạch = 20% năng lượng mới đập được (người dùng 2026-12-24). Luật công khai: dưới mức này
 // màn đập ghi 0% và khóa nút, máy chủ báo FCO_MIN_BARS (202612240021_fco_custom_min_bar.sql). Đổi số thì đổi cả hai nơi.
 export const CUSTOM_MIN_ENERGY = 20;
+// Bảo vệ nâng cấp cho thẻ riêng cần ít nhất 2 vạch = 40% (người dùng 2026-12-27); dưới mức này vẫn đập được nhưng không có bảo vệ.
+// Máy chủ báo FCO_PROTECT_BARS (202612270009_fco_custom_protect_2bars.sql). Đổi số thì đổi cả hai nơi.
+export const CUSTOM_PROTECT_MIN_ENERGY = 40;
+export const protectionBlocked = (target: Pick<Card, 'playerId'>, energy: number) => isCustomCard(target.playerId) && energy < CUSTOM_PROTECT_MIN_ENERGY;
 export const minUpgradeEnergy = (target: Pick<Card, 'playerId'>) => isCustomCard(target.playerId) ? CUSTOM_MIN_ENERGY : 0;
 export function upgradeInfo(target: Card, materials: Card[]) {
   const targetOvr = ovr(target);
@@ -996,6 +1000,7 @@ export function upgrade(state: Save, targetId: string, materialIds: string[], rn
   const protection = options.protection && options.protection.pct > 0 ? options.protection : null;
   if (protection && (!Number.isInteger(protection.pct) || protection.pct > 100 || !Number.isSafeInteger(protection.cost) || protection.cost < 0)) throw new Error('Mức bảo vệ nâng cấp không hợp lệ.');
   if (protection && target.level < PROTECT_MIN_LEVEL) throw new Error(`Bảo vệ nâng cấp chỉ áp dụng cho thẻ từ +${PROTECT_MIN_LEVEL}.`);
+  if (protection && protectionBlocked(target, info.energy)) throw new Error('Thẻ đặc biệt cần ít nhất 2 vạch năng lượng mới được bảo vệ.');
   const protectCost = protection?.cost ?? 0;
   const restore = target.level >= RESTORE_MIN_LEVEL && options.restore ? options.restore : { chance: 0, floor: 1 };
   if (!Number.isFinite(restore.chance) || restore.chance < 0 || restore.chance > 100 || !Number.isInteger(restore.floor) || restore.floor < 1 || restore.floor > target.level) throw new Error('Tỷ lệ khôi phục không hợp lệ.');

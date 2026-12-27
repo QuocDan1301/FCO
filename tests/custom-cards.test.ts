@@ -625,8 +625,9 @@ test('thẻ riêng Triệu Vân 4902: mùa EL, ST, OVR 132, Trung Quốc (cờ C
   assert.ok(sql.includes("(4902, 'Triệu Vân · EL')") && sql.includes("(4902,'el')") && sql.includes("('MYCARD-4902', 4902, 4902)"));
 });
 
-test('thẻ riêng Hndzai 4903: mùa MY, CM, OVR 136, Việt Nam, CSA vàng Chặn đà tấn công; không bán, BP 0', () => {
+test('thẻ riêng Hndzai 4903: mùa MY, CM, OVR 136, Việt Nam, CSA vàng Chặn đà tấn công, team color Real; không bán, BP 0', () => {
   const p = players.find(x => x.id === 4903)!;
+  assert.deepEqual(playerClubs(p), ['Madrid']);
   assert.equal(p.name, 'Hndzai'); assert.equal(p.tier, 'my'); assert.equal(p.pos, 'CM'); assert.equal(p.flag, 'VN'); assert.equal(p.wage, 36);
   assert.equal(ovr({ playerId: 4903, level: 1 }), 136);
   assert.equal(goldTraitOf(4903)?.name, 'Chặn đà tấn công');

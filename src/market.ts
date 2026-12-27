@@ -142,7 +142,7 @@ function quoteBase(card: Pick<Card, 'playerId' | 'level'>) {
 export function marketQuote(card: Pick<Card, 'playerId' | 'level'>, taxPercent = MARKET_FEE_PERCENT) {
   const { player, calculated, rate, classification, groupNote } = quoteBase(card);
   const price = priceAt(card);
-  // Thẻ riêng giá 0 BP: phí bảo vệ tính theo giá tham chiếu (protect-price.ts), giá thẻ vẫn là 0.
+  // Thẻ riêng giá 0 BP: phí bảo vệ theo protect-price.ts (từ 2026-12-27 miễn phí), giá thẻ vẫn là 0.
   const insuranceBase = customProtectPrice(card.playerId, card.level) ?? price;
   const metadata = { insuranceBase, groupNote, classification, asOfDate: PRICE_AS_OF, group: calculated.group, liquidityNote: calculated.liquidityNote, insuranceRate: rate, insuranceFee: insuranceBase !== null && card.level >= PROTECT_MIN_LEVEL && card.level < MAX_LEVEL ? Math.round(insuranceBase * rate) : null, feePercent: taxPercent };
   if (price === null) return { ...metadata, available: false as const, price: null, fee: null, proceeds: null, reason: `Chưa có giá ${player.name} +${card.level} trong bảng giá.` };

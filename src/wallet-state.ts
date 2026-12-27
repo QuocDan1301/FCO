@@ -404,6 +404,7 @@ const MESSAGES: Record<string, string> = {
   FCO_MATERIAL_MISSING: 'Nguyên liệu không còn trong kho.',
   FCO_MATERIAL_LOCKED: 'Có thẻ nguyên liệu đang bị khóa.',
   FCO_MIN_BARS: 'Thẻ riêng cần ít nhất 1 vạch năng lượng mới đập được.',
+  FCO_PROTECT_BARS: 'Thẻ đặc biệt cần ít nhất 2 vạch năng lượng mới được bảo vệ. Lượt này chưa đập, không mất gì.',
   FCO_UNKNOWN_PLAYER: 'Không tìm thấy cầu thủ này trong dữ liệu máy chủ.',
   FCO_BAD_PROTECTION: 'Mức bảo vệ nâng cấp không hợp lệ.',
   FCO_PROTECTION_LEVEL: 'Bảo vệ nâng cấp chỉ áp dụng cho thẻ từ +6.',

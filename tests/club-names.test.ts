@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { CLUB_FULL_NAMES, clubFullName, clubFullNames } from '../src/club-names.ts';
 import { players } from '../src/game.ts';
+import { careerOf } from '../src/career.ts';
 import { NOT_CLUBS, playerClubs } from '../src/squad.ts';
 import history from '../src/player-club-history.json' with { type: 'json' };
 import logos from '../src/clubLogos.json' with { type: 'json' };
@@ -47,4 +48,11 @@ test('Khoá CLB trong dữ liệu không đổi (team color, logo, máy chủ d�
   // Giá trị lọc / lưu vẫn là khoá.
   assert.match(read('TeamColorPicker.tsx'), /value: `\$\{kind\}:\$\{name\}`/);
   assert.match(read('DraftPicker.tsx'), /<option key=\{c\} value=\{c\}>\{clubFullName\(c\)\}<\/option>/);
+});
+
+test('D. Dumfries: CLB mới nhất là Real Madrid từ 2026, mọi thẻ đều có team color Real (2026-12-27)', () => {
+  assert.deepEqual(careerOf('D. Dumfries')?.slice(0, 2), [['2026~', 'Real Madrid'], ['2021~2026', 'Inter Milan']]);
+  const cards = players.filter(p => p.name === 'D. Dumfries');
+  assert.equal(cards.length, 7);
+  for (const p of cards) assert.ok(playerClubs(p).includes('Madrid'), String(p.id));
 });

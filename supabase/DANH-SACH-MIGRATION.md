@@ -685,7 +685,7 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612260021_fco_custom_card_lelouch.sql](migrations/202612260021_fco_custom_card_lelouch.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5667 Lelouch -Vi Britannia (mùa PXR, CAM, OVR 132, Đức, CSA vàng Ảo thuật gia)
 - [202612260022_fco_custom_card_dyadia.sql](migrations/202612260022_fco_custom_card_dyadia.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5668 Dyadia (mùa MY, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
 
-## 27/12/2026 (7 file)
+## 27/12/2026 (9 file)
 
 - [202612270001_fco_custom_card_phung_khanh_linh.sql](migrations/202612270001_fco_custom_card_phung_khanh_linh.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5669 Phùng Khánh Linh (mùa MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm)
 - [202612270002_fco_custom_card_keria.sql](migrations/202612270002_fco_custom_card_keria.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5670 Keria (mùa PXR, CM, OVR 132, Hàn Quốc, CSA vàng Chặn đà tấn công)
@@ -694,3 +694,5 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612270005_fco_custom_card_su_tu_nha_name.sql](migrations/202612270005_fco_custom_card_su_tu_nha_name.sql): Đổi tên thẻ riêng 5672 thành "sư tử nhà" (thay cho 202612270004, chạy một mình cũng đủ)
 - [202612270006_fco_goat_hide.sql](migrations/202612270006_fco_goat_hide.sql): Ẩn sự kiện G.O.A.T: tắt công tắc quay trên máy chủ
 - [202612270007_fco_protect_no_limit.sql](migrations/202612270007_fco_protect_no_limit.sql): Bỏ hẳn giới hạn lượt Bảo vệ nâng cấp bằng BP mỗi ngày (thay 202612230005, 202612230006, 202612250005)
+- [202612270008_fco_custom_protect_free.sql](migrations/202612270008_fco_custom_protect_free.sql): Miễn phí Bảo vệ nâng cấp cho thẻ đặc biệt (thẻ riêng) + hoàn BP bảo vệ đã trả ngày 27/12 vào hộp quà (cần 202612240001 + 202612240010 trước)
+- [202612270009_fco_custom_protect_2bars.sql](migrations/202612270009_fco_custom_protect_2bars.sql): Thẻ đặc biệt (thẻ riêng) dưới 2 vạch năng lượng thì không được Bảo vệ nâng cấp
