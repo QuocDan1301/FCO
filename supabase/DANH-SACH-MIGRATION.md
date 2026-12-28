@@ -1,4 +1,4 @@
-# Danh sách migration (551 file)
+# Danh sách migration (552 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -707,7 +707,8 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612270021_fco_custom_card_acheron.sql](migrations/202612270021_fco_custom_card_acheron.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5681 Acheron (mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Sát thủ băng cắt)
 - [202612270022_fco_ranked_v2_ovr_cap.sql](migrations/202612270022_fco_ranked_v2_ovr_cap.sql): GLXH 2.0 chỉ ghép đối thủ hơn tối đa 3 OVR, không có ai thì gặp đội máy (GLXH thường không đổi)
 
-## 28/12/2026 (2 file)
+## 28/12/2026 (3 file)
 
-- [202612280002_fco_ranked_squad_value_bonus.sql](migrations/202612280002_fco_ranked_squad_value_bonus.sql): GLXH + GLXH 2.0, đội hình chính có tổng BP lớn hơn được cộng thêm tối đa 10% tỉ lệ thắng (chạy sau 202612240022 và 202612250007)
-- [202612280003_fco_ranked_squad_value_bonus_20.sql](migrations/202612280003_fco_ranked_squad_value_bonus_20.sql): GLXH + GLXH 2.0, nâng phần cộng cho đội hình chính nhiều BP hơn lên tối đa 20% tỉ lệ thắng (đã gồm 202612280002, chạy một mình là đủ)
+- [202612280002_fco_ranked_squad_value_bonus.sql](migrations/202612280002_fco_ranked_squad_value_bonus.sql): GLXH + GLXH 2.0, đội hình chính có tổng BP lớn hơn được cộng thêm tối đa 10% tỉ lệ thắng (chạy sau 202612240022 và 202612250007) — đã thay bằng 202612280004, không cần chạy
+- [202612280003_fco_ranked_squad_value_bonus_20.sql](migrations/202612280003_fco_ranked_squad_value_bonus_20.sql): GLXH + GLXH 2.0, nâng phần cộng cho đội hình chính nhiều BP hơn lên tối đa 20% tỉ lệ thắng (đã gồm 202612280002, chạy một mình là đủ) — đã thay bằng 202612280004, không cần chạy
+- [202612280004_fco_ranked_squad_value_bonus_50.sql](migrations/202612280004_fco_ranked_squad_value_bonus_50.sql): GLXH + GLXH 2.0, đội hình chính nhiều BP hơn được cộng tối đa 50% tỉ lệ thắng, càng chênh càng cộng nhiều (đã gồm 202612280002 + 0003, chạy một mình là đủ)
