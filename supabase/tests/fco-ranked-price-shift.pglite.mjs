@@ -31,7 +31,7 @@ const run = async f => {
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 };
 const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
-for (const f of files) await run(f);
+for (const f of files) if (f < '202612280002') await run(f);  // luật gặp người thật từ file này xem fco-ranked-squad-value.pglite.mjs
 let fails = 0;
 const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
 const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0] ?? {})[0];

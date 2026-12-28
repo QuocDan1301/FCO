@@ -1,4 +1,4 @@
-# Danh sách migration (548 file)
+# Danh sách migration (550 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -685,7 +685,7 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612260021_fco_custom_card_lelouch.sql](migrations/202612260021_fco_custom_card_lelouch.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5667 Lelouch -Vi Britannia (mùa PXR, CAM, OVR 132, Đức, CSA vàng Ảo thuật gia)
 - [202612260022_fco_custom_card_dyadia.sql](migrations/202612260022_fco_custom_card_dyadia.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5668 Dyadia (mùa MY, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
 
-## 27/12/2026 (18 file)
+## 27/12/2026 (19 file)
 
 - [202612270001_fco_custom_card_phung_khanh_linh.sql](migrations/202612270001_fco_custom_card_phung_khanh_linh.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5669 Phùng Khánh Linh (mùa MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm)
 - [202612270002_fco_custom_card_keria.sql](migrations/202612270002_fco_custom_card_keria.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5670 Keria (mùa PXR, CM, OVR 132, Hàn Quốc, CSA vàng Chặn đà tấn công)
@@ -705,3 +705,8 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612270019_fco_custom_card_e_cambiasso.sql](migrations/202612270019_fco_custom_card_e_cambiasso.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5679 E. Cambiasso (mùa PXR, CDM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm)
 - [202612270020_fco_custom_card_gia_cat_luong.sql](migrations/202612270020_fco_custom_card_gia_cat_luong.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5680 Gia Cát Lượng (mùa TKL, CAM, OVR 130, Trung Quốc, CSA vàng Bậc thầy chạy chỗ)
 - [202612270021_fco_custom_card_acheron.sql](migrations/202612270021_fco_custom_card_acheron.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5681 Acheron (mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Sát thủ băng cắt)
+- [202612270022_fco_ranked_v2_ovr_cap.sql](migrations/202612270022_fco_ranked_v2_ovr_cap.sql): GLXH 2.0 chỉ ghép đối thủ hơn tối đa 3 OVR, không có ai thì gặp đội máy (GLXH thường không đổi)
+
+## 28/12/2026 (1 file)
+
+- [202612280002_fco_ranked_squad_value_bonus.sql](migrations/202612280002_fco_ranked_squad_value_bonus.sql): GLXH + GLXH 2.0, đội hình chính có tổng BP lớn hơn được cộng thêm tối đa 10% tỉ lệ thắng (chạy sau 202612240022 và 202612250007)

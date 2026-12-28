@@ -32,8 +32,9 @@ export type RankedMe = { points: number; tier: RankedTierId; wins: number; draws
 // traits: số CSA vàng của 11 người đá chính (CSA gốc + ô tự chọn) do máy chủ đếm; traitShift: OVR hiệu dụng mình được cộng (âm = bị trừ)
 // khi tính kết quả — migration 202612230007_fco_ranked_gold_traits.sql; trận cũ không có.
 export type RankedMatch = {
-  // priceShift: OVR hiệu dụng từ chênh giá cầu thủ; value: giá trung bình (nhân) của 11 thẻ, BP — migration 202612240022_fco_ranked_price_shift.sql.
-  seed: number; score: [number, number]; goals: RankedGoal[]; traitShift?: number; priceShift?: number;
+  // Gặp người thật: valueBonus = phần tỉ lệ thắng cộng cho đội hình chính nhiều BP hơn, value = tổng giá 11 thẻ (202612280002_fco_ranked_squad_value_bonus.sql).
+  // Gặp đội máy: priceShift = OVR hiệu dụng từ giá, value = giá trung bình nhân (202612240022_fco_ranked_price_shift.sql).
+  seed: number; score: [number, number]; goals: RankedGoal[]; traitShift?: number; priceShift?: number; valueBonus?: number;
   // effect: viền Premium của chủ đội (name-effects.ts), migration 202611120007.
   me: { ovr: number; formation: string; slots: RankedSlot[]; club?: string | null; effect?: string | null; attack?: number; defense?: number; traits?: number; value?: number | null };
   opp: { name: string; ovr: number; bot: boolean; formation: string | null; slots: RankedSlot[]; club?: string | null; effect?: string | null; attack?: number; defense?: number; traits?: number; value?: number | null; faces?: Record<string, string> | null };
