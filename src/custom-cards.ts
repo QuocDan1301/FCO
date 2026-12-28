@@ -90,5 +90,6 @@
 // 2026-12-27: 5679 E. Cambiasso (mùa PXR, CDM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm, club Madrid) — migration 202612270019_fco_custom_card_e_cambiasso.sql.
 // 2026-12-27: 5680 Gia Cát Lượng (mùa TKL, CAM, OVR 130, Trung Quốc, CSA vàng Bậc thầy chạy chỗ, club Chelsea) — migration 202612270020_fco_custom_card_gia_cat_luong.sql.
 // 2026-12-27: 5681 Acheron (mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Sát thủ băng cắt, club Madrid) — migration 202612270021_fco_custom_card_acheron.sql.
+// 2026-12-28: 4847 Mai Chí Nguyên thêm team color MU ("Manchester Đỏ") + Arsenal, cạnh AC Milan ("Milano"), trong player-club-history.json.
 export const CUSTOM_CARD_IDS: ReadonlySet<number> = new Set([4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4886, 4887, 4888, 4889, 4890, 4891, 4892, 4893, 4894, 4895, 4896, 4897, 4898, 4899, 4900, 4901, 4902, 4903, 4904, 4905, 4906, 4907, 4908, 4909, 4910, 4911, 4912, 4913, 4914, 4915, 4916, 4917, 4918, 4919, 4920, 4921, 4922, 4923, 5655, 5656, 5657, 5658, 5659, 5660, 5661, 5662, 5663, 5664, 5665, 5666, 5667, 5668, 5669, 5670, 5671, 5672, 5673, 5674, 5675, 5676, 5677, 5678, 5679, 5680, 5681]);
 export const isCustomCard = (playerId: number) => CUSTOM_CARD_IDS.has(playerId);

@@ -1,4 +1,4 @@
-// GLXH + GLXH 2.0: đội hình chính nhiều BP hơn được cộng tỉ lệ thắng (202612280002_fco_ranked_squad_value_bonus.sql).
+// GLXH + GLXH 2.0: đội hình chính nhiều BP hơn được cộng tỉ lệ thắng (202612280002, nâng lên 20% ở 202612280003_fco_ranked_squad_value_bonus_20.sql).
 // Chạy: node fco-ranked-squad-value.pglite.mjs <thư mục dự án>  (từ thư mục có @electric-sql/pglite, ví dụ D:\FCOvv-tmp\pg)
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
@@ -23,7 +23,7 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-const MIG = '202612280002_fco_ranked_squad_value_bonus.sql';
+const MIG = '202612280003_fco_ranked_squad_value_bonus_20.sql', OLD = '202612280002_fco_ranked_squad_value_bonus.sql';
 const run = async f => {
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
@@ -31,7 +31,7 @@ const run = async f => {
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 };
 const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
-for (const f of files) if (f !== MIG) await run(f);
+for (const f of files) if (f !== MIG && f !== OLD) await run(f);
 let fails = 0;
 const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
 const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0] ?? {})[0];
@@ -45,26 +45,31 @@ await run(MIG); const def = await one(`select pg_get_functiondef('public.fco_ran
 await run(MIG); const again = await one(`select pg_get_functiondef('public.fco_ranked_play(jsonb)'::regprocedure)`);
 ok(!errs.some(e => e.startsWith(MIG)) && def !== def0 && def === again, 'migration chạy được, chạy lại không đổi thêm ' + errs.filter(e => e.startsWith(MIG)).join(' | '));
 ok(['fco_ranked_trait_shift', 'fco_ranked_price_shift', 'fco_ranked_eligible', 'FCO_RANKED_WAGE', '202612270022'].every(x => def.includes(x)), 'giữ CSA vàng, mùa cấm, lương, giới hạn 3 OVR của GLXH 2.0');
+const bonusDef = async () => (await db.query(`select pg_get_functiondef(p.oid) d from pg_proc p where p.proname in ('fco_ranked_team_total', 'fco_ranked_value_bonus', 'fco_ranked_odds_value', 'fco_ranked_score_value') order by p.proname`)).rows.map(x => x.d).join();
+const alone = await bonusDef(); await run(OLD); const older = await bonusDef(); await run(MIG);
+ok(older !== alone && await bonusDef() === alone && !errs.some(e => e.startsWith(OLD) || e.startsWith(MIG)), 'chạy một mình hay chạy sau 202612280002 đều ra cùng một luật');
 for (const f of ['202612240022_fco_ranked_price_shift.sql', '202612250007_fco_ranked_ovr_favor_2.sql']) await run(f);
 ok(await one(`select pg_get_functiondef('public.fco_ranked_play(jsonb)'::regprocedure)`) === def && await fnDef('fco_ranked_odds') === oddsDef && await fnDef('fco_ranked_score') === scoreDef, 'chạy lại hai file cũ không làm mất luật mới');
 for (const fn of ['fco_ranked_team_total(jsonb)', 'fco_ranked_value_bonus(double precision, double precision)', 'fco_ranked_odds_value(double precision, double precision, boolean, text, double precision, double precision)', 'fco_ranked_score_value(double precision, double precision, boolean, text, double precision, double precision)'])
   ok(!(await one(`select has_function_privilege('authenticated', $1, 'execute')`, ['public.' + fn])), `người chơi không gọi thẳng được ${fn.split('(')[0]}`);
 const bo = (a, b) => one(`select public.fco_ranked_value_bonus($1::double precision, $2::double precision)`, [a, b]);
-ok(near(await bo(2, 1), .05) && near(await bo(1, 2), -.05) && near(await bo(4, 1), .1) && near(await bo(99, 1), .1) && near(await bo(1, 99), -.1) && near(await bo(3, 3), 0) && near(await bo(null, 5), 0) && near(await bo(5, 0), 0), 'gấp đôi = +5%, từ gấp 4 = +10%, bằng nhau hoặc thiếu giá = 0');
+ok(near(await bo(2, 1), .1) && near(await bo(1, 2), -.1) && near(await bo(4, 1), .2) && near(await bo(99, 1), .2) && near(await bo(1, 99), -.2) && near(await bo(3, 3), 0) && near(await bo(null, 5), 0) && near(await bo(5, 0), 0), 'gấp đôi = +10%, từ gấp 4 = +20%, bằng nhau hoặc thiếu giá = 0');
 const old = async (d, tr = 0, bot = false) => (await db.query(`select * from public.fco_ranked_odds($1, 0, $2, 'bronze', $3)`, [d, bot, tr])).rows[0];
 const odds = async (d, b, tr = 0, bot = false) => (await db.query(`select * from public.fco_ranked_odds_value($1, 0, $2, 'bronze', $3, $4)`, [d, bot, tr, b])).rows[0];
 const show = o => `${pc(o.win)}/${pc(o.draw)}/${pc(o.loss)}`;
 const sim = async (d, b, tr = 0) => (await db.query(`select avg((s.gm > s.go)::int)::float win, avg((s.gm = s.go)::int)::float draw, avg((s.gm < s.go)::int)::float loss from generate_series(1, ${N}) g, lateral public.fco_ranked_score_value($1::double precision + g * 0, 0, false, 'bronze', $2, $3) s`, [d, tr, b])).rows[0];
 for (const d of [-10, -5, -3, -1, 0, 1, 3, 5, 10]) {
-  const o = await odds(d, 0), r2 = await odds(d, .05), r4 = await odds(d, .1), p4 = await odds(d, -.1), m = await odds(-d, .1), s = await sim(d, .1), base = await old(d);
+  const o = await odds(d, 0), r2 = await odds(d, .1), r4 = await odds(d, .2), p4 = await odds(d, -.2), m = await odds(-d, .2), s = await sim(d, .2), base = await old(d);
   const sum = [o, r2, r4, p4].every(x => near(x.win + x.draw + x.loss, 1) && x.loss >= 0 && x.win >= 0);
   ok(sum && (d === 0 || near(o.win, base.win)) && r2.win > o.win && r4.win >= r2.win && p4.win < o.win && near(r4.draw, o.draw) && near(p4.loss, m.win) && Math.abs(s.win - r4.win) < .02 && Math.abs(s.draw - r4.draw) < .02,
     `chênh ${d} OVR: ngang BP ${show(o)} · gấp đôi ${show(r2)} · gấp 4 ${show(r4)} · kém 4 lần ${show(p4)} · mô phỏng gấp 4 ${show(s)}`);
-  if (d > 0) ok(p4.win > p4.loss * 1.5, `hơn ${d} OVR mà kém BP 4 lần vẫn là cửa trên`);
+  if (d > 0) ok(p4.win > p4.loss * 1.3, `hơn ${d} OVR mà kém BP 4 lần vẫn là cửa trên`);
 }
 const n0 = await sim(0, 0), n1 = await odds(0, 0), g0 = await sim(0, 0, 2), g1 = await odds(0, 0, 2);
 ok(Math.abs(n0.win - n1.win) < .02 && Math.abs(n0.draw - n1.draw) < .02 && Math.abs(g0.win - g1.win) < .02, `cùng OVR, tỉ lệ tính ra khớp mô phỏng cách cũ: ${show(n1)} / ${show(n0)}; có CSA vàng ${show(g1)} / ${show(g0)}`);
-const b0 = await old(3, .79, true), b1 = await odds(3, .1, .79, true);
+const full = await odds(0, .2);
+ok(near(full.moved, .2), `cùng OVR, BP gấp 4: đủ +20% (${pc(full.moved)})`);
+const b0 = await old(3, .79, true), b1 = await odds(3, .2, .79, true);
 ok(near(b0.win, b1.win) && near(b0.loss, b1.loss), 'đội máy không đổi');
 
 const ME = 'bbbbbbbb-0000-0000-0000-000000000001', OPP = 'bbbbbbbb-0000-0000-0000-000000000002';
@@ -106,9 +111,9 @@ const play = async (board = 'ranked') => {
 for (const board of ['ranked', 'weekly']) {
   await db.query(`insert into public.fco_ranked(user_id, board, points, team, team_ovr, formation, updated_at) values ($1, $2, 1000, $3::jsonb, 130, '4-4-2', now()) on conflict (user_id, board) do update set updated_at = now()`, [OPP, board, JSON.stringify(team('o'))]);
   await setCards(ME, cards('m', 10)); await setCards(OPP, cards('o', 20)); let r = await play(board);
-  ok(!r.e && !r.opp.bot && r.me.value === 22000 && r.opp.value === 11000 && r.valueBonus === .05 && r.priceShift === 0, `${board}: tổng ${r.me?.value} gặp ${r.opp?.value} BP → +${r.valueBonus} ${r.e ?? ''}`);
+  ok(!r.e && !r.opp.bot && r.me.value === 22000 && r.opp.value === 11000 && r.valueBonus === .1 && r.priceShift === 0, `${board}: tổng ${r.me?.value} gặp ${r.opp?.value} BP → +${r.valueBonus} ${r.e ?? ''}`);
   await setCards(ME, cards('m', 20)); await setCards(OPP, cards('o', 30)); r = await play(board);
-  ok(!r.e && r.valueBonus === -.1, `${board}: đối thủ nhiều hơn 9 lần → ${r.valueBonus}`);
+  ok(!r.e && r.valueBonus === -.2, `${board}: đối thủ nhiều hơn 9 lần → ${r.valueBonus}`);
 }
 await setCards(OPP, cards('o', 20)); await setCards(ME, cards('m', [4917, ...Array(10).fill(20)])); let r = await play();
 ok(!r.e && r.me.value === 14000, `thẻ riêng 0 BP tính theo giá tham chiếu: ${r.me?.value}`);

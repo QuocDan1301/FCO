@@ -28,7 +28,7 @@ export const customPlayers: Player[] = [
   { id: 4845, name: "Văn Nghĩa", ovr: 136, pos: "ST", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4845-card.webp"), teamLogo: asset("/assets/my-team.webp") },
 // 4846 M. Özil (MY, CAM, OVR 136, Đức, CSA vàng Ảo thuật gia, 2026-12-13) — ảnh sau lưng áo Real số 10; lương 36; hồ sơ phụ chép M. Özil EBS 3676.
   { id: 4846, name: "M. Özil", ovr: 136, pos: "CAM", nation: "Đức", flag: "DE", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4846-card.webp"), teamLogo: asset("/assets/my-team.webp") },
-// 4847 Mai Chí Nguyên (MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm, team color AC Milan, 2026-12-13) — ảnh chân dung áo Milan đã tách nền; lương 36; hồ sơ phụ chép Bao Bao 4837.
+// 4847 Mai Chí Nguyên (MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm, team color AC Milan, từ 2026-12-28 thêm MU + Arsenal, 2026-12-13) — ảnh chân dung áo Milan đã tách nền; lương 36; hồ sơ phụ chép Bao Bao 4837.
   { id: 4847, name: "Mai Chí Nguyên", ovr: 136, pos: "CM", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4847-card.webp"), teamLogo: asset("/assets/my-team.webp") },
 // 4848 Bao Bao RW (MY, RW, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc do TÔI chọn — người dùng "csav tự chọn", team color Real, 2026-12-13) — thẻ thứ hai cùng tên 4837; hồ sơ phụ chép 4837.
   { id: 4848, name: "Bao Bao", ovr: 136, pos: "RW", nation: "Việt Nam", flag: "VN", club: "Tự do", tier: "my", wage: 36, cardFace: asset("/assets/my-4848-card.webp"), teamLogo: asset("/assets/my-team.webp") },

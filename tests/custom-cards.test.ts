@@ -252,12 +252,12 @@ test('thẻ riêng M. Özil 4846: mùa MY, CAM, OVR 136, Đức, CSA vàng Ảo 
   assert.ok(sql.includes("(4846, 'M. Özil · MY')") && sql.includes("(4846,'my')") && sql.includes("('MYCARD-4846', 4846, 4846)"));
 });
 
-test('thẻ riêng Mai Chí Nguyên 4847: mùa MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm, team color AC Milan; không bán, BP 0', () => {
+test('thẻ riêng Mai Chí Nguyên 4847: mùa MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm, team color AC Milan + MU + Arsenal; không bán, BP 0', () => {
   const p = players.find(x => x.id === 4847)!;
   assert.equal(p.name, 'Mai Chí Nguyên'); assert.equal(p.tier, 'my'); assert.equal(p.pos, 'CM'); assert.equal(p.flag, 'VN'); assert.equal(p.wage, 36);
   assert.equal(ovr({ playerId: 4847, level: 1 }), 136);
   assert.equal(goldTraitOf(4847)?.name, 'Dứt điểm 1 chạm');
-  assert.deepEqual(playerClubs(p), ['Milano']);
+  assert.deepEqual([...playerClubs(p)].sort(), ['Arsenal', 'Manchester Đỏ', 'Milano']);
   for (const f of ['my-4847-card.webp', 'my-over/4847.webp', 'portraits/custom/mycard-mai-chi-nguyen.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
   assert.equal(customDefaultOf(4847), 'mycard-mai-chi-nguyen');
   assert.ok(isCustomCard(4847) && isTradeLocked({ playerId: 4847 }) && !hasSystemSale({ playerId: 4847 }));
