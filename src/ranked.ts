@@ -55,10 +55,10 @@ export type RankedEntry = { board: RankedBoard; week?: string; formation: string
 export type RankedState = { weekly?: RankedWeek | null; activeBoard?: RankedBoard | null; me: RankedMe; top: RankedTop[]; history: RankedHistory[]; live?: RankedMatch | null; tierRewards?: RankedTierRewardRow[] };
 
 // CSA vàng trong kết quả GLXH (đúng fco_ranked_trait_shift / fco_ranked_odds trên máy chủ): mỗi CSA nhiều hơn đối thủ = +0,15 OVR hiệu dụng,
-// chặn ±2 OVR (từ 202612250006 phần bất lợi chỉ kéo khoảng cách của đội OVR cao lại tối đa 1 OVR); gặp đội máy (không có CSA) mỗi 1 OVR hiệu dụng = +2,5% thắng (tối đa +5%).
+// chặn ±2 OVR (từ 202612280005_fco_ranked_ovr_half.sql: nửa kết quả theo bảng chênh OVR, nửa theo tỉ lệ lúc hai đội bằng OVR); gặp đội máy (không có CSA) mỗi 1 OVR hiệu dụng = +2,5% thắng (tối đa +5%).
 export const RANKED_TRAIT_STEP = .15, RANKED_TRAIT_CAP = 2, RANKED_TRAIT_BOT_WIN = 2.5;
 export const rankedTraitShift = (mine: number, opp: number) => Math.min(RANKED_TRAIT_CAP, Math.max(-RANKED_TRAIT_CAP, RANKED_TRAIT_STEP * (mine - opp)));
-export const RANKED_TRAIT_HINT = 'Chỉ số ẩn vàng của 11 cầu thủ đá chính (gốc + ô tự chọn). Mỗi chỉ số nhiều hơn đối thủ = +0,15 OVR khi tính kết quả, tối đa ±2 OVR; đội OVR thấp hơn chỉ rút ngắn được tối đa 1 OVR. Gặp đội máy: +0,375% thắng mỗi chỉ số, tối đa +5%.';
+export const RANKED_TRAIT_HINT = 'Chỉ số ẩn vàng của 11 cầu thủ đá chính (gốc + ô tự chọn). Mỗi chỉ số nhiều hơn đối thủ = +0,15 OVR khi tính kết quả, tối đa ±2 OVR. Gặp đội máy: +0,375% thắng mỗi chỉ số, tối đa +5%.';
 
 // Mức lương GLXH: tổng lương 11 người đá chính vượt mức này thì máy chủ không cho đá (FCO_RANKED_WAGE, migration 202611120006).
 export const RANKED_WAGE_CAP = SQUAD_WAGE_CAP;

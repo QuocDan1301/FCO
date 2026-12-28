@@ -31,7 +31,7 @@ const run = async f => {
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 };
 const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
-for (const f of files) if (f !== MIG && !OLDS.includes(f)) await run(f);
+for (const f of files) if (f !== MIG && !OLDS.includes(f) && f !== '202612280005_fco_ranked_ovr_half.sql') await run(f);  // OVR giảm một nửa: xem fco-ranked-ovr-half.pglite.mjs
 let fails = 0;
 const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
 const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0] ?? {})[0];

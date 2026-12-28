@@ -31,7 +31,8 @@ const run = async f => {
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 };
 const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
-for (const f of files) await run(f);
+const HALF = '202612280005_fco_ranked_ovr_half.sql';  // luật thay bảng này, xem fco-ranked-ovr-half.pglite.mjs
+for (const f of files) if (f !== HALF) await run(f);
 let fails = 0;
 const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
 const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0] ?? {})[0];
@@ -70,7 +71,7 @@ for (const [d, edge, tr, w, l] of [[1, 0, 0, .65, .17], [5, 0, 0, .87, .05], [10
   const r = (await db.query(`select avg((s.gm > s.go)::int)::float w, avg((s.gm < s.go)::int)::float l, avg(s.gm + s.go)::float g, max(greatest(s.gm, s.go)) m from generate_series(1, ${N}) g, lateral public.fco_ranked_score($1::double precision + g * 0, $2, false, 'bronze', $3) s`, [d, edge, tr])).rows[0];
   ok(Math.abs(r.w - w) < .02 && Math.abs(r.l - l) < .02, `${N} trận, chênh ${d}, bất lợi ${edge}/${tr}: thắng ${pc(r.w)} · thua ${pc(r.l)} · ${r.g.toFixed(2)} bàn/trận, nhiều nhất ${r.m}`);
 }
-const probes = readFileSync(`${root}/supabase/queries/kiem-tra-thieu-migration.sql`, 'utf8').split('\n').filter(l => l.includes('fco_ranked_odds$q$') || l.includes('fco_ranked_score$q$'));
+const probes = readFileSync(`${root}/supabase/queries/kiem-tra-thieu-migration.sql`, 'utf8').split('\n').filter(l => !l.includes(HALF) && (l.includes('fco_ranked_odds$q$') || l.includes('fco_ranked_score$q$')));
 for (const l of probes) { const q = [...l.matchAll(/\$q\$([\s\S]*?)\$q\$/g)].map(m => m[1]);
   ok(await one(`select exists (select 1 from pg_proc p where p.proname = $1 and strpos(regexp_replace(p.prosrc, '\\s+', ' ', 'g'), $2) > 0)`, [q[1], q[2]]), `kiểm tra thiếu migration vẫn nhận ra ${q[0]}`); }
 ok(probes.some(l => l.includes(MIG)), 'danh sách kiểm tra có file mới');
