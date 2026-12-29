@@ -1,4 +1,4 @@
-# Danh sách migration (553 file)
+# Danh sách migration (555 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -712,4 +712,9 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612280002_fco_ranked_squad_value_bonus.sql](migrations/202612280002_fco_ranked_squad_value_bonus.sql): GLXH + GLXH 2.0, đội hình chính có tổng BP lớn hơn được cộng thêm tối đa 10% tỉ lệ thắng (chạy sau 202612240022 và 202612250007) — đã thay bằng 202612280004, không cần chạy
 - [202612280003_fco_ranked_squad_value_bonus_20.sql](migrations/202612280003_fco_ranked_squad_value_bonus_20.sql): GLXH + GLXH 2.0, nâng phần cộng cho đội hình chính nhiều BP hơn lên tối đa 20% tỉ lệ thắng (đã gồm 202612280002, chạy một mình là đủ) — đã thay bằng 202612280004, không cần chạy
 - [202612280004_fco_ranked_squad_value_bonus_50.sql](migrations/202612280004_fco_ranked_squad_value_bonus_50.sql): GLXH + GLXH 2.0, đội hình chính nhiều BP hơn được cộng tối đa 50% tỉ lệ thắng, càng chênh càng cộng nhiều (đã gồm 202612280002 + 0003, chạy một mình là đủ)
-- [202612280005_fco_ranked_ovr_half.sql](migrations/202612280005_fco_ranked_ovr_half.sql): GLXH + GLXH 2.0, giảm một nửa phần tỉ lệ thắng do chênh OVR (đã gồm 202612250007; chạy trước hay sau 202612280004 đều được)
+- [202612280005_fco_ranked_ovr_half.sql](migrations/202612280005_fco_ranked_ovr_half.sql): GLXH + GLXH 2.0, giảm một nửa phần tỉ lệ thắng do chênh OVR (đã gồm 202612250007; chạy trước hay sau 202612280004 đều được) — đã thay bằng 202612290002, không cần chạy
+
+## 29/12/2026 (2 file)
+
+- [202612290001_fco_ranked_ovr_third.sql](migrations/202612290001_fco_ranked_ovr_third.sql): GLXH + GLXH 2.0, ảnh hưởng của chênh OVR còn 1/3 so với bảng gốc (đã gồm 202612250007 + 202612280005; chạy trước hay sau 202612280004 đều được) — đã thay bằng 202612290002, không cần chạy
+- [202612290002_fco_ranked_ovr_sixth.sql](migrations/202612290002_fco_ranked_ovr_sixth.sql): GLXH + GLXH 2.0, ảnh hưởng của chênh OVR còn 1/6 so với bảng gốc (đã gồm 202612250007, 202612280005, 202612290001; chạy trước hay sau 202612280004 đều được)

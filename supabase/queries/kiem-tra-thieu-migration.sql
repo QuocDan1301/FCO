@@ -370,7 +370,7 @@ with probe(file, kind, a, b) as (values
   ($q$202612270021_fco_custom_card_acheron.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5681)) as c$q$),
   ($q$202612270022_fco_ranked_v2_ovr_cap.sql$q$, 'fn', $q$fco_ranked_play$q$, $q$202612270022: GLXH 2.0 tối đa hơn 3 OVR$q$),
   ($q$202612280004_fco_ranked_squad_value_bonus_50.sql$q$, 'fn', $q$fco_ranked_value_bonus$q$, $q$least(.50, greatest(-.50, .10 * ln($q$),
-  ($q$202612280005_fco_ranked_ovr_half.sql$q$, 'fn', $q$fco_ranked_odds$q$, $q$-- 202612280005: chỉ giữ một nửa$q$),
+  ($q$202612290002_fco_ranked_ovr_sixth.sql$q$, 'fn', $q$fco_ranked_odds$q$, $q$-- 202612290002: chỉ giữ 1/6$q$),
   ($q$202612270005_fco_custom_card_su_tu_nha_name.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5672 and label = 'sư tử nhà · PXR')) as c$q$),
   ($q$202612270006_fco_goat_hide.sql$q$, 'sql', $q$fco_goat_state$q$, $q$select (not exists (select 1 from public.fco_goat_state where id = 1 and open)) as c$q$),
   ($q$202612270007_fco_protect_no_limit.sql$q$, 'fn', $q$fco_inv_upgrade$q$, $q$-- 202612270007: không giới hạn lượt bảo vệ$q$),
