@@ -1,16 +1,27 @@
 // Trang nạp FC: đơn nạp + mốc khuyến mãi (migration 202611200002_fco_topup_orders.sql).
 // Máy chủ tính số FC thật khi tạo đơn; các hàm dưới chỉ để game xem trước cho người chơi.
 export type TopupTier = { vnd: number; bonus: number };
-export type TopupConfig = { vndPer1000: number; minVnd: number; maxVnd: number; tiers: TopupTier[] };
+export type TopupConfig = { vndPer1000: number; minVnd: number; maxVnd: number; tiers: TopupTier[];
+  /** Số VND cho 10 TFC (202612300019_fco_topup_tfc.sql); máy chủ chưa chạy file đó thì không có → trang nạp ẩn phần TFC. */
+  vndPer10Tfc?: number };
 export type TopupOrderStatus = 'pending' | 'paid' | 'approved' | 'rejected' | 'cancelled';
 export type TopupOrder = { id: number; code: string; vnd: number; baseFc: number; bonusFc: number; tierVnd: number | null; status: TopupOrderStatus;
+  /** Đơn nạp TFC: số TFC sẽ nhận (baseFc = 0). Đơn FC: 0 hoặc không có. */
+  tfc?: number;
   adminNote: string; createdAt: number; paidAt: number | null; decidedAt: number | null };
 export type AdminTopupOrder = TopupOrder & { login: string; name: string; user: string; repeat?: boolean };
-export type AdminTopupList = { counts: { paid: number; pending: number; approvedToday: number; vndToday: number }; orders: AdminTopupOrder[] };
+export type AdminTopupList = { counts: { paid: number; pending: number; approvedToday: number; vndToday: number; tfcVndToday?: number; tfcVndAll?: number }; orders: AdminTopupOrder[] };
 
 export const TOPUP_STATUS: Record<TopupOrderStatus, string> = {
   pending: 'Chờ chuyển khoản', paid: 'Chờ admin duyệt', approved: 'Đã cộng FC', rejected: 'Bị từ chối', cancelled: 'Đã huỷ',
 };
+export const orderUnit = (o: Pick<TopupOrder, 'tfc'>) => o.tfc ? 'TFC' : 'FC';
+/** Phần gốc của đơn: "10.000 FC" hoặc "100 TFC". */
+export const orderGain = (o: Pick<TopupOrder, 'tfc' | 'baseFc'>) => `${(o.tfc || o.baseFc).toLocaleString('vi-VN')} ${orderUnit(o)}`;
+export const orderStatus = (o: Pick<TopupOrder, 'tfc' | 'status'>) => o.tfc && o.status === 'approved' ? 'Đã cộng TFC' : TOPUP_STATUS[o.status];
+/** Nút chọn nhanh khi nạp TFC (tiền, VND) và số TFC nhận được. */
+export const TFC_AMOUNTS = [10_000, 20_000, 50_000, 100_000, 200_000, 500_000];
+export const tfcForVnd = (vnd: number, vndPer10Tfc: number) => Number.isSafeInteger(vnd) && vnd > 0 ? Math.floor(vnd * 10 / vndPer10Tfc) : 0;
 export const isOpenOrder = (o: Pick<TopupOrder, 'status'>) => o.status === 'pending' || o.status === 'paid';
 export const validTopupVnd = (vnd: number, cfg: Pick<TopupConfig, 'minVnd' | 'maxVnd'>) =>
   Number.isSafeInteger(vnd) && vnd >= cfg.minVnd && vnd <= cfg.maxVnd && vnd % 1000 === 0;

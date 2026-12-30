@@ -10,10 +10,10 @@ import './nap.css';
 
 // Trang nạp FC riêng (nap.html): đăng nhập → tạo đơn nạp / theo dõi đơn (src/TopUp.tsx, migration 202611200002_fco_topup_orders.sql).
 function Wallet({ email, logout }: { email: string; logout: ReactNode }) {
-  const [fc, setFc] = useState<number | null>(null);
-  const load = () => { void fetchWallet(0).then(w => setFc(w.fc)).catch(() => {}); };
+  const [fc, setFc] = useState<number | null>(null), [tfc, setTfc] = useState<number>();
+  const load = () => { void fetchWallet(0).then(w => { setFc(w.fc); setTfc(w.tfc); }).catch(() => {}); };
   useEffect(load, []);
-  return <NapPage email={email} logout={logout} fc={fc}><TopUp online onCredited={load}/></NapPage>;
+  return <NapPage email={email} logout={logout} fc={fc} tfc={tfc}><TopUp online onCredited={load}/></NapPage>;
 }
 
 createRoot(document.getElementById('root')!).render(<StrictMode>

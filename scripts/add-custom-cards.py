@@ -261,6 +261,8 @@ CARDS = [
     dict(id=5691, slug='mycard-a-long', src='a-long.png', season='pxr', pos='CM', wage='36', flag='VN', sfade=(130, 110), mini_sfade=None, face=(170, 335, 980), mini_face=(330, 330, 700)),
     # 2026-12-29: Giang Cà Thọt (id 5692, mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid, vé vạn năng) — tự chụp ngậm còi vàng, áo trắng (mycard-src/giang-ca-thot-mask.py); lương 36 như PXR OVR 136 (5656).
     dict(id=5692, slug='mycard-giang-ca-thot', src='giang-ca-thot.png', season='pxr', pos='CM', wage='36', flag='VN', lfade=170, rfade=110, face=(-230, 570, 1440), mini_face=(-60, 590, 1150)),
+    # 2026-12-30: R. James (id 5693, mùa PXR, RB, OVR 134, Anh, CSA vàng Chuyên gia đeo bám, club Chelsea) — ảnh nền trắng áo Chelsea xanh, tay đặt lên ngực, băng đội trưởng (mycard-src/r-james-mask.py); lương 35 như PXR OVR 134 (5683, 5686).
+    dict(id=5693, slug='mycard-r-james', src='r-james.png', season='pxr', pos='RB', wage='35', flag='EN', sfade=(110, 110), mini_sfade=None, face=(130, -30, 1330), mini_face=(330, -40, 860)),
 ]
 MY_SRC, MY_FLAGS = r'D:/FCOvv-tmp/my/src', r'D:/FCOvv-tmp/ch/flags'
 DB_SRC = r'D:/FCOvv-tmp/db/src'   # frame.png + logo.png như import-db.py

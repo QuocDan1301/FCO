@@ -5,11 +5,12 @@ import { IMPERIAL_TAX_DISCOUNT, IMPERIAL_TOPUP_FC, LUXURY_TAX_DISCOUNT, LUXURY_T
 import { asset } from './asset';
 import { money, packs } from './game';
 import { TOPUP_QR, TOPUP_VIETQR, TOPUP_ZALO } from './config';
+import { TFC_ICON, TFC_PER_PACK } from './tfc';
 import VietQr from './VietQr';
 import { dynamicVietQr } from './vietqr-payload';
-import { cancelTopupOrder, claimTopupGift, claimTopupTier, createTopupOrder, fetchFcStats, fetchMyTopupOrders, fetchTopupConfig, fetchTopupGiftsMe, fetchTopupTiersMe, markTopupPaid } from './wallet';
+import { cancelTopupOrder, claimTopupGift, claimTopupTier, createTfcTopupOrder, createTopupOrder, fetchFcStats, fetchMyTopupOrders, fetchTopupConfig, fetchTopupGiftsMe, fetchTopupTiersMe, markTopupPaid } from './wallet';
 import type { FcStats } from './wallet';
-import { giftRewardText, giftsUnlockedBy, giftTierLabel, isOpenOrder, leftText, milestoneTrack, parseVnd, shortVnd, tiersUnlockedBy, topupQuote, TOPUP_STATUS } from './topup-orders';
+import { giftRewardText, giftsUnlockedBy, giftTierLabel, isOpenOrder, leftText, milestoneTrack, orderGain, orderStatus, orderUnit, parseVnd, shortVnd, TFC_AMOUNTS, tfcForVnd, tiersUnlockedBy, topupQuote } from './topup-orders';
 import type { TopupConfig, TopupGiftState, TopupOrder, TopupTierState } from './topup-orders';
 
 // Trang nạp FC (nap.html; migration 202611200002_fco_topup_orders.sql + 202611200004_fco_topup_cumulative.sql):
@@ -17,11 +18,11 @@ import type { TopupConfig, TopupGiftState, TopupOrder, TopupTierState } from './
 // nội dung chuyển khoản) → "Tôi đã chuyển khoản" → admin duyệt thì FC gốc tự vào ví. Máy chủ tự tính số FC, game chỉ xem trước.
 const vnd = (n: number) => `${n.toLocaleString('vi-VN')}đ`;
 const time = (ms: number) => new Date(ms).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh', hour12: false, day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-export type TopUpApi = { config: () => Promise<TopupConfig>; orders: () => Promise<TopupOrder[]>; create: (vnd: number) => Promise<TopupOrder>;
+export type TopUpApi = { config: () => Promise<TopupConfig>; orders: () => Promise<TopupOrder[]>; create: (vnd: number) => Promise<TopupOrder>; createTfc?: (vnd: number) => Promise<TopupOrder>;
   paid: (id: number) => Promise<TopupOrder>; cancel: (id: number) => Promise<TopupOrder>; stats: () => Promise<FcStats>;
   tiers: () => Promise<TopupTierState>; claim: (vnd: number) => Promise<unknown>;
   gifts?: () => Promise<TopupGiftState>; claimGift?: (vnd: number) => Promise<unknown> };
-const LIVE: TopUpApi = { config: fetchTopupConfig, orders: fetchMyTopupOrders, create: createTopupOrder, paid: markTopupPaid, cancel: cancelTopupOrder, stats: fetchFcStats,
+const LIVE: TopUpApi = { config: fetchTopupConfig, orders: fetchMyTopupOrders, create: createTopupOrder, createTfc: createTfcTopupOrder, paid: markTopupPaid, cancel: cancelTopupOrder, stats: fetchFcStats,
   tiers: fetchTopupTiersMe, claim: claimTopupTier, gifts: fetchTopupGiftsMe, claimGift: claimTopupGift };
 const packName = (id: string) => packs.find(p => p.id === id)?.name ?? id;
 const giftText = (t: { rewards: TopupGiftState['tiers'][number]['rewards'] }) => t.rewards.map(r => giftRewardText(r, packName)).join(' + ');
@@ -84,12 +85,12 @@ function CopyField({ label, value, copyValue }: { label: string; value: string; 
 }
 
 // Bốn bước của một đơn nạp; done = số bước đã xong (đơn chờ chuyển khoản: 1, đã báo chuyển: 2, đã cộng FC: 4).
-const ORDER_STEPS = ['Tạo đơn', 'Chuyển khoản', 'Admin duyệt', 'FC vào ví'];
+const ORDER_STEPS = ['Tạo đơn', 'Chuyển khoản', 'Admin duyệt', 'vào ví'];
 const stepsDone = (status: TopupOrder['status']) => status === 'approved' ? 4 : status === 'paid' ? 2 : status === 'pending' ? 1 : 0;
-function OrderSteps({ status }: { status: TopupOrder['status'] }) {
+function OrderSteps({ status, unit }: { status: TopupOrder['status']; unit: string }) {
   const done = stepsDone(status);
   return <ol className="np-steps" aria-label="Tiến độ đơn nạp">{ORDER_STEPS.map((label, i) =>
-    <li key={label} className={i < done ? 'is-done' : i === done ? 'is-now' : undefined} aria-current={i === done ? 'step' : undefined}><i>{i < done ? <Check size={13}/> : i + 1}</i><span>{label}</span></li>)}</ol>;
+    <li key={label} className={i < done ? 'is-done' : i === done ? 'is-now' : undefined} aria-current={i === done ? 'step' : undefined}><i>{i < done ? <Check size={13}/> : i + 1}</i><span>{i === 3 ? `${unit} ${label}` : label}</span></li>)}</ol>;
 }
 
 export default function TopUp({ online, onCredited, api = LIVE }: { online: boolean; onCredited?: () => void; api?: TopUpApi }) {
@@ -105,6 +106,7 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
   const [claimed, setClaimed] = useState('');
   const [giftMsg, setGiftMsg] = useState('');
   const [amount, setAmount] = useState('');
+  const [kind, setKind] = useState<'fc' | 'tfc'>('fc');
   const [active, setActive] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -155,13 +157,13 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
     <button type="button" className="np-back" onClick={() => setActive(null)}><ArrowLeft size={16}/>Quay lại trang nạp</button>
     <article className={`np-slip is-${order.status}`}>
       <header className="np-slip-head">
-        <div><span className={`np-chip is-${order.status}`}>{TOPUP_STATUS[order.status]}</span><h2>{vnd(order.vnd)}</h2>
-          <p>Nhận <b>{money(order.baseFc)} FC</b>{order.bonusFc > 0 && <> + <b className="np-gold">{money(order.bonusFc)} FC khuyến mãi</b></>} · mã đơn {order.code}</p></div>
-        {open || order.status === 'approved' ? <OrderSteps status={order.status}/> : null}
+        <div><span className={`np-chip is-${order.status}`}>{orderStatus(order)}</span><h2>{vnd(order.vnd)}</h2>
+          <p>Nhận <b>{orderGain(order)}</b>{order.bonusFc > 0 && <> + <b className="np-gold">{money(order.bonusFc)} FC khuyến mãi</b></>} · mã đơn {order.code}</p></div>
+        {open || order.status === 'approved' ? <OrderSteps status={order.status} unit={orderUnit(order)}/> : null}
       </header>
       {order.status === 'rejected' && <p className="np-slip-note is-bad">Đơn bị từ chối{order.adminNote ? `: ${order.adminNote}` : ''}. Nếu bạn đã chuyển tiền, hãy liên hệ admin kèm ảnh bill.</p>}
       {order.status === 'cancelled' && <p className="np-slip-note">Đơn đã huỷ. Tạo đơn mới nếu bạn vẫn muốn nạp.</p>}
-      {order.status === 'approved' && <p className="np-slip-note is-good">FC đã vào ví lúc {time(order.decidedAt ?? order.createdAt)}. Cảm ơn bạn!</p>}
+      {order.status === 'approved' && <p className="np-slip-note is-good">{orderUnit(order)} đã vào ví lúc {time(order.decidedAt ?? order.createdAt)}. Cảm ơn bạn!</p>}
       {open && <div className="np-slip-body"><div className="np-qr">
         {/* QR động (VietQR): quét bằng app ngân hàng là tự điền đúng số tiền + mã đơn; chưa cấu hình TOPUP_VIETQR thì dùng ảnh QR tĩnh. */}
         <div className="np-qr-box">{TOPUP_VIETQR ? <VietQr payload={dynamicVietQr(TOPUP_VIETQR, order.vnd, order.code)} label={`Mã QR chuyển ${vnd(order.vnd)}, nội dung ${order.code}`}/>
@@ -176,7 +178,7 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
         <p className="np-warn">Chuyển <b>đúng số tiền</b> và ghi <b>đúng nội dung {order.code}</b> để admin nhận ra đơn của bạn.</p>
         {order.status === 'pending'
           ? <button type="button" className="np-cta" disabled={busy} onClick={() => void run(async () => { await api.paid(order.id); await loadOrders(); })}>Tôi đã chuyển khoản</button>
-          : <p className="np-wait">Bạn đã báo chuyển khoản lúc {time(order.paidAt ?? order.createdAt)}. FC sẽ tự vào ví khi admin duyệt.{TOPUP_ZALO && <> Cần gấp thì gửi bill qua <a href={TOPUP_ZALO} target="_blank" rel="noopener noreferrer">Zalo admin</a>.</>}</p>}
+          : <p className="np-wait">Bạn đã báo chuyển khoản lúc {time(order.paidAt ?? order.createdAt)}. {orderUnit(order)} sẽ tự vào ví khi admin duyệt.{TOPUP_ZALO && <> Cần gấp thì gửi bill qua <a href={TOPUP_ZALO} target="_blank" rel="noopener noreferrer">Zalo admin</a>.</>}</p>}
         <button type="button" className="np-cancel" disabled={busy} onClick={() => { if (confirm(`Huỷ đơn ${order.code}?`)) void run(async () => { await api.cancel(order.id); await loadOrders(); }); }}>Huỷ đơn này</button>
       </div></div>}
     </article>
@@ -187,6 +189,9 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
   const giftsOn = !!(gifts?.event && gifts.tiers.length > 0 && Date.now() < gifts.event.endsAt);
   // Đơn còn dở (mới nhất): nhắc ngay đầu trang để người chơi quay lại chuyển khoản / xem tình trạng.
   const pendingOrder = orders?.find(isOpenOrder) ?? null;
+  // Nạp TFC (202612300019): chỉ hiện khi máy chủ trả tỉ giá TFC. Đơn TFC không tính vào sự kiện nạp nên không hiện khuyến mãi.
+  const tfcRate = api.createTfc ? cfg?.vndPer10Tfc ?? 0 : 0, tfcMode = kind === 'tfc' && tfcRate > 0;
+  const tfcGain = tfcMode ? tfcForVnd(value, tfcRate) : 0, tfcPacks = Math.floor(tfcGain / TFC_PER_PACK);
   return <div className="np np-home">
     <div className="np-main">
     {pendingOrder && <button type="button" className={`np-resume is-${pendingOrder.status}`} onClick={() => setActive(pendingOrder.id)}>
@@ -195,8 +200,16 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
     {!eventOn && !giftsOn && claimed && <p className="np-claimed" role="status">{claimed}</p>}
     <section className="np-pay" aria-label="Tạo đơn nạp">
     {cfg ? <>
-      <header className="np-pay-head"><h2>Bạn muốn nạp bao nhiêu?</h2><p className="np-rate">{vnd(cfg.vndPer1000)} = <b>1.000 FC</b></p></header>
-      {cfg.tiers.length > 0 && <div className="np-amounts" role="group" aria-label="Mốc nạp">
+      {tfcRate > 0 && <div className="np-kind" role="group" aria-label="Loại tiền muốn nạp">
+        {([['fc', '/assets/currency-fc.png', 'FC', 'Mua gói, chơi sự kiện'], ['tfc', TFC_ICON, 'TFC', 'Mua pack Sổ sưu tầm']] as const).map(([id, icon, name, use]) =>
+          <button key={id} type="button" className={`is-${id}${kind === id ? ' is-on' : ''}`} aria-pressed={kind === id} onClick={() => { if (kind !== id) { setKind(id); setAmount(''); } }}><img src={asset(icon)} alt=""/><span><b>{name}</b><small>{use}</small></span></button>)}
+      </div>}
+      <header className="np-pay-head"><h2>Bạn muốn nạp bao nhiêu?</h2><p className={`np-rate${tfcMode ? ' is-tfc' : ''}`}>{tfcMode ? <>{vnd(tfcRate)} = <b>10 TFC</b></> : <>{vnd(cfg.vndPer1000)} = <b>1.000 FC</b></>}</p></header>
+      {tfcMode && <div className="np-amounts is-tfc" role="group" aria-label="Số tiền nạp TFC">
+        {TFC_AMOUNTS.map(v => <button key={v} type="button" className={`np-amount${value === v ? ' is-on' : ''}`} aria-pressed={value === v} onClick={() => setAmount(v.toLocaleString('vi-VN'))}>
+          <b>{vnd(v)}</b><span>{money(tfcForVnd(v, tfcRate))} TFC</span></button>)}
+      </div>}
+      {!tfcMode && cfg.tiers.length > 0 && <div className="np-amounts" role="group" aria-label="Mốc nạp">
         {[...cfg.tiers].sort((a, b) => a.vnd - b.vnd).map(t => {
           const q = topupQuote(t.vnd, cfg), on = value === t.vnd;
           return <button key={t.vnd} type="button" className={`np-amount${on ? ' is-on' : ''}`} aria-pressed={on} onClick={() => setAmount(t.vnd.toLocaleString('vi-VN'))}>
@@ -205,16 +218,18 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
           </button>;
         })}
       </div>}
-      <label className="np-custom"><span>{cfg.tiers.length > 0 ? 'Hoặc nhập số tiền khác' : 'Số tiền muốn nạp'}</span><span className="np-custom-box"><input value={amount} inputMode="numeric" placeholder={`từ ${vnd(cfg.minVnd)}`} onChange={e => setAmount(e.target.value.slice(0, 20))}/><i aria-hidden="true">đ</i></span></label>
+      <label className="np-custom"><span>{tfcMode || cfg.tiers.length > 0 ? 'Hoặc nhập số tiền khác' : 'Số tiền muốn nạp'}</span><span className="np-custom-box"><input value={amount} inputMode="numeric" placeholder={`từ ${vnd(cfg.minVnd)}`} onChange={e => setAmount(e.target.value.slice(0, 20))}/><i aria-hidden="true">đ</i></span></label>
       {quote && amount.trim() && (quote.valid
-        ? <div className="np-quote"><p>Bạn nhận <b>{money(quote.base)} FC</b></p>
+        ? tfcMode ? <div className="np-quote is-tfc"><p>Bạn nhận <b>{money(tfcGain)} TFC</b></p><small>{tfcPacks > 0 ? `Đủ mua ${money(tfcPacks)} pack Sổ sưu tầm.` : `Một pack Sổ sưu tầm giá ${TFC_PER_PACK} TFC.`}</small></div>
+        : <div className="np-quote"><p>Bạn nhận <b>{money(quote.base)} FC</b></p>
             {tiers?.event && Date.now() < tiers.event.endsAt && (() => { const opened = tiersUnlockedBy(tiers, value), bonus = opened.reduce((n, t) => n + t.bonus, 0);
               return opened.length ? <small>Qua mốc {opened.map(giftTierLabel).join(', ')}: thêm <b className="np-gold">{money(bonus)} FC khuyến mãi</b>, tự cộng khi admin duyệt.</small> : null; })()}
             {giftsOn && (() => { const opened = giftsUnlockedBy(gifts!, value);
               return opened.length ? <small>Quà mốc {opened.map(giftTierLabel).join(', ')}: <b className="np-gold">{opened.map(giftText).join(' · ')}</b>, tự trao khi admin duyệt.</small> : null; })()}</div>
         : <p className="np-error">Số tiền từ {vnd(cfg.minVnd)} tới {vnd(cfg.maxVnd)}, chẵn nghìn.</p>)}
-      <button type="button" className="np-cta" disabled={busy || !quote?.valid} onClick={() => void run(async () => { const o = await api.create(value); setAmount(''); await loadOrders(); setActive(o.id); })}>{quote?.valid ? `Tạo đơn nạp ${vnd(value)}` : 'Tạo đơn nạp'}</button>
-      <p className="np-hint">Tạo đơn xong bạn nhận mã QR để chuyển khoản. FC vào ví khi admin duyệt đơn.</p>
+      <button type="button" className="np-cta" disabled={busy || !quote?.valid} onClick={() => void run(async () => { const o = await (tfcMode ? api.createTfc!(value) : api.create(value)); setAmount(''); await loadOrders(); setActive(o.id); })}>{quote?.valid ? `Tạo đơn nạp ${vnd(value)}` : 'Tạo đơn nạp'}</button>
+      <p className="np-hint">Tạo đơn xong bạn nhận mã QR để chuyển khoản. {tfcMode ? 'TFC' : 'FC'} vào ví khi admin duyệt đơn.</p>
+      {tfcMode && <p className="np-hint">TFC chỉ dùng để mua pack Sổ sưu tầm và không đổi ngược thành FC. Tiền nạp TFC không tính vào khuyến mãi, quà mốc nạp, Top Đặc Huấn và hạng tài khoản.</p>}
     </> : !error && <p className="np-note">Đang tải bảng giá…</p>}
     {error && <p className="np-error" role="alert">{error}</p>}
     </section>
@@ -280,8 +295,8 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
     {orders && orders.length > 0 && <section className="np-history" aria-label="Đơn nạp của bạn">
       <header><h3>Đơn nạp của bạn</h3><button type="button" className="np-refresh" onClick={() => void loadOrders().catch(() => {})}><RotateCcw size={14}/>Tải lại</button></header>
       <ul>{orders.slice(0, 10).map(o => <li key={o.id}><button type="button" className="np-row" onClick={() => setActive(o.id)}>
-        <span><b>{vnd(o.vnd)}</b><small>{o.code} · {time(o.createdAt)}</small></span>
-        <span className={`np-chip is-${o.status}`}>{TOPUP_STATUS[o.status]}</span>
+        <span><b>{vnd(o.vnd)}</b><small>{orderGain(o)} · {o.code} · {time(o.createdAt)}</small></span>
+        <span className={`np-chip is-${o.status}`}>{orderStatus(o)}</span>
       </button></li>)}</ul>
     </section>}
   </div>;

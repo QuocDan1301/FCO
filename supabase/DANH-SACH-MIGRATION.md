@@ -1,4 +1,4 @@
-# Danh sách migration (586 file)
+# Danh sách migration (588 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -735,7 +735,7 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612290013_fco_custom_card_a_long.sql](migrations/202612290013_fco_custom_card_a_long.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5691 A Long (mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm)
 - [202612290014_fco_custom_card_giang_ca_thot.sql](migrations/202612290014_fco_custom_card_giang_ca_thot.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5692 Giang Cà Thọt (mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc)
 
-## 30/12/2026 (15 file)
+## 30/12/2026 (17 file)
 
 - [202612300001_fco_tfc.sql](migrations/202612300001_fco_tfc.sql): Tiền tệ TFC: số dư + sổ ghi trên máy chủ, đổi 100 FC = 1 TFC (một chiều)
 - [202612300002_fco_album_tfc.sql](migrations/202612300002_fco_album_tfc.sql): Sổ sưu tầm: pack chỉ mua bằng TFC, 100 TFC một pack (chạy sau 202612300001 và các file Sổ sưu tầm)
@@ -752,3 +752,5 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612300015_fco_album_gear_repair.sql](migrations/202612300015_fco_album_gear_repair.sql): Sổ sưu tầm: sửa lỗi không gắn được thẻ khi đã chạy lại 202612270011–0013 (chạy sau cùng, chạy lại ba file đó thì chạy lại file này)
 - [202612300016_fco_album_trade_5.sql](migrations/202612300016_fco_album_trade_5.sql): Sổ sưu tầm: giới hạn 5 lần đổi bài mỗi ngày (trước 10; chạy lại 202612270011 hoặc 0012 thì chạy lại file này)
 - [202612300017_fco_tcdc_race_top15.sql](migrations/202612300017_fco_tcdc_race_top15.sql): Thăng cấp đỉnh cao: Đua top thêm Top 11–15 cho Đợt 2 (chạy sau khi Đồng bộ dữ liệu, trước 23h 02/01/2027)
+- [202612300018_fco_custom_card_r_james.sql](migrations/202612300018_fco_custom_card_r_james.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5693 R. James (mùa PXR, RB, OVR 134, Anh, CSA vàng Chuyên gia đeo bám)
+- [202612300019_fco_topup_tfc.sql](migrations/202612300019_fco_topup_tfc.sql): Trang nạp: nạp TFC bằng tiền, 1.000đ = 10 TFC, admin duyệt như đơn FC (chạy sau 202612300001)

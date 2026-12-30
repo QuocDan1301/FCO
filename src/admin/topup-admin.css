@@ -68,6 +68,8 @@
 .ta-order-who small { color: var(--ta-dim); font-size: 12.5px; overflow-wrap: anywhere; }
 .ta-order-fc b { font-family: var(--ta-num); font-size: 17px; font-weight: 700; color: var(--ta-fc); }
 .ta-order-fc em { font-family: var(--ta-num); font-style: normal; font-size: 14px; font-weight: 600; color: var(--ta-gold); }
+.ta-order-fc.is-tfc b { color: var(--ta-gold); }
+.ta-stats small { display: block; margin-top: 2px; color: var(--ta-dim); font-size: 12px; line-height: 1.35; }
 .ta-order-state { align-items: flex-start; gap: 5px !important; }
 .ta-order-state small { color: var(--ta-dim); font-size: 12px; line-height: 1.4; }
 .ta-order .ta-order-actions { flex-direction: row; gap: 8px; }

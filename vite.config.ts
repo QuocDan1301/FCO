@@ -239,6 +239,7 @@ let CATALOG_VERSION = "";
 // chỉ mang theo vài ảnh trang nạp dùng + _redirects (/ → trang nạp, /quan-ly → trang quản lý).
 const NAP_ASSETS = [
   "currency-fc.png",
+  "currency-tfc.webp",
   "topup-qr.webp",
   "icon-tm-back.webp",
   "rt-concrete.webp",

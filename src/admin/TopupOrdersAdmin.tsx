@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Check, Plus, RotateCcw, Search, Trash2, X } from 'lucide-react';
 import { money, packs } from '../game';
 import { adminPackList, adminTopupDecide, adminTopupGiftEventEnd, adminTopupGiftEvents, adminTopupGiftEventSave, adminTopupEventEnd, adminTopupEvents, adminTopupEventSave, adminTopupGiftTiers, adminTopupGiftTiersSave, adminTopupOrders, adminTopupTiersSave, fetchTopupConfig } from '../wallet';
-import { giftRewardText, TOPUP_STATUS } from '../topup-orders';
+import { giftRewardText, orderGain, orderStatus } from '../topup-orders';
 import './topup-admin.css';
 import type { AdminTopupEvent, AdminTopupEvents, AdminTopupGifts, AdminTopupList, AdminTopupOrder, TopupConfig, TopupGiftReward, TopupGiftTier, TopupTier } from '../topup-orders';
 
@@ -175,10 +175,10 @@ export default function TopupOrdersAdmin({ api = LIVE, onChanged }: { api?: Topu
   useEffect(() => { void load(); const t = setInterval(() => { if (document.visibilityState === 'visible') void load(); }, 20_000); return () => clearInterval(t); }, [filter]);
   const decide = (o: AdminTopupOrder, approve: boolean) => {
     let note = '';
-    if (approve) { if (!confirm(`Duyệt đơn ${o.code}?\n${o.login} chuyển ${vnd(o.vnd)} → cộng ${money(o.baseFc)} FC${o.bonusFc ? ` + ${money(o.bonusFc)} FC khuyến mãi` : ''}.`)) return; }
+    if (approve) { if (!confirm(`Duyệt đơn ${o.code}?\n${o.login} chuyển ${vnd(o.vnd)} → cộng ${orderGain(o)}${o.bonusFc ? ` + ${money(o.bonusFc)} FC khuyến mãi` : ''}.`)) return; }
     else { const r = prompt(`Từ chối đơn ${o.code} (${vnd(o.vnd)} của ${o.login})? Lý do người chơi sẽ thấy:`, 'Chưa nhận được tiền'); if (r === null) return; note = r; }
     setBusyId(o.id); setNotice(''); setError('');
-    void api.decide(o.id, approve, note).then(r => { setNotice(r.repeat ? `Đơn ${o.code} đã được xử lý trước đó (${TOPUP_STATUS[r.status]}).` : approve ? `Đã duyệt ${o.code}: +${money(o.baseFc + o.bonusFc)} FC cho ${o.login}.` : `Đã từ chối ${o.code}.`); onChanged?.(); return load(); })
+    void api.decide(o.id, approve, note).then(r => { setNotice(r.repeat ? `Đơn ${o.code} đã được xử lý trước đó (${orderStatus(r)}).` : approve ? `Đã duyệt ${o.code}: +${o.tfc ? orderGain(o) : `${money(o.baseFc + o.bonusFc)} FC`} cho ${o.login}.` : `Đã từ chối ${o.code}.`); onChanged?.(); return load(); })
       .catch(e => setError((e as Error).message)).finally(() => setBusyId(null));
   };
   const c = data?.counts;
@@ -193,7 +193,7 @@ export default function TopupOrdersAdmin({ api = LIVE, onChanged }: { api?: Topu
         <div className={c.paid ? 'is-hot' : undefined}><dt>Đã báo chuyển, chờ duyệt</dt><dd>{c.paid}</dd></div>
         <div><dt>Chưa báo chuyển</dt><dd>{c.pending}</dd></div>
         <div><dt>Duyệt hôm nay</dt><dd>{c.approvedToday}</dd></div>
-        <div><dt>Tiền hôm nay</dt><dd>{vnd(c.vndToday)}</dd></div>
+        <div><dt>Tiền hôm nay</dt><dd>{vnd(c.vndToday)}</dd>{!!c.tfcVndAll && <small>Trong đó nạp TFC {vnd(c.tfcVndToday ?? 0)} · TFC từ trước tới nay {vnd(c.tfcVndAll)}</small>}</div>
       </dl>}
       <div className="ta-toolbar">
         <div className="ta-filter" role="group" aria-label="Lọc đơn">
@@ -212,8 +212,8 @@ export default function TopupOrdersAdmin({ api = LIVE, onChanged }: { api?: Topu
         {data?.orders.map(o => <article key={o.id} className={`ta-order is-${o.status}`}>
           <div className="ta-order-money"><b>{vnd(o.vnd)}</b><span className="ta-code">{o.code}</span></div>
           <div className="ta-order-who"><b>{o.name}</b><small>{o.login}</small></div>
-          <div className="ta-order-fc"><b>{money(o.baseFc)} FC</b>{o.bonusFc > 0 && <em>+ {money(o.bonusFc)} FC KM</em>}</div>
-          <div className="ta-order-state"><span className={`ta-chip is-${o.status}`}>{TOPUP_STATUS[o.status]}</span>
+          <div className={`ta-order-fc${o.tfc ? ' is-tfc' : ''}`}><b>{orderGain(o)}</b>{o.bonusFc > 0 && <em>+ {money(o.bonusFc)} FC KM</em>}</div>
+          <div className="ta-order-state"><span className={`ta-chip is-${o.status}`}>{orderStatus(o)}</span>
             <small>Tạo {time(o.createdAt)}{o.paidAt ? ` · báo chuyển ${time(o.paidAt)}` : ''}{o.decidedAt ? ` · xử lý ${time(o.decidedAt)}` : ''}{o.adminNote ? ` · ${o.adminNote}` : ''}</small></div>
           {(o.status === 'pending' || o.status === 'paid') && <div className="ta-order-actions">
             <button type="button" className="ta-btn is-approve" disabled={busyId !== null} onClick={() => decide(o, true)}><Check size={16}/>Duyệt</button>

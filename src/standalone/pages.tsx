@@ -1,13 +1,15 @@
 import type { ReactNode } from 'react';
 import { asset } from '../asset';
 import { money } from '../game';
+import { TFC_ICON } from '../tfc';
 
 // Khung của hai trang riêng (nap.html, quan-ly-nap.html) và thẻ đăng nhập — tách khỏi phần lấy dữ liệu để xem thử được với dữ liệu giả.
-export function NapPage({ email, logout, fc, children }: { email: string; logout: ReactNode; fc: number | null; children: ReactNode }) {
+export function NapPage({ email, logout, fc, tfc, children }: { email: string; logout: ReactNode; fc: number | null; tfc?: number; children: ReactNode }) {
   return <div className="sa-page sa-nap"><div className="sa-card">
     <header className="sa-top">
-      <div className="sa-brand"><img className="sa-logo" src={asset('/assets/tfc-vip-logo.webp')} alt=""/><div><h1>Nạp FC</h1><p>{email}</p></div></div>
-      <div className="sa-wallet"><img src={asset('/assets/currency-fc.png')} alt=""/><span><small>FC hiện có</small><b>{fc === null ? '…' : money(fc)}</b></span></div>
+      <div className="sa-brand"><img className="sa-logo" src={asset('/assets/tfc-vip-logo.webp')} alt=""/><div><h1>{tfc === undefined ? 'Nạp FC' : 'Nạp FC, TFC'}</h1><p>{email}</p></div></div>
+      <div className="sa-wallet"><img src={asset('/assets/currency-fc.png')} alt=""/><span><small>FC hiện có</small><b>{fc === null ? '…' : money(fc)}</b></span>
+        {tfc !== undefined && <><img src={asset(TFC_ICON)} alt=""/><span className="is-tfc"><small>TFC hiện có</small><b>{money(tfc)}</b></span></>}</div>
       {logout}
     </header>
     {children}

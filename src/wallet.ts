@@ -107,6 +107,7 @@ export const fetchUpgradeRates = () => call<Record<string, number>>('fco_upgrade
 // Trang nạp FC: đơn nạp + mốc khuyến mãi (migration 202611200002_fco_topup_orders.sql).
 export const fetchTopupConfig = () => call<TopupConfig>('fco_topup_config');
 export const createTopupOrder = (vnd: number) => call<TopupOrder>('fco_topup_order_create', { p_vnd: vnd });
+export const createTfcTopupOrder = (vnd: number) => call<TopupOrder>('fco_topup_tfc_order_create', { p_vnd: vnd });   // 202612300019_fco_topup_tfc.sql
 export const markTopupPaid = (id: number) => call<TopupOrder>('fco_topup_order_paid', { p_id: id });
 export const cancelTopupOrder = (id: number) => call<TopupOrder>('fco_topup_order_cancel', { p_id: id });
 export const fetchMyTopupOrders = () => call<TopupOrder[]>('fco_topup_my_orders');

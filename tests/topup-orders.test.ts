@@ -161,3 +161,19 @@ test('KM FC nạp tích luỹ theo vòng như quà mốc (202612070006, người
   const sql = readFileSync('supabase/migrations/202612070006_fco_topup_fc_rounds.sql', 'utf8');
   assert.match(sql, /'totalVnd', total - r \* coalesce\(cyc, 0\), 'cumulativeVnd', total, 'round', r \+ 1, 'cycleVnd', cyc/);
 });
+
+test('Nạp TFC (202612300019): 1.000đ = 10 TFC do máy chủ tính, đơn TFC chỉ cộng TFC, trang nạp ẩn khi máy chủ chưa có tỉ giá', async () => {
+  const { orderGain, orderStatus, tfcForVnd, TFC_AMOUNTS } = await import('../src/topup-orders.ts');
+  const { TFC_PER_PACK } = await import('../src/tfc.ts');
+  const sql = readFileSync('supabase/migrations/202612300019_fco_topup_tfc.sql', 'utf8');
+  const rate = Number(sql.match(/fco_topup_tfc_rate\(\)[^$]*\$\$ select (\d+) \$\$/)![1]);
+  assert.equal(rate, 1000); assert.equal(tfcForVnd(1000, rate), 10); assert.equal(tfcForVnd(10_000, rate), 100); assert.equal(tfcForVnd(NaN, rate), 0);
+  assert.match(sql, /p_vnd \* 10 \/ public\.fco_topup_tfc_rate\(\)/);
+  assert.match(sql, /if o\.tfc > 0 then\s+tfc_now := public\.fco_apply_tfc\(o\.user_id, o\.tfc, 'topup'[\s\S]*?\s+else\s+fc := public\.fco_apply_fc\(o\.user_id, o\.base_fc, 'admin'/);
+  assert.ok(TFC_AMOUNTS.every(v => validTopupVnd(v, cfg)));
+  assert.equal(TFC_PER_PACK, Number(readFileSync('supabase/migrations/202612300002_fco_album_tfc.sql', 'utf8').match(/"price": (\d+)/)![1]));
+  assert.equal(orderGain({ baseFc: 0, tfc: 1000 }), '1.000 TFC'); assert.equal(orderGain({ baseFc: 20000 }), '20.000 FC');
+  assert.equal(orderStatus({ tfc: 100, status: 'approved' }), 'Đã cộng TFC'); assert.equal(orderStatus({ tfc: 0, status: 'approved' }), 'Đã cộng FC');
+  assert.match(readFileSync('src/TopUp.tsx', 'utf8'), /const tfcRate = api\.createTfc \? cfg\?\.vndPer10Tfc \?\? 0 : 0/);
+  assert.match(readFileSync('vite.config.ts', 'utf8'), /"currency-tfc\.webp"/);
+});

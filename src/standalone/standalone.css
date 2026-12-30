@@ -24,6 +24,7 @@ body { min-height: 100vh; margin: 0; background: radial-gradient(120% 80% at 50%
 .sa-wallet { display: flex; align-items: center; gap: 10px; flex: none; padding: 8px 16px 8px 10px; border: 1px solid #2f6b48; border-radius: 999px; background: linear-gradient(100deg, #123424, #10222a); }
 .sa-wallet img { width: 30px; height: 30px; object-fit: contain; }
 .sa-wallet span { display: flex; flex-direction: column; line-height: 1.15; }
+.sa-wallet .is-tfc b { color: #ffc94d; } .sa-wallet .is-tfc small { color: #e8d3a0; }
 .sa-wallet small { color: #9fd8b6; font-size: 11.5px; }
 .sa-wallet b { font-family: var(--font-num); font-size: 22px; font-weight: 800; color: var(--fc); font-variant-numeric: tabular-nums; }
 .sa-logout { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 40px; padding: 8px 12px; border: 1px solid var(--line-2); border-radius: 10px; background: transparent; color: var(--dim); cursor: pointer; font-size: 13px; }

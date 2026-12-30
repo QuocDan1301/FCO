@@ -173,4 +173,6 @@ export const customPlayers: Player[] = [
   { id: 5691, name: "A Long", ovr: 136, pos: "CM", nation: "Việt Nam", flag: "VN", club: "Madrid", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-5691-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
   // 5692 Giang Cà Thọt (PXR, CM, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc, 2026-12-29) — vé vạn năng; phiếu ghi 1m9, chân 5/5, "chỉ số như gullit": chỉ số theo R. Gullit đá CM 3945 (STATS_LIKE), chỉ số ẩn, cân nặng, dáng, số sao như R. Gullit; club Madrid → team color Real + Việt Nam; lương 36 như PXR OVR 136.
   { id: 5692, name: "Giang Cà Thọt", ovr: 136, pos: "CM", nation: "Việt Nam", flag: "VN", club: "Madrid", tier: "pxr", wage: 36, cardFace: asset("/assets/pxr-5692-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
+  // 5693 R. James (PXR, RB, OVR 134, Anh, CSA vàng Chuyên gia đeo bám, 2026-12-30) — áo Chelsea xanh, tay đặt lên ngực, băng đội trưởng; phiếu ghi 'R.James', dùng tên chuẩn của game nên chung lịch sử CLB (team color Chelsea + Anh); ngày sinh, thể hình, chân 4/5, 3 sao, chỉ số ẩn thường như thẻ R. James thường (176, 2557); lương 35 như PXR OVR 134 (5683).
+  { id: 5693, name: "R. James", ovr: 134, pos: "RB", nation: "Anh", flag: "EN", club: "Chelsea", tier: "pxr", wage: 35, cardFace: asset("/assets/pxr-5693-card.webp"), teamLogo: asset("/assets/pxr-team.webp") },
 ];
