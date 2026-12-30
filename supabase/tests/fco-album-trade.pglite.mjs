@@ -1,4 +1,4 @@
-// Đổi bài Sổ sưu tầm: chỉ lá dư, hai bên xác nhận, nhiều lá, lịch sử (202612270012_fco_album_trade_confirm.sql). Chạy: node fco-album-trade.pglite.mjs <thư mục dự án>
+// Đổi bài Sổ sưu tầm: chỉ lá dư, hai bên xác nhận, nhiều lá, lịch sử (202612270012_fco_album_trade_confirm.sql, 5 lần / ngày từ 202612300016). Chạy: node fco-album-trade.pglite.mjs <thư mục dự án>
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -57,6 +57,7 @@ await db.exec('reset role'); await db.exec(OLD); await setOwned(U, { 1: 2 });
 await admin(`insert into public.fco_album_trades(user_id, give_card, want_card, expires_at) values ($1, 1, 2, now() + interval '1 day'), ($1, 1, 3, now() + interval '1 day')`, [U]);
 await db.exec(SQL); ok((await owned(U))[1] === 4, 'nâng từ bản cũ: trả lại bài đang bị giữ');
 await db.exec(SQL); ok((await owned(U))[1] === 4, 'chạy lại không trả hai lần');
+await db.exec(readFileSync(`${dir}/202612300016_fco_album_trade_5.sql`, 'utf8'));   // chạy lại 0011 / 0012 thì phải chạy lại 0016
 ok((await admin(`select to_regclass('public.fco_album_trades') t`))[0].t === null, 'bỏ bảng đổi bài cũ');
 await admin(`update public.fco_album_config set open = true where id = 1`);
 for (const t of ['posts', 'offers', 'trade_log']) { await as('authenticated', U); await fail(/permission denied/, () => db.query(`select * from public.fco_album_${t}`), `không đọc thẳng bảng ${t}`); }
@@ -109,9 +110,11 @@ await setOwned(U, { 1: 5 }); await setOwned(V, { 4: 2 });
 r = await rpc(V, 'fco_album_offer', post, [4], [1]); const of3 = r.sent[0].id; await setOwned(V, { 4: 1 });
 ok((await rpc(U, 'fco_album_trades', true)).mine[0].offers[0].ok === false, 'đề nghị hết hiệu lực được đánh dấu');
 await fail(/FCO_ALBUM_OFFER_STALE/, () => rpc(U, 'fco_album_offer_answer', of3, true), 'người gửi hết lá dư: không đổi'); await setOwned(V, { 4: 2 });
-await admin(`update public.fco_album_days set trades = 10 where user_id = $1`, [V]); await fail(/FCO_ALBUM_TRADE_OTHER/, () => rpc(U, 'fco_album_offer_answer', of3, true), 'người gửi đã đủ 10 giao dịch / ngày');
-await admin(`update public.fco_album_days set trades = 0 where user_id = $1`, [V]); await admin(`update public.fco_album_days set trades = 10 where user_id = $1`, [U]);
-await fail(/FCO_ALBUM_TRADE_DAILY/, () => rpc(U, 'fco_album_offer_answer', of3, true), 'chủ tin đã đủ 10 giao dịch / ngày'); await admin(`update public.fco_album_days set trades = 0 where user_id = $1`, [U]);
+await admin(`update public.fco_album_days set trades = 4 where user_id in ($1, $2)`, [U, V]); ok((await rpc(U, 'fco_album_state')).state.day.trades === 4 && (await rpc(U, 'fco_album_state')).state.rules.trade.daily === 5, 'giới hạn 5 lần / ngày');
+await admin(`update public.fco_album_days set trades = 0 where user_id = $1`, [U]);
+await admin(`update public.fco_album_days set trades = 5 where user_id = $1`, [V]); await fail(/FCO_ALBUM_TRADE_OTHER/, () => rpc(U, 'fco_album_offer_answer', of3, true), 'người gửi đã đủ 5 giao dịch / ngày');
+await admin(`update public.fco_album_days set trades = 0 where user_id = $1`, [V]); await admin(`update public.fco_album_days set trades = 5 where user_id = $1`, [U]);
+await fail(/FCO_ALBUM_TRADE_DAILY/, () => rpc(U, 'fco_album_offer_answer', of3, true), 'chủ tin đã đủ 5 giao dịch / ngày'); await admin(`update public.fco_album_days set trades = 0 where user_id = $1`, [U]);
 r = await rpc(U, 'fco_album_offer_answer', of3, true); ok(r.mine.length === 0 && r.history.length === 2, 'tìm đủ lá thì tin tự đóng');
 
 // Tin ghi sẵn lá đưa, huỷ, hết hạn, giới hạn

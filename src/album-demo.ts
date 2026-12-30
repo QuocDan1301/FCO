@@ -24,7 +24,7 @@ export function demoAlbum(): AlbumApi {
     open: false, sub: false, packs: 12, opened: 0, pages, news: 0, progress: { ranked_win: 3, penalty_hit: 13, upgrade_ok: 4, ranked_match: 27 },
     rules: { size: 10, odds: [61.18, 25, 10, 3, .8, .02], lastOdds: [0, 0, 83.98, 13, 3, .02], free: 1, tfc: { price: 100, limit: 50 },
       missions: [{ id: 'win3', kind: 'ranked_win', need: 3, packs: 1 }, { id: 'pen20', kind: 'penalty_hit', need: 20, packs: 1 }, { id: 'up10', kind: 'upgrade_ok', need: 10, packs: 1 }, { id: 'play10', kind: 'ranked_match', need: 10, packs: 1, max: 5 }],
-      trade: { daily: 10, posts: 3, offers: 10, cards: 5, days: 3 }, gear: GEAR },
+      trade: { daily: 5, posts: 3, offers: 10, cards: 5, days: 3 }, gear: GEAR },
     day: { free: 0, missions: [], tfc: 0, trades: 0 },
     owned: { ...Object.fromEntries(pages[0].cards.map(c => [c.id, 1])), 101: 4, 107: 3, 111: 2, 201: 2, 202: 1, 203: 3, 207: 1, 211: 1, 213: 1, 301: 1, 308: 2, 315: 1, 3103: 1, 3105: 2, 214: 1, 414: 1, 515: 1, 1412: 1, 2615: 1, 3015: 1 },
   };

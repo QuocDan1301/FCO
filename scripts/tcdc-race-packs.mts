@@ -1,8 +1,8 @@
-// Gói quà Đua top sự kiện Thăng cấp đỉnh cao (tdt-*), theo bảng người dùng gửi (Desktop/duatop.xlsx, 2026-12-24): Top 1–10, mỗi hạng
+// Gói quà Đua top sự kiện Thăng cấp đỉnh cao (tdt-*), theo bảng người dùng gửi (Desktop/duatop.xlsx, 2026-12-24): Top 1–10, thêm Top 11–15 theo tin nhắn 2026-12-30 (ghi thẳng vào JSON, chạy lại bước đọc Excel thì phải thêm lại), mỗi hạng
 // Gói BLUE LOCK N+ / All + Gói MY Chỉ định N + Gói PXR Chỉ định N + BP, mọi thẻ +1 (bảng không ghi cấp). Như scripts/tcss-race-packs.mts.
 //   python -I scripts/build-tcdc-race-rewards.py <file .xlsx>   đọc Excel → scripts/data/tcdc-race-rewards.json
 //   npx tsx scripts/tcdc-race-packs.mts                          xem thử
-//   npx tsx scripts/tcdc-race-packs.mts --write                  ghi src/packs.json (thay gói tdt-* cũ) + ghép ảnh còn thiếu (--art: ghép lại hết)
+//   npx tsx scripts/tcdc-race-packs.mts --write                  ghi src/packs.json (gói tdt-* đã có giữ nguyên giá và vị trí, gói mới chèn ngay sau) + ghép ảnh còn thiếu (--art: ghép lại hết)
 //   npx tsx scripts/tcdc-race-packs.mts --sql <tên file>         in migration điền fco_tcdc_race_rewards ra supabase/migrations/<tên file> (không ghi đè)
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -28,7 +28,7 @@ for (const [id, d] of defs) {
   if (!S[d.season]) throw new Error('mua la ' + d.season);
   const [short, title] = S[d.season];
   const lv = d.lv[1];
-  const plus = lv > 1 ? ` (+${lv})` : '', end = `Quà Top ${d.ranks.join(', ')} Đua top sự kiện Thăng cấp đỉnh cao.`;
+  const plus = lv > 1 ? ` (+${lv})` : '', end = `Quà Top ${d.ranks.length > 2 ? `${d.ranks[0]}–${d.ranks[d.ranks.length - 1]}` : d.ranks.join(', ')} Đua top sự kiện Thăng cấp đỉnh cao.`;
   const entry: any = { id, name: d.choose ? `${short} chỉ định ${d.choose}${plus}` : d.min ? `${short} ${d.min}+${plus}` : `${short} All${plus}`, short: d.choose ? 'CHỈ ĐỊNH' : 'BLUE', title, seasons: [d.season],
     minOvr: d.min || null, topPrice: d.choose || null, levels: d.lv, price: 0,
     description: d.choose ? `Gói chỉ định ${short}: tự chọn 1 trong ${d.choose} cầu thủ giá cao nhất, thẻ +${lv}. ${end}` : d.min ? `Gói ${short}, cầu thủ OVR từ ${d.min}, thẻ +${lv}. ${end}` : `Gói ${short}: 1 thẻ bất kỳ của mùa, thẻ +${lv}. ${end}`,
@@ -52,7 +52,11 @@ console.log(out.length, 'goi');
 if (WRITE) {
   const file = join(process.cwd(), 'src', 'packs.json');
   const data = JSON.parse(readFileSync(file, 'utf8'));
-  data.packs = [...data.packs.filter((p: any) => !p.id.startsWith('tdt-')), ...out];
+  const fresh = new Map(out.map(p => [p.id, p])), kept = data.packs.filter((p: any) => !p.id.startsWith('tdt-') || fresh.has(p.id))
+    .map((p: any) => { const n = fresh.get(p.id); if (!n) return p; fresh.delete(p.id); return { ...n, price: p.price }; });
+  const last = kept.findLastIndex((p: any) => p.id.startsWith('tdt-'));
+  kept.splice(last < 0 ? kept.length : last + 1, 0, ...fresh.values());
+  data.packs = kept;
   writeFileSync(file, JSON.stringify(data, null, 2) + '\n', 'utf8');
   console.log('da ghi', out.length, 'goi tdt-* vao src/packs.json');
   let made = 0;

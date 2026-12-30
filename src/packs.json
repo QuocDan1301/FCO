@@ -24178,7 +24178,7 @@
         1
       ],
       "price": 3580000,
-      "description": "Gói BLUE LOCK: 1 thẻ bất kỳ của mùa, thẻ +1. Quà Top 8, 9, 10 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "description": "Gói BLUE LOCK: 1 thẻ bất kỳ của mùa, thẻ +1. Quà Top 8–15 Đua top sự kiện Thăng cấp đỉnh cao.",
       "range": "129–139",
       "back": "/assets/custom/tdt-bl-all-back.webp",
       "published": true,
@@ -24312,6 +24312,226 @@
       "description": "Gói chỉ định PXR: tự chọn 1 trong 12 cầu thủ giá cao nhất, thẻ +1. Quà Top 10 Đua top sự kiện Thăng cấp đỉnh cao.",
       "range": "136–139",
       "back": "/assets/custom/tdt-pxr-c12-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-my-c13",
+      "name": "MY chỉ định 13",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 13,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 24400000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 13 cầu thủ giá cao nhất, thẻ +1. Quà Top 11 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–138",
+      "back": "/assets/custom/tdt-my-c13-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c13",
+      "name": "PXR chỉ định 13",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 13,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 22500000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 13 cầu thủ giá cao nhất, thẻ +1. Quà Top 11 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–139",
+      "back": "/assets/custom/tdt-pxr-c13-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-my-c14",
+      "name": "MY chỉ định 14",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 14,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 23900000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 14 cầu thủ giá cao nhất, thẻ +1. Quà Top 12 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–138",
+      "back": "/assets/custom/tdt-my-c14-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c14",
+      "name": "PXR chỉ định 14",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 14,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 22100000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 14 cầu thủ giá cao nhất, thẻ +1. Quà Top 12 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–139",
+      "back": "/assets/custom/tdt-pxr-c14-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-my-c15",
+      "name": "MY chỉ định 15",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 23400000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +1. Quà Top 13 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–138",
+      "back": "/assets/custom/tdt-my-c15-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c15",
+      "name": "PXR chỉ định 15",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 21900000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +1. Quà Top 13 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–139",
+      "back": "/assets/custom/tdt-pxr-c15-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-my-c16",
+      "name": "MY chỉ định 16",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 16,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 23000000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 16 cầu thủ giá cao nhất, thẻ +1. Quà Top 14 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–138",
+      "back": "/assets/custom/tdt-my-c16-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c16",
+      "name": "PXR chỉ định 16",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 16,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 21700000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 16 cầu thủ giá cao nhất, thẻ +1. Quà Top 14 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–139",
+      "back": "/assets/custom/tdt-pxr-c16-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-my-c17",
+      "name": "MY chỉ định 17",
+      "short": "CHỈ ĐỊNH",
+      "title": "MYTHIC MY",
+      "seasons": [
+        "my"
+      ],
+      "minOvr": null,
+      "topPrice": 17,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 22700000,
+      "description": "Gói chỉ định MY: tự chọn 1 trong 17 cầu thủ giá cao nhất, thẻ +1. Quà Top 15 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–138",
+      "back": "/assets/custom/tdt-my-c17-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdt-pxr-c17",
+      "name": "PXR chỉ định 17",
+      "short": "CHỈ ĐỊNH",
+      "title": "PHOENIX RISING",
+      "seasons": [
+        "pxr"
+      ],
+      "minOvr": null,
+      "topPrice": 17,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 21500000,
+      "description": "Gói chỉ định PXR: tự chọn 1 trong 17 cầu thủ giá cao nhất, thẻ +1. Quà Top 15 Đua top sự kiện Thăng cấp đỉnh cao.",
+      "range": "136–139",
+      "back": "/assets/custom/tdt-pxr-c17-back.webp",
       "published": true,
       "eventOnly": true,
       "choose": true

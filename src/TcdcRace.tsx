@@ -10,11 +10,12 @@ import PackImage from './PackImage';
 import type { TcdcRace as Race, TcssRaceRound, TcssServerReward } from './wallet-state';
 
 // Đua top Thăng cấp đỉnh cao (người dùng 2026-12-24: "Thêm bxh đua top sự kiện giống với sự kiện trước, … khung và giao diện lấy từ khung sự kiện thăng cấp"; quà ở duatop.xlsx).
-// Luật như Đua top Tuyển chọn siêu sao: 2 đợt, mỗi đợt Top 10 theo điểm kiếm trong đợt; máy chủ (202612240027_fco_tcdc_race.sql) tự chốt và gửi quà vào Quà từ Admin.
+// Luật như Đua top Tuyển chọn siêu sao: 2 đợt, xếp theo điểm kiếm trong đợt; máy chủ (202612240027_fco_tcdc_race.sql) tự chốt và gửi quà vào Quà từ Admin.
+// Top 15 từ Đợt 2 (202612300017_fco_tcdc_race_top15.sql, 2026-12-30); Đợt 1 đã chốt với Top 10 nên vẫn hiện 10 hạng. Số hạng lấy theo bảng quà của máy chủ.
 // Giao diện: khung kẹo + bảng tên của Shop quà tích lũy (race-frame.webp = khung Shop kéo cao, scripts/make-tcdc-race-art.py). Toạ độ px ảnh thiết kế như TcdcAccum.
 export const TCDC_RACE_TOP = 4950;   // mép trên khung
 export const TCDC_RACE_GAP = 1385;   // phần phía dưới dời xuống (px thiết kế) = 1.396 px nền ở TcdcPage
-const SIZE = 10;
+const SIZE = 10;   // ít nhất; nhiều hơn thì hàng thấp lại (.is-long) để cả bảng vẫn vừa khung
 const U = (file: string) => `${import.meta.env.BASE_URL}assets/tcdc/ui/${file}.webp`;
 const s = (n: number) => `calc(var(--s) * ${n})`;
 const at = (x: number, y: number, w: number, h: number): CSSProperties => ({ left: s(x), top: s(y), width: s(w), height: s(h) });
@@ -39,6 +40,7 @@ export default function TcdcRace({ race, top }: { race: Race; top: number }) {
   const cur = race.rounds.find(r => r.round === (picked ?? live)) ?? race.rounds[0];
   if (!cur) return null;
   const before = now < cur.startsAt, running = !before && now < cur.endsAt && !cur.ended;
+  const size = Math.max(SIZE, cur.ended ? cur.top.length : cur.rewards.length);
   const left = Math.max(0, (before ? cur.startsAt : cur.endsAt) - now), days = Math.floor(left / 86400000);
   const clock = `${pad(Math.floor(left / 3600000) % 24)}:${pad(Math.floor(left / 60000) % 60)}:${pad(Math.floor(left / 1000) % 60)}`;
   return <section className="tcdc-race" style={{ ...at(146, top, 1613, 1312), backgroundImage: `url(${U('race-frame')})` }} aria-label="Đua top Thăng cấp đỉnh cao">
@@ -52,9 +54,9 @@ export default function TcdcRace({ race, top }: { race: Race; top: number }) {
       {running || before ? <><span>{before ? 'BẮT ĐẦU SAU' : `KẾT THÚC ${vnHour(cur.endsAt)}H ${vnDate(cur.endsAt)} · CÒN`}</span><b>{days > 0 && `${days} ngày `}{clock}</b></>
         : <span>{cur.ended ? `ĐỢT ${cur.round} ĐÃ KẾT THÚC · QUÀ Ở MỤC QUÀ TỪ ADMIN` : `ĐỢT ${cur.round} ĐÃ KẾT THÚC · ĐANG CHỐT BẢNG`}</span>}
     </p>
-    <div className="tcdc-race-table" role="table" style={at(92, 270, 1429, 890)}>
+    <div className={`tcdc-race-table${size > SIZE ? ' is-long' : ''}`} role="table" style={at(92, 270, 1429, 890)}>
       <div className="tcdc-race-row is-head" role="row">{['HẠNG', 'HLV', 'ĐIỂM', 'PHẦN QUÀ'].map(t => <span key={t} role="columnheader">{t}</span>)}</div>
-      {Array.from({ length: SIZE }, (_, i) => { const rank = i + 1, row = cur.top.find(r => r.rank === rank), gift = cur.rewards.find(r => r.rank === rank), logo = row && clubLogoUrl(row.club);
+      {Array.from({ length: size }, (_, i) => { const rank = i + 1, row = cur.top.find(r => r.rank === rank), gift = cur.rewards.find(r => r.rank === rank), logo = row && clubLogoUrl(row.club);
         return <div key={rank} role="row" className={`tcdc-race-row${rank < 4 ? ` is-${rank}` : ''}${row?.mine ? ' is-mine' : ''}`}>
           <span role="cell" className="tcdc-race-rank"><b>{rank}</b></span>
           <span role="cell" className="tcdc-race-name">{row ? <>{logo && <img src={logo} alt=""/>}<span className={nameEffectClass(row.effect).trim() || undefined}>{row.name}</span><ImperialCrown name={row.name}/>{row.mine && <em>BẠN</em>}</> : <i>Chưa có</i>}</span>

@@ -28,6 +28,7 @@ test('Sổ sưu tầm: 6 độ hiếm từ thường đến Secret, pack 10 lá,
   assert.match(readFileSync('supabase/migrations/202612300011_fco_album_mission_ranked_5.sql', 'utf8'), /'\{"max": 5\}'/); rules.missions.at(-1).max = 5;
   for (const list of [rules.odds, rules.lastOdds]) { assert.equal(list[5], .02); assert.equal(Math.round(list.reduce((a: number, b: number) => a + b, 0) * 100), 10_000, 'tổng 100%'); }
   Object.assign(rules, JSON.parse(TRADE_SQL.match(/rules \|\| '(\{.*\})'/)![1]));
+  rules.trade.daily = Number(readFileSync('supabase/migrations/202612300016_fco_album_trade_5.sql', 'utf8').match(/'\{trade,daily\}', '(\d+)'/)![1]); assert.equal(rules.trade.daily, 5);
   // Pack chỉ mua bằng TFC (202612300002): bỏ giá FC, BP.
   delete rules.fc; delete rules.bp; Object.assign(rules, JSON.parse(TFC_SQL.match(/\|\| '(\{.*\})'/)![1]));
   // Gắn thẻ tăng OVR.

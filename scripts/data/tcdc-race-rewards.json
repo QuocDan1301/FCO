@@ -390,6 +390,201 @@
     }
    ],
    "bp": 50000000000
+  },
+  {
+   "rank": 11,
+   "packs": [
+    {
+     "id": "tdt-bl-all",
+     "season": "bluelock",
+     "choose": 0,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói BLUE LOCK All"
+    },
+    {
+     "id": "tdt-my-c13",
+     "season": "my",
+     "choose": 13,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói MY Chỉ định 13"
+    },
+    {
+     "id": "tdt-pxr-c13",
+     "season": "pxr",
+     "choose": 13,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 13"
+    }
+   ],
+   "bp": 40000000000
+  },
+  {
+   "rank": 12,
+   "packs": [
+    {
+     "id": "tdt-bl-all",
+     "season": "bluelock",
+     "choose": 0,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói BLUE LOCK All"
+    },
+    {
+     "id": "tdt-my-c14",
+     "season": "my",
+     "choose": 14,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói MY Chỉ định 14"
+    },
+    {
+     "id": "tdt-pxr-c14",
+     "season": "pxr",
+     "choose": 14,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 14"
+    }
+   ],
+   "bp": 30000000000
+  },
+  {
+   "rank": 13,
+   "packs": [
+    {
+     "id": "tdt-bl-all",
+     "season": "bluelock",
+     "choose": 0,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói BLUE LOCK All"
+    },
+    {
+     "id": "tdt-my-c15",
+     "season": "my",
+     "choose": 15,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói MY Chỉ định 15"
+    },
+    {
+     "id": "tdt-pxr-c15",
+     "season": "pxr",
+     "choose": 15,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 15"
+    }
+   ],
+   "bp": 20000000000
+  },
+  {
+   "rank": 14,
+   "packs": [
+    {
+     "id": "tdt-bl-all",
+     "season": "bluelock",
+     "choose": 0,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói BLUE LOCK All"
+    },
+    {
+     "id": "tdt-my-c16",
+     "season": "my",
+     "choose": 16,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói MY Chỉ định 16"
+    },
+    {
+     "id": "tdt-pxr-c16",
+     "season": "pxr",
+     "choose": 16,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 16"
+    }
+   ],
+   "bp": 10000000000
+  },
+  {
+   "rank": 15,
+   "packs": [
+    {
+     "id": "tdt-bl-all",
+     "season": "bluelock",
+     "choose": 0,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói BLUE LOCK All"
+    },
+    {
+     "id": "tdt-my-c17",
+     "season": "my",
+     "choose": 17,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói MY Chỉ định 17"
+    },
+    {
+     "id": "tdt-pxr-c17",
+     "season": "pxr",
+     "choose": 17,
+     "min": 0,
+     "lv": [
+      1,
+      1
+     ],
+     "excel": "Gói PXR Chỉ định 17"
+    }
+   ],
+   "bp": 5000000000
   }
  ]
 }

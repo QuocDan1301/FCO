@@ -149,18 +149,19 @@ test('TCDC: gói mốc 1–1.200, gói 8 ô quanh bàn và gói Shop đúng +2 m
   }));
 });
 
-test('TCDC: Đua top 2 đợt trong khung sự kiện, quà Top 1–10 đúng bảng duatop.xlsx (người dùng 2026-12-24)', () => {
+test('TCDC: Đua top 2 đợt trong khung sự kiện, quà Top 1–10 đúng bảng duatop.xlsx (người dùng 2026-12-24), Top 11–15 (2026-12-30)', () => {
   const race = read('supabase', 'migrations', '202612240027_fco_tcdc_race.sql'), gifts = read('supabase', 'migrations', '202612240028_fco_tcdc_race_rewards.sql');
   assert.match(race, /\(1, '2026-12-24 00:00\+07', '2026-12-28 23:00\+07'\),\s*\(2, '2026-12-29 00:00\+07', '2027-01-02 23:00\+07'\)/);
   assert.doesNotMatch(race + gifts, /fco_tcss_(players|race)[^_.]/);
-  const rows = [...gifts.matchAll(/^ {2}\((\d+), '(\[.*?\])', ''\)/gm)].map(m => ({ rank: Number(m[1]), rewards: JSON.parse(m[2]) as Reward[] }));
-  assert.deepEqual(rows.map(r => r.rank), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  const top15 = read('supabase', 'migrations', '202612300017_fco_tcdc_race_top15.sql');
+  const rows = [...(gifts + top15).matchAll(/^ {2}\((\d+), '(\[.*?\])', ''\)/gm)].map(m => ({ rank: Number(m[1]), rewards: JSON.parse(m[2]) as Reward[] }));
+  assert.deepEqual(rows.map(r => r.rank), Array.from({ length: 15 }, (_, i) => i + 1));
   rows.forEach(({ rank, rewards }) => {
     const [bl, my, pxr, bp] = rewards.map(r => r.pack ? packs.find(p => p.id === r.pack)! : r) as [typeof packs[0], typeof packs[0], typeof packs[0], Reward];
     assert.ok(bl && my && pxr, `Top ${rank}: gói có trong packs.json`);
     assert.equal(bl.minOvr ?? null, rank < 8 ? 139 - rank : null); assert.deepEqual(bl.seasons, ['bluelock']);
     assert.deepEqual([my.topPrice, my.choose, my.seasons], [rank + 2, true, ['my']]); assert.deepEqual([pxr.topPrice, pxr.choose, pxr.seasons], [rank + 2, true, ['pxr']]);
-    assert.equal(bp.bp, (11 - rank) * 50e9);
+    assert.equal(bp.bp, rank < 11 ? (11 - rank) * 50e9 : [40, 30, 20, 10, 5][rank - 11] * 1e9);
     for (const p of [bl, my, pxr]) { assert.deepEqual(p.levels, [1, 1]); assert.ok(p.eventOnly); assert.ok(existsSync(join(process.cwd(), 'public', p.back!)), p.id); }
   });
   // Mảng nền chèn và phần dời xuống phải bằng nhau (1 px thiết kế = 1,007874 px nền), không thì nền và mục Tuyển chọn lệch nhau.

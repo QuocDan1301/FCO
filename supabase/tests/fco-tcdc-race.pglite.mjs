@@ -27,7 +27,7 @@ const run = async f => {
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');
-  if (/^(2026121(10006|90006)|202612240028)/.test(f)) text = text.replace(/do \$\$\r?\ndeclare missing text;[\s\S]*?end \$\$;\r?\n/, '');   // DB trống chưa có gói
+  if (/^(2026121(10006|90006)|202612240028|202612300017)/.test(f)) text = text.replace(/do \$\$\r?\ndeclare missing text;[\s\S]*?end \$\$;\r?\n/, '');   // DB trống chưa có gói
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 };
 let fails = 0; const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
@@ -106,6 +106,30 @@ await db.exec(`insert into public.fco_tcdc_race_rewards select * from keep_rw wh
 await db.query(`delete from public.fco_tcdc_players where user_id = $1::uuid`, [C]);
 const left = (await db.query(`select round from public.fco_tcdc_race_points where user_id = $1::uuid`, [C])).rows.map(r => r.round).join();
 ok(left === '1', 'reset tài khoản xoá điểm đua đợt đang chạy (còn đợt: ' + left + ')');
+// 202612300017: Top 15 cho đợt 2; đợt 1 chưa chốt thì chốt theo Top 10 trước khi thêm hạng.
+await db.exec(`delete from public.fco_tcdc_race_points where true; delete from public.fco_admin_gifts where true;
+  update public.fco_tcdc_races set settled_at = null, winners = '[]', starts_at = now() - interval '2 days', ends_at = now() - interval '1 day' where round = 1;
+  update public.fco_tcdc_races set settled_at = null, winners = '[]', starts_at = now() - interval '1 hour', ends_at = now() + interval '1 hour' where round = 2;`);
+const many = Array.from({ length: 17 }, (_, i) => `00000000-0000-0000-0000-0000000001${String(i + 1).padStart(2, '0')}`);
+for (const [i, u] of many.entries()) {
+  await db.query(`insert into auth.users(id, email) values ($1, $2)`, [u, `tcdcmany${i + 1}@gmail.com`]);
+  await db.query(`select public.fco_wallet_lock($1::uuid)`, [u]);
+  await db.query(`insert into public.fco_verified_accounts(user_id) values ($1::uuid) on conflict do nothing`, [u]);
+  await db.query(`insert into public.fco_tcdc_race_points(round, user_id, points) values (1, $1::uuid, $2), (2, $1::uuid, $2)`, [u, 100 - i]);
+}
+const T15 = files.find(f => f.startsWith('202612300017'));
+await run(T15); await run(T15);
+ok(!errs.some(e => e.startsWith('202612300017')), 'migration Top 15 chạy được, chạy lại được ' + errs.filter(e => e.startsWith('202612300017')).join(' | '));
+t = await as(many[11], 'select public.fco_tcdc_race_top()');
+ok(t.rounds[0].ended && t.rounds[0].top.length === 10 && t.rounds[0].me.rank === null, 'đợt 1 chốt theo Top 10');
+ok(!t.rounds[1].ended && t.rounds[1].top.length === 15 && t.rounds[1].me.rank === 12 && t.rounds[1].rewards.length === 15, 'đợt 2 hiện Top 15 và 15 phần quà');
+const g1 = Number((await db.query(`select count(*) as n from public.fco_admin_gifts`)).rows[0].n);
+await db.exec(`update public.fco_tcdc_races set ends_at = now() - interval '1 second' where round = 2`);
+t = await as(many[14], 'select public.fco_tcdc_race_top()');
+gifts = (await db.query(`select user_id, note, rewards from public.fco_admin_gifts order by id`)).rows.slice(g1);
+ok(g1 === 10 && gifts.length === 15 && t.rounds[1].ended && t.rounds[1].me.rank === 15, 'đợt 2 chốt: gửi 15 phần quà, hạng 16–17 không có');
+ok([40, 30, 20, 10, 5].every((b, i) => { const g = gifts[10 + i]; return g.user_id === many[10 + i] && g.note === `Quà Top ${11 + i} Đua top Thăng cấp đỉnh cao đợt 2`
+  && JSON.stringify(g.rewards.map(x => x.pack ?? x.bp)) === JSON.stringify(['tdt-bl-all', `tdt-my-c${13 + i}`, `tdt-pxr-c${13 + i}`, b * 1e9]); }), 'Top 11–15 nhận đúng gói và BP');
 await db.exec(`reset role; set role anon;`);
 let denied = false; try { await db.query('select public.fco_tcdc_race_top()'); } catch { denied = true; }
 await db.exec('reset role');
