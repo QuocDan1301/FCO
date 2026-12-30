@@ -1,4 +1,4 @@
-# Danh sách migration (583 file)
+# Danh sách migration (584 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -735,7 +735,7 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612290013_fco_custom_card_a_long.sql](migrations/202612290013_fco_custom_card_a_long.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5691 A Long (mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm)
 - [202612290014_fco_custom_card_giang_ca_thot.sql](migrations/202612290014_fco_custom_card_giang_ca_thot.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5692 Giang Cà Thọt (mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc)
 
-## 30/12/2026 (12 file)
+## 30/12/2026 (13 file)
 
 - [202612300001_fco_tfc.sql](migrations/202612300001_fco_tfc.sql): Tiền tệ TFC: số dư + sổ ghi trên máy chủ, đổi 100 FC = 1 TFC (một chiều)
 - [202612300002_fco_album_tfc.sql](migrations/202612300002_fco_album_tfc.sql): Sổ sưu tầm: pack chỉ mua bằng TFC, 100 TFC một pack (chạy sau 202612300001 và các file Sổ sưu tầm)
@@ -749,3 +749,4 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612300012_fco_album_odds_secret.sql](migrations/202612300012_fco_album_odds_secret.sql): Sổ sưu tầm: tỉ lệ pack, Secret còn 0,02% mỗi lá (thay 202612300007, chạy sau 202612270013)
 - [202612300013_fco_topup_race_final_bl_keep.sql](migrations/202612300013_fco_topup_race_final_bl_keep.sql): Top Đặc Huấn, chặng Tổng kết: chỉ đổi gói MY sang gói BL chỉ định (+8), giữ gói IP + TSUBASA (thay 202612280001; chạy sau khi Đồng bộ dữ liệu, trước 0h 01/01/2027)
 - [202612300014_fco_album_open.sql](migrations/202612300014_fco_album_open.sql): Sổ sưu tầm: MỞ cho người chơi (chạy cuối cùng; tự kiểm tra, thiếu file nào thì báo tên và không mở)
+- [202612300015_fco_album_gear_repair.sql](migrations/202612300015_fco_album_gear_repair.sql): Sổ sưu tầm: sửa lỗi không gắn được thẻ khi đã chạy lại 202612270011–0013 (chạy sau cùng, chạy lại ba file đó thì chạy lại file này)

@@ -47,4 +47,14 @@ const s = await state(); ok(s?.state?.pages?.length === 32 && s.state.pages.flat
 ok(s.state.pages.flatMap(p => p.cards).filter(c => c.rarity === 6).every(c => c.hidden) && !JSON.stringify(s).includes('/storage/album-secret/'), 'lá Secret vẫn che danh tính');
 const probe = readFileSync(`${root}/supabase/queries/kiem-tra-thieu-migration.sql`, 'utf8').split('\n').filter(l => l.includes(NAME));
 ok(probe.length === 1 && (await db.query([...probe[0].matchAll(/\$q\$([\s\S]*?)\$q\$/g)][2][1])).rows[0].c === true, 'file kiểm tra thiếu migration nhận ra');
+// Chạy lại 0011–0013 sau 0006 rồi làm theo 0014: sổ mở nhưng mất danh sách gắn thẻ (lỗi người dùng gặp 2026-12-30) → 0015 sửa.
+const FIX = '202612300015_fco_album_gear_repair.sql', def = async () => (await db.query(`select pg_get_functiondef('public.fco_album_view(uuid)'::regprocedure) d, coalesce(p.proacl::text, '') a from pg_proc p where p.oid = 'public.fco_album_view(uuid)'::regprocedure`)).rows[0];
+const canFit = async () => (await state()).state.pages.flatMap(p => p.cards).filter(c => c.fit?.length).length, good = await def(), before = await canFit();
+for (const f of ['202612270011_fco_album.sql', '202612270012_fco_album_trade_confirm.sql', '202612270013_fco_album_secret.sql', '202612300002_fco_album_tfc.sql', '202612300009_fco_album_mission_ranked.sql', '202612300012_fco_album_odds_secret.sql']) await file(f);
+e = await run(); ok(!e && before > 390 && await canFit() === 0, `tái hiện lỗi: 0014 không báo gì nhưng 0 lá gắn được (trước ${before}) ${e}`);
+await file(FIX); const now = await def(); ok(await canFit() === before && now.d === good.d && now.a === good.a, 'chạy 0015: đủ lá gắn được, hàm và quyền đúng bản chuẩn');
+await file(FIX); ok(await canFit() === before, '0015 chạy lại được');
+await file('202612270012_fco_album_trade_confirm.sql'); await file(FIX); ok(await canFit() === before, 'chỉ chạy lại 0012 cũng sửa được');
+const p2 = readFileSync(`${root}/supabase/queries/kiem-tra-thieu-migration.sql`, 'utf8').split('\n').filter(l => l.includes(FIX)).map(l => [...l.matchAll(/\$q\$([\s\S]*?)\$q\$/g)].map(m => m[1]));
+ok(p2.length === 1 && now.d.includes(p2[0][2]), 'file kiểm tra thiếu migration nhận ra 0015');
 console.log(fails ? `${fails} FAIL` : 'ALL PASS'); process.exit(fails ? 1 : 0);

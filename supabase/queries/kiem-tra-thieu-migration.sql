@@ -391,6 +391,7 @@ with probe(file, kind, a, b) as (values
   ($q$202612300011_fco_album_mission_ranked_5.sql$q$, 'sql', $q$fco_album_config$q$, $q$select (exists (select 1 from public.fco_album_config where id = 1 and rules->'missions' @> '[{"id":"play10","max":5}]')) as c$q$),
   ($q$202612300006_fco_album_gear.sql$q$, 'fn', $q$fco_ranked_play$q$, $q$fco_album_gear_bonus$q$),
   ($q$202612300014_fco_album_open.sql$q$, 'sql', $q$fco_album_config$q$, $q$select (exists (select 1 from public.fco_album_config where id = 1 and open)) as c$q$),
+  ($q$202612300015_fco_album_gear_repair.sql$q$, 'fn', $q$fco_album_view$q$, $q$public.fco_album_fit(a.id)$q$),
   ($q$202612270022_fco_ranked_v2_ovr_cap.sql$q$, 'fn', $q$fco_ranked_play$q$, $q$202612270022: GLXH 2.0 tối đa hơn 3 OVR$q$),
   ($q$202612300013_fco_topup_race_final_bl_keep.sql (thay 202612280001)$q$, 'sql', $q$fco_topup_stage_rewards$q$, $q$select (exists (select 1 from public.fco_topup_stage_rewards where stage = 3 and rewards::text like '%tdhm-bl-%' and rewards::text like '%tdhm-ip-%')) as c$q$),
   ($q$202612290002_fco_ranked_ovr_sixth.sql$q$, 'fn', $q$fco_ranked_odds$q$, $q$-- 202612290002: chỉ giữ 1/6$q$),
