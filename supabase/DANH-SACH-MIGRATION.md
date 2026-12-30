@@ -1,4 +1,4 @@
-# Danh sách migration (581 file)
+# Danh sách migration (583 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -712,7 +712,7 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 
 ## 28/12/2026 (5 file)
 
-- [202612280001_fco_topup_race_final_bl.sql](migrations/202612280001_fco_topup_race_final_bl.sql): Top Đặc Huấn, chặng Tổng kết đổi quà sang gói BL chỉ định (+8) cho Top 1–10 (chạy sau khi đưa bản game mới lên + Đồng bộ dữ liệu, trước 0h 01/01/2027)
+- [202612280001_fco_topup_race_final_bl.sql](migrations/202612280001_fco_topup_race_final_bl.sql): Top Đặc Huấn, chặng Tổng kết đổi quà sang gói BL chỉ định (+8) cho Top 1–10 (chạy sau khi đưa bản game mới lên + Đồng bộ dữ liệu, trước 0h 01/01/2027) — đã thay bằng 202612300013, không cần chạy
 - [202612280002_fco_ranked_squad_value_bonus.sql](migrations/202612280002_fco_ranked_squad_value_bonus.sql): GLXH + GLXH 2.0, đội hình chính có tổng BP lớn hơn được cộng thêm tối đa 10% tỉ lệ thắng (chạy sau 202612240022 và 202612250007) — đã thay bằng 202612290003, không cần chạy
 - [202612280003_fco_ranked_squad_value_bonus_20.sql](migrations/202612280003_fco_ranked_squad_value_bonus_20.sql): GLXH + GLXH 2.0, nâng phần cộng cho đội hình chính nhiều BP hơn lên tối đa 20% tỉ lệ thắng (đã gồm 202612280002, chạy một mình là đủ) — đã thay bằng 202612290003, không cần chạy
 - [202612280004_fco_ranked_squad_value_bonus_50.sql](migrations/202612280004_fco_ranked_squad_value_bonus_50.sql): GLXH + GLXH 2.0, đội hình chính nhiều BP hơn được cộng tối đa 50% tỉ lệ thắng, càng chênh càng cộng nhiều (đã gồm 202612280002 + 0003, chạy một mình là đủ) — đã thay bằng 202612290003, không cần chạy
@@ -735,7 +735,7 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612290013_fco_custom_card_a_long.sql](migrations/202612290013_fco_custom_card_a_long.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5691 A Long (mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm)
 - [202612290014_fco_custom_card_giang_ca_thot.sql](migrations/202612290014_fco_custom_card_giang_ca_thot.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5692 Giang Cà Thọt (mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc)
 
-## 30/12/2026 (10 file)
+## 30/12/2026 (12 file)
 
 - [202612300001_fco_tfc.sql](migrations/202612300001_fco_tfc.sql): Tiền tệ TFC: số dư + sổ ghi trên máy chủ, đổi 100 FC = 1 TFC (một chiều)
 - [202612300002_fco_album_tfc.sql](migrations/202612300002_fco_album_tfc.sql): Sổ sưu tầm: pack chỉ mua bằng TFC, 100 TFC một pack (chạy sau 202612300001 và các file Sổ sưu tầm)
@@ -747,3 +747,5 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612300010_fco_album_rewards_secret_50k.sql](migrations/202612300010_fco_album_rewards_secret_50k.sql): Sổ sưu tầm: quà đủ bộ 10.000 FC mỗi chủ đề, chủ đề bí mật 50.000 FC (thay 202612300008, chạy sau 202612300005)
 - [202612300011_fco_album_mission_ranked_5.sql](migrations/202612300011_fco_album_mission_ranked_5.sql): Sổ sưu tầm: nhiệm vụ treo GLXH còn tối đa 5 pack mỗi ngày (chạy sau 202612300009)
 - [202612300012_fco_album_odds_secret.sql](migrations/202612300012_fco_album_odds_secret.sql): Sổ sưu tầm: tỉ lệ pack, Secret còn 0,02% mỗi lá (thay 202612300007, chạy sau 202612270013)
+- [202612300013_fco_topup_race_final_bl_keep.sql](migrations/202612300013_fco_topup_race_final_bl_keep.sql): Top Đặc Huấn, chặng Tổng kết: chỉ đổi gói MY sang gói BL chỉ định (+8), giữ gói IP + TSUBASA (thay 202612280001; chạy sau khi Đồng bộ dữ liệu, trước 0h 01/01/2027)
+- [202612300014_fco_album_open.sql](migrations/202612300014_fco_album_open.sql): Sổ sưu tầm: MỞ cho người chơi (chạy cuối cùng; tự kiểm tra, thiếu file nào thì báo tên và không mở)

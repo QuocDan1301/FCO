@@ -38,9 +38,10 @@ test('Sổ sưu tầm: 6 độ hiếm từ thường đến Secret, pack 10 lá,
   for (const m of rules.missions) assert.notEqual(missionText(m), m.id, m.kind);
 });
 
-test('Sổ sưu tầm: ẩn với người chơi và máy chủ tắt sẵn cho tới khi có ảnh + quà', () => {
-  assert.equal(ALBUM_ENABLED, false);
+test('Sổ sưu tầm: MỞ từ 2026-12-30, máy chủ tắt sẵn và chỉ mở sau khi kiểm tra đủ file (202612300014)', () => {
+  assert.equal(ALBUM_ENABLED, true);
   assert.match(SQL, /open boolean not null default false/);
+  assert.match(readFileSync('supabase/migrations/202612300014_fco_album_open.sql', 'utf8'), /raise exception 'Chưa mở Sổ sưu tầm[^]*set open = true where id = 1/);
 });
 
 test('Sổ sưu tầm: đủ trang mới nhận quà, trang chưa có quà thì không báo nhận', async () => {

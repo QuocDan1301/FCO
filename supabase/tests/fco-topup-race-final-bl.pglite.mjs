@@ -1,4 +1,4 @@
-// Chặng Tổng kết Top Đặc Huấn đổi quà sang gói BLUE LOCK — 202612280001_fco_topup_race_final_bl.sql trên PGlite, áp mọi migration theo thứ tự.
+// Chặng Tổng kết Top Đặc Huấn thay gói MY bằng gói BLUE LOCK, giữ IP + TSUBASA — 202612300013_fco_topup_race_final_bl_keep.sql (thay 202612280001) trên PGlite, áp mọi migration theo thứ tự.
 // Chạy: node fco-topup-race-final-bl.pglite.mjs <thư mục dự án>
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
@@ -28,26 +28,30 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');
   if (f.startsWith('202612060004')) text = text.replace(/\) < 76 then/, ') < 0 then'); // máy thử không có gói tdhm-* (bước chặn thử riêng ở dưới)
-  try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 160)); try { await db.exec('rollback'); } catch {} }
+  try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message); try { await db.exec('rollback'); } catch {} }
 }
 let fails = 0; const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
 const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0])[0];
-const MIG = '202612280001_fco_topup_race_final_bl.sql', text = readFileSync(`${dir}/${MIG}`, 'utf8');
+const OLD = '202612280001_fco_topup_race_final_bl.sql', MIG = '202612300013_fco_topup_race_final_bl_keep.sql', text = readFileSync(`${dir}/${MIG}`, 'utf8');
 const N = [5, 7, 10, 12, 15, 17, 20, 22, 25, 27], ids = N.map(n => `tdhm-bl-c${n}-8`);
+const keep = [...new Set([...text.matchAll(/tdhm-(?:ip|tsu)-c\d+-\d+/g)].map(m => m[0]))];
 const table = async () => (await db.query(`select stage, rank_from, rank_to, rewards from public.fco_topup_stage_rewards order by stage, rank_from`)).rows;
 const old = await table();
 ok(errs.some(e => e.startsWith(MIG) && e.includes('Máy chủ chưa có gói') && e.includes(ids[0])) && old.length === 30 && old[20].rewards.length === 3, 'chưa Đồng bộ gói: báo tên gói thiếu, quà cũ giữ nguyên');
 const col = (await db.query(`select column_name c, data_type t from information_schema.columns where table_name = 'fco_cat_packs' and is_nullable = 'NO' and column_default is null order by ordinal_position`)).rows;
 const val = (t, id) => ['text'].includes(t) ? `'${id}'` : t === 'boolean' ? 'true' : t === 'ARRAY' ? `'{}'` : t === 'jsonb' ? `'[]'` : '1';
 const addPack = id => db.exec(`insert into public.fco_cat_packs(${col.map(x => x.c).join(',')}) values (${col.map(x => val(x.t, id)).join(',')})`);
-for (const id of ids.slice(0, 9)) await addPack(id);
+for (const id of [...keep, ...ids.slice(0, 9)]) await addPack(id);
 let e1 = ''; try { await db.exec(text); } catch (e) { e1 = e.message; await db.exec('rollback'); }
 ok(e1.includes('chưa có gói: tdhm-bl-c27-8.') && JSON.stringify(await table()) === JSON.stringify(old), 'thiếu 1 gói: báo đúng gói đó, không đổi gì');
 await addPack(ids[9]);
+await db.exec(readFileSync(`${dir}/${OLD}`, 'utf8')); // đã lỡ chạy file cũ (mất IP + TSUBASA) thì file mới đưa về đủ 3 gói
+ok((await table()).slice(20).every(r => r.rewards.length === 1), 'giả lập đã chạy file cũ: mỗi hạng còn 1 gói');
+const want = old.slice(20).map((r, i) => [{ pack: ids[i], count: 1 }, ...r.rewards.slice(1)]);
 let e2 = '', last; try { last = (await db.exec(text)).at(-1).rows; await db.exec(text); } catch (e) { e2 = e.message; }
 const now = await table();
 ok(!e2 && JSON.stringify(now.filter(r => r.stage < 3)) === JSON.stringify(old.filter(r => r.stage < 3)), 'chạy hai lần được, chặng 1 và 2 giữ nguyên ' + e2);
-ok(JSON.stringify(now.filter(r => r.stage === 3).map(r => [r.rank_from, r.rank_to, r.rewards])) === JSON.stringify(ids.map((id, i) => [i + 1, i + 1, [{ pack: id, count: 1 }]])), 'chặng 3: Top 1–10 đúng một gói BL mỗi hạng');
+ok(JSON.stringify(now.filter(r => r.stage === 3).map(r => [r.rank_from, r.rank_to, r.rewards])) === JSON.stringify(want.map((w, i) => [i + 1, i + 1, w])), 'chặng 3: Top 1–10 = gói BL + đúng gói IP, TSUBASA cũ');
 ok(last?.length === 10 && last.every(r => r['Tháng 12'] === 'chưa trao'), 'bảng kết quả 10 dòng, báo chưa trao');
 // Trao thử: lùi tháng đầu về 11/2026 (mọi chặng tháng 11 đã hết). Tổng kết tính điểm cả tháng.
 await db.query(`create or replace function public.fco_topup_stage_first() returns timestamp language sql immutable set search_path = '' as $$ select timestamp '2026-11-01 00:00' $$`);
@@ -56,7 +60,7 @@ for (let i = 1; i <= 11; i++) { await db.query(`insert into auth.users(id, email
   await db.query(`insert into public.fco_fc_ledger(user_id, delta, balance, reason, detail, created_at) values ($1, $2, 0, 'admin', '{}', '2026-11-25 10:00+07')`, [uid(i), 100000 - i * 1000]); }
 await db.query(`select public.fco_topup_stage_settle()`);
 const g = (await db.query(`select user_id, rewards, note from public.fco_admin_gifts where note like '%11/2026 · chặng Tổng kết%'`)).rows;
-ok(g.length === 10 && ids.every((id, i) => { const x = g.find(r => r.user_id === uid(i + 1)); return x?.rewards.length === 1 && x.rewards[0].pack === id && x.note.endsWith(`Hạng ${i + 1}`); }), 'trao thử: hạng 1–10 nhận đúng gói BL, hạng 11 không có');
+ok(g.length === 10 && ids.every((id, i) => { const x = g.find(r => r.user_id === uid(i + 1)); return x?.rewards.length === 3 && x.rewards[0].pack === id && JSON.stringify(x.rewards.map(w => w.pack)) === JSON.stringify(want[i].map(w => w.pack)) && x.note.endsWith(`Hạng ${i + 1}`); }), 'trao thử: hạng 1–10 nhận đủ 3 gói, hạng 11 không có');
 await db.exec(text);
 ok(Number(await one(`select public.fco_topup_stage_settle()`)) === 0, 'chạy lại sau khi trao: không trao lặp');
 const probe = readFileSync(`${root}/supabase/queries/kiem-tra-thieu-migration.sql`, 'utf8').split('\n').filter(l => l.includes(MIG));

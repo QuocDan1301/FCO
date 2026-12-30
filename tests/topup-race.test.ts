@@ -267,3 +267,13 @@ test('Chặng Tổng kết đổi quà sang gói BLUE LOCK +8 (202612280001): m�
   const raw = (JSON.parse(readFileSync('src/packs.json', 'utf8')) as { packs: { id: string; choose?: boolean; eventOnly?: boolean; levels: number[] }[] }).packs.filter(p => p.id.startsWith('tdhm-bl-'));
   assert.equal(raw.length, 10); assert.ok(raw.every(p => p.choose && p.eventOnly));
 });
+
+test('Chặng Tổng kết giữ gói IP + TSUBASA, chỉ thay gói MY bằng BL +8 (202612300013, thay 202612280001)', () => {
+  const read = (f: string) => [...readFileSync(`supabase/migrations/${f}`, 'utf8').matchAll(/^ {2}\(3, (\d+), (\d+), '(\[.*?\])', ''\)/gm)].map(m => ({ from: +m[1], to: +m[2], packs: (JSON.parse(m[3]) as { pack: string; count: number }[]).map(w => `${w.pack} x${w.count}`) }));
+  const old = read('202612060004_fco_topup_race_t12_rewards.sql'), now = read('202612300013_fco_topup_race_final_bl_keep.sql'), choose = [5, 7, 10, 12, 15, 17, 20, 22, 25, 27];
+  assert.equal(old.length, 10); assert.ok(old.every(r => r.packs[0].startsWith('tdhm-my-')));
+  assert.deepEqual(now, old.map((r, i) => ({ ...r, packs: [`tdhm-bl-c${choose[i]}-8 x1`, ...r.packs.slice(1)] })));
+  const sql = readFileSync('supabase/migrations/202612300013_fco_topup_race_final_bl_keep.sql', 'utf8'), have = new Set((JSON.parse(readFileSync('src/packs.json', 'utf8')) as { packs: { id: string }[] }).packs.map(p => p.id));
+  assert.match(sql, /^delete from public\.fco_topup_stage_rewards where stage = 3;$/m, 'không đụng quà chặng 1, 2');
+  for (const id of new Set(now.flatMap(r => r.packs.map(p => p.slice(0, -3))))) { assert.ok(have.has(id), id); assert.ok(sql.includes(`'${id}'`), `kiểm tra trước ${id}`); }
+});

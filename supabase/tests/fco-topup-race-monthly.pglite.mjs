@@ -45,13 +45,14 @@ s = await st('2026-11-30 23:59+07'); ok(s.stage_key === '202611-3', 'tháng trư
 const A = '00000000-0000-0000-0000-0000000000a1', U = '00000000-0000-0000-0000-0000000000d1', V = '00000000-0000-0000-0000-0000000000d2', W = '00000000-0000-0000-0000-0000000000d3', K = '00000000-0000-0000-0000-0000000000d4';
 await db.query(`insert into auth.users(id, email) values ($1, 'raceadminx@gmail.com'), ($2, 'raceplayeru@gmail.com'), ($3, 'raceplayerv@gmail.com'), ($4, 'raceplayerw@gmail.com'), ($5, 'raceplayerk@gmail.com')`, [A, U, V, W, K]);
 await db.query('insert into public.fco_admins(user_id) values ($1)', [A]);
+await db.query(`insert into public.fco_verified_accounts(user_id) values ($1), ($2), ($3) on conflict do nothing`, [U, V, W]); // từ 202612100020 phải xác nhận tài khoản
 for (const x of [A, U, V, W, K]) await db.query(`select public.fco_wallet_lock($1)`, [x]);
 await db.query(`update auth.users set banned_until = now() + interval '1 day' where id = $1`, [K]);
 const pay = (u, fc, at) => db.query(`insert into public.fco_fc_ledger(user_id, delta, balance, reason, detail, created_at) values ($1, $2, 0, 'admin', '{}', $3::timestamptz)`, [u, fc, at]);
 // Chặng đang chạy hôm nay: nạp trong chặng hiện tại + một lần trước chặng (không tính).
 const cur = (await db.query(`select * from public.fco_topup_stage(now())`)).rows[0];
 const inCur = new Date(new Date(cur.starts_at).getTime() + 60_000).toISOString();
-const before = new Date(new Date(cur.starts_at).getTime() - 60_000).toISOString();
+const before = new Date((await db.query(`select date_trunc('month', now() at time zone 'Asia/Ho_Chi_Minh') at time zone 'Asia/Ho_Chi_Minh' t`)).rows[0].t.getTime() - 60_000).toISOString(); // cuối tháng trước: chặng Tổng kết cộng cả tháng (202612060006) nên phải lùi ra ngoài tháng
 await pay(U, 30000, inCur);          // 45.000 điểm
 await pay(V, 25000, inCur);          // 37.500 điểm
 await pay(V, 90000, before);         // trước chặng: không tính
@@ -85,7 +86,7 @@ ok(n === 4 && gifts.length === 4, `trao 4 phần quà (Khởi động 11/2026: V
 ok(gifts.some(g => g.user_id === V && g.rewards[0].bp === 111 && g.note.includes('11/2026 · chặng Khởi động · Hạng 1')), 'V hạng 1 chặng Khởi động 11/2026 ' + gifts.map(g => g.note).join(' | '));
 ok(gifts.some(g => g.user_id === U && g.rewards[0].bp === 22) && gifts.some(g => g.user_id === U && g.note.endsWith('Tổng kết · Hạng 2')) && gifts.some(g => g.user_id === V && g.note.endsWith('Tổng kết · Hạng 1')), 'U hạng 2 Khởi động; Tổng kết: V hạng 1, U hạng 2');
 ok(Number(await one(`select public.fco_topup_stage_settle()`)) === 0 && (await db.query(`select 1 from public.fco_admin_gifts`)).rows.length === 4, 'gọi lại không trao lặp');
-ok(Number(await one(`select count(*) from public.fco_topup_stage_settled`)) === 2, 'chặng 2 tháng 11 chưa có quà nên chưa đánh dấu xong');
+ok(Number(await one(`select count(*) from public.fco_topup_stage_settled where stage_key like '202611-%'`)) === 2, 'chặng 2 tháng 11 chưa có quà nên chưa đánh dấu xong');
 await as(V);
 t = await one(`select public.fco_topup_top()`);
 ok(t.month === new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', month: '2-digit', year: 'numeric' }).format(new Date()), 'tháng đang chạy ' + t.month);
