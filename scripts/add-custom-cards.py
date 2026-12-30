@@ -239,6 +239,28 @@ CARDS = [
     dict(id=5680, slug='mycard-gia-cat-luong', src='gia-cat-luong.png', season='tkl', pos='CAM', wage='32', flag='CN', at=(92, 128, 355), mini=(170, 0, 640)),
     # 2026-12-27: Acheron (id 5681, mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Sát thủ băng cắt, club Madrid + team color MU theo ghi chú) — tranh nhìn từ phía sau, tóc dài + kiếm (mycard-src/acheron-mask.py); lương 36 như PXR OVR 136 (5656).
     dict(id=5681, slug='mycard-acheron', src='acheron.png', season='pxr', pos='ST', wage='36', flag='VN', sfade=(330, 0), face=(400, 60, 1230), mini_face=(660, 45, 620)),
+    # 2026-12-29: A. Garnacho (id 5682, mùa NARUTO, CAM, OVR 132, Argentina, CSA vàng Bậc thầy chạy chỗ, club Madrid) — ảnh áo Real trắng (mycard-src/garnacho-mask.py); lương 32: thấp hơn tiền vệ NARUTO OVR 133 (33) một bậc.
+    dict(id=5682, slug='mycard-garnacho', src='garnacho.png', season='naruto', pos='CAM', wage='32', flag='AR', club='Madrid', frame_club='Real Madrid', art_box=(112, 158, 482, 482), face=(325, -125, 680)),
+    # 2026-12-29: Trúc Linh (id 5683, mùa PXR, LW, OVR 134, Việt Nam, CSA vàng Siêu Bứt Tốc, club Milano → AC Milan) — ảnh có sẵn nhãn dán khăn + ria mép (mycard-src/truc-linh-mask.py), chỉ lấy đầu + vai; lương 35 (giữa Keria OVR 132 = 34 và OVR 136 = 36).
+    dict(id=5683, slug='mycard-truc-linh', src='truc-linh.png', season='pxr', pos='LW', wage='35', flag='VN', sfade=(0, 90), face=(180, 420, 870), mini_face=(270, 420, 700)),
+    # 2026-12-29: Tlinh (id 5684, mùa PXR, RW, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid, vé vạn năng) — ảnh mũ đỏ đội ngược (mycard-src/tlinh-mask.py); lương 36 như PXR OVR 136 (5656).
+    dict(id=5684, slug='mycard-tlinh', src='tlinh.png', season='pxr', pos='RW', wage='36', flag='VN', face=(35, -20, 1180), mini_face=(240, -65, 670)),
+    # 2026-12-29: WXRDIE (id 5685, mùa EL, CDM, OVR 130, Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid) — tóc dreadlock, áo cổ lông (mycard-src/wxrdie-mask.py); vị trí CDM lấy từ thẻ M. Essien 4157, lương 33 từ Zamorano 4163.
+    dict(id=5685, slug='mycard-wxrdie', src='wxrdie.png', season='el', base=4157, pos=4157, wage=4163, alpha=True, flagpng='VN', width=156, cx=155, bottom=212, bfade=24, mini_face=(225, 60, 1000)),
+    # 2026-12-29: Khai (id 5686, mùa PXR, RW, OVR 134, Pháp, CSA vàng Bậc thầy chạy chỗ, club Chelsea) — ảnh nền đen áo Chelsea 2012, đeo kính, tay cầm điếu thuốc có sẵn trong ảnh (mycard-src/khai-mask.py); lương 35 như Trúc Linh 5683.
+    dict(id=5686, slug='mycard-khai', src='khai.png', season='pxr', pos='RW', wage='35', flag='FR', sfade=(180, 90), mini_sfade=None, face=(-60, 120, 1100), mini_face=(130, 90, 720)),
+    # 2026-12-29: A. Lunin (id 5687, mùa PXR, GK, OVR 136, Ukraine, CSA vàng GK áp đảo không chiến, club Madrid) — ảnh nền trắng áo GK Real đen, găng trắng (mycard-src/lunin-mask.py); lương 36 như PXR OVR 136 (5656).
+    dict(id=5687, slug='mycard-lunin', src='lunin.png', season='pxr', pos='GK', wage='36', flag='UA', face=(-40, -25, 1080), mini_face=(75, -40, 700)),
+    # 2026-12-29: Quốc Dịu (id 5688, mùa PXR, RW, OVR 130, Việt Nam, CSA vàng Chuyên gia vô lê, club Manchester Đỏ → MU) — ảnh tự chụp, chỉ lấy đầu + vai (mycard-src/quoc-diu-mask.py); lương 32 như G. Müller 5673 (PXR OVR 130).
+    dict(id=5688, slug='mycard-quoc-diu', src='quoc-diu.png', season='pxr', pos='RW', wage='32', flag='VN', sfade=(0, 90), mini_sfade=None, face=(270, -30, 1190), mini_face=(400, -60, 1130)),
+    # 2026-12-29: X Đạo (id 5689, mùa MY, CB, OVR 136, Việt Nam, CSA vàng Chủ Động Cản Phá, club Madrid → team color Real) — selfie áo xanh có nhãn dán gấu, ảnh cắt sát trán (mycard-src/x-dao-mask.py); lương 36 như MY OVR 136.
+    dict(id=5689, slug='mycard-x-dao', src='x-dao.png', season='my', pos='CB', wage='36', flag='VN', lfade=170, rfade=120, behind_top=True, art_at=(270, 138, 66), face=(-15, -36, 1200), mini_face=(-60, 0, 1100)),
+    # 2026-12-29: Chàng béo quê miền Tây (id 5690, mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ, club Madrid) — ảnh ngồi cầm chai nước đã tách nền sẵn, 335×597 phóng ×3; lương 36 như PXR OVR 136 (5656).
+    dict(id=5690, slug='mycard-chang-beo-mien-tay', src='chang-beo-mien-tay.png', season='pxr', pos='ST', wage='36', flag='VN', sfade=(120, 60), mini_sfade=None, face=(20, 310, 1000), mini_face=(-120, 310, 820)),
+    # 2026-12-29: A Long (id 5691, mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm, club Madrid) — ảnh chụp lại từ màn hình, áo trắng hoa xanh (mycard-src/a-long-mask.py); lương 36 như PXR OVR 136 (5656).
+    dict(id=5691, slug='mycard-a-long', src='a-long.png', season='pxr', pos='CM', wage='36', flag='VN', sfade=(130, 110), mini_sfade=None, face=(170, 335, 980), mini_face=(330, 330, 700)),
+    # 2026-12-29: Giang Cà Thọt (id 5692, mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid, vé vạn năng) — tự chụp ngậm còi vàng, áo trắng (mycard-src/giang-ca-thot-mask.py); lương 36 như PXR OVR 136 (5656).
+    dict(id=5692, slug='mycard-giang-ca-thot', src='giang-ca-thot.png', season='pxr', pos='CM', wage='36', flag='VN', lfade=170, rfade=110, face=(-230, 570, 1440), mini_face=(-60, 590, 1150)),
 ]
 MY_SRC, MY_FLAGS = r'D:/FCOvv-tmp/my/src', r'D:/FCOvv-tmp/ch/flags'
 DB_SRC = r'D:/FCOvv-tmp/db/src'   # frame.png + logo.png như import-db.py
@@ -502,6 +524,12 @@ def my_face(c):
     return sq
 
 
+# Mép trong của khung MY (px trên my-frame.png 427×572): vòm trên + răng vương miện.
+MY_INNER_TOP = [(x / 3.513, y / 3.513) for x, y in (
+    (263, 2000), (263, 432), (320, 372), (372, 328), (450, 290), (512, 272), (528, 312), (546, 301), (600, 284), (690, 272), (722, 280), (752, 303),
+    (782, 280), (814, 272), (904, 284), (958, 301), (978, 312), (992, 272), (1054, 290), (1130, 328), (1184, 372), (1239, 432), (1239, 2000))]
+
+
 def build_my(c, face):
     L = my_layout()
     W2, H2 = L['W'], L['H']
@@ -518,11 +546,17 @@ def build_my(c, face):
     logo = logo.crop(logo.getchannel('A').point(lambda v: 255 if v > 8 else 0).getbbox()); logo.thumbnail((L['MYL_S'], L['MYL_S']), Image.Resampling.LANCZOS)
     L['paste_center'](over, logo, L['MYL_CX'], L['ROW_CY'])
     F = L['FACE']; fx0, fy0 = round(L['FACE_CX'] - F / 2), L['FACE_BOTTOM'] - F
+    if c.get('art_at'): F, fx0, fy0 = c['art_at']   # (cạnh, x, y) ô chân dung đặt riêng (vd. X Đạo 5689)
     al = np.array(face.resize((F, F), Image.Resampling.LANCZOS))
     fade_y = np.ones(F); fade_y[-L['FACE_FADE']:] = np.linspace(1, 0, L['FACE_FADE'])
     fade_x = np.clip((L['FACE_RIGHT'] - (fx0 + np.arange(F))) / c.get('rsoft', 12), 0, 1)   # rsoft: mờ mép phải vùng chân dung rộng hơn (tóc / mặt chạm mép, vd. ATHU 4913)
     fade_x *= np.clip(np.arange(F) / 16, 0, 1)   # thẻ riêng: mờ cả mép trái (ảnh người chơi hay chạm mép, cắt thẳng trông cứng)
     al[..., 3] = (al[..., 3] * fade_x[None, :] * fade_y[:, None]).astype(np.uint8)
+    if c.get('behind_top'):   # ảnh gốc cắt ngang đỉnh đầu: phần trên khuất sau viền khung + vương miện (MY_INNER_TOP) thay vì lộ đường cắt
+        k = 4; hole = np.zeros((H2 * k, W2 * k), np.uint8)
+        cv2.fillPoly(hole, [np.int32([(x * k, y * k) for x, y in MY_INNER_TOP])], 255)
+        hole = np.asarray(Image.fromarray(hole).resize((W2, H2), Image.Resampling.LANCZOS)).astype(np.float32) / 255
+        al[..., 3] = (al[..., 3] * hole[fy0:fy0 + F, fx0:fx0 + F]).astype(np.uint8)
     over.alpha_composite(Image.fromarray(al), (fx0, fy0))
     card = L['FRAME'].copy(); card.alpha_composite(over)
     return card, over
@@ -575,7 +609,7 @@ def naruto_ns():
         finally: sys.argv = argv
         os.makedirs(r'D:/FCOvv-tmp/naruto-custom', exist_ok=True)
         import shutil
-        for f in ('frame.png', 'card-4346.png'): shutil.copyfile(os.path.join(NARUTO_SRC, f), os.path.join(r'D:/FCOvv-tmp/naruto-custom', f))
+        for f in ('frame.png', 'frame-sand.png', 'card-4346.png'): shutil.copyfile(os.path.join(NARUTO_SRC, f), os.path.join(r'D:/FCOvv-tmp/naruto-custom', f))
     return _nar
 
 
@@ -597,12 +631,15 @@ def naruto_tfc_logo(card):
 
 def build_naruto(c):
     ns = naruto_ns()
-    person = cut_person(os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src']))
-    art = person.crop((0, 0, person.width, c.get('art_bottom', person.height)))
+    raw = os.path.join(ROOT, 'scripts', 'data', 'mycard-src', c['src']); person = Image.open(raw)
+    if person.mode != 'RGBA' or person.getchannel('A').getextrema()[0] == 255: person = cut_person(raw)   # ảnh đã tách nền sẵn (…-mask.py) thì giữ nguyên
+    art = person.crop((c.get('art_left', 0), 0, c.get('art_right', person.width), c.get('art_bottom', person.height)))
     if c.get('rfade'):   # người chạm mép phải ảnh gốc: mờ dần `rfade` px cuối cho khỏi đường cắt thẳng
         al = np.asarray(art).copy(); n = c['rfade']; al[:, -n:, 3] = (al[:, -n:, 3] * np.linspace(1, 0, n)[None, :]).astype(np.uint8); art = Image.fromarray(al, 'RGBA')
     art.save(os.path.join(r'D:/FCOvv-tmp/naruto-custom', f"art-{c['id']}.png"))
-    card = ns['build_card'](dict(id=str(c['id']), pos=c['pos'], wage=c['wage'], flag=c['flag'], club=c['club']))
+    box = ns['ART_BOX']; ns['ART_BOX'] = c.get('art_box', box)   # chỗ đặt ảnh người (x0, y0, x1, y1) nếu khác mặc định
+    card = ns['build_card'](dict(id=str(c['id']), pos=c['pos'], wage=c['wage'], flag=c['flag'], club=c.get('frame_club', c['club'])))   # frame_club='Real Madrid' → khung đồng hồ cát
+    ns['ART_BOX'] = box
     x0, y0, side = c['face']
     sq = Image.new('RGBA', (side, side), (0, 0, 0, 0)); sq.alpha_composite(person.crop((x0, y0, x0 + side, y0 + side)))
     if c.get('mini_logo'):
@@ -840,7 +877,7 @@ for c in CARDS:
         mini = face.resize((160, 160), Image.Resampling.LANCZOS)
         if len(sys.argv) > 2 and sys.argv[1] == '--preview':
             d = sys.argv[2]; os.makedirs(d, exist_ok=True)
-            ref = Image.open(A('naruto-4348-card-v2.webp')).convert('RGBA')
+            ref = Image.open(A('naruto-4377-card-v2.webp' if c.get('frame_club') else 'naruto-4348-card-v2.webp')).convert('RGBA')
             sheet = Image.new('RGBA', (cardimg.width * 2 + 180, cardimg.height), (60, 60, 60, 255))
             sheet.alpha_composite(cardimg, (0, 0)); sheet.alpha_composite(ref, (cardimg.width + 10, 0)); sheet.alpha_composite(mini, (cardimg.width * 2 + 15, 60))
             sheet.save(os.path.join(d, f"{c['slug']}.png"))
@@ -865,7 +902,7 @@ for c in CARDS:
     if c['season'] == 'pxr':
         face = my_face(c)
         cardimg, ov = build_pxr(c, face)
-        mini = (my_face({**c, 'src': c.get('mini_src', c['src']), 'face': c['mini_face']}) if c.get('mini_face') else face).resize((160, 160), Image.Resampling.LANCZOS)
+        mini = (my_face({**c, 'src': c.get('mini_src', c['src']), 'face': c['mini_face'], 'sfade': c.get('mini_sfade', c.get('sfade'))}) if c.get('mini_face') else face).resize((160, 160), Image.Resampling.LANCZOS)
         if len(sys.argv) > 2 and sys.argv[1] == '--preview':
             d = sys.argv[2]; os.makedirs(d, exist_ok=True)
             ref = Image.open(A('pxr-4861-card-v2.webp')).convert('RGBA')
@@ -917,6 +954,8 @@ for c in CARDS:
     im, pa = build(c, art)
     cardimg = Image.fromarray(im.astype(np.uint8), 'RGBA')
     mini = art.resize((160, 160), Image.Resampling.LANCZOS)
+    if c.get('mini_face'):   # ô vuông (x, y, cạnh) trên ảnh gốc cho miniface khi ảnh thẻ lấy cả thân
+        x0, y0, sd = c['mini_face']; mini = Image.new('RGBA', (sd, sd), (0, 0, 0, 0)); mini.alpha_composite(src_im.crop((x0, y0, x0 + sd, y0 + sd))); mini = mini.resize((160, 160), Image.Resampling.LANCZOS)
     if len(sys.argv) > 2 and sys.argv[1] == '--preview':
         d = sys.argv[2]; os.makedirs(d, exist_ok=True)
         ref = Image.open(A(f"el-{c['base']}-card.webp")).convert('RGBA')

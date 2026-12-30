@@ -1,0 +1,3365 @@
+[
+  {
+    "id": "world-champions",
+    "en": "World Champions",
+    "vi": "Nhà vô địch thế giới",
+    "code": "WC",
+    "sort": 1,
+    "secret": false,
+    "cards": [
+      {
+        "id": 101,
+        "name": "Uruguay · 1930",
+        "rarity": 1,
+        "image": "/collection-3d/assets/WC-01-Uruguay-1930.webp",
+        "note": "1930"
+      },
+      {
+        "id": 102,
+        "name": "Italy · 1934",
+        "rarity": 1,
+        "image": "/collection-3d/assets/WC-02-Italy-1934.webp",
+        "note": "1934"
+      },
+      {
+        "id": 103,
+        "name": "Germany · 1954",
+        "rarity": 1,
+        "image": "/collection-3d/assets/WC-03-Germany-1954.webp",
+        "note": "1954"
+      },
+      {
+        "id": 104,
+        "name": "England",
+        "rarity": 1,
+        "image": "/collection-3d/assets/WC-04-England-1966.webp",
+        "note": "1966"
+      },
+      {
+        "id": 105,
+        "name": "France · 1998",
+        "rarity": 1,
+        "image": "/collection-3d/assets/WC-05-France-1998.webp",
+        "note": "1998"
+      },
+      {
+        "id": 106,
+        "name": "Spain",
+        "rarity": 1,
+        "image": "/collection-3d/assets/WC-06-Spain-2026.webp",
+        "note": "2026 · Vô địch thế giới lần thứ hai năm 2026."
+      },
+      {
+        "id": 107,
+        "name": "Brazil · 2002",
+        "rarity": 2,
+        "image": "/collection-3d/assets/WC-07-Brazil-2002.webp",
+        "note": "2002 · Lần vô địch World Cup gần nhất của Brazil."
+      },
+      {
+        "id": 108,
+        "name": "Argentina · 1978",
+        "rarity": 2,
+        "image": "/collection-3d/assets/WC-08-Argentina-1978.webp",
+        "note": "1978"
+      },
+      {
+        "id": 109,
+        "name": "Italy · 2006",
+        "rarity": 2,
+        "image": "/collection-3d/assets/WC-09-Italy-2006.webp",
+        "note": "2006 · Lần vô địch World Cup gần nhất của Italy."
+      },
+      {
+        "id": 110,
+        "name": "Germany · 2014",
+        "rarity": 2,
+        "image": "/collection-3d/assets/WC-10-Germany-2014.webp",
+        "note": "2014 · Lần vô địch World Cup gần nhất của Đức."
+      },
+      {
+        "id": 111,
+        "name": "Uruguay · 1950",
+        "rarity": 3,
+        "image": "/collection-3d/assets/WC-11-Uruguay-1950.webp",
+        "note": "1950"
+      },
+      {
+        "id": 112,
+        "name": "France · 2018",
+        "rarity": 3,
+        "image": "/collection-3d/assets/WC-12-France-2018.webp",
+        "note": "2018"
+      },
+      {
+        "id": 113,
+        "name": "Brazil · 1970",
+        "rarity": 4,
+        "image": "/collection-3d/assets/WC-13-Brazil-1970.webp",
+        "note": "1970"
+      },
+      {
+        "id": 114,
+        "name": "Argentina · 1986",
+        "rarity": 4,
+        "image": "/collection-3d/assets/WC-14-Argentina-1986.webp",
+        "note": "1986"
+      },
+      {
+        "id": 115,
+        "name": "Argentina · 2022",
+        "rarity": 5,
+        "image": "/collection-3d/assets/WC-15-Argentina-2022.webp",
+        "note": "2022"
+      }
+    ]
+  },
+  {
+    "id": "golden-ball",
+    "en": "Golden Ball",
+    "vi": "Quả bóng vàng",
+    "code": "GB",
+    "sort": 2,
+    "secret": false,
+    "cards": [
+      {
+        "id": 201,
+        "name": "Stanley Matthews",
+        "rarity": 1,
+        "image": "/collection-3d/assets/GB-01-Stanley-Matthews-1956.webp",
+        "note": "1956"
+      },
+      {
+        "id": 202,
+        "name": "Harry Kane",
+        "rarity": 1,
+        "image": "/collection-3d/assets/GB-02-Harry-Kane-2026.webp",
+        "note": "2026 · Quả bóng vàng nam 2026."
+      },
+      {
+        "id": 203,
+        "name": "Ousmane Dembélé",
+        "rarity": 1,
+        "image": "/collection-3d/assets/GB-03-Ousmane-Dembele-2025.webp",
+        "note": "2025 · Quả bóng vàng nam 2025."
+      },
+      {
+        "id": 204,
+        "name": "Rodri",
+        "rarity": 1,
+        "image": "/collection-3d/assets/GB-04-Rodri-2024.webp",
+        "note": "2024 · Quả bóng vàng nam 2024."
+      },
+      {
+        "id": 205,
+        "name": "Karim Benzema",
+        "rarity": 1,
+        "image": "/collection-3d/assets/GB-05-Karim-Benzema-2022.webp",
+        "note": "2022 · Quả bóng vàng nam 2022."
+      },
+      {
+        "id": 206,
+        "name": "Michael Owen",
+        "rarity": 1,
+        "image": "/collection-3d/assets/GB-06-Michael-Owen-2001.webp",
+        "note": "2001"
+      },
+      {
+        "id": 207,
+        "name": "Paolo Rossi",
+        "rarity": 2,
+        "image": "/collection-3d/assets/GB-07-Paolo-Rossi-1982.webp",
+        "note": "1982"
+      },
+      {
+        "id": 208,
+        "name": "Lothar Matthäus",
+        "rarity": 2,
+        "image": "/collection-3d/assets/GB-08-Lothar-Matthaus-1990.webp",
+        "note": "1990"
+      },
+      {
+        "id": 209,
+        "name": "Luka Modrić",
+        "rarity": 2,
+        "image": "/collection-3d/assets/GB-09-Luka-Modric-2018.webp",
+        "note": "2018 · Quả bóng vàng nam 2018."
+      },
+      {
+        "id": 210,
+        "name": "Pavel Nedvěd",
+        "rarity": 2,
+        "image": "/collection-3d/assets/GB-10-Pavel-Nedved-2003.webp",
+        "note": "2003"
+      },
+      {
+        "id": 211,
+        "name": "Lionel Messi",
+        "rarity": 3,
+        "image": "/collection-3d/assets/GB-11-Lionel-Messi-2023.webp",
+        "note": "2023 · Quả bóng vàng thứ tám, năm 2023."
+      },
+      {
+        "id": 212,
+        "name": "Kaká",
+        "rarity": 3,
+        "image": "/collection-3d/assets/GB-12-Kaka-2007.webp",
+        "note": "2007"
+      },
+      {
+        "id": 213,
+        "name": "Johan Cruyff",
+        "rarity": 4,
+        "image": "/collection-3d/assets/GB-13-Johan-Cruyff-1974.webp",
+        "note": "1974 · Lần đoạt Quả bóng vàng gần nhất của Johan Cruyff."
+      },
+      {
+        "id": 214,
+        "name": "Cristiano Ronaldo",
+        "rarity": 4,
+        "image": "/collection-3d/assets/GB-14-Cristiano-Ronaldo-2017.webp",
+        "note": "2017"
+      },
+      {
+        "id": 215,
+        "name": "Marco van Basten",
+        "rarity": 5,
+        "image": "/collection-3d/assets/GB-15-Marco-van-Basten-1992.webp",
+        "note": "1992 · Lần đoạt Quả bóng vàng gần nhất của Marco van Basten."
+      }
+    ]
+  },
+  {
+    "id": "kings-of-europe",
+    "en": "Kings of Europe",
+    "vi": "Ông vua châu Âu",
+    "code": "KE",
+    "sort": 3,
+    "secret": false,
+    "cards": [
+      {
+        "id": 301,
+        "name": "Celtic",
+        "rarity": 1,
+        "image": "/collection-3d/assets/KE-01-Celtic-1967.webp",
+        "note": "1967"
+      },
+      {
+        "id": 302,
+        "name": "Aston Villa",
+        "rarity": 1,
+        "image": "/collection-3d/assets/KE-02-Aston-Villa-1982.webp",
+        "note": "1982"
+      },
+      {
+        "id": 303,
+        "name": "Nottingham Forest",
+        "rarity": 1,
+        "image": "/collection-3d/assets/KE-03-Nottingham-Forest-1980.webp",
+        "note": "1980 · Lần vô địch châu Âu gần nhất."
+      },
+      {
+        "id": 304,
+        "name": "Manchester City",
+        "rarity": 1,
+        "image": "/collection-3d/assets/KE-04-Manchester-City-2023.webp",
+        "note": "2023 · Vô địch châu Âu năm 2023."
+      },
+      {
+        "id": 305,
+        "name": "PSV Eindhoven",
+        "rarity": 1,
+        "image": "/collection-3d/assets/KE-05-PSV-Eindhoven-1988.webp",
+        "note": "1988"
+      },
+      {
+        "id": 306,
+        "name": "Paris Saint-Germain",
+        "rarity": 1,
+        "image": "/collection-3d/assets/KE-06-Paris-Saint-Germain-2026.webp",
+        "note": "2026 · Vô địch châu Âu lần thứ hai liên tiếp, năm 2026."
+      },
+      {
+        "id": 307,
+        "name": "Olympique Marseille",
+        "rarity": 2,
+        "image": "/collection-3d/assets/KE-07-Olympique-Marseille-1993.webp",
+        "note": "1993"
+      },
+      {
+        "id": 308,
+        "name": "Ajax",
+        "rarity": 2,
+        "image": "/collection-3d/assets/KE-08-Ajax-1995.webp",
+        "note": "1995"
+      },
+      {
+        "id": 309,
+        "name": "Porto",
+        "rarity": 2,
+        "image": "/collection-3d/assets/KE-09-Porto-2004.webp",
+        "note": "2004"
+      },
+      {
+        "id": 310,
+        "name": "Chelsea",
+        "rarity": 2,
+        "image": "/collection-3d/assets/KE-10-Chelsea-2021.webp",
+        "note": "2021 · Lần vô địch châu Âu gần nhất."
+      },
+      {
+        "id": 311,
+        "name": "Liverpool",
+        "rarity": 3,
+        "image": "/collection-3d/assets/KE-11-Liverpool-2019.webp",
+        "note": "2019 · Lần vô địch châu Âu gần nhất."
+      },
+      {
+        "id": 312,
+        "name": "Inter Milan",
+        "rarity": 3,
+        "image": "/collection-3d/assets/KE-12-Inter-Milan-2010.webp",
+        "note": "2010"
+      },
+      {
+        "id": 313,
+        "name": "Manchester United",
+        "rarity": 4,
+        "image": "/collection-3d/assets/KE-13-Manchester-United-2008.webp",
+        "note": "2008 · Lần vô địch châu Âu gần nhất."
+      },
+      {
+        "id": 314,
+        "name": "Barcelona",
+        "rarity": 4,
+        "image": "/collection-3d/assets/KE-14-Barcelona-2015.webp",
+        "note": "2015 · Lần vô địch châu Âu gần nhất."
+      },
+      {
+        "id": 315,
+        "name": "Real Madrid",
+        "rarity": 5,
+        "image": "/collection-3d/assets/KE-15-Real-Madrid-2024.webp",
+        "note": "2024 · Lần vô địch châu Âu gần nhất."
+      }
+    ]
+  },
+  {
+    "id": "eternal-rivals",
+    "en": "Eternal Rivals",
+    "vi": "Kỳ phùng địch thủ",
+    "code": "ER",
+    "sort": 4,
+    "secret": false,
+    "cards": [
+      {
+        "id": 401,
+        "name": "Ajax – Feyenoord",
+        "rarity": 1,
+        "image": "/collection-3d/assets/ER-01-Ajax-Feyenoord-Players-2026.webp",
+        "note": "Cặp đối đầu, cập nhật cuối năm 2026."
+      },
+      {
+        "id": 402,
+        "name": "Benfica – Porto",
+        "rarity": 1,
+        "image": "/collection-3d/assets/ER-02-Benfica-Porto-Players-2026.webp",
+        "note": "Cặp đối đầu, cập nhật cuối năm 2026."
+      },
+      {
+        "id": 403,
+        "name": "Olympiacos – Panathinaikos",
+        "rarity": 1,
+        "image": "/collection-3d/assets/ER-03-Olympiacos-Panathinaikos-Players-2026.webp",
+        "note": "Cặp đối đầu, cập nhật cuối năm 2026."
+      },
+      {
+        "id": 404,
+        "name": "Galatasaray – Fenerbahçe",
+        "rarity": 1,
+        "image": "/collection-3d/assets/ER-04-Galatasaray-Fenerbahce-Players-2026.webp",
+        "note": "Cặp đối đầu, cập nhật cuối năm 2026."
+      },
+      {
+        "id": 405,
+        "name": "Flamengo – Fluminense",
+        "rarity": 1,
+        "image": "/collection-3d/assets/ER-05-Flamengo-Fluminense-Players-2026.webp",
+        "note": "Cặp đối đầu, cập nhật cuối năm 2026."
+      },
+      {
+        "id": 406,
+        "name": "Celtic – Rangers",
+        "rarity": 1,
+        "image": "/collection-3d/assets/ER-06-Celtic-Rangers-Players-2026.webp",
+        "note": "Cặp đối đầu, cập nhật cuối năm 2026."
+      },
+      {
+        "id": 407,
+        "name": "Arsenal – Tottenham",
+        "rarity": 2,
+        "image": "/collection-3d/assets/ER-07-Arsenal-Tottenham-Players-2026.webp",
+        "note": "Cặp đối đầu, cập nhật cuối năm 2026."
+      },
+      {
+        "id": 408,
+        "name": "Bayern Munich – Borussia Dortmund",
+        "rarity": 2,
+        "image": "/collection-3d/assets/ER-08-Bayern-Munich-Borussia-Dortmund-Players-2026.webp",
+        "note": "Cặp đối đầu, cập nhật cuối năm 2026."
+      },
+      {
+        "id": 409,
+        "name": "Manchester City – Manchester United",
+        "rarity": 2,
+        "image": "/collection-3d/assets/ER-09-Manchester-City-Manchester-United-Players-2026.webp",
+        "note": "Cặp đối đầu, cập nhật cuối năm 2026."
+      },
+      {
+        "id": 410,
+        "name": "Juventus – Inter Milan",
+        "rarity": 2,
+        "image": "/collection-3d/assets/ER-10-Juventus-Inter-Milan-Players-2026.webp",
+        "note": "Cặp đối đầu, cập nhật cuối năm 2026."
+      },
+      {
+        "id": 411,
+        "name": "AC Milan – Inter Milan",
+        "rarity": 3,
+        "image": "/collection-3d/assets/ER-11-AC-Milan-Inter-Milan-Players-2026.webp",
+        "note": "Cặp đối đầu, cập nhật cuối năm 2026."
+      },
+      {
+        "id": 412,
+        "name": "Liverpool – Manchester United",
+        "rarity": 3,
+        "image": "/collection-3d/assets/ER-12-Liverpool-Manchester-United-Players-2026.webp",
+        "note": "Cặp đối đầu, cập nhật cuối năm 2026."
+      },
+      {
+        "id": 413,
+        "name": "Boca Juniors – River Plate",
+        "rarity": 4,
+        "image": "/collection-3d/assets/ER-13-Boca-Juniors-River-Plate-Players-2026.webp",
+        "note": "Đối đầu huyền thoại, giai đoạn 2008."
+      },
+      {
+        "id": 414,
+        "name": "Real Madrid – Atlético Madrid",
+        "rarity": 4,
+        "image": "/collection-3d/assets/ER-14-Real-Madrid-Atletico-Madrid-Players-2026.webp",
+        "note": "Đối đầu huyền thoại, giai đoạn 2014."
+      },
+      {
+        "id": 415,
+        "name": "Barcelona – Real Madrid",
+        "rarity": 5,
+        "image": "/collection-3d/assets/ER-15-Barcelona-Real-Madrid-Players-2026.webp",
+        "note": "Đối đầu huyền thoại, giai đoạn 2017."
+      }
+    ]
+  },
+  {
+    "id": "football-temples",
+    "en": "Football Temples",
+    "vi": "Thánh địa bóng đá",
+    "code": "FT",
+    "sort": 5,
+    "secret": false,
+    "cards": [
+      {
+        "id": 501,
+        "name": "Celtic Park",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FT-01-Celtic-Park.webp",
+        "note": "Glasgow"
+      },
+      {
+        "id": 502,
+        "name": "Stade Vélodrome",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FT-02-Stade-Velodrome.webp",
+        "note": "Marseille"
+      },
+      {
+        "id": 503,
+        "name": "Parc des Princes",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FT-03-Parc-des-Princes.webp",
+        "note": "Paris"
+      },
+      {
+        "id": 504,
+        "name": "Johan Cruijff ArenA",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FT-04-Johan-Cruijff-ArenA.webp",
+        "note": "Amsterdam · Tên chính thức của sân tại Amsterdam."
+      },
+      {
+        "id": 505,
+        "name": "Allianz Arena",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FT-05-Allianz-Arena.webp",
+        "note": "Munich"
+      },
+      {
+        "id": 506,
+        "name": "Estadio Monumental",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FT-06-Estadio-Monumental.webp",
+        "note": "Buenos Aires"
+      },
+      {
+        "id": 507,
+        "name": "La Bombonera",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FT-07-La-Bombonera.webp",
+        "note": "Buenos Aires"
+      },
+      {
+        "id": 508,
+        "name": "Signal Iduna Park",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FT-08-Signal-Iduna-Park.webp",
+        "note": "Dortmund"
+      },
+      {
+        "id": 509,
+        "name": "San Siro",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FT-09-San-Siro.webp",
+        "note": "Milan"
+      },
+      {
+        "id": 510,
+        "name": "Old Trafford",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FT-10-Old-Trafford.webp",
+        "note": "Manchester"
+      },
+      {
+        "id": 511,
+        "name": "Wembley",
+        "rarity": 3,
+        "image": "/collection-3d/assets/FT-11-Wembley.webp",
+        "note": "London"
+      },
+      {
+        "id": 512,
+        "name": "Anfield",
+        "rarity": 3,
+        "image": "/collection-3d/assets/FT-12-Anfield.webp",
+        "note": "Liverpool"
+      },
+      {
+        "id": 513,
+        "name": "Maracanã",
+        "rarity": 4,
+        "image": "/collection-3d/assets/FT-13-Maracana.webp",
+        "note": "Rio de Janeiro"
+      },
+      {
+        "id": 514,
+        "name": "Spotify Camp Nou",
+        "rarity": 4,
+        "image": "/collection-3d/assets/FT-14-Spotify-Camp-Nou.webp",
+        "note": "Barcelona · Tên chính thức hiện tại; dùng hình ảnh hiện trạng cuối 2026, không dựng như công trình đã hoàn tất."
+      },
+      {
+        "id": 515,
+        "name": "Santiago Bernabéu",
+        "rarity": 5,
+        "image": "/collection-3d/assets/FT-15-Santiago-Bernabeu.webp",
+        "note": "Madrid · Dùng hình ảnh sân Bernabéu hiện tại tính đến cuối năm 2026."
+      }
+    ]
+  },
+  {
+    "id": "the-last-wall",
+    "en": "The Last Wall",
+    "vi": "Bức tường cuối cùng",
+    "code": "LW",
+    "sort": 6,
+    "secret": false,
+    "cards": [
+      {
+        "id": 601,
+        "name": "Jorge Campos",
+        "rarity": 1,
+        "image": "/collection-3d/assets/LW-01-Front.webp"
+      },
+      {
+        "id": 602,
+        "name": "Claudio Taffarel",
+        "rarity": 1,
+        "image": "/collection-3d/assets/LW-02-Front.webp"
+      },
+      {
+        "id": 603,
+        "name": "David Raya",
+        "rarity": 1,
+        "image": "/collection-3d/assets/LW-03-Front.webp",
+        "note": "Thủ môn FIFPRO Men's World 11 2026."
+      },
+      {
+        "id": 604,
+        "name": "Unai Simón",
+        "rarity": 1,
+        "image": "/collection-3d/assets/LW-04-Front.webp",
+        "note": "Găng tay vàng World Cup 2026."
+      },
+      {
+        "id": 605,
+        "name": "Dida",
+        "rarity": 1,
+        "image": "/collection-3d/assets/LW-05-Front.webp"
+      },
+      {
+        "id": 606,
+        "name": "Víctor Valdés",
+        "rarity": 1,
+        "image": "/collection-3d/assets/LW-06-Front.webp"
+      },
+      {
+        "id": 607,
+        "name": "Petr Čech",
+        "rarity": 2,
+        "image": "/collection-3d/assets/LW-07-Front.webp"
+      },
+      {
+        "id": 608,
+        "name": "Edwin van der Sar",
+        "rarity": 2,
+        "image": "/collection-3d/assets/LW-08-Front.webp"
+      },
+      {
+        "id": 609,
+        "name": "Thibaut Courtois",
+        "rarity": 2,
+        "image": "/collection-3d/assets/LW-09-Front.webp"
+      },
+      {
+        "id": 610,
+        "name": "Oliver Kahn",
+        "rarity": 2,
+        "image": "/collection-3d/assets/LW-10-Front.webp"
+      },
+      {
+        "id": 611,
+        "name": "Manuel Neuer",
+        "rarity": 3,
+        "image": "/collection-3d/assets/LW-11-Front.webp"
+      },
+      {
+        "id": 612,
+        "name": "Iker Casillas",
+        "rarity": 3,
+        "image": "/collection-3d/assets/LW-12-Front.webp"
+      },
+      {
+        "id": 613,
+        "name": "Peter Schmeichel",
+        "rarity": 4,
+        "image": "/collection-3d/assets/LW-13-Front.webp"
+      },
+      {
+        "id": 614,
+        "name": "Gianluigi Buffon",
+        "rarity": 4,
+        "image": "/collection-3d/assets/LW-14-Front.webp"
+      },
+      {
+        "id": 615,
+        "name": "Lev Yashin",
+        "rarity": 5,
+        "image": "/collection-3d/assets/LW-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "iron-defence",
+    "en": "Iron Defence",
+    "vi": "Hàng phòng ngự thép",
+    "code": "ID",
+    "sort": 7,
+    "secret": false,
+    "cards": [
+      {
+        "id": 701,
+        "name": "Pau Cubarsí",
+        "rarity": 1,
+        "image": "/collection-3d/assets/ID-01-Front.webp",
+        "note": "FIFPRO Men's World 11 và Cầu thủ trẻ xuất sắc World Cup 2026."
+      },
+      {
+        "id": 702,
+        "name": "Jaap Stam",
+        "rarity": 1,
+        "image": "/collection-3d/assets/ID-02-Front.webp"
+      },
+      {
+        "id": 703,
+        "name": "Achraf Hakimi",
+        "rarity": 1,
+        "image": "/collection-3d/assets/ID-03-Front.webp",
+        "note": "FIFPRO Men's World 11 và Cầu thủ châu Phi xuất sắc 2026."
+      },
+      {
+        "id": 704,
+        "name": "Nuno Mendes",
+        "rarity": 1,
+        "image": "/collection-3d/assets/ID-04-Front.webp",
+        "note": "Hậu vệ FIFPRO Men's World 11 2026."
+      },
+      {
+        "id": 705,
+        "name": "Nemanja Vidić",
+        "rarity": 1,
+        "image": "/collection-3d/assets/ID-05-Front.webp"
+      },
+      {
+        "id": 706,
+        "name": "Sol Campbell",
+        "rarity": 1,
+        "image": "/collection-3d/assets/ID-06-Front.webp"
+      },
+      {
+        "id": 707,
+        "name": "Giorgio Chiellini",
+        "rarity": 2,
+        "image": "/collection-3d/assets/ID-07-Front.webp"
+      },
+      {
+        "id": 708,
+        "name": "Alessandro Nesta",
+        "rarity": 2,
+        "image": "/collection-3d/assets/ID-08-Front.webp"
+      },
+      {
+        "id": 709,
+        "name": "John Terry",
+        "rarity": 2,
+        "image": "/collection-3d/assets/ID-09-Front.webp"
+      },
+      {
+        "id": 710,
+        "name": "Carles Puyol",
+        "rarity": 2,
+        "image": "/collection-3d/assets/ID-10-Front.webp"
+      },
+      {
+        "id": 711,
+        "name": "Sergio Ramos",
+        "rarity": 3,
+        "image": "/collection-3d/assets/ID-11-Front.webp"
+      },
+      {
+        "id": 712,
+        "name": "Fabio Cannavaro",
+        "rarity": 3,
+        "image": "/collection-3d/assets/ID-12-Front.webp"
+      },
+      {
+        "id": 713,
+        "name": "Franco Baresi",
+        "rarity": 4,
+        "image": "/collection-3d/assets/ID-13-Front.webp"
+      },
+      {
+        "id": 714,
+        "name": "Franz Beckenbauer",
+        "rarity": 4,
+        "image": "/collection-3d/assets/ID-14-Front.webp"
+      },
+      {
+        "id": 715,
+        "name": "Paolo Maldini",
+        "rarity": 5,
+        "image": "/collection-3d/assets/ID-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "midfield-maestros",
+    "en": "Midfield Maestros",
+    "vi": "Nhạc trưởng tuyến giữa",
+    "code": "MM",
+    "sort": 8,
+    "secret": false,
+    "cards": [
+      {
+        "id": 801,
+        "name": "Rodri",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MM-01-Front.webp",
+        "note": "FIFPRO Men's World 11 và Quả bóng vàng World Cup 2026."
+      },
+      {
+        "id": 802,
+        "name": "Vitinha",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MM-02-Front.webp",
+        "note": "Tiền vệ FIFPRO Men's World 11 2026."
+      },
+      {
+        "id": 803,
+        "name": "Rui Costa",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MM-03-Front.webp"
+      },
+      {
+        "id": 804,
+        "name": "Deco",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MM-04-Front.webp"
+      },
+      {
+        "id": 805,
+        "name": "Jude Bellingham",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MM-05-Front.webp",
+        "note": "Tiền vệ FIFPRO Men's World 11 2026."
+      },
+      {
+        "id": 806,
+        "name": "Xabi Alonso",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MM-06-Front.webp"
+      },
+      {
+        "id": 807,
+        "name": "Clarence Seedorf",
+        "rarity": 2,
+        "image": "/collection-3d/assets/MM-07-Front.webp"
+      },
+      {
+        "id": 808,
+        "name": "Andrea Pirlo",
+        "rarity": 2,
+        "image": "/collection-3d/assets/MM-08-Front.webp"
+      },
+      {
+        "id": 809,
+        "name": "Luka Modrić",
+        "rarity": 2,
+        "image": "/collection-3d/assets/MM-09-Front.webp"
+      },
+      {
+        "id": 810,
+        "name": "Toni Kroos",
+        "rarity": 2,
+        "image": "/collection-3d/assets/MM-10-Front.webp"
+      },
+      {
+        "id": 811,
+        "name": "Andrés Iniesta",
+        "rarity": 3,
+        "image": "/collection-3d/assets/MM-11-Front.webp"
+      },
+      {
+        "id": 812,
+        "name": "Xavi",
+        "rarity": 3,
+        "image": "/collection-3d/assets/MM-12-Front.webp"
+      },
+      {
+        "id": 813,
+        "name": "Kevin De Bruyne",
+        "rarity": 4,
+        "image": "/collection-3d/assets/MM-13-Front.webp"
+      },
+      {
+        "id": 814,
+        "name": "Michel Platini",
+        "rarity": 4,
+        "image": "/collection-3d/assets/MM-14-Front.webp"
+      },
+      {
+        "id": 815,
+        "name": "Zinedine Zidane",
+        "rarity": 5,
+        "image": "/collection-3d/assets/MM-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "goal-machines",
+    "en": "Goal Machines",
+    "vi": "Cỗ máy săn bàn",
+    "code": "GM",
+    "sort": 9,
+    "secret": false,
+    "cards": [
+      {
+        "id": 901,
+        "name": "Erling Haaland",
+        "rarity": 1,
+        "image": "/collection-3d/assets/GM-01-Front.webp",
+        "note": "Tiền đạo FIFPRO Men's World 11 2026."
+      },
+      {
+        "id": 902,
+        "name": "Kylian Mbappé",
+        "rarity": 1,
+        "image": "/collection-3d/assets/GM-02-Front.webp",
+        "note": "Tiền đạo FIFPRO Men's World 11 2026."
+      },
+      {
+        "id": 903,
+        "name": "David Trezeguet",
+        "rarity": 1,
+        "image": "/collection-3d/assets/GM-03-Front.webp"
+      },
+      {
+        "id": 904,
+        "name": "Mario Gómez",
+        "rarity": 1,
+        "image": "/collection-3d/assets/GM-04-Front.webp"
+      },
+      {
+        "id": 905,
+        "name": "Edinson Cavani",
+        "rarity": 1,
+        "image": "/collection-3d/assets/GM-05-Front.webp"
+      },
+      {
+        "id": 906,
+        "name": "Miroslav Klose",
+        "rarity": 1,
+        "image": "/collection-3d/assets/GM-06-Front.webp"
+      },
+      {
+        "id": 907,
+        "name": "Ruud van Nistelrooy",
+        "rarity": 2,
+        "image": "/collection-3d/assets/GM-07-Front.webp"
+      },
+      {
+        "id": 908,
+        "name": "Didier Drogba",
+        "rarity": 2,
+        "image": "/collection-3d/assets/GM-08-Front.webp"
+      },
+      {
+        "id": 909,
+        "name": "Harry Kane",
+        "rarity": 2,
+        "image": "/collection-3d/assets/GM-09-Front.webp"
+      },
+      {
+        "id": 910,
+        "name": "Robert Lewandowski",
+        "rarity": 2,
+        "image": "/collection-3d/assets/GM-10-Front.webp"
+      },
+      {
+        "id": 911,
+        "name": "Romário",
+        "rarity": 3,
+        "image": "/collection-3d/assets/GM-11-Front.webp"
+      },
+      {
+        "id": 912,
+        "name": "Ferenc Puskás",
+        "rarity": 3,
+        "image": "/collection-3d/assets/GM-12-Front.webp"
+      },
+      {
+        "id": 913,
+        "name": "Thierry Henry",
+        "rarity": 4,
+        "image": "/collection-3d/assets/GM-13-Front.webp"
+      },
+      {
+        "id": 914,
+        "name": "Cristiano Ronaldo",
+        "rarity": 4,
+        "image": "/collection-3d/assets/GM-14-Front.webp"
+      },
+      {
+        "id": 915,
+        "name": "Gerd Müller",
+        "rarity": 5,
+        "image": "/collection-3d/assets/GM-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "football-magicians",
+    "en": "Football Magicians",
+    "vi": "Những ảo thuật gia",
+    "code": "FM",
+    "sort": 10,
+    "secret": false,
+    "cards": [
+      {
+        "id": 1001,
+        "name": "Denílson",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FM-01-Front.webp"
+      },
+      {
+        "id": 1002,
+        "name": "Pablo Aimar",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FM-02-Front.webp"
+      },
+      {
+        "id": 1003,
+        "name": "Khvicha Kvaratskhelia",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FM-03-Front.webp",
+        "note": "Ngôi sao hàng công của PSG vô địch Champions League 2026."
+      },
+      {
+        "id": 1004,
+        "name": "Isco",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FM-04-Front.webp"
+      },
+      {
+        "id": 1005,
+        "name": "Ricardo Quaresma",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FM-05-Front.webp"
+      },
+      {
+        "id": 1006,
+        "name": "Jay-Jay Okocha",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FM-06-Front.webp"
+      },
+      {
+        "id": 1007,
+        "name": "Lamine Yamal",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FM-07-Front.webp",
+        "note": "Ngôi sao FIFPRO Men's World 11 2026."
+      },
+      {
+        "id": 1008,
+        "name": "Rivaldo",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FM-08-Front.webp"
+      },
+      {
+        "id": 1009,
+        "name": "Ángel Di María",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FM-09-Front.webp"
+      },
+      {
+        "id": 1010,
+        "name": "Juan Román Riquelme",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FM-10-Front.webp"
+      },
+      {
+        "id": 1011,
+        "name": "Neymar",
+        "rarity": 3,
+        "image": "/collection-3d/assets/FM-11-Front.webp"
+      },
+      {
+        "id": 1012,
+        "name": "Roberto Baggio",
+        "rarity": 3,
+        "image": "/collection-3d/assets/FM-12-Front.webp"
+      },
+      {
+        "id": 1013,
+        "name": "George Best",
+        "rarity": 4,
+        "image": "/collection-3d/assets/FM-13-Front.webp"
+      },
+      {
+        "id": 1014,
+        "name": "Lionel Messi",
+        "rarity": 4,
+        "image": "/collection-3d/assets/FM-14-Front.webp"
+      },
+      {
+        "id": 1015,
+        "name": "Ronaldinho",
+        "rarity": 5,
+        "image": "/collection-3d/assets/FM-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "speed-demons",
+    "en": "Speed Demons",
+    "vi": "Những vị thần tốc độ",
+    "code": "SD",
+    "sort": 11,
+    "secret": false,
+    "cards": [
+      {
+        "id": 1101,
+        "name": "Theo Walcott",
+        "rarity": 1,
+        "image": "/collection-3d/assets/SD-01-Front.webp"
+      },
+      {
+        "id": 1102,
+        "name": "Aaron Lennon",
+        "rarity": 1,
+        "image": "/collection-3d/assets/SD-02-Front.webp"
+      },
+      {
+        "id": 1103,
+        "name": "Jesús Navas",
+        "rarity": 1,
+        "image": "/collection-3d/assets/SD-03-Front.webp"
+      },
+      {
+        "id": 1104,
+        "name": "Achraf Hakimi",
+        "rarity": 1,
+        "image": "/collection-3d/assets/SD-04-Front.webp",
+        "note": "UEFA ghi nhận tốc độ 37 km/h tại Champions League 2025/26."
+      },
+      {
+        "id": 1105,
+        "name": "Obafemi Martins",
+        "rarity": 1,
+        "image": "/collection-3d/assets/SD-05-Front.webp"
+      },
+      {
+        "id": 1106,
+        "name": "Héctor Bellerín",
+        "rarity": 1,
+        "image": "/collection-3d/assets/SD-06-Front.webp"
+      },
+      {
+        "id": 1107,
+        "name": "Arjen Robben",
+        "rarity": 2,
+        "image": "/collection-3d/assets/SD-07-Front.webp"
+      },
+      {
+        "id": 1108,
+        "name": "Sadio Mané",
+        "rarity": 2,
+        "image": "/collection-3d/assets/SD-08-Front.webp"
+      },
+      {
+        "id": 1109,
+        "name": "Alphonso Davies",
+        "rarity": 2,
+        "image": "/collection-3d/assets/SD-09-Front.webp"
+      },
+      {
+        "id": 1110,
+        "name": "Vinícius Júnior",
+        "rarity": 2,
+        "image": "/collection-3d/assets/SD-10-Front.webp"
+      },
+      {
+        "id": 1111,
+        "name": "Mohamed Salah",
+        "rarity": 3,
+        "image": "/collection-3d/assets/SD-11-Front.webp"
+      },
+      {
+        "id": 1112,
+        "name": "Gareth Bale",
+        "rarity": 3,
+        "image": "/collection-3d/assets/SD-12-Front.webp"
+      },
+      {
+        "id": 1113,
+        "name": "Thierry Henry",
+        "rarity": 4,
+        "image": "/collection-3d/assets/SD-13-Front.webp"
+      },
+      {
+        "id": 1114,
+        "name": "Ronaldo Nazário",
+        "rarity": 4,
+        "image": "/collection-3d/assets/SD-14-Front.webp"
+      },
+      {
+        "id": 1115,
+        "name": "Kylian Mbappé",
+        "rarity": 5,
+        "image": "/collection-3d/assets/SD-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "free-kick-masters",
+    "en": "Free Kick Masters",
+    "vi": "Bậc thầy sút phạt",
+    "code": "FK",
+    "sort": 12,
+    "secret": false,
+    "cards": [
+      {
+        "id": 1201,
+        "name": "Shunsuke Nakamura",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FK-01-Front.webp"
+      },
+      {
+        "id": 1202,
+        "name": "Siniša Mihajlović",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FK-02-Front.webp"
+      },
+      {
+        "id": 1203,
+        "name": "Laurent Robert",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FK-03-Front.webp"
+      },
+      {
+        "id": 1204,
+        "name": "Nolberto Solano",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FK-04-Front.webp"
+      },
+      {
+        "id": 1205,
+        "name": "Hakan Çalhanoğlu",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FK-05-Front.webp"
+      },
+      {
+        "id": 1206,
+        "name": "Sebastian Larsson",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FK-06-Front.webp"
+      },
+      {
+        "id": 1207,
+        "name": "James Ward-Prowse",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FK-07-Front.webp"
+      },
+      {
+        "id": 1208,
+        "name": "Alessandro Del Piero",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FK-08-Front.webp"
+      },
+      {
+        "id": 1209,
+        "name": "Andrea Pirlo",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FK-09-Front.webp"
+      },
+      {
+        "id": 1210,
+        "name": "Rogério Ceni",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FK-10-Front.webp"
+      },
+      {
+        "id": 1211,
+        "name": "David Beckham",
+        "rarity": 3,
+        "image": "/collection-3d/assets/FK-11-Front.webp"
+      },
+      {
+        "id": 1212,
+        "name": "Roberto Carlos",
+        "rarity": 3,
+        "image": "/collection-3d/assets/FK-12-Front.webp"
+      },
+      {
+        "id": 1213,
+        "name": "Lionel Messi",
+        "rarity": 4,
+        "image": "/collection-3d/assets/FK-13-Front.webp"
+      },
+      {
+        "id": 1214,
+        "name": "Zico",
+        "rarity": 4,
+        "image": "/collection-3d/assets/FK-14-Front.webp"
+      },
+      {
+        "id": 1215,
+        "name": "Juninho Pernambucano",
+        "rarity": 5,
+        "image": "/collection-3d/assets/FK-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "captain-s-legacy",
+    "en": "Captain’s Legacy",
+    "vi": "Di sản thủ lĩnh",
+    "code": "CL",
+    "sort": 13,
+    "secret": false,
+    "cards": [
+      {
+        "id": 1301,
+        "name": "Javier Zanetti",
+        "rarity": 1,
+        "image": "/collection-3d/assets/CL-01-Front.webp"
+      },
+      {
+        "id": 1302,
+        "name": "Achraf Hakimi",
+        "rarity": 1,
+        "image": "/collection-3d/assets/CL-02-Front.webp",
+        "note": "Thủ lĩnh tuyển Morocco; CAF Player of the Year 2026."
+      },
+      {
+        "id": 1303,
+        "name": "Vincent Kompany",
+        "rarity": 1,
+        "image": "/collection-3d/assets/CL-03-Front.webp"
+      },
+      {
+        "id": 1304,
+        "name": "John Terry",
+        "rarity": 1,
+        "image": "/collection-3d/assets/CL-04-Front.webp"
+      },
+      {
+        "id": 1305,
+        "name": "Roy Keane",
+        "rarity": 1,
+        "image": "/collection-3d/assets/CL-05-Front.webp"
+      },
+      {
+        "id": 1306,
+        "name": "Diego Simeone",
+        "rarity": 1,
+        "image": "/collection-3d/assets/CL-06-Front.webp"
+      },
+      {
+        "id": 1307,
+        "name": "Didier Drogba",
+        "rarity": 2,
+        "image": "/collection-3d/assets/CL-07-Front.webp"
+      },
+      {
+        "id": 1308,
+        "name": "Francesco Totti",
+        "rarity": 2,
+        "image": "/collection-3d/assets/CL-08-Front.webp"
+      },
+      {
+        "id": 1309,
+        "name": "Steven Gerrard",
+        "rarity": 2,
+        "image": "/collection-3d/assets/CL-09-Front.webp"
+      },
+      {
+        "id": 1310,
+        "name": "Iker Casillas",
+        "rarity": 2,
+        "image": "/collection-3d/assets/CL-10-Front.webp"
+      },
+      {
+        "id": 1311,
+        "name": "Carles Puyol",
+        "rarity": 3,
+        "image": "/collection-3d/assets/CL-11-Front.webp"
+      },
+      {
+        "id": 1312,
+        "name": "Sergio Ramos",
+        "rarity": 3,
+        "image": "/collection-3d/assets/CL-12-Front.webp"
+      },
+      {
+        "id": 1313,
+        "name": "Franco Baresi",
+        "rarity": 4,
+        "image": "/collection-3d/assets/CL-13-Front.webp"
+      },
+      {
+        "id": 1314,
+        "name": "Franz Beckenbauer",
+        "rarity": 4,
+        "image": "/collection-3d/assets/CL-14-Front.webp"
+      },
+      {
+        "id": 1315,
+        "name": "Paolo Maldini",
+        "rarity": 5,
+        "image": "/collection-3d/assets/CL-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "one-club-legends",
+    "en": "One Club Legends",
+    "vi": "Huyền thoại một câu lạc bộ",
+    "code": "OC",
+    "sort": 14,
+    "secret": false,
+    "cards": [
+      {
+        "id": 1401,
+        "name": "Ledley King",
+        "rarity": 1,
+        "image": "/collection-3d/assets/OC-01-Front.webp",
+        "note": "Tottenham"
+      },
+      {
+        "id": 1402,
+        "name": "Julen Guerrero",
+        "rarity": 1,
+        "image": "/collection-3d/assets/OC-02-Front.webp",
+        "note": "Athletic Bilbao"
+      },
+      {
+        "id": 1403,
+        "name": "Gary Neville",
+        "rarity": 1,
+        "image": "/collection-3d/assets/OC-03-Front.webp",
+        "note": "Manchester United"
+      },
+      {
+        "id": 1404,
+        "name": "Jamie Carragher",
+        "rarity": 1,
+        "image": "/collection-3d/assets/OC-04-Front.webp",
+        "note": "Liverpool"
+      },
+      {
+        "id": 1405,
+        "name": "Sandro Mazzola",
+        "rarity": 1,
+        "image": "/collection-3d/assets/OC-05-Front.webp",
+        "note": "Inter Milan"
+      },
+      {
+        "id": 1406,
+        "name": "Giuseppe Bergomi",
+        "rarity": 1,
+        "image": "/collection-3d/assets/OC-06-Front.webp",
+        "note": "Inter Milan"
+      },
+      {
+        "id": 1407,
+        "name": "Tony Adams",
+        "rarity": 2,
+        "image": "/collection-3d/assets/OC-07-Front.webp",
+        "note": "Arsenal"
+      },
+      {
+        "id": 1408,
+        "name": "Paul Scholes",
+        "rarity": 2,
+        "image": "/collection-3d/assets/OC-08-Front.webp",
+        "note": "Manchester United"
+      },
+      {
+        "id": 1409,
+        "name": "Carles Puyol",
+        "rarity": 2,
+        "image": "/collection-3d/assets/OC-09-Front.webp",
+        "note": "Barcelona"
+      },
+      {
+        "id": 1410,
+        "name": "Giacinto Facchetti",
+        "rarity": 2,
+        "image": "/collection-3d/assets/OC-10-Front.webp",
+        "note": "Inter Milan"
+      },
+      {
+        "id": 1411,
+        "name": "Ryan Giggs",
+        "rarity": 3,
+        "image": "/collection-3d/assets/OC-11-Front.webp",
+        "note": "Manchester United"
+      },
+      {
+        "id": 1412,
+        "name": "Lev Yashin",
+        "rarity": 3,
+        "image": "/collection-3d/assets/OC-12-Front.webp",
+        "note": "Dynamo Moscow"
+      },
+      {
+        "id": 1413,
+        "name": "Franco Baresi",
+        "rarity": 4,
+        "image": "/collection-3d/assets/OC-13-Front.webp",
+        "note": "AC Milan"
+      },
+      {
+        "id": 1414,
+        "name": "Francesco Totti",
+        "rarity": 4,
+        "image": "/collection-3d/assets/OC-14-Front.webp",
+        "note": "Roma"
+      },
+      {
+        "id": 1415,
+        "name": "Paolo Maldini",
+        "rarity": 5,
+        "image": "/collection-3d/assets/OC-15-Front.webp",
+        "note": "AC Milan"
+      }
+    ]
+  },
+  {
+    "id": "dynamic-duos",
+    "en": "Dynamic Duos",
+    "vi": "Những cặp đôi hoàn hảo",
+    "code": "DD",
+    "sort": 15,
+    "secret": false,
+    "cards": [
+      {
+        "id": 1501,
+        "name": "Cole – Yorke",
+        "rarity": 1,
+        "image": "/collection-3d/assets/DD-01-Front.webp"
+      },
+      {
+        "id": 1502,
+        "name": "Vitinha – João Neves",
+        "rarity": 1,
+        "image": "/collection-3d/assets/DD-02-Front.webp",
+        "note": "Cặp tiền vệ tổ chức lối chơi PSG vô địch châu Âu 2025/26."
+      },
+      {
+        "id": 1503,
+        "name": "Shearer – Sutton",
+        "rarity": 1,
+        "image": "/collection-3d/assets/DD-03-Front.webp"
+      },
+      {
+        "id": 1504,
+        "name": "Keane – Scholes",
+        "rarity": 1,
+        "image": "/collection-3d/assets/DD-04-Front.webp"
+      },
+      {
+        "id": 1505,
+        "name": "Del Piero – Trezeguet",
+        "rarity": 1,
+        "image": "/collection-3d/assets/DD-05-Front.webp"
+      },
+      {
+        "id": 1506,
+        "name": "Rivaldo – Kluivert",
+        "rarity": 1,
+        "image": "/collection-3d/assets/DD-06-Front.webp"
+      },
+      {
+        "id": 1507,
+        "name": "Drogba – Lampard",
+        "rarity": 2,
+        "image": "/collection-3d/assets/DD-07-Front.webp"
+      },
+      {
+        "id": 1508,
+        "name": "Robben – Ribéry",
+        "rarity": 2,
+        "image": "/collection-3d/assets/DD-08-Front.webp"
+      },
+      {
+        "id": 1509,
+        "name": "Kaká – Shevchenko",
+        "rarity": 2,
+        "image": "/collection-3d/assets/DD-09-Front.webp"
+      },
+      {
+        "id": 1510,
+        "name": "Rooney – Ronaldo",
+        "rarity": 2,
+        "image": "/collection-3d/assets/DD-10-Front.webp"
+      },
+      {
+        "id": 1511,
+        "name": "Salah – Mané",
+        "rarity": 3,
+        "image": "/collection-3d/assets/DD-11-Front.webp"
+      },
+      {
+        "id": 1512,
+        "name": "Xavi – Iniesta",
+        "rarity": 3,
+        "image": "/collection-3d/assets/DD-12-Front.webp"
+      },
+      {
+        "id": 1513,
+        "name": "Bergkamp – Henry",
+        "rarity": 4,
+        "image": "/collection-3d/assets/DD-13-Front.webp"
+      },
+      {
+        "id": 1514,
+        "name": "Ronaldo – Roberto Carlos",
+        "rarity": 4,
+        "image": "/collection-3d/assets/DD-14-Front.webp"
+      },
+      {
+        "id": 1515,
+        "name": "Messi – Suárez",
+        "rarity": 5,
+        "image": "/collection-3d/assets/DD-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "iconic-trios",
+    "en": "Iconic Trios",
+    "vi": "Những bộ ba huyền thoại",
+    "code": "IT",
+    "sort": 16,
+    "secret": false,
+    "cards": [
+      {
+        "id": 1601,
+        "name": "Dembélé – Doué – Kvaratskhelia",
+        "rarity": 1,
+        "image": "/collection-3d/assets/IT-01-Front.webp",
+        "note": "Ba gương mặt trên hàng công PSG trong mùa vô địch châu Âu 2025/26."
+      },
+      {
+        "id": 1602,
+        "name": "Džeko – Agüero – Silva",
+        "rarity": 1,
+        "image": "/collection-3d/assets/IT-02-Front.webp"
+      },
+      {
+        "id": 1603,
+        "name": "Özil – Sánchez – Giroud",
+        "rarity": 1,
+        "image": "/collection-3d/assets/IT-03-Front.webp"
+      },
+      {
+        "id": 1604,
+        "name": "Pedro – Villa – Messi",
+        "rarity": 1,
+        "image": "/collection-3d/assets/IT-04-Front.webp"
+      },
+      {
+        "id": 1605,
+        "name": "Kaká – Pirlo – Seedorf",
+        "rarity": 1,
+        "image": "/collection-3d/assets/IT-05-Front.webp"
+      },
+      {
+        "id": 1606,
+        "name": "Gerrard – Alonso – Mascherano",
+        "rarity": 1,
+        "image": "/collection-3d/assets/IT-06-Front.webp"
+      },
+      {
+        "id": 1607,
+        "name": "Busquets – Xavi – Iniesta",
+        "rarity": 2,
+        "image": "/collection-3d/assets/IT-07-Front.webp"
+      },
+      {
+        "id": 1608,
+        "name": "Rivaldo – Ronaldo – Ronaldinho",
+        "rarity": 2,
+        "image": "/collection-3d/assets/IT-08-Front.webp"
+      },
+      {
+        "id": 1609,
+        "name": "Best – Law – Charlton",
+        "rarity": 2,
+        "image": "/collection-3d/assets/IT-09-Front.webp"
+      },
+      {
+        "id": 1610,
+        "name": "Ronaldo – Benzema – Bale",
+        "rarity": 2,
+        "image": "/collection-3d/assets/IT-10-Front.webp"
+      },
+      {
+        "id": 1611,
+        "name": "Salah – Firmino – Mané",
+        "rarity": 3,
+        "image": "/collection-3d/assets/IT-11-Front.webp"
+      },
+      {
+        "id": 1612,
+        "name": "Müller – Ribéry – Robben",
+        "rarity": 3,
+        "image": "/collection-3d/assets/IT-12-Front.webp"
+      },
+      {
+        "id": 1613,
+        "name": "Van Basten – Gullit – Rijkaard",
+        "rarity": 4,
+        "image": "/collection-3d/assets/IT-13-Front.webp"
+      },
+      {
+        "id": 1614,
+        "name": "Messi – Suárez – Neymar",
+        "rarity": 4,
+        "image": "/collection-3d/assets/IT-14-Front.webp"
+      },
+      {
+        "id": 1615,
+        "name": "Modrić – Casemiro – Kroos",
+        "rarity": 5,
+        "image": "/collection-3d/assets/IT-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "historic-moments",
+    "en": "Historic Moments",
+    "vi": "Khoảnh khắc lịch sử",
+    "code": "HM",
+    "sort": 17,
+    "secret": false,
+    "cards": [
+      {
+        "id": 1701,
+        "name": "David Beckham",
+        "rarity": 1,
+        "image": "/collection-3d/assets/HM-01-Front.webp",
+        "note": "The halfway-line goal"
+      },
+      {
+        "id": 1702,
+        "name": "Marco van Basten",
+        "rarity": 1,
+        "image": "/collection-3d/assets/HM-02-Front.webp",
+        "note": "The volley"
+      },
+      {
+        "id": 1703,
+        "name": "Ferran Torres",
+        "rarity": 1,
+        "image": "/collection-3d/assets/HM-03-Front.webp",
+        "note": "The 2026 World Cup final winner · Bàn quyết định chung kết World Cup 2026 trong hiệp phụ."
+      },
+      {
+        "id": 1704,
+        "name": "Roberto Carlos",
+        "rarity": 1,
+        "image": "/collection-3d/assets/HM-04-Front.webp",
+        "note": "The bending free kick"
+      },
+      {
+        "id": 1705,
+        "name": "Zinedine Zidane",
+        "rarity": 1,
+        "image": "/collection-3d/assets/HM-05-Front.webp",
+        "note": "The final volley"
+      },
+      {
+        "id": 1706,
+        "name": "Dennis Bergkamp",
+        "rarity": 1,
+        "image": "/collection-3d/assets/HM-06-Front.webp",
+        "note": "The Argentina goal"
+      },
+      {
+        "id": 1707,
+        "name": "Wayne Rooney",
+        "rarity": 2,
+        "image": "/collection-3d/assets/HM-07-Front.webp",
+        "note": "The bicycle kick"
+      },
+      {
+        "id": 1708,
+        "name": "Gareth Bale",
+        "rarity": 2,
+        "image": "/collection-3d/assets/HM-08-Front.webp",
+        "note": "The final bicycle kick"
+      },
+      {
+        "id": 1709,
+        "name": "Sergio Ramos",
+        "rarity": 2,
+        "image": "/collection-3d/assets/HM-09-Front.webp",
+        "note": "The late equaliser"
+      },
+      {
+        "id": 1710,
+        "name": "Didier Drogba",
+        "rarity": 2,
+        "image": "/collection-3d/assets/HM-10-Front.webp",
+        "note": "The decisive penalty"
+      },
+      {
+        "id": 1711,
+        "name": "Diego Maradona",
+        "rarity": 3,
+        "image": "/collection-3d/assets/HM-11-Front.webp",
+        "note": "The Goal of the Century"
+      },
+      {
+        "id": 1712,
+        "name": "Andrés Iniesta",
+        "rarity": 3,
+        "image": "/collection-3d/assets/HM-12-Front.webp",
+        "note": "The winning goal"
+      },
+      {
+        "id": 1713,
+        "name": "Lionel Messi · The Bernabéu shirt celebration",
+        "rarity": 4,
+        "image": "/collection-3d/assets/HM-13-Front.webp",
+        "note": "The Bernabéu shirt celebration"
+      },
+      {
+        "id": 1714,
+        "name": "Cristiano Ronaldo",
+        "rarity": 4,
+        "image": "/collection-3d/assets/HM-14-Front.webp",
+        "note": "The Turin bicycle kick"
+      },
+      {
+        "id": 1715,
+        "name": "Lionel Messi · Lifting the world trophy",
+        "rarity": 5,
+        "image": "/collection-3d/assets/HM-15-Front.webp",
+        "note": "Lifting the world trophy"
+      }
+    ]
+  },
+  {
+    "id": "miracle-comebacks",
+    "en": "Miracle Comebacks",
+    "vi": "Những cuộc lội ngược dòng kỳ diệu",
+    "code": "MC",
+    "sort": 18,
+    "secret": false,
+    "cards": [
+      {
+        "id": 1801,
+        "name": "Deportivo La Coruña – AC Milan",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MC-01-Front.webp"
+      },
+      {
+        "id": 1802,
+        "name": "Roma – Barcelona",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MC-02-Front.webp"
+      },
+      {
+        "id": 1803,
+        "name": "Tottenham – Ajax",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MC-03-Front.webp"
+      },
+      {
+        "id": 1804,
+        "name": "Manchester United – Paris Saint-Germain",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MC-04-Front.webp"
+      },
+      {
+        "id": 1805,
+        "name": "Liverpool – Borussia Dortmund",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MC-05-Front.webp"
+      },
+      {
+        "id": 1806,
+        "name": "Barcelona – Paris Saint-Germain",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MC-06-Front.webp"
+      },
+      {
+        "id": 1807,
+        "name": "Bayer Leverkusen – Roma",
+        "rarity": 2,
+        "image": "/collection-3d/assets/MC-07-Front.webp"
+      },
+      {
+        "id": 1808,
+        "name": "Chelsea – Napoli",
+        "rarity": 2,
+        "image": "/collection-3d/assets/MC-08-Front.webp"
+      },
+      {
+        "id": 1809,
+        "name": "Bayern Munich – Juventus",
+        "rarity": 2,
+        "image": "/collection-3d/assets/MC-09-Front.webp"
+      },
+      {
+        "id": 1810,
+        "name": "Real Madrid – Wolfsburg",
+        "rarity": 2,
+        "image": "/collection-3d/assets/MC-10-Front.webp"
+      },
+      {
+        "id": 1811,
+        "name": "Liverpool – Barcelona",
+        "rarity": 3,
+        "image": "/collection-3d/assets/MC-11-Front.webp"
+      },
+      {
+        "id": 1812,
+        "name": "Manchester United – Bayern Munich",
+        "rarity": 3,
+        "image": "/collection-3d/assets/MC-12-Front.webp"
+      },
+      {
+        "id": 1813,
+        "name": "Real Madrid – Manchester City",
+        "rarity": 4,
+        "image": "/collection-3d/assets/MC-13-Front.webp"
+      },
+      {
+        "id": 1814,
+        "name": "Manchester City – Queens Park Rangers",
+        "rarity": 4,
+        "image": "/collection-3d/assets/MC-14-Front.webp",
+        "note": "The stoppage-time title"
+      },
+      {
+        "id": 1815,
+        "name": "Liverpool",
+        "rarity": 5,
+        "image": "/collection-3d/assets/MC-15-Front.webp",
+        "note": "The Miracle of Istanbul"
+      }
+    ]
+  },
+  {
+    "id": "unbeaten-warriors",
+    "en": "Unbeaten Warriors",
+    "vi": "Chiến binh bất bại",
+    "code": "UW",
+    "sort": 19,
+    "secret": false,
+    "cards": [
+      {
+        "id": 1901,
+        "name": "Perugia",
+        "rarity": 1,
+        "image": "/collection-3d/assets/UW-01-Front.webp",
+        "note": "1978–79 · Perugia bất bại tại Serie A 1978/79 nhưng đứng thứ hai; không gọi là vô địch."
+      },
+      {
+        "id": 1902,
+        "name": "Benfica",
+        "rarity": 1,
+        "image": "/collection-3d/assets/UW-02-Front.webp",
+        "note": "1972–73 · Benfica vô địch giải quốc nội 1972/73, 28 thắng và 2 hòa."
+      },
+      {
+        "id": 1903,
+        "name": "Porto",
+        "rarity": 1,
+        "image": "/collection-3d/assets/UW-03-Front.webp",
+        "note": "2010–11"
+      },
+      {
+        "id": 1904,
+        "name": "Rangers",
+        "rarity": 1,
+        "image": "/collection-3d/assets/UW-04-Front.webp",
+        "note": "2020–21"
+      },
+      {
+        "id": 1905,
+        "name": "Celtic",
+        "rarity": 1,
+        "image": "/collection-3d/assets/UW-05-Front.webp",
+        "note": "2016–17"
+      },
+      {
+        "id": 1906,
+        "name": "Steaua București",
+        "rarity": 1,
+        "image": "/collection-3d/assets/UW-06-Front.webp",
+        "note": "1986–89 · 104 league games · 104 trận bất bại ở giải vô địch quốc gia Romania, không phải mọi đấu trường."
+      },
+      {
+        "id": 1907,
+        "name": "Juventus",
+        "rarity": 2,
+        "image": "/collection-3d/assets/UW-07-Front.webp",
+        "note": "2011–12"
+      },
+      {
+        "id": 1908,
+        "name": "Ajax",
+        "rarity": 2,
+        "image": "/collection-3d/assets/UW-08-Front.webp",
+        "note": "1994–95"
+      },
+      {
+        "id": 1909,
+        "name": "Preston North End",
+        "rarity": 2,
+        "image": "/collection-3d/assets/UW-09-Front.webp",
+        "note": "1888–89"
+      },
+      {
+        "id": 1910,
+        "name": "AC Milan",
+        "rarity": 2,
+        "image": "/collection-3d/assets/UW-10-Front.webp",
+        "note": "1991–92"
+      },
+      {
+        "id": 1911,
+        "name": "Bayern Munich",
+        "rarity": 3,
+        "image": "/collection-3d/assets/UW-11-Front.webp",
+        "note": "2012–14 · 53 Bundesliga games · 53 trận bất bại tại Bundesliga."
+      },
+      {
+        "id": 1912,
+        "name": "Barcelona",
+        "rarity": 3,
+        "image": "/collection-3d/assets/UW-12-Front.webp",
+        "note": "2017–18 · 43 La Liga games · 43 trận bất bại tại La Liga."
+      },
+      {
+        "id": 1913,
+        "name": "Real Madrid",
+        "rarity": 4,
+        "image": "/collection-3d/assets/UW-13-Front.webp",
+        "note": "2016–17 · 40 games · 40 trận bất bại trên mọi đấu trường chính thức."
+      },
+      {
+        "id": 1914,
+        "name": "Bayer Leverkusen",
+        "rarity": 4,
+        "image": "/collection-3d/assets/UW-14-Front.webp",
+        "note": "2023–24 · 51 games · 51 trận bất bại trên mọi đấu trường, kết thúc ở chung kết Europa League; Bundesliga mùa đó bất bại."
+      },
+      {
+        "id": 1915,
+        "name": "Arsenal",
+        "rarity": 5,
+        "image": "/collection-3d/assets/UW-15-Front.webp",
+        "note": "2003–04"
+      }
+    ]
+  },
+  {
+    "id": "derby-legends",
+    "en": "Derby Legends",
+    "vi": "Những trận derby kinh điển",
+    "code": "DL",
+    "sort": 20,
+    "secret": false,
+    "cards": [
+      {
+        "id": 2001,
+        "name": "Nuno Gomes",
+        "rarity": 1,
+        "image": "/collection-3d/assets/DL-01-Front.webp",
+        "note": "Derby de Lisboa"
+      },
+      {
+        "id": 2002,
+        "name": "Dirk Kuyt",
+        "rarity": 1,
+        "image": "/collection-3d/assets/DL-02-Front.webp",
+        "note": "De Klassieker"
+      },
+      {
+        "id": 2003,
+        "name": "Henrik Larsson",
+        "rarity": 1,
+        "image": "/collection-3d/assets/DL-03-Front.webp",
+        "note": "Old Firm"
+      },
+      {
+        "id": 2004,
+        "name": "Ally McCoist",
+        "rarity": 1,
+        "image": "/collection-3d/assets/DL-04-Front.webp",
+        "note": "Old Firm"
+      },
+      {
+        "id": 2005,
+        "name": "Diego Milito",
+        "rarity": 1,
+        "image": "/collection-3d/assets/DL-05-Front.webp",
+        "note": "Derby della Madonnina"
+      },
+      {
+        "id": 2006,
+        "name": "Mauro Icardi",
+        "rarity": 1,
+        "image": "/collection-3d/assets/DL-06-Front.webp",
+        "note": "Derby della Madonnina"
+      },
+      {
+        "id": 2007,
+        "name": "Wayne Rooney",
+        "rarity": 2,
+        "image": "/collection-3d/assets/DL-07-Front.webp",
+        "note": "Manchester Derby"
+      },
+      {
+        "id": 2008,
+        "name": "Sergio Agüero",
+        "rarity": 2,
+        "image": "/collection-3d/assets/DL-08-Front.webp",
+        "note": "Manchester Derby"
+      },
+      {
+        "id": 2009,
+        "name": "Steven Gerrard",
+        "rarity": 2,
+        "image": "/collection-3d/assets/DL-09-Front.webp",
+        "note": "Merseyside Derby"
+      },
+      {
+        "id": 2010,
+        "name": "Ian Rush",
+        "rarity": 2,
+        "image": "/collection-3d/assets/DL-10-Front.webp",
+        "note": "Merseyside Derby"
+      },
+      {
+        "id": 2011,
+        "name": "Thierry Henry",
+        "rarity": 3,
+        "image": "/collection-3d/assets/DL-11-Front.webp",
+        "note": "North London Derby"
+      },
+      {
+        "id": 2012,
+        "name": "Francesco Totti",
+        "rarity": 3,
+        "image": "/collection-3d/assets/DL-12-Front.webp",
+        "note": "Derby della Capitale"
+      },
+      {
+        "id": 2013,
+        "name": "Sergio Ramos",
+        "rarity": 4,
+        "image": "/collection-3d/assets/DL-13-Front.webp",
+        "note": "Madrid Derby"
+      },
+      {
+        "id": 2014,
+        "name": "Cristiano Ronaldo",
+        "rarity": 4,
+        "image": "/collection-3d/assets/DL-14-Front.webp",
+        "note": "El Clásico"
+      },
+      {
+        "id": 2015,
+        "name": "Lionel Messi",
+        "rarity": 5,
+        "image": "/collection-3d/assets/DL-15-Front.webp",
+        "note": "El Clásico"
+      }
+    ]
+  },
+  {
+    "id": "masterminds",
+    "en": "Masterminds",
+    "vi": "Bậc thầy chiến thuật",
+    "code": "MD",
+    "sort": 21,
+    "secret": false,
+    "cards": [
+      {
+        "id": 2101,
+        "name": "Ottmar Hitzfeld",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MD-01-Front.webp"
+      },
+      {
+        "id": 2102,
+        "name": "Marcelo Lippi",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MD-02-Front.webp"
+      },
+      {
+        "id": 2103,
+        "name": "Vicente del Bosque",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MD-03-Front.webp"
+      },
+      {
+        "id": 2104,
+        "name": "Jupp Heynckes",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MD-04-Front.webp"
+      },
+      {
+        "id": 2105,
+        "name": "Fabio Capello",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MD-05-Front.webp"
+      },
+      {
+        "id": 2106,
+        "name": "Luis de la Fuente",
+        "rarity": 1,
+        "image": "/collection-3d/assets/MD-06-Front.webp",
+        "note": "HLV tuyển Tây Ban Nha vô địch World Cup 2026."
+      },
+      {
+        "id": 2107,
+        "name": "Arsène Wenger",
+        "rarity": 2,
+        "image": "/collection-3d/assets/MD-07-Front.webp"
+      },
+      {
+        "id": 2108,
+        "name": "Luis Enrique",
+        "rarity": 2,
+        "image": "/collection-3d/assets/MD-08-Front.webp",
+        "note": "HLV PSG bảo vệ chức vô địch Champions League 2026."
+      },
+      {
+        "id": 2109,
+        "name": "Diego Simeone",
+        "rarity": 2,
+        "image": "/collection-3d/assets/MD-09-Front.webp"
+      },
+      {
+        "id": 2110,
+        "name": "Jürgen Klopp",
+        "rarity": 2,
+        "image": "/collection-3d/assets/MD-10-Front.webp"
+      },
+      {
+        "id": 2111,
+        "name": "Carlo Ancelotti",
+        "rarity": 3,
+        "image": "/collection-3d/assets/MD-11-Front.webp"
+      },
+      {
+        "id": 2112,
+        "name": "José Mourinho",
+        "rarity": 3,
+        "image": "/collection-3d/assets/MD-12-Front.webp"
+      },
+      {
+        "id": 2113,
+        "name": "Johan Cruyff",
+        "rarity": 4,
+        "image": "/collection-3d/assets/MD-13-Front.webp"
+      },
+      {
+        "id": 2114,
+        "name": "Pep Guardiola",
+        "rarity": 4,
+        "image": "/collection-3d/assets/MD-14-Front.webp"
+      },
+      {
+        "id": 2115,
+        "name": "Sir Alex Ferguson",
+        "rarity": 5,
+        "image": "/collection-3d/assets/MD-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "young-prodigies",
+    "en": "Young Prodigies",
+    "vi": "Những thần đồng bóng đá",
+    "code": "YP",
+    "sort": 22,
+    "secret": false,
+    "cards": [
+      {
+        "id": 2201,
+        "name": "Michael Owen",
+        "rarity": 1,
+        "image": "/collection-3d/assets/YP-01-Front.webp"
+      },
+      {
+        "id": 2202,
+        "name": "Patrick Kluivert",
+        "rarity": 1,
+        "image": "/collection-3d/assets/YP-02-Front.webp"
+      },
+      {
+        "id": 2203,
+        "name": "Cesc Fàbregas",
+        "rarity": 1,
+        "image": "/collection-3d/assets/YP-03-Front.webp"
+      },
+      {
+        "id": 2204,
+        "name": "Pau Cubarsí",
+        "rarity": 1,
+        "image": "/collection-3d/assets/YP-04-Front.webp",
+        "note": "Cầu thủ trẻ xuất sắc World Cup 2026."
+      },
+      {
+        "id": 2205,
+        "name": "Mario Götze",
+        "rarity": 1,
+        "image": "/collection-3d/assets/YP-05-Front.webp"
+      },
+      {
+        "id": 2206,
+        "name": "Yan Diomande",
+        "rarity": 1,
+        "image": "/collection-3d/assets/YP-06-Front.webp",
+        "note": "Cầu thủ trẻ châu Phi xuất sắc 2026."
+      },
+      {
+        "id": 2207,
+        "name": "Alexandre Pato",
+        "rarity": 2,
+        "image": "/collection-3d/assets/YP-07-Front.webp"
+      },
+      {
+        "id": 2208,
+        "name": "Wayne Rooney",
+        "rarity": 2,
+        "image": "/collection-3d/assets/YP-08-Front.webp"
+      },
+      {
+        "id": 2209,
+        "name": "Neymar",
+        "rarity": 2,
+        "image": "/collection-3d/assets/YP-09-Front.webp"
+      },
+      {
+        "id": 2210,
+        "name": "Jude Bellingham",
+        "rarity": 2,
+        "image": "/collection-3d/assets/YP-10-Front.webp"
+      },
+      {
+        "id": 2211,
+        "name": "Erling Haaland",
+        "rarity": 3,
+        "image": "/collection-3d/assets/YP-11-Front.webp"
+      },
+      {
+        "id": 2212,
+        "name": "Lamine Yamal",
+        "rarity": 3,
+        "image": "/collection-3d/assets/YP-12-Front.webp"
+      },
+      {
+        "id": 2213,
+        "name": "Kylian Mbappé",
+        "rarity": 4,
+        "image": "/collection-3d/assets/YP-13-Front.webp"
+      },
+      {
+        "id": 2214,
+        "name": "Lionel Messi",
+        "rarity": 4,
+        "image": "/collection-3d/assets/YP-14-Front.webp"
+      },
+      {
+        "id": 2215,
+        "name": "Pelé",
+        "rarity": 5,
+        "image": "/collection-3d/assets/YP-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "african-kings",
+    "en": "African Kings",
+    "vi": "Những vị vua châu Phi",
+    "code": "AK",
+    "sort": 23,
+    "secret": false,
+    "cards": [
+      {
+        "id": 2301,
+        "name": "Nwankwo Kanu",
+        "rarity": 1,
+        "image": "/collection-3d/assets/AK-01-Front.webp"
+      },
+      {
+        "id": 2302,
+        "name": "Finidi George",
+        "rarity": 1,
+        "image": "/collection-3d/assets/AK-02-Front.webp"
+      },
+      {
+        "id": 2303,
+        "name": "Achraf Hakimi",
+        "rarity": 1,
+        "image": "/collection-3d/assets/AK-03-Front.webp",
+        "note": "Cầu thủ nam châu Phi xuất sắc 2026."
+      },
+      {
+        "id": 2304,
+        "name": "Yassine Bounou",
+        "rarity": 1,
+        "image": "/collection-3d/assets/AK-04-Front.webp",
+        "note": "Thủ môn nam châu Phi xuất sắc 2026."
+      },
+      {
+        "id": 2305,
+        "name": "Roger Milla",
+        "rarity": 1,
+        "image": "/collection-3d/assets/AK-05-Front.webp"
+      },
+      {
+        "id": 2306,
+        "name": "El Hadji Diouf",
+        "rarity": 1,
+        "image": "/collection-3d/assets/AK-06-Front.webp"
+      },
+      {
+        "id": 2307,
+        "name": "Jay-Jay Okocha",
+        "rarity": 2,
+        "image": "/collection-3d/assets/AK-07-Front.webp"
+      },
+      {
+        "id": 2308,
+        "name": "Michael Essien",
+        "rarity": 2,
+        "image": "/collection-3d/assets/AK-08-Front.webp"
+      },
+      {
+        "id": 2309,
+        "name": "Yaya Touré",
+        "rarity": 2,
+        "image": "/collection-3d/assets/AK-09-Front.webp"
+      },
+      {
+        "id": 2310,
+        "name": "Riyad Mahrez",
+        "rarity": 2,
+        "image": "/collection-3d/assets/AK-10-Front.webp"
+      },
+      {
+        "id": 2311,
+        "name": "Sadio Mané",
+        "rarity": 3,
+        "image": "/collection-3d/assets/AK-11-Front.webp"
+      },
+      {
+        "id": 2312,
+        "name": "Mohamed Salah",
+        "rarity": 3,
+        "image": "/collection-3d/assets/AK-12-Front.webp"
+      },
+      {
+        "id": 2313,
+        "name": "Samuel Eto’o",
+        "rarity": 4,
+        "image": "/collection-3d/assets/AK-13-Front.webp"
+      },
+      {
+        "id": 2314,
+        "name": "Didier Drogba",
+        "rarity": 4,
+        "image": "/collection-3d/assets/AK-14-Front.webp"
+      },
+      {
+        "id": 2315,
+        "name": "George Weah",
+        "rarity": 5,
+        "image": "/collection-3d/assets/AK-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "asian-heroes",
+    "en": "Asian Heroes",
+    "vi": "Những người hùng châu Á",
+    "code": "AH",
+    "sort": 24,
+    "secret": false,
+    "cards": [
+      {
+        "id": 2401,
+        "name": "Ali Karimi",
+        "rarity": 1,
+        "image": "/collection-3d/assets/AH-01-Front.webp"
+      },
+      {
+        "id": 2402,
+        "name": "Younis Mahmoud",
+        "rarity": 1,
+        "image": "/collection-3d/assets/AH-02-Front.webp"
+      },
+      {
+        "id": 2403,
+        "name": "Sun Jihai",
+        "rarity": 1,
+        "image": "/collection-3d/assets/AH-03-Front.webp"
+      },
+      {
+        "id": 2404,
+        "name": "Keisuke Honda",
+        "rarity": 1,
+        "image": "/collection-3d/assets/AH-04-Front.webp"
+      },
+      {
+        "id": 2405,
+        "name": "Lee Kang-in",
+        "rarity": 1,
+        "image": "/collection-3d/assets/AH-05-Front.webp",
+        "note": "Cầu thủ quốc tế châu Á xuất sắc 2026."
+      },
+      {
+        "id": 2406,
+        "name": "Alireza Beiranvand",
+        "rarity": 1,
+        "image": "/collection-3d/assets/AH-06-Front.webp",
+        "note": "Cầu thủ châu Á xuất sắc 2026."
+      },
+      {
+        "id": 2407,
+        "name": "Shinji Kagawa",
+        "rarity": 2,
+        "image": "/collection-3d/assets/AH-07-Front.webp"
+      },
+      {
+        "id": 2408,
+        "name": "Shunsuke Nakamura",
+        "rarity": 2,
+        "image": "/collection-3d/assets/AH-08-Front.webp"
+      },
+      {
+        "id": 2409,
+        "name": "Hidetoshi Nakata",
+        "rarity": 2,
+        "image": "/collection-3d/assets/AH-09-Front.webp"
+      },
+      {
+        "id": 2410,
+        "name": "Kim Min-jae",
+        "rarity": 2,
+        "image": "/collection-3d/assets/AH-10-Front.webp"
+      },
+      {
+        "id": 2411,
+        "name": "Ali Daei",
+        "rarity": 3,
+        "image": "/collection-3d/assets/AH-11-Front.webp"
+      },
+      {
+        "id": 2412,
+        "name": "Cha Bum-kun",
+        "rarity": 3,
+        "image": "/collection-3d/assets/AH-12-Front.webp"
+      },
+      {
+        "id": 2413,
+        "name": "Mehdi Mahdavikia",
+        "rarity": 4,
+        "image": "/collection-3d/assets/AH-13-Front.webp"
+      },
+      {
+        "id": 2414,
+        "name": "Park Ji-sung",
+        "rarity": 4,
+        "image": "/collection-3d/assets/AH-14-Front.webp"
+      },
+      {
+        "id": 2415,
+        "name": "Son Heung-min",
+        "rarity": 5,
+        "image": "/collection-3d/assets/AH-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "south-american-magic",
+    "en": "South American Magic",
+    "vi": "Vũ điệu Nam Mỹ",
+    "code": "SA",
+    "sort": 25,
+    "secret": false,
+    "cards": [
+      {
+        "id": 2501,
+        "name": "Enzo Francescoli",
+        "rarity": 1,
+        "image": "/collection-3d/assets/SA-01-Front.webp"
+      },
+      {
+        "id": 2502,
+        "name": "Carlos Valderrama",
+        "rarity": 1,
+        "image": "/collection-3d/assets/SA-02-Front.webp"
+      },
+      {
+        "id": 2503,
+        "name": "Marcelo Salas",
+        "rarity": 1,
+        "image": "/collection-3d/assets/SA-03-Front.webp"
+      },
+      {
+        "id": 2504,
+        "name": "Vinícius Júnior",
+        "rarity": 1,
+        "image": "/collection-3d/assets/SA-04-Front.webp",
+        "note": "Cầu thủ Brazil trong danh sách Quả bóng vàng 2026."
+      },
+      {
+        "id": 2505,
+        "name": "Juan Sebastián Verón",
+        "rarity": 1,
+        "image": "/collection-3d/assets/SA-05-Front.webp"
+      },
+      {
+        "id": 2506,
+        "name": "Alexis Sánchez",
+        "rarity": 1,
+        "image": "/collection-3d/assets/SA-06-Front.webp"
+      },
+      {
+        "id": 2507,
+        "name": "Ángel Di María",
+        "rarity": 2,
+        "image": "/collection-3d/assets/SA-07-Front.webp"
+      },
+      {
+        "id": 2508,
+        "name": "Juan Román Riquelme",
+        "rarity": 2,
+        "image": "/collection-3d/assets/SA-08-Front.webp"
+      },
+      {
+        "id": 2509,
+        "name": "Luis Díaz",
+        "rarity": 2,
+        "image": "/collection-3d/assets/SA-09-Front.webp",
+        "note": "Cầu thủ Colombia trong danh sách Quả bóng vàng 2026."
+      },
+      {
+        "id": 2510,
+        "name": "Luis Suárez",
+        "rarity": 2,
+        "image": "/collection-3d/assets/SA-10-Front.webp"
+      },
+      {
+        "id": 2511,
+        "name": "Neymar",
+        "rarity": 3,
+        "image": "/collection-3d/assets/SA-11-Front.webp"
+      },
+      {
+        "id": 2512,
+        "name": "Rivaldo",
+        "rarity": 3,
+        "image": "/collection-3d/assets/SA-12-Front.webp"
+      },
+      {
+        "id": 2513,
+        "name": "Romário",
+        "rarity": 4,
+        "image": "/collection-3d/assets/SA-13-Front.webp"
+      },
+      {
+        "id": 2514,
+        "name": "Ronaldinho",
+        "rarity": 4,
+        "image": "/collection-3d/assets/SA-14-Front.webp"
+      },
+      {
+        "id": 2515,
+        "name": "Diego Maradona",
+        "rarity": 5,
+        "image": "/collection-3d/assets/SA-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "iconic-celebrations",
+    "en": "Iconic Celebrations",
+    "vi": "Những màn ăn mừng biểu tượng",
+    "code": "IC",
+    "sort": 26,
+    "secret": false,
+    "cards": [
+      {
+        "id": 2601,
+        "name": "Daniel Sturridge",
+        "rarity": 1,
+        "image": "/collection-3d/assets/IC-01-Front.webp",
+        "note": "The Dance"
+      },
+      {
+        "id": 2602,
+        "name": "Tim Cahill",
+        "rarity": 1,
+        "image": "/collection-3d/assets/IC-02-Front.webp",
+        "note": "Corner Flag Boxing"
+      },
+      {
+        "id": 2603,
+        "name": "Bebeto",
+        "rarity": 1,
+        "image": "/collection-3d/assets/IC-03-Front.webp",
+        "note": "Rocking the Baby"
+      },
+      {
+        "id": 2604,
+        "name": "Robbie Keane",
+        "rarity": 1,
+        "image": "/collection-3d/assets/IC-04-Front.webp",
+        "note": "Cartwheel"
+      },
+      {
+        "id": 2605,
+        "name": "Jürgen Klinsmann",
+        "rarity": 1,
+        "image": "/collection-3d/assets/IC-05-Front.webp",
+        "note": "The Dive"
+      },
+      {
+        "id": 2606,
+        "name": "Peter Crouch",
+        "rarity": 1,
+        "image": "/collection-3d/assets/IC-06-Front.webp",
+        "note": "The Robot"
+      },
+      {
+        "id": 2607,
+        "name": "Mario Balotelli",
+        "rarity": 2,
+        "image": "/collection-3d/assets/IC-07-Front.webp",
+        "note": "Why Always Me?"
+      },
+      {
+        "id": 2608,
+        "name": "Kylian Mbappé",
+        "rarity": 2,
+        "image": "/collection-3d/assets/IC-08-Front.webp",
+        "note": "Arms Crossed"
+      },
+      {
+        "id": 2609,
+        "name": "Antoine Griezmann",
+        "rarity": 2,
+        "image": "/collection-3d/assets/IC-09-Front.webp",
+        "note": "The Dance"
+      },
+      {
+        "id": 2610,
+        "name": "Roger Milla",
+        "rarity": 2,
+        "image": "/collection-3d/assets/IC-10-Front.webp",
+        "note": "Corner Flag Dance"
+      },
+      {
+        "id": 2611,
+        "name": "Wayne Rooney",
+        "rarity": 3,
+        "image": "/collection-3d/assets/IC-11-Front.webp",
+        "note": "Boxing Celebration"
+      },
+      {
+        "id": 2612,
+        "name": "Erling Haaland",
+        "rarity": 3,
+        "image": "/collection-3d/assets/IC-12-Front.webp",
+        "note": "Meditation"
+      },
+      {
+        "id": 2613,
+        "name": "Thierry Henry",
+        "rarity": 4,
+        "image": "/collection-3d/assets/IC-13-Front.webp",
+        "note": "Knee Slide"
+      },
+      {
+        "id": 2614,
+        "name": "Lionel Messi",
+        "rarity": 4,
+        "image": "/collection-3d/assets/IC-14-Front.webp",
+        "note": "Pointing to the Sky"
+      },
+      {
+        "id": 2615,
+        "name": "Cristiano Ronaldo",
+        "rarity": 5,
+        "image": "/collection-3d/assets/IC-15-Front.webp",
+        "note": "Siu"
+      }
+    ]
+  },
+  {
+    "id": "famous-kits",
+    "en": "Famous Kits",
+    "vi": "Những bộ áo đấu kinh điển",
+    "code": "FKT",
+    "sort": 27,
+    "secret": false,
+    "cards": [
+      {
+        "id": 2701,
+        "name": "Denmark",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FKT-01-Front.webp",
+        "note": "1986"
+      },
+      {
+        "id": 2702,
+        "name": "Nigeria",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FKT-02-Front.webp",
+        "note": "2018"
+      },
+      {
+        "id": 2703,
+        "name": "Croatia",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FKT-03-Front.webp",
+        "note": "1998"
+      },
+      {
+        "id": 2704,
+        "name": "Japan",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FKT-04-Front.webp",
+        "note": "1998"
+      },
+      {
+        "id": 2705,
+        "name": "Germany",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FKT-05-Front.webp",
+        "note": "1990"
+      },
+      {
+        "id": 2706,
+        "name": "Netherlands",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FKT-06-Front.webp",
+        "note": "1988"
+      },
+      {
+        "id": 2707,
+        "name": "AC Milan",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FKT-07-Front.webp",
+        "note": "1988–89"
+      },
+      {
+        "id": 2708,
+        "name": "Manchester United",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FKT-08-Front.webp",
+        "note": "1998–99"
+      },
+      {
+        "id": 2709,
+        "name": "Liverpool",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FKT-09-Front.webp",
+        "note": "2004–05"
+      },
+      {
+        "id": 2710,
+        "name": "Arsenal",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FKT-10-Front.webp",
+        "note": "2003–04"
+      },
+      {
+        "id": 2711,
+        "name": "Barcelona",
+        "rarity": 3,
+        "image": "/collection-3d/assets/FKT-11-Front.webp",
+        "note": "2008–09"
+      },
+      {
+        "id": 2712,
+        "name": "Inter Milan",
+        "rarity": 3,
+        "image": "/collection-3d/assets/FKT-12-Front.webp",
+        "note": "2009–10"
+      },
+      {
+        "id": 2713,
+        "name": "Brazil",
+        "rarity": 4,
+        "image": "/collection-3d/assets/FKT-13-Front.webp",
+        "note": "1970"
+      },
+      {
+        "id": 2714,
+        "name": "Argentina · 1986",
+        "rarity": 4,
+        "image": "/collection-3d/assets/FKT-14-Front.webp",
+        "note": "1986"
+      },
+      {
+        "id": 2715,
+        "name": "Argentina · 2022",
+        "rarity": 5,
+        "image": "/collection-3d/assets/FKT-15-Front.webp",
+        "note": "2022"
+      }
+    ]
+  },
+  {
+    "id": "legendary-numbers",
+    "en": "Legendary Numbers",
+    "vi": "Những số áo huyền thoại",
+    "code": "LN",
+    "sort": 28,
+    "secret": false,
+    "cards": [
+      {
+        "id": 2801,
+        "name": "Gianluigi Buffon",
+        "rarity": 1,
+        "image": "/collection-3d/assets/LN-01-Front.webp",
+        "note": "1"
+      },
+      {
+        "id": 2802,
+        "name": "Cafu",
+        "rarity": 1,
+        "image": "/collection-3d/assets/LN-02-Front.webp",
+        "note": "2"
+      },
+      {
+        "id": 2803,
+        "name": "Paolo Maldini",
+        "rarity": 1,
+        "image": "/collection-3d/assets/LN-03-Front.webp",
+        "note": "3"
+      },
+      {
+        "id": 2804,
+        "name": "Sergio Ramos",
+        "rarity": 1,
+        "image": "/collection-3d/assets/LN-04-Front.webp",
+        "note": "4"
+      },
+      {
+        "id": 2805,
+        "name": "Fabio Cannavaro",
+        "rarity": 1,
+        "image": "/collection-3d/assets/LN-05-Front.webp",
+        "note": "5"
+      },
+      {
+        "id": 2806,
+        "name": "Xavi",
+        "rarity": 1,
+        "image": "/collection-3d/assets/LN-06-Front.webp",
+        "note": "6"
+      },
+      {
+        "id": 2807,
+        "name": "Raúl",
+        "rarity": 2,
+        "image": "/collection-3d/assets/LN-07-Front.webp",
+        "note": "7"
+      },
+      {
+        "id": 2808,
+        "name": "Frank Lampard",
+        "rarity": 2,
+        "image": "/collection-3d/assets/LN-08-Front.webp",
+        "note": "8"
+      },
+      {
+        "id": 2809,
+        "name": "Alan Shearer",
+        "rarity": 2,
+        "image": "/collection-3d/assets/LN-09-Front.webp",
+        "note": "9"
+      },
+      {
+        "id": 2810,
+        "name": "Ryan Giggs",
+        "rarity": 2,
+        "image": "/collection-3d/assets/LN-10-Front.webp",
+        "note": "11"
+      },
+      {
+        "id": 2811,
+        "name": "Johan Cruyff",
+        "rarity": 3,
+        "image": "/collection-3d/assets/LN-11-Front.webp",
+        "note": "14"
+      },
+      {
+        "id": 2812,
+        "name": "Thierry Henry",
+        "rarity": 3,
+        "image": "/collection-3d/assets/LN-12-Front.webp",
+        "note": "14"
+      },
+      {
+        "id": 2813,
+        "name": "Andrea Pirlo",
+        "rarity": 4,
+        "image": "/collection-3d/assets/LN-13-Front.webp",
+        "note": "21"
+      },
+      {
+        "id": 2814,
+        "name": "Cristiano Ronaldo",
+        "rarity": 4,
+        "image": "/collection-3d/assets/LN-14-Front.webp",
+        "note": "7"
+      },
+      {
+        "id": 2815,
+        "name": "Lionel Messi",
+        "rarity": 5,
+        "image": "/collection-3d/assets/LN-15-Front.webp",
+        "note": "10"
+      }
+    ]
+  },
+  {
+    "id": "forgotten-heroes",
+    "en": "Forgotten Heroes",
+    "vi": "Những người hùng bị lãng quên",
+    "code": "FH",
+    "sort": 29,
+    "secret": false,
+    "cards": [
+      {
+        "id": 2901,
+        "name": "Diego Tristán",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FH-01-Front.webp"
+      },
+      {
+        "id": 2902,
+        "name": "Pablo Aimar",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FH-02-Front.webp"
+      },
+      {
+        "id": 2903,
+        "name": "Javier Saviola",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FH-03-Front.webp"
+      },
+      {
+        "id": 2904,
+        "name": "Álvaro Recoba",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FH-04-Front.webp"
+      },
+      {
+        "id": 2905,
+        "name": "Joaquín",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FH-05-Front.webp"
+      },
+      {
+        "id": 2906,
+        "name": "Iván de la Peña",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FH-06-Front.webp"
+      },
+      {
+        "id": 2907,
+        "name": "Djalminha",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FH-07-Front.webp"
+      },
+      {
+        "id": 2908,
+        "name": "Denílson",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FH-08-Front.webp"
+      },
+      {
+        "id": 2909,
+        "name": "Adrian Mutu",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FH-09-Front.webp"
+      },
+      {
+        "id": 2910,
+        "name": "Hatem Ben Arfa",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FH-10-Front.webp"
+      },
+      {
+        "id": 2911,
+        "name": "Ricardo Quaresma",
+        "rarity": 3,
+        "image": "/collection-3d/assets/FH-11-Front.webp"
+      },
+      {
+        "id": 2912,
+        "name": "Rui Costa",
+        "rarity": 3,
+        "image": "/collection-3d/assets/FH-12-Front.webp"
+      },
+      {
+        "id": 2913,
+        "name": "Jay-Jay Okocha",
+        "rarity": 4,
+        "image": "/collection-3d/assets/FH-13-Front.webp"
+      },
+      {
+        "id": 2914,
+        "name": "Adriano",
+        "rarity": 4,
+        "image": "/collection-3d/assets/FH-14-Front.webp"
+      },
+      {
+        "id": 2915,
+        "name": "Dejan Savićević",
+        "rarity": 5,
+        "image": "/collection-3d/assets/FH-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "football-immortals",
+    "en": "Football Immortals",
+    "vi": "Những tượng đài bất tử",
+    "code": "FI",
+    "sort": 30,
+    "secret": false,
+    "cards": [
+      {
+        "id": 3001,
+        "name": "Dino Zoff",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FI-01-Front.webp"
+      },
+      {
+        "id": 3002,
+        "name": "Bobby Charlton",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FI-02-Front.webp"
+      },
+      {
+        "id": 3003,
+        "name": "Eusébio",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FI-03-Front.webp"
+      },
+      {
+        "id": 3004,
+        "name": "Garrincha",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FI-04-Front.webp"
+      },
+      {
+        "id": 3005,
+        "name": "Giuseppe Meazza",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FI-05-Front.webp"
+      },
+      {
+        "id": 3006,
+        "name": "Gianni Rivera",
+        "rarity": 1,
+        "image": "/collection-3d/assets/FI-06-Front.webp"
+      },
+      {
+        "id": 3007,
+        "name": "Lev Yashin",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FI-07-Front.webp"
+      },
+      {
+        "id": 3008,
+        "name": "Gerd Müller",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FI-08-Front.webp"
+      },
+      {
+        "id": 3009,
+        "name": "Romário",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FI-09-Front.webp"
+      },
+      {
+        "id": 3010,
+        "name": "George Best",
+        "rarity": 2,
+        "image": "/collection-3d/assets/FI-10-Front.webp"
+      },
+      {
+        "id": 3011,
+        "name": "Alfredo Di Stéfano",
+        "rarity": 3,
+        "image": "/collection-3d/assets/FI-11-Front.webp"
+      },
+      {
+        "id": 3012,
+        "name": "Ferenc Puskás",
+        "rarity": 3,
+        "image": "/collection-3d/assets/FI-12-Front.webp"
+      },
+      {
+        "id": 3013,
+        "name": "Johan Cruyff",
+        "rarity": 4,
+        "image": "/collection-3d/assets/FI-13-Front.webp"
+      },
+      {
+        "id": 3014,
+        "name": "Franz Beckenbauer",
+        "rarity": 4,
+        "image": "/collection-3d/assets/FI-14-Front.webp"
+      },
+      {
+        "id": 3015,
+        "name": "Zinedine Zidane",
+        "rarity": 5,
+        "image": "/collection-3d/assets/FI-15-Front.webp"
+      }
+    ]
+  },
+  {
+    "id": "vietnam-pride",
+    "en": "Vietnam Pride",
+    "vi": "Tự hào Việt Nam",
+    "code": "VP",
+    "sort": 31,
+    "secret": false,
+    "cards": [
+      {
+        "id": 3201,
+        "name": "Đặng Văn Lâm",
+        "rarity": 1,
+        "image": "/collection-3d/assets/VP-01-Front.webp",
+        "note": "Gương mặt tiêu biểu của bóng đá Việt Nam"
+      },
+      {
+        "id": 3202,
+        "name": "Đỗ Duy Mạnh",
+        "rarity": 1,
+        "image": "/collection-3d/assets/VP-02-Front.webp",
+        "note": "Gương mặt tiêu biểu của bóng đá Việt Nam"
+      },
+      {
+        "id": 3203,
+        "name": "Phạm Xuân Mạnh",
+        "rarity": 1,
+        "image": "/collection-3d/assets/VP-03-Front.webp",
+        "note": "Gương mặt tiêu biểu của bóng đá Việt Nam"
+      },
+      {
+        "id": 3204,
+        "name": "Nguyễn Thành Chung",
+        "rarity": 1,
+        "image": "/collection-3d/assets/VP-04-Front.webp",
+        "note": "Gương mặt tiêu biểu của bóng đá Việt Nam"
+      },
+      {
+        "id": 3205,
+        "name": "Nguyễn Hai Long",
+        "rarity": 1,
+        "image": "/collection-3d/assets/VP-05-Front.webp",
+        "note": "Gương mặt tiêu biểu của bóng đá Việt Nam"
+      },
+      {
+        "id": 3206,
+        "name": "Nguyễn Đình Bắc",
+        "rarity": 1,
+        "image": "/collection-3d/assets/VP-06-Front.webp",
+        "note": "Gương mặt tiêu biểu của bóng đá Việt Nam"
+      },
+      {
+        "id": 3207,
+        "name": "Đỗ Hùng Dũng",
+        "rarity": 2,
+        "image": "/collection-3d/assets/VP-07-Front.webp",
+        "note": "Dấu ấn bóng đá Việt Nam"
+      },
+      {
+        "id": 3208,
+        "name": "Nguyễn Tiến Linh",
+        "rarity": 2,
+        "image": "/collection-3d/assets/VP-08-Front.webp",
+        "note": "Dấu ấn bóng đá Việt Nam"
+      },
+      {
+        "id": 3209,
+        "name": "Nguyễn Xuân Son",
+        "rarity": 2,
+        "image": "/collection-3d/assets/VP-09-Front.webp",
+        "note": "Dấu ấn bóng đá Việt Nam"
+      },
+      {
+        "id": 3210,
+        "name": "Phạm Thành Lương",
+        "rarity": 2,
+        "image": "/collection-3d/assets/VP-10-Front.webp",
+        "note": "Dấu ấn bóng đá Việt Nam"
+      },
+      {
+        "id": 3211,
+        "name": "Nguyễn Hoàng Đức",
+        "rarity": 3,
+        "image": "/collection-3d/assets/VP-11-Front.webp",
+        "note": "Biểu tượng của các thế hệ đội tuyển Việt Nam"
+      },
+      {
+        "id": 3212,
+        "name": "Lê Huỳnh Đức",
+        "rarity": 3,
+        "image": "/collection-3d/assets/VP-12-Front.webp",
+        "note": "Biểu tượng của các thế hệ đội tuyển Việt Nam"
+      },
+      {
+        "id": 3213,
+        "name": "Nguyễn Hồng Sơn",
+        "rarity": 4,
+        "image": "/collection-3d/assets/VP-13-Front.webp",
+        "note": "Biểu tượng của bóng đá Việt Nam"
+      },
+      {
+        "id": 3214,
+        "name": "Nguyễn Quang Hải",
+        "rarity": 4,
+        "image": "/collection-3d/assets/VP-14-Front.webp",
+        "note": "Biểu tượng của bóng đá Việt Nam"
+      },
+      {
+        "id": 3215,
+        "name": "Lê Công Vinh",
+        "rarity": 5,
+        "image": "/collection-3d/assets/VP-15-Front.webp",
+        "note": "Tôn vinh chặng đường của Lê Công Vinh trong màu áo đội tuyển Việt Nam"
+      }
+    ]
+  },
+  {
+    "id": "beyond-legends",
+    "en": "Beyond Legends",
+    "vi": "Vượt ngoài huyền thoại",
+    "code": "BL",
+    "sort": 32,
+    "secret": true,
+    "cards": [
+      {
+        "id": 3101,
+        "name": "Lá bí mật 1",
+        "rarity": 6,
+        "image": null
+      },
+      {
+        "id": 3102,
+        "name": "Lá bí mật 2",
+        "rarity": 6,
+        "image": null
+      },
+      {
+        "id": 3103,
+        "name": "Lá bí mật 3",
+        "rarity": 6,
+        "image": null
+      },
+      {
+        "id": 3104,
+        "name": "Lá bí mật 4",
+        "rarity": 6,
+        "image": null
+      },
+      {
+        "id": 3105,
+        "name": "Lá bí mật 5",
+        "rarity": 6,
+        "image": null
+      }
+    ]
+  }
+]

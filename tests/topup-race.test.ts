@@ -185,7 +185,7 @@ test('Quà Top Đặc Huấn tháng 12/2026 theo chặng (202612060004) khớp d
   assert.deepEqual(rows[13].rewards.map(w => w.pack), ['tdhm-el-c15-6', 'tdhm-tsu-c5-11', 'tdhm-prm-c5-12']);
   assert.deepEqual(rows[29].rewards.map(w => w.pack), ['tdhm-my-c15-3', 'tdhm-ip-c15-7', 'tdhm-tsu-c15-10']);
   const ids = new Set(rows.flatMap(r => r.rewards.map(w => w.pack)));
-  assert.equal(packs.filter(p => p.id.startsWith('tdhm-')).length, ids.size, 'không thừa gói tdhm-*');
+  assert.equal(packs.filter(p => p.id.startsWith('tdhm-') && !p.id.startsWith('tdhm-bl-')).length, ids.size, 'không thừa gói tdhm-* (gói BL của chặng Tổng kết: 202612280001)');
   assert.ok(rw.includes(`) < ${ids.size} then`), 'bước chặn đếm đủ gói trên máy chủ');
   for (const id of ids) assert.match(rw, new RegExp(`'${id}'`));
   assert.ok(packs.filter(p => p.id.startsWith('tdhm-')).every(p => p.price > 0 && p.price <= 1e12), 'giá gói trong trần 1.000 tỷ');
@@ -246,4 +246,24 @@ test('Chặng Tổng kết tính tổng cả 3 chặng (202612060006): máy ch�
   assert.doesNotMatch(readFileSync('src/TopupRaceBoard.tsx', 'utf8'), /Mỗi tháng 3 chặng: Khởi động/, 'đã bỏ đoạn thể lệ dưới bảng quà (người dùng 2026-12-06)');
   const sql = readFileSync('supabase/migrations/202612060006_fco_topup_race_final_total.sql', 'utf8');
   assert.match(sql, /when p_idx = 3 then date_trunc\('month', p_starts at time zone 'Asia\/Ho_Chi_Minh'\) at time zone 'Asia\/Ho_Chi_Minh' else p_starts end/);
+});
+
+test('Chặng Tổng kết đổi quà sang gói BLUE LOCK +8 (202612280001): mỗi hạng 1 gói, chỉ định 5 / 7 / 10 / 12 / 15 / 17 / 20 / 22 / 25 / 27, chỉ thay chặng 3', async () => {
+  const { allPacks, packOdds, players } = await import('../src/game.ts');
+  const sql = readFileSync('supabase/migrations/202612280001_fco_topup_race_final_bl.sql', 'utf8');
+  const rows = [...sql.matchAll(/^ {2}\((\d), (\d+), (\d+), '(\[.*?\])', ''\)/gm)].map(m => ({ stage: +m[1], from: +m[2], to: +m[3], rewards: JSON.parse(m[4]) as { pack: string; count: number }[] }));
+  const choose = [5, 7, 10, 12, 15, 17, 20, 22, 25, 27];
+  assert.deepEqual(rows, choose.map((n, i) => ({ stage: 3, from: i + 1, to: i + 1, rewards: [{ pack: `tdhm-bl-c${n}-8`, count: 1 }] })));
+  assert.match(sql, /^delete from public\.fco_topup_stage_rewards where stage = 3;$/m, 'không đụng quà chặng 1, 2');
+  for (const n of choose) {
+    const id = `tdhm-bl-c${n}-8`, p = allPacks.find(x => x.id === id);
+    assert.ok(p, id); assert.equal(p.name, `BL chỉ định ${n} (+8)`);
+    assert.ok(existsSync(`public/assets/custom/${id}-back.webp`) && existsSync(`public/assets/thumb/custom/${id}-back.webp`), `ảnh ${id}`);
+    assert.ok(sql.includes(`'${id}'`));
+    const { pool, levels } = packOdds(p);
+    assert.equal(pool.length, n); assert.deepEqual(levels.map(l => l.level), [8]);
+    assert.ok(pool.every(r => players.find(x => x.id === r.player.id)!.tier === 'bluelock'));
+  }
+  const raw = (JSON.parse(readFileSync('src/packs.json', 'utf8')) as { packs: { id: string; choose?: boolean; eventOnly?: boolean; levels: number[] }[] }).packs.filter(p => p.id.startsWith('tdhm-bl-'));
+  assert.equal(raw.length, 10); assert.ok(raw.every(p => p.choose && p.eventOnly));
 });

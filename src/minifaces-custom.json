@@ -1231,6 +1231,61 @@
    "label": "Thẻ riêng",
    "card": 5681
   },
+  "mycard-garnacho": {
+   "person": "A. Garnacho|Argentina",
+   "label": "Thẻ riêng",
+   "card": 5682
+  },
+  "mycard-truc-linh": {
+   "person": "Trúc Linh|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5683
+  },
+  "mycard-tlinh": {
+   "person": "Tlinh|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5684
+  },
+  "mycard-wxrdie": {
+   "person": "WXRDIE|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5685
+  },
+  "mycard-khai": {
+   "person": "Khai|Pháp",
+   "label": "Thẻ riêng",
+   "card": 5686
+  },
+  "mycard-lunin": {
+   "person": "A. Lunin|Ukraine",
+   "label": "Thẻ riêng",
+   "card": 5687
+  },
+  "mycard-quoc-diu": {
+   "person": "Quốc Dịu|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5688
+  },
+  "mycard-x-dao": {
+   "person": "X Đạo|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5689
+  },
+  "mycard-chang-beo-mien-tay": {
+   "person": "Chàng béo quê miền Tây|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5690
+  },
+  "mycard-a-long": {
+   "person": "A Long|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5691
+  },
+  "mycard-giang-ca-thot": {
+   "person": "Giang Cà Thọt|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5692
+  },
   "pxr-cristiano-ronaldo": {
    "person": "Cristiano Ronaldo|Bồ Đào Nha",
    "label": "PXR"

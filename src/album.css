@@ -1,0 +1,146 @@
+.album-page,.al-open{--al-night:#0c1a24;--al-panel:#142634;--al-line:#2a4152;--al-grass:#1c7446;--al-grass2:#1a6b41;--al-chalk:#eef7f0;--al-card:#ffd338;--al-text:#e9f0f4;--al-dim:#9db1bf;color:var(--al-text)}
+.main-content>.workspace.album-page{display:flex;flex-direction:column;padding:0;overflow:hidden;background:var(--al-night)}
+.al-top{flex:none;display:flex;align-items:center;gap:14px;padding:10px 20px;background:var(--al-panel)}
+.al-top h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.al-total{font-size:20px;font-weight:700;white-space:nowrap}
+.al-sample{padding:2px 8px;border:1px dashed var(--al-dim);color:var(--al-dim);font-size:13px;white-space:nowrap}
+.al-tabs{display:flex;gap:4px;margin:0 auto}
+.al-tabs button{position:relative;display:flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-bottom:3px solid #0000;background:none;color:var(--al-dim);font:inherit;font-size:17px;font-weight:600;white-space:nowrap;cursor:pointer}
+.al-tabs button:hover{color:var(--al-text)}
+.al-tabs button[aria-selected=true]{border-bottom-color:var(--al-card);color:#fff}
+.al-badge{display:grid;place-items:center;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e0323c;color:#fff;font-size:13px;font-style:normal;font-weight:700}
+.al-have{display:flex;align-items:center;gap:8px;font-size:16px;white-space:nowrap}.al-have span{margin-right:4px;color:var(--al-dim)}.al-have b{color:#fff;font-size:20px}
+.al-btn{min-height:40px;padding:0 18px;border:0;border-radius:4px;background:var(--al-card);color:#1a1500;font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer}
+.al-btn:hover:not(:disabled){background:#ffe173}.al-btn:active:not(:disabled){translate:0 1px}
+.al-btn:disabled{background:#33495a;color:#a9bac6;cursor:default}
+.al-btn.is-quiet{background:none;box-shadow:inset 0 0 0 1px #5d7688;color:var(--al-text)}.al-btn.is-quiet:hover:not(:disabled){background:#ffffff14}
+.album-page button:focus-visible,.al-open button:focus-visible{outline:3px solid #8fd3ff;outline-offset:2px}
+.al-view{flex:1;min-height:0;overflow:auto}
+.al-empty{display:grid;justify-items:center;gap:12px;margin:auto;padding:28px 20px;color:var(--al-dim);font-size:16px;line-height:1.5;text-align:center}
+.al-note{margin:10px 0 0;color:var(--al-dim);font-size:14px;line-height:1.5}
+
+.al-bar{height:6px;border-radius:3px;background:#ffffff1c;overflow:hidden}.al-bar i{display:block;height:100%;background:var(--al-card);transition:width .4s}
+/* --- Lá bài --- */
+.al-card{--r:#c3ccd3;--r2:#8d9aa5;--ink:#17212a;container-type:inline-size;position:relative;display:block;width:100%;aspect-ratio:548/690;border-radius:6px;background:linear-gradient(160deg,var(--r),var(--r2));box-shadow:0 2px 5px #0007;color:var(--ink);text-align:center}
+.al-card.is-r2{--r:#8fe07a;--r2:#3f9d3a}
+.al-card.is-r3{--r:#6fb6f5;--r2:#1a55b8}
+.al-card.is-r4{--r:#c98af0;--r2:#6a1cb3}
+.al-card.is-r5{--r:#ffe9a0;--r2:#d98a00;background:linear-gradient(135deg,#ffb62e,#fff3c4 28%,#e08d00 48%,#ffe07a 70%,#c77400)}
+.al-card.is-r3,.al-card.is-r4{--ink:#fff}.al-card.is-r5{--ink:#2b1700}
+.al-card.is-r2 .al-card-foot,.al-card.is-r5 .al-card-foot{text-shadow:0 0 3px #ffffff80}.al-card.is-r3 .al-card-foot,.al-card.is-r4 .al-card-foot{text-shadow:0 1px 2px #0009}
+.al-card-art{position:absolute;inset:5cqw 5cqw 27cqw;display:grid;place-items:center;overflow:hidden;border-radius:3px;background:radial-gradient(circle at 50% 35%,#fff,#d5dee4)}
+.al-card-art img{width:100%;height:100%;object-fit:cover}
+.al-shirt{width:88%;filter:drop-shadow(0 2px 2px #0005)}
+.al-card-foot{position:absolute;inset:auto 5cqw 1.5cqw;height:24.5cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.al-card-foot b{flex:none;max-width:100%;line-height:1.25;overflow:hidden;font-size:11.5cqw;font-weight:700;text-overflow:ellipsis;white-space:nowrap}
+.al-card-foot b.is-long{font-size:9.6cqw}
+.al-card-foot small{font-size:9cqw;font-weight:600;opacity:.82}
+.al-count,.al-new{position:absolute;top:-5px;padding:1px 6px;border-radius:3px;font-size:clamp(12px,14cqw,16px);font-weight:700;line-height:1.35}
+.al-count{right:-5px;background:#0c1a24;color:#fff}.al-new{left:-5px;background:#e0323c;color:#fff}
+.al-card.is-missing .al-card-art{filter:grayscale(1) brightness(.55)}
+.al-back{background:repeating-linear-gradient(90deg,#1c7446 0 16.66%,#1a6b41 16.66% 33.33%);box-shadow:inset 0 0 0 4px #0e3d27,0 2px 5px #0007}
+.al-back::before{content:"";position:absolute;inset:12px;border:2px solid #ffffff80;border-radius:2px;background:linear-gradient(#ffffff80,#ffffff80) 50%/100% 2px no-repeat}
+.al-back i{position:absolute;top:50%;left:50%;width:42%;aspect-ratio:1;translate:-50% -50%;border:2px solid #ffffff80;border-radius:50%}
+.al-pips{display:inline-flex;gap:3px;--p:#c3ccd3}.al-pips i{width:7px;height:7px;border-radius:50%;background:#ffffff30}.al-pips i.is-on{background:var(--p)}
+.al-pips.is-r2{--p:#8fe07a}.al-pips.is-r3{--p:#7cc4ff}.al-pips.is-r4{--p:#dda0ff}.al-pips.is-r5{--p:#ffd338}
+
+/* --- Secret: holographic ---
+   Ba lớp: viền cầu vồng xoay màu, màng phản quang quét chéo phủ lên ảnh, hạt lấp lánh. Vị trí ánh sáng theo --tx / --ty (nghiêng lá trong hộp chi tiết). */
+.al-card.is-r6{--ink:#fff;overflow:visible;background:linear-gradient(115deg,#ff5f8f,#ffd76a 18%,#7dffb0 34%,#58d6ff 50%,#9a7bff 66%,#ff6fd8 82%,#ff5f8f) 0 0/300% 300%;animation:al-rainbow 7s linear infinite}
+.al-card.is-r6 .al-card-art{bottom:28.5cqw;background:radial-gradient(circle at 50% 35%,#46407f,#0c0a24 75%)}
+.al-card.is-r6 .al-card-foot{inset:auto 5cqw 3cqw;height:25.5cqw;border-radius:3px;background:#0b0920d9}
+.al-holo{position:absolute;inset:5cqw 5cqw 28.5cqw;overflow:hidden;border-radius:3px;mix-blend-mode:screen;pointer-events:none;
+  background:radial-gradient(circle at calc(50% + var(--tx,0)*90%) calc(40% + var(--ty,0)*90%),#ffffff8c,#0000 45%)}
+.al-holo::before{content:"";position:absolute;inset:-60%;background:repeating-linear-gradient(105deg,#0000 0 7%,#ff4d8d66 9%,#ffe16b66 12%,#5dffb166 15%,#4dc8ff66 18%,#a874ff66 21%,#0000 24% 32%);translate:calc(var(--tx,0)*-60%) calc(var(--ty,0)*-40%);animation:al-sweep 5.5s linear infinite}
+.al-holo::after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff 0 1px,#0000 1.6px) 0 0/19px 23px,radial-gradient(circle,#bfe9ff 0 1px,#0000 1.4px) 7px 11px/29px 31px;opacity:.5;animation:al-twinkle 2.6s ease-in-out infinite alternate}
+@keyframes al-rainbow{to{background-position:300% 0}}
+@keyframes al-sweep{to{transform:translateX(16%)}}
+@keyframes al-twinkle{from{opacity:.15}to{opacity:.7}}
+
+.al-card.is-hidden{background:#1d1a3d;animation:none}.al-q{color:#b9a8ff;font-size:44cqw;font-weight:800;line-height:1}
+.al-pips.is-r6 i.is-on{background:linear-gradient(135deg,#ff6fae,#ffe16b,#58d6ff,#a874ff)}
+.al-flip.is-up.is-r6{animation:al-aura 2.4s linear infinite}
+@keyframes al-aura{0%,to{filter:drop-shadow(0 0 22px #ff6fd8)}33%{filter:drop-shadow(0 0 26px #58d6ff)}66%{filter:drop-shadow(0 0 26px #ffe16b)}}
+/* --- Nhận pack, Shop --- */
+.al-sheet{display:grid;grid-template-columns:1.15fr 1fr;gap:36px;max-width:1240px;margin:0 auto;padding:22px 28px 28px}
+.al-sheet h2{margin:0 0 10px;font-size:20px;font-weight:700}.al-sheet h2:not(:first-child){margin-top:24px}
+.al-sources ul{margin:0;padding:0;list-style:none}
+.al-sources header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}.al-sources header h2{margin:0}
+.al-sources li{display:flex;align-items:center;gap:14px;min-height:72px;padding:10px 0;border-top:1px solid var(--al-line)}
+.al-sources li>div{flex:1;min-width:0;display:grid;gap:3px}.al-sources li b{font-size:17px;font-weight:600}.al-sources li div>span{color:var(--al-dim);font-size:15px}
+.al-sources li .al-bar{max-width:260px;height:6px;margin-top:3px}
+.al-step{display:flex;align-items:center;border-radius:4px;background:var(--al-panel)}.al-step button{display:grid;place-items:center;width:40px;height:40px;border:0;background:none;color:inherit;cursor:pointer}.al-step button:disabled{opacity:.3;cursor:default}.al-step output{min-width:28px;font-size:17px;font-weight:700;text-align:center}
+
+/* --- Mở pack --- */
+.al-open{position:fixed;inset:0;z-index:1150;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2.4dvh,24px);padding:16px;background:radial-gradient(ellipse at 50% 45%,#1d4a5e,#0b1822 70%)}
+.al-open-title{margin:0;font-size:clamp(18px,2.8dvh,26px);font-weight:600}
+.al-open-actions{display:flex;gap:12px}
+.al-reveal,.al-summary{margin:0;padding:6px;list-style:none;--w:min(15vw,26.5dvh,220px)}
+.al-reveal{display:grid;grid-template-columns:repeat(5,calc(var(--w)));gap:clamp(8px,1.6dvh,18px)}
+.al-reveal li{animation:al-deal .38s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i)*45ms)}
+@keyframes al-deal{from{opacity:0;transform:translateY(60px) scale(.7)}}
+.al-flip{display:block;width:100%;padding:0;border:0;background:none;font:inherit;perspective:900px;cursor:pointer}
+.al-flip-in{position:relative;display:block;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
+.al-flip.is-up .al-flip-in{transform:rotateY(180deg)}.al-flip:not(.is-up):hover .al-flip-in{transform:translateY(-6px)}
+.al-flip-in>.al-card{backface-visibility:hidden}.al-flip-in>.al-card:last-child{position:absolute;inset:0;transform:rotateY(180deg)}
+.al-flip.is-up.is-r3{filter:drop-shadow(0 0 8px #58aaff)}.al-flip.is-up.is-r4{filter:drop-shadow(0 0 14px #bd63ff)}.al-flip.is-up.is-r5{filter:drop-shadow(0 0 20px #ffc02e)}
+.al-summary{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px;width:min(1080px,94vw);max-height:66dvh;padding:10px;overflow:auto}
+/* Cảnh mở pack 3D (AlbumPackScene.tsx) */
+.al-open.is-scene{padding:0;background:#02060a;overscroll-behavior:contain}
+.al-stage{position:absolute;inset:0;outline:none;user-select:none;-webkit-user-select:none}
+.al-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.al-stage-foot{position:absolute;inset:auto 0 max(18px,env(safe-area-inset-bottom));display:grid;justify-items:center;gap:4px;padding:0 16px;pointer-events:none;text-align:center}
+.al-stage-foot p,.al-stage-count,.al-stage-many{margin:0}
+.al-stage-hint{color:#dfe9ee;font-size:17px;text-shadow:0 1px 6px #000}
+.al-stage-name{--p:#dbe5ec;display:flex;align-items:baseline;gap:12px;font-size:16px;text-shadow:0 1px 8px #000;animation:al-name .4s .3s backwards}
+.al-stage-name b{color:#fff;font-size:clamp(20px,3.4dvh,30px);font-weight:700}.al-stage-name span{color:var(--p);font-size:18px;font-weight:600}
+.al-stage-name i{align-self:center;padding:1px 8px;border-radius:3px;background:#e0323c;color:#fff;font-size:15px;font-style:normal;font-weight:700}
+.al-stage-name.is-r2{--p:#8fe07a}.al-stage-name.is-r3{--p:#7cc4ff}.al-stage-name.is-r4{--p:#dda0ff}.al-stage-name.is-r5{--p:#ffd338}.al-stage-name.is-r6{--p:#ff9be6}
+@keyframes al-name{from{opacity:0;transform:translateY(8px)}}
+.al-stage-count,.al-stage-many{position:absolute;top:max(20px,env(safe-area-inset-top));left:0;right:0;color:#dfe9ee;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;text-align:center;pointer-events:none}
+/* Lá Legendary / Secret: chữ lớn chỉ hiện sau khi lá đã bung sáng (REVEAL trong AlbumPackScene.tsx) để không lộ trước. */
+.al-stage-star{position:absolute;top:max(1.6dvh,env(safe-area-inset-top));left:0;right:0;margin:0;font-size:9dvh;font-weight:800;line-height:1.1;letter-spacing:.12em;text-indent:.12em;text-align:center;text-transform:uppercase;pointer-events:none;background:linear-gradient(100deg,#b8720c,#ffe9ac 28%,#fff9e6 46%,#ffc640 62%,#a8620a);background-clip:text;-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 0 18px #ffb52b99);animation:al-star .7s 1.75s cubic-bezier(.2,.9,.3,1) backwards}
+.al-stage-star.is-r6{background-image:linear-gradient(100deg,#ff7be0,#ffe16b 25%,#8dffd0 45%,#6fc6ff 65%,#c79bff 85%,#ff7be0);filter:drop-shadow(0 0 20px #b99bff)}
+@keyframes al-star{from{opacity:0;transform:scale(2.1);letter-spacing:.6em}}
+.al-stage-name.is-star{animation-delay:2s}
+/* Mở nhiều pack: tới các lá đặc biệt thì nhường chỗ cho số thứ tự lá và chữ lớn. */
+.al-stage[data-stage=cards]:not([data-shown="-1"])~.al-stage-many{display:none}
+.al-stage[data-stage=cards][data-shown="-1"] .al-stage-count{display:none}
+/* Phim riêng của lá Secret (AlbumFilm.tsx) */
+.al-film{position:absolute;inset:0;z-index:5;background:#000;animation:al-film-in .35s ease-out}
+.al-film video{display:block;width:100%;height:100%;object-fit:contain}
+.al-film.is-leaving{opacity:0;transition:opacity .36s}
+@keyframes al-film-in{from{opacity:0}}
+.al-skip{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));min-height:44px}
+.al-open.is-scene:has(.al-stage:focus-visible)::after{content:"";position:absolute;inset:4px;border:2px solid #8fd3ff;pointer-events:none}
+
+/* Điện thoại ngang / màn thấp */
+@media (max-width:1000px){
+  .al-top{gap:8px;padding:4px 10px}.al-total{font-size:16px}.al-tabs button{padding:0 10px;font-size:15px}.al-tabs svg{display:none}.al-have{font-size:14px}.al-btn{padding:0 12px;font-size:15px}
+
+  .al-sheet{gap:20px;padding:12px 14px 20px}
+  .al-sources li{gap:8px}
+}
+@media (max-height:480px){.al-hole{gap:2px;padding:3px}.al-hole>span:not(.al-pips){font-size:11px}.al-pips i{width:5px;height:5px}}
+:is(.reduced-motion,body:has(.reduced-motion)) :is(.al-card.is-r6,.al-holo::before,.al-holo::after,.al-flip.is-r6){animation:none!important}
+.reduced-motion :is(.al-turn,.al-still){display:none}
+body:has(.reduced-motion) .al-reveal li{animation:none!important}body:has(.reduced-motion) .al-flip-in{transition:none!important}
+@media (prefers-reduced-motion:reduce){.al-card.is-r6,.al-holo::before,.al-holo::after,.al-flip.is-up.is-r6{animation:none!important}.al-turn,.al-still{display:none}.al-reveal li{animation:none!important}.al-flip-in,.al-bar i,.al-slot{transition:none!important}}
+
+/* Use the finished collectible artwork at a single physical aspect ratio. */
+.al-card.is-artwork{background:transparent;border-radius:2px;animation:none;overflow:visible;isolation:isolate}
+/* A grid's automatic row can grow to the original PNG height and clip the nameplate. */
+.al-card.is-artwork .al-card-art{display:block;inset:0;border-radius:2px;background:none}
+.al-card.is-artwork .al-card-art img{display:block;width:100%;height:100%;object-fit:fill}
+.al-card.is-artwork.is-r3{box-shadow:0 0 8px #58a9fb50,0 2px 5px #0007}
+.al-card.is-artwork.is-r4{box-shadow:0 0 12px #c178ff65,0 2px 5px #0007}
+.al-card.is-artwork.is-r5{box-shadow:0 0 14px #ffd45d85,0 2px 5px #0007}
+.al-card.is-artwork.is-r6{box-shadow:0 0 18px #b3a0ff95,0 2px 5px #0007}
+.al-card.is-artwork.is-missing{box-shadow:none}
+.al-card.is-artwork.al-back{background:none}
+.al-card.is-artwork.al-back::before{display:none}
+.al-card.is-artwork>.material-fx{position:absolute;pointer-events:none;z-index:2;max-width:none;max-height:none}
+.al-card.is-artwork .al-count,.al-card.is-artwork .al-new{z-index:3}
+body:has(.reduced-motion) .al-card>.material-fx{display:none}
+@media(prefers-reduced-motion:reduce){.al-card>.material-fx{display:none}}
+.al-hole>span:not(.al-pips){overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}

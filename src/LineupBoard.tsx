@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { clubFullName } from './club-names';
 import type { CSSProperties, DragEvent, PointerEvent as ReactPointerEvent, ReactNode } from 'react';
-import { ChevronDown, ChevronUp, Pencil, Eraser, RefreshCw, RotateCcw, Search, Sparkles, Users } from 'lucide-react';
+import { ChevronDown, ChevronUp, Link2, Pencil, Eraser, RefreshCw, RotateCcw, Search, Sparkles, Users } from 'lucide-react';
 import { getPlayer, money, ovr } from './game';
 import type { Card, Save, Tactic, Tier } from './game';
 import { marketQuote } from './market';
 import { benchBuff, FORMATIONS, LINEUP_NAMES, SQUAD_WAGE_CAP, clearLineup, getLineups, isLocked, getTactics, renameTactic, selectTactic, lineupSlots, lineupSummary, moveSlot, optimizeLineup, placeCard, playerPenalty, positionGroup, resetPositions, selectLineup, setFormation, slotOvr, setCards, zoneAt } from './squad';
 import type { Zone } from './squad';
+import { ovrText } from './album-gear';
 import { teamColorName as colorNameOf } from './teamColor';
 import type { AppliedBuff } from './teamColor';
 import { flagImageUrl } from './flags';
@@ -28,6 +29,7 @@ type Props = {
   onUpgrade: (uid: string) => void;
   onLock: (uid: string) => void;
   onManage: () => void;
+  onGear?: () => void; // mở tab Gắn thẻ của Sổ sưu tầm; không có thì ẩn nút
   coachName?: string;
   levelBadge: (level: number) => string;
   seasonShort: (tier: Tier) => string;
@@ -174,7 +176,7 @@ function ComparePanel({ a, b, levelBadge, seasonShort, onClose }: { a: Card; b: 
   </div>;
 }
 
-export default function LineupBoard({ save, onUpdate, onDetail, onUpgrade, onLock, onManage, coachName, levelBadge, seasonShort, renderPitchCard }: Props) {
+export default function LineupBoard({ save, onUpdate, onDetail, onUpgrade, onLock, onManage, onGear, coachName, levelBadge, seasonShort, renderPitchCard }: Props) {
   const lineups = getLineups(save), index = lineups.active, set = lineups.sets[index], slots = lineupSlots(set);
   const squad = setCards(save, set), byUid = new Map(squad.map(c => [c.uid, c]));
   const starters = set.slots.map(uid => uid ? byUid.get(uid) ?? null : null);
@@ -185,7 +187,7 @@ export default function LineupBoard({ save, onUpdate, onDetail, onUpgrade, onLoc
   const summary = lineupSummary(save, set), teamValue = summary.value + subs.reduce((sum, c) => sum + (marketQuote(c).price ?? 0), 0), buffs = new Map([...subs.map(c => [c.uid, benchBuff(c)] as const), ...summary.colors.players.map(r => [r.playerId, r] as const)]);
   // OVR hiển thị của cầu thủ đá chính = OVR theo vị trí + team color; chú thích ghi rõ phần trừ / cộng.
   const shownOvr = (card: Card, role: string) => buffs.get(card.uid)?.finalOvr ?? slotOvr(card, role);
-  const ovrNote = (card: Card, role: string) => { const p = getPlayer(card), penalty = playerPenalty(p, role), buff = buffs.get(card.uid); return [penalty ? `Đá trái vị trí (${p.pos}): −${penalty}` : '', ...(buff?.applied ?? []).map(c => `Team color ${colorName(c)}: +${c.ovr}`)].filter(Boolean).join(' · ') || undefined; };
+  const ovrNote = (card: Card, role: string) => { const p = getPlayer(card), penalty = playerPenalty(p, role), buff = buffs.get(card.uid); return [penalty ? `Đá trái vị trí (${p.pos}): −${penalty}` : '', ...(buff?.applied ?? []).map(c => `${c.kind === 'album' ? '' : 'Team color '}${colorName(c)}: ${ovrText(c.ovr)}`)].filter(Boolean).join(' · ') || undefined; };
   const [rawPick, setPick] = useState<Pick | null>(null);
   // Luôn có một cầu thủ được chọn (2026-11-24): lựa chọn hợp lệ của người chơi, không thì cầu thủ đầu tiên trên sân.
   const firstSlot = starters.findIndex(Boolean);
@@ -349,6 +351,7 @@ export default function LineupBoard({ save, onUpdate, onDetail, onUpgrade, onLoc
           </div>;
         })()}
         <div className="lu-pitch-actions">
+          {onGear && <button className="lu-optimize" onClick={onGear} title="Gắn lá bài Sổ sưu tầm để tăng OVR"><Link2 size={16}/>Gắn thẻ</button>}
           <button className="lu-optimize" onClick={() => run(s => optimizeLineup(s, index))} disabled={!squad.length} title="Xếp 11 cầu thủ có OVR theo vị trí cao nhất"><RefreshCw size={16}/>Tối ưu ĐH</button>
         </div>
       </div>
@@ -375,6 +378,7 @@ export default function LineupBoard({ save, onUpdate, onDetail, onUpgrade, onLoc
               <p className="lu-detail-ovr">{role && <><span className={`pos-${positionGroup(role)}`}>{slots[focusSlot].label}</span><strong className={penalty ? 'is-off' : ''}>{shownOvr(focus, role)}</strong></>}{(!role || penalty > 0) && <><span className={`pos-${positionGroup(p.pos)}`}>{p.pos}</span><strong>{ovr(focus) + (buff?.ovrBonus ?? 0)}</strong></>}</p>
               <p className="lu-detail-meta">{p.club !== p.nation && <>{clubFullName(p.club)}<i/></>}{p.nation}{p.flag && <img src={flagImageUrl(p.flag)} alt=""/>}</p>
               {penalty > 0 && <p className="lu-detail-warn">Đá trái vị trí sở trường ({p.pos}): −{penalty} OVR</p>}
+              {buff?.applied.filter(c => c.kind === 'album').map(c => <p key="album" className="lu-detail-gear">Lá bài {ovrText(c.ovr)} OVR</p>)}
               {/* Cùng thông tin như bảng Thông tin cầu thủ: lương, chiều cao, cân nặng, thể hình, hai chân (người dùng 2026-11-24). */}
               {(() => { const phys = physicalOf(p.id); return <p className="lu-detail-phys">Lương <Wage card={focus}/>{phys && <>
                 <i/>{phys.height}cm{phys.weight > 0 && <><i/>{phys.weight}kg</>}{phys.body && <><i/>{phys.body}</>}

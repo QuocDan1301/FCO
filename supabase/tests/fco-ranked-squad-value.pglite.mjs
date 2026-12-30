@@ -1,4 +1,4 @@
-// GLXH + GLXH 2.0: đội hình chính nhiều BP hơn được cộng tỉ lệ thắng (202612280002, 20% ở 0003, 50% ở 202612280004_fco_ranked_squad_value_bonus_50.sql).
+// GLXH + GLXH 2.0: đội hình chính nhiều BP hơn được cộng tỉ lệ thắng (202612280002, 20% ở 0003, 50% ở 0004, 70% ở 202612290003_fco_ranked_squad_value_bonus_70.sql).
 // Chạy: node fco-ranked-squad-value.pglite.mjs <thư mục dự án>  (từ thư mục có @electric-sql/pglite, ví dụ D:\FCOvv-tmp\pg)
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
@@ -23,7 +23,7 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-const MIG = '202612280004_fco_ranked_squad_value_bonus_50.sql', OLDS = ['202612280002_fco_ranked_squad_value_bonus.sql', '202612280003_fco_ranked_squad_value_bonus_20.sql'];
+const MIG = '202612290003_fco_ranked_squad_value_bonus_70.sql', OLDS = ['202612280002_fco_ranked_squad_value_bonus.sql', '202612280003_fco_ranked_squad_value_bonus_20.sql', '202612280004_fco_ranked_squad_value_bonus_50.sql'];
 const run = async f => {
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
@@ -47,32 +47,32 @@ ok(!errs.some(e => e.startsWith(MIG)) && def !== def0 && def === again, 'migrati
 ok(['fco_ranked_trait_shift', 'fco_ranked_price_shift', 'fco_ranked_eligible', 'FCO_RANKED_WAGE', '202612270022'].every(x => def.includes(x)), 'giữ CSA vàng, mùa cấm, lương, giới hạn 3 OVR của GLXH 2.0');
 const bonusDef = async () => (await db.query(`select pg_get_functiondef(p.oid) d from pg_proc p where p.proname in ('fco_ranked_team_total', 'fco_ranked_value_bonus', 'fco_ranked_odds_value', 'fco_ranked_score_value') order by p.proname`)).rows.map(x => x.d).join();
 const alone = await bonusDef(); const olds = []; for (const f of OLDS) { await run(f); olds.push(await bonusDef()); await run(MIG); olds.push(await bonusDef() === alone); }
-ok(olds[0] !== alone && olds[1] === true && olds[2] !== alone && olds[3] === true && !errs.some(e => e.startsWith('20261228000') && !e.startsWith('202612280001')), 'chạy một mình hay chạy sau 0002 / 0003 đều ra cùng một luật');
+ok(olds.every((x, i) => i % 2 ? x === true : x !== alone) && !errs.some(e => e.startsWith('20261228000') && !e.startsWith('202612280001')), 'chạy một mình hay chạy sau 0002 / 0003 / 0004 đều ra cùng một luật');
 for (const f of ['202612240022_fco_ranked_price_shift.sql', '202612250007_fco_ranked_ovr_favor_2.sql']) await run(f);
 ok(await one(`select pg_get_functiondef('public.fco_ranked_play(jsonb)'::regprocedure)`) === def && await fnDef('fco_ranked_odds') === oddsDef && await fnDef('fco_ranked_score') === scoreDef, 'chạy lại hai file cũ không làm mất luật mới');
 for (const fn of ['fco_ranked_team_total(jsonb)', 'fco_ranked_value_bonus(double precision, double precision)', 'fco_ranked_odds_value(double precision, double precision, boolean, text, double precision, double precision)', 'fco_ranked_score_value(double precision, double precision, boolean, text, double precision, double precision)'])
   ok(!(await one(`select has_function_privilege('authenticated', $1, 'execute')`, ['public.' + fn])), `người chơi không gọi thẳng được ${fn.split('(')[0]}`);
 const bo = (a, b) => one(`select public.fco_ranked_value_bonus($1::double precision, $2::double precision)`, [a, b]);
-ok(near(await bo(2, 1), .1) && near(await bo(1, 2), -.1) && near(await bo(4, 1), .2) && near(await bo(8, 1), .3) && near(await bo(32, 1), .5) && near(await bo(99, 1), .5) && near(await bo(1, 99), -.5) && near(await bo(3, 3), 0) && near(await bo(null, 5), 0) && near(await bo(5, 0), 0), 'mỗi lần gấp đôi = +10%, từ gấp 32 = +50%, bằng nhau hoặc thiếu giá = 0');
+ok(near(await bo(2, 1), .14) && near(await bo(1, 2), -.14) && near(await bo(4, 1), .28) && near(await bo(8, 1), .42) && near(await bo(32, 1), .7) && near(await bo(99, 1), .7) && near(await bo(1, 99), -.7) && near(await bo(3, 3), 0) && near(await bo(null, 5), 0) && near(await bo(5, 0), 0), 'mỗi lần gấp đôi = +14%, từ gấp 32 = +70%, bằng nhau hoặc thiếu giá = 0');
 const old = async (d, tr = 0, bot = false) => (await db.query(`select * from public.fco_ranked_odds($1, 0, $2, 'bronze', $3)`, [d, bot, tr])).rows[0];
 const odds = async (d, b, tr = 0, bot = false) => (await db.query(`select * from public.fco_ranked_odds_value($1, 0, $2, 'bronze', $3, $4)`, [d, bot, tr, b])).rows[0];
 const show = o => `${pc(o.win)}/${pc(o.draw)}/${pc(o.loss)}`;
 const sim = async (d, b, tr = 0) => (await db.query(`select avg((s.gm > s.go)::int)::float win, avg((s.gm = s.go)::int)::float draw, avg((s.gm < s.go)::int)::float loss from generate_series(1, ${N}) g, lateral public.fco_ranked_score_value($1::double precision + g * 0, 0, false, 'bronze', $2, $3) s`, [d, tr, b])).rows[0];
 for (const d of [-10, -5, -3, -1, 0, 1, 3, 5, 10]) {
-  const steps = [0, .05, .1, .2, .3, .4, .5], up = [], down = []; for (const b of steps) { up.push(await odds(d, b)); down.push(await odds(-d, -b)); }
-  const base = await old(d), s2 = await sim(d, .2), s5 = await sim(d, .5), m5 = await sim(-d, -.5);
+  const steps = [0, .07, .14, .28, .42, .56, .7], up = [], down = []; for (const b of steps) { up.push(await odds(d, b)); down.push(await odds(-d, -b)); }
+  const base = await old(d), s2 = await sim(d, .28), s5 = await sim(d, .7), m5 = await sim(-d, -.7);
   ok(up.every((x, i) => near(x.win + x.draw + x.loss, 1) && Math.min(x.win, x.draw, x.loss) > 0 && (!i || (x.win > up[i - 1].win + .0005 && x.loss < up[i - 1].loss && x.draw < up[i - 1].draw))) && (d === 0 || near(up[0].win, base.win)),
     `chênh ${d} OVR, càng nhiều BP càng dễ thắng: ngang ${show(up[0])} · x2 ${show(up[2])} · x4 ${show(up[3])} · x8 ${show(up[4])} · x16 ${show(up[5])} · x32 ${show(up[6])}`);
   ok(up.every((x, i) => near(x.win, down[i].loss) && near(x.draw, down[i].draw)), `chênh ${d}: nhìn từ phía đối thủ ra đúng số đối xứng`);
   const close = (a, b) => ['win', 'draw', 'loss'].every(k => Math.abs(a[k] - b[k]) < .022);
   ok(close(s2, up[3]) && close(s5, up[6]) && close(m5, down[6]), `chênh ${d}: mô phỏng khớp, x4 ${show(s2)} · x32 ${show(s5)}`);
-  ok(d > 0 || near(up[6].moved, .5), d > 0 ? `chênh ${d}: cộng tối đa ${pc(up[6].moved)}` : `chênh ${d}: từ gấp 32 được đủ +50%`);
+  ok(near(up[6].moved, Math.min(.7, .9 * (1 - up[0].win))) && (d >= 0 || near(up[6].moved, .7)), d >= 0 ? `chênh ${d}: cộng tối đa ${pc(up[6].moved)}` : `chênh ${d}: từ gấp 32 được đủ +70%`);
 }
 const n0 = await sim(0, 0), n1 = await odds(0, 0), g0 = await sim(0, 0, 2), g1 = await odds(0, 0, 2);
 ok(Math.abs(n0.win - n1.win) < .02 && Math.abs(n0.draw - n1.draw) < .02 && Math.abs(g0.win - g1.win) < .02, `cùng OVR, tỉ lệ tính ra khớp mô phỏng cách cũ: ${show(n1)} / ${show(n0)}; có CSA vàng ${show(g1)} / ${show(g0)}`);
-const goals = await one(`select max(greatest(s.gm, s.go)) from generate_series(1, 4000) g, lateral public.fco_ranked_score_value(0::double precision + g * 0, 0, false, 'bronze', 0, .5) s`);
+const goals = await one(`select max(greatest(s.gm, s.go)) from generate_series(1, 4000) g, lateral public.fco_ranked_score_value(0::double precision + g * 0, 0, false, 'bronze', 0, .7) s`);
 ok(goals <= 14, `tỉ số vẫn bình thường, nhiều nhất ${goals} bàn`);
-const b0 = await old(3, .79, true), b1 = await odds(3, .5, .79, true);
+const b0 = await old(3, .79, true), b1 = await odds(3, .7, .79, true);
 ok(near(b0.win, b1.win) && near(b0.loss, b1.loss), 'đội máy không đổi');
 
 const ME = 'bbbbbbbb-0000-0000-0000-000000000001', OPP = 'bbbbbbbb-0000-0000-0000-000000000002';
@@ -114,9 +114,9 @@ const play = async (board = 'ranked') => {
 for (const board of ['ranked', 'weekly']) {
   await db.query(`insert into public.fco_ranked(user_id, board, points, team, team_ovr, formation, updated_at) values ($1, $2, 1000, $3::jsonb, 130, '4-4-2', now()) on conflict (user_id, board) do update set updated_at = now()`, [OPP, board, JSON.stringify(team('o'))]);
   await setCards(ME, cards('m', 10)); await setCards(OPP, cards('o', 20)); let r = await play(board);
-  ok(!r.e && !r.opp.bot && r.me.value === 22000 && r.opp.value === 11000 && r.valueBonus === .1 && r.priceShift === 0, `${board}: tổng ${r.me?.value} gặp ${r.opp?.value} BP → +${r.valueBonus} ${r.e ?? ''}`);
+  ok(!r.e && !r.opp.bot && r.me.value === 22000 && r.opp.value === 11000 && r.valueBonus === .14 && r.priceShift === 0, `${board}: tổng ${r.me?.value} gặp ${r.opp?.value} BP → +${r.valueBonus} ${r.e ?? ''}`);
   await setCards(ME, cards('m', 20)); await setCards(OPP, cards('o', 30)); r = await play(board);
-  ok(!r.e && Math.abs(r.valueBonus + .317) < .0001, `${board}: đối thủ nhiều hơn 9 lần → ${r.valueBonus}`);
+  ok(!r.e && Math.abs(r.valueBonus + .4438) < .0001, `${board}: đối thủ nhiều hơn 9 lần → ${r.valueBonus}`);
 }
 await setCards(OPP, cards('o', 20)); await setCards(ME, cards('m', [4917, ...Array(10).fill(20)])); let r = await play();
 ok(!r.e && r.me.value === 14000, `thẻ riêng 0 BP tính theo giá tham chiếu: ${r.me?.value}`);

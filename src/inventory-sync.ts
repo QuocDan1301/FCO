@@ -36,6 +36,6 @@ export function mergeProtected(local: Save, server: Save): Save {
 
 // Hai bản lưu chỉ khác nhau ở phần máy chủ giữ (thẻ, BP, gói, bộ đếm) và lịch sử?
 export function sameSettings(a: Save, b: Save) {
-  const strip = (s: Save) => { const copy: Record<string, unknown> = { ...s }; for (const key of PROTECTED_KEYS) delete copy[key]; delete copy.history; delete copy.fc; delete copy.stp; return JSON.stringify(Object.keys(copy).sort().filter(key => copy[key] !== undefined).map(key => [key, copy[key]])); };
+  const strip = (s: Save) => { const copy: Record<string, unknown> = { ...s }; for (const key of PROTECTED_KEYS) delete copy[key]; delete copy.history; delete copy.fc; delete copy.stp; delete copy.tfc; return JSON.stringify(Object.keys(copy).sort().filter(key => copy[key] !== undefined).map(key => [key, copy[key]])); };
   return strip(a) === strip(b);
 }

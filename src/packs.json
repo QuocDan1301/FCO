@@ -24315,6 +24315,248 @@
       "published": true,
       "eventOnly": true,
       "choose": true
+    },
+    {
+      "id": "blue-lock-2",
+      "name": "BLUE LOCK chỉ định 1",
+      "short": "BLUE",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": null,
+      "topPrice": 1,
+      "levels": [
+        1,
+        1
+      ],
+      "price": 67000000,
+      "description": "Gói chỉ định BL: tự chọn 1 cầu thủ, mở gói nhận ngẫu nhiên 1 người trong danh sách.",
+      "range": "139–139",
+      "back": "/assets/custom/blue-lock-2-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-bl-c5-8",
+      "name": "BL chỉ định 5 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": null,
+      "topPrice": 5,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 44000000000,
+      "description": "Gói chỉ định BL: tự chọn 1 trong 5 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "154–154",
+      "back": "/assets/custom/tdhm-bl-c5-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-bl-c7-8",
+      "name": "BL chỉ định 7 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": null,
+      "topPrice": 7,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 36100000000,
+      "description": "Gói chỉ định BL: tự chọn 1 trong 7 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "153–154",
+      "back": "/assets/custom/tdhm-bl-c7-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-bl-c10-8",
+      "name": "BL chỉ định 10 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": null,
+      "topPrice": 10,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 33100000000,
+      "description": "Gói chỉ định BL: tự chọn 1 trong 10 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "153–154",
+      "back": "/assets/custom/tdhm-bl-c10-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-bl-c12-8",
+      "name": "BL chỉ định 12 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": null,
+      "topPrice": 12,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 32200000000,
+      "description": "Gói chỉ định BL: tự chọn 1 trong 12 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "153–154",
+      "back": "/assets/custom/tdhm-bl-c12-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-bl-c15-8",
+      "name": "BL chỉ định 15 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": null,
+      "topPrice": 15,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 31400000000,
+      "description": "Gói chỉ định BL: tự chọn 1 trong 15 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "153–154",
+      "back": "/assets/custom/tdhm-bl-c15-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-bl-c17-8",
+      "name": "BL chỉ định 17 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": null,
+      "topPrice": 17,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 29500000000,
+      "description": "Gói chỉ định BL: tự chọn 1 trong 17 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "152–154",
+      "back": "/assets/custom/tdhm-bl-c17-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-bl-c20-8",
+      "name": "BL chỉ định 20 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": null,
+      "topPrice": 20,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 25800000000,
+      "description": "Gói chỉ định BL: tự chọn 1 trong 20 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "152–154",
+      "back": "/assets/custom/tdhm-bl-c20-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-bl-c22-8",
+      "name": "BL chỉ định 22 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": null,
+      "topPrice": 22,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 24700000000,
+      "description": "Gói chỉ định BL: tự chọn 1 trong 22 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "152–154",
+      "back": "/assets/custom/tdhm-bl-c22-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-bl-c25-8",
+      "name": "BL chỉ định 25 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": null,
+      "topPrice": 25,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 23500000000,
+      "description": "Gói chỉ định BL: tự chọn 1 trong 25 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "152–154",
+      "back": "/assets/custom/tdhm-bl-c25-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
+    },
+    {
+      "id": "tdhm-bl-c27-8",
+      "name": "BL chỉ định 27 (+8)",
+      "short": "CHỈ ĐỊNH",
+      "title": "BLUE LOCK",
+      "seasons": [
+        "bluelock"
+      ],
+      "minOvr": null,
+      "topPrice": 27,
+      "levels": [
+        8,
+        8
+      ],
+      "price": 23000000000,
+      "description": "Gói chỉ định BL: tự chọn 1 trong 27 cầu thủ giá cao nhất, thẻ +8. Quà Top Đặc Huấn tháng.",
+      "range": "152–154",
+      "back": "/assets/custom/tdhm-bl-c27-8-back.webp",
+      "published": true,
+      "eventOnly": true,
+      "choose": true
     }
   ]
 }

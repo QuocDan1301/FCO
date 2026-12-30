@@ -13,3 +13,12 @@ dist-nap
 
 # Ảnh / trang xuất ra ngoài game (BreakLimit-HD.webp 154 MB vượt giới hạn 100 MB của GitHub)
 outputs/
+
+# Ảnh gốc lá bài Sổ sưu tầm (~650 MB), game dùng bản .webp cùng tên (scripts/make-album-webp.py)
+public/collection-3d/assets/*.png
+
+# Lá Secret của Sổ sưu tầm: kho GitHub công khai nên tên, ảnh, phim và công cụ có danh tính 5 lá chỉ để trên máy + Supabase
+/private/
+/tools/collection-3d/
+/scripts/album-film/
+/anhthebongda/

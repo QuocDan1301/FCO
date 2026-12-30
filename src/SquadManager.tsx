@@ -7,6 +7,7 @@ import type { Card, Player, Save, Tier } from './game';
 import { isTradeLocked, marketQuote } from './market';
 import { activeTeamColors, getLineups, inventoryCount, isLocked, positionGroup, setCards, squadSummary, teamColorDetails, SQUAD_LIMIT, SQUAD_RESERVE_MAX, SQUAD_SUBS_MAX, SQUAD_WAGE_CAP } from './squad';
 import { teamColorName } from './teamColor';
+import { ovrText } from './album-gear';
 import type { BuffResult } from './teamColor';
 import { clubLogo } from './teamLogos';
 import { flagImageUrl } from './flags';
@@ -77,7 +78,7 @@ function Row({ card, lineup, sub, reserve, selected, locked, count, color, level
   const p = getPlayer(card), group = positionGroup(p.pos), unpriced = price(card) === null;
   // Cầu thủ đang đá chính: OVR đã cộng team color; rê chuột vào số để xem cộng từ đâu.
   const shownOvr = ovr(card) + (color?.ovrBonus ?? 0);
-  const ovrNote = color?.applied.length ? [`OVR thẻ ${ovr(card)}`, ...color.applied.map(c => `${teamColorName(c)} +${c.ovr}`)].join(' · ') : undefined;
+  const ovrNote = color?.applied.length ? [`OVR thẻ ${ovr(card)}`, ...color.applied.map(c => `${teamColorName(c)} ${ovrText(c.ovr)}`)].join(' · ') : undefined;
   // Rê chuột (hoặc chạm / Tab / bấm bánh răng) thì thanh thao tác phủ lên phần chỉ số bên phải.
   const tradeLocked = isTradeLocked(card);
   // Cầu thủ đá chính và Thay thế không có nút Rời ĐH: chỉ đổi vị trí với cầu thủ khác (nút Thay thế đứng ở chỗ nút Rời ĐH). Dự bị và cầu thủ trong kho vẫn có nút riêng.
@@ -153,7 +154,7 @@ export default function SquadManager({ save, onAdd, onRemove, onReserve, onSelec
     for (const c of sorted) { const key = `${c.playerId}:${c.level}`; groups.set(key, [...(groups.get(key) ?? []), c]); }
     return [...groups.values()].map(group => ({ card: group.find(c => !isLocked(save, c.uid)) ?? group[0], count: group.length }));
   }, [searched, line, sort, merge, save.locked]);
-  const colorDetails = useMemo(() => teamColorDetails(save), [save.cards, save.squad, save.lineups]);
+  const colorDetails = useMemo(() => teamColorDetails(save), [save]);
   // Đội hình chính = các cầu thủ đang xếp trên sân ở bộ đội hình đang chọn; phần còn lại là Thay thế (dự bị). Lương chỉ tính cho đội hình chính.
   const playing = new Set(activeSet.slots.filter((uid): uid is string => !!uid));
   const reserveIds = new Set(activeSet.reserve ?? []);

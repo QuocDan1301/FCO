@@ -34,7 +34,8 @@ export type CtpMilestone = { idx: number; points: number; options: CtpReward[][]
 export type CtpConfig = { open: boolean; round: number; milestones: CtpMilestone[] };
 // save: bản lưu mới khi máy chủ vừa cộng quà vào kho (điểm danh ngày 7), xem src/inventory-sync.ts.
 // stp: Star Point (migration 202611110007_fco_star_point.sql), máy chủ chưa chạy migration thì không có.
-export type Wallet = { fc: number; stp?: number; dailyClaimed: boolean; checkin?: Checkin; bilac?: BilacState; vqtg?: VqtgState; ctp?: CtpState; membership?: Membership; event: { points: number; free: number; paid: number; missions: string[] }; admin: boolean; save?: ServerRecord | null; tier?: 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme' | 'imperial'; tierUntil?: number | null; effect?: NameEffect | null; club?: string | null };
+// tfc: tiền tệ TFC (202612300001_fco_tfc.sql), máy chủ chưa chạy migration thì không có → game ẩn ô TFC.
+export type Wallet = { fc: number; stp?: number; tfc?: number; dailyClaimed: boolean; checkin?: Checkin; bilac?: BilacState; vqtg?: VqtgState; ctp?: CtpState; membership?: Membership; event: { points: number; free: number; paid: number; missions: string[] }; admin: boolean; save?: ServerRecord | null; tier?: 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme' | 'imperial'; tierUntil?: number | null; effect?: NameEffect | null; club?: string | null };
 export type ServerJackpotWin = { name: string; amount: number; kind: 'special' | 'mini'; time: number; mine: boolean };
 export type ServerJackpot = { pot: number; feed: ServerJackpotWin[] };
 // Tuyển chọn siêu sao (202612180005_fco_tcss.sql): mỗi lượt sút vào 1 bệ (ped) → ô quà slot (0..5; bệ đỏ = Giải đặc biệt / mini, slot −1), bóng thường / X2 / FREE.
@@ -111,7 +112,7 @@ export type FcStats = { topup: number; spent: number };
 export type AdminAccount = { id: string; login: string; name?: string | null; registered: number; lastSeen: number | null; online: boolean; playSeconds: number; topupFc: number; topupVnd: number; fc: number; bp: number; cards: number; packs: number; hasSave: boolean; locked: boolean; admin: boolean; paused: boolean; unconfirmed?: boolean; sub?: boolean };
 // online: số tài khoản đang online (migration 202611090014); chưa chạy migration thì không có.
 export type AdminAccountList = { total: number; matched: number; online?: number; accounts: AdminAccount[]; now: number };
-export const LEDGER_REASONS: Record<string, string> = { rename: 'Đổi tên HLV', admin: 'Admin nạp', admin_old: 'Admin nạp (trước reset)', daily: 'Quà ngày', shop: 'Mua gói', event: 'Chơi sự kiện', event_jar: 'Hũ sự kiện', jackpot: 'Jackpot', gift: 'Gift code', admin_gift: 'Admin tặng quà', admin_deduct: 'Admin trừ FC', reset: 'Admin reset tài khoản', topup_bonus: 'Khuyến mãi nạp', topup_milestone: 'Quà mốc nạp', dcss: 'Đường chuyền siêu sao', goat: 'G.O.A.T · quay ô', dcss_win: 'Thắng Đường chuyền siêu sao', tcss: 'Tuyển chọn siêu sao', tcss_win: 'Thắng Tuyển chọn siêu sao', tcdc: 'Thăng cấp đỉnh cao', tcdc_win: 'Thắng Thăng cấp đỉnh cao', pk_cup: 'Vô địch giải Penalty' };
+export const LEDGER_REASONS: Record<string, string> = { rename: 'Đổi tên HLV', admin: 'Admin nạp', admin_old: 'Admin nạp (trước reset)', daily: 'Quà ngày', shop: 'Mua gói', event: 'Chơi sự kiện', event_jar: 'Hũ sự kiện', jackpot: 'Jackpot', gift: 'Gift code', admin_gift: 'Admin tặng quà', admin_deduct: 'Admin trừ FC', reset: 'Admin reset tài khoản', topup_bonus: 'Khuyến mãi nạp', topup_milestone: 'Quà mốc nạp', dcss: 'Đường chuyền siêu sao', goat: 'G.O.A.T · quay ô', dcss_win: 'Thắng Đường chuyền siêu sao', tcss: 'Tuyển chọn siêu sao', tcss_win: 'Thắng Tuyển chọn siêu sao', tcdc: 'Thăng cấp đỉnh cao', tcdc_win: 'Thắng Thăng cấp đỉnh cao', pk_cup: 'Vô địch giải Penalty', album: 'Mua pack Sổ sưu tầm', album_win: 'Quà Sổ sưu tầm', tfc: 'Đổi sang TFC' };
 export type AdminStats = { summary: StatsSummary; days: StatsDay[]; players: StatsPlayer[]; now: number };
 // Bi Lắc (supabase/migrations/202611070005_fco_bilac.sql): quà {fc} / {bp} / {pack,count}; quà Giải Đặc Biệt / Phụ trả về {fc, jackpot}.
 export type BilacReward = EventReward | { fc: number; jackpot: 'special' | 'mini' } | { jackpot: 'special' | 'mini' };
@@ -226,6 +227,7 @@ const MESSAGES: Record<string, string> = {
   FCO_NAME_TAKEN: 'Tên này đã có HLV khác dùng. Hãy chọn tên khác.',
   FCO_NAME_COOLDOWN: 'Mỗi 7 ngày chỉ đổi tên được 1 lần.',
   FCO_NOT_ENOUGH_STP: 'Không đủ Star Point.',
+  FCO_NOT_ENOUGH_TFC: 'Không đủ TFC. Hãy đổi thêm từ FC.',
   FCO_BAD_CLUB: 'Logo CLB không hợp lệ.',
   FCO_RANKED_TEAM: 'Bộ đội hình đang dùng chưa đủ 11 cầu thủ.',
   FCO_RANKED_BANNED: 'Có thẻ thuộc mùa bị cấm hoặc chưa rõ mùa. Hãy chọn lại cầu thủ.',
@@ -410,6 +412,28 @@ const MESSAGES: Record<string, string> = {
   FCO_PROTECTION_LEVEL: 'Bảo vệ nâng cấp chỉ áp dụng cho thẻ từ +6.',
   FCO_NO_PRICE: 'Thẻ này chưa có giá.',
   FCO_NOT_ENOUGH_BP: 'Không đủ BP.',
+  FCO_ALBUM_CLOSED: 'Sổ sưu tầm chưa mở.',
+  FCO_ALBUM_CLAIMED: 'Bạn đã nhận rồi.',
+  FCO_ALBUM_MISSION: 'Chưa hoàn thành nhiệm vụ này.',
+  FCO_ALBUM_LIMIT: 'Vượt số pack được mua hôm nay. Hãy giảm số lượng.',
+  FCO_ALBUM_EMPTY: 'Sổ chưa có lá bài nào để mở. Pack của bạn vẫn còn nguyên.',
+  FCO_ALBUM_NO_PACK: 'Bạn không còn đủ pack.',
+  FCO_ALBUM_NO_REWARD: 'Quà trang này chưa được cập nhật.',
+  FCO_ALBUM_NOT_FULL: 'Trang này chưa đủ bài.',
+  FCO_ALBUM_RARITY: 'Hai bên phải đưa số lá như nhau ở từng độ hiếm.',
+  FCO_ALBUM_SPARE: 'Chỉ đổi được lá đang có từ 2 bản.',
+  FCO_ALBUM_NO_CARD: 'Bạn không còn lá bài này.',
+  FCO_ALBUM_TRADE_OPEN: 'Bạn đã đủ số tin đang đăng. Gỡ bớt một tin rồi đăng tiếp.',
+  FCO_ALBUM_TRADE_DAILY: 'Hôm nay bạn đã đủ số giao dịch. Mai đổi tiếp.',
+  FCO_ALBUM_TRADE_GONE: 'Tin hoặc đề nghị này không còn nữa.',
+  FCO_ALBUM_TRADE_SELF: 'Đây là tin của bạn.',
+  FCO_ALBUM_TRADE_OTHER: 'Người kia đã đủ số giao dịch hôm nay. Để đề nghị lại, mai xác nhận.',
+  FCO_ALBUM_OFFER_STALE: 'Không đổi được nữa: một bên đã hết lá dư hoặc tin đã thay đổi.',
+  FCO_ALBUM_OFFER_SENT: 'Bạn đã gửi đề nghị cho tin này. Rút lại rồi gửi đề nghị khác.',
+  FCO_ALBUM_OFFER_MAX: 'Bạn có quá nhiều đề nghị đang chờ. Rút bớt rồi gửi tiếp.',
+  FCO_ALBUM_GEAR_FIT: 'Lá này không gắn được ở đây.',
+  FCO_ALBUM_GEAR_PLAYER: 'Thẻ cầu thủ này không còn trong kho.',
+  FCO_ALBUM_BAD: 'Lựa chọn không hợp lệ. Hãy tải lại trang.',
   FCO_INVENTORY_FULL: 'Kho thẻ đã đầy (tối đa 500 thẻ, không tính đội hình đang dùng). Hãy bán bớt thẻ hoặc mở ít gói hơn rồi thử lại, không mất gì.',
   FCO_BAD_SELL: 'Danh sách bán không hợp lệ.',
   FCO_CARD_MISSING: 'Thẻ này không còn trong kho. Hãy chọn lại cầu thủ.',
@@ -457,5 +481,5 @@ export function walletMessage(error: unknown) {
 export function applyWallet(state: Save, wallet: Wallet, today = dayKey()): Save {
   const event = eventState(state, today);
   const daily = wallet.dailyClaimed ? today : state.daily === today ? '' : state.daily;
-  return { ...state, fc: wallet.fc, ...(wallet.stp !== undefined ? { stp: wallet.stp } : {}), ...(wallet.tier ? { premiumUntil: wallet.tier === 'premium' ? wallet.tierUntil ?? TIER_FOREVER : null, luxuryUntil: wallet.tier === 'luxury' ? wallet.tierUntil ?? TIER_FOREVER : null, royal: wallet.tier === 'royal' || wallet.tier === 'supreme' || wallet.tier === 'imperial', supreme: wallet.tier === 'supreme' || wallet.tier === 'imperial', imperial: wallet.tier === 'imperial' } : {}), daily, ...(wallet.membership ? { membership: wallet.membership } : {}), event: { ...event, day: today, points: wallet.event.points, free: wallet.event.free, paid: wallet.event.paid, missions: [...wallet.event.missions] } };
+  return { ...state, fc: wallet.fc, ...(wallet.stp !== undefined ? { stp: wallet.stp } : {}), ...(wallet.tfc !== undefined ? { tfc: wallet.tfc } : {}), ...(wallet.tier ? { premiumUntil: wallet.tier === 'premium' ? wallet.tierUntil ?? TIER_FOREVER : null, luxuryUntil: wallet.tier === 'luxury' ? wallet.tierUntil ?? TIER_FOREVER : null, royal: wallet.tier === 'royal' || wallet.tier === 'supreme' || wallet.tier === 'imperial', supreme: wallet.tier === 'supreme' || wallet.tier === 'imperial', imperial: wallet.tier === 'imperial' } : {}), daily, ...(wallet.membership ? { membership: wallet.membership } : {}), event: { ...event, day: today, points: wallet.event.points, free: wallet.event.free, paid: wallet.event.paid, missions: [...wallet.event.missions] } };
 }

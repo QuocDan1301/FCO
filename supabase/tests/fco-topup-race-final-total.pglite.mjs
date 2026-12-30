@@ -41,7 +41,7 @@ ok(await cf('2026-12-25 12:00+07', 3) === '01/12 00:00' && await cf('2026-12-25 
 ok(await cf('2027-02-25 12:00+07', 3) === '01/02 00:00', 'tháng 2: Tổng kết tính từ 01/02');
 // Người chơi + nạp trong tháng 11 (lùi tháng đầu về 11/2026 để thử chặng đã hết).
 const U = '00000000-0000-0000-0000-0000000000f1', V = '00000000-0000-0000-0000-0000000000f2', W = '00000000-0000-0000-0000-0000000000f3';
-await db.query(`insert into auth.users(id, email) values ($1, 'finaltotalu@gmail.com'), ($2, 'finaltotalv@gmail.com'), ($3, 'finaltotalw@gmail.com')`, [U, V, W]);
+await db.query(`insert into auth.users(id, email) values ($1, 'finaltotalu@gmail.com'), ($2, 'finaltotalv@gmail.com'), ($3, 'finaltotalw@gmail.com')`, [U, V, W]); await db.query(`insert into public.fco_verified_accounts(user_id) values ($1), ($2), ($3) on conflict do nothing`, [U, V, W]);
 for (const x of [U, V, W]) await db.query(`select public.fco_wallet_lock($1)`, [x]);
 const pay = (u, fc, at) => db.query(`insert into public.fco_fc_ledger(user_id, delta, balance, reason, detail, created_at) values ($1, $2, 0, 'admin', '{}', $3::timestamptz)`, [u, fc, at]);
 await db.query(`create or replace function public.fco_topup_stage_first() returns timestamp language sql immutable set search_path = '' as $$ select timestamp '2026-11-01 00:00' $$`);

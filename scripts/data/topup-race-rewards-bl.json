@@ -1,0 +1,88 @@
+{
+ "source": "tin nhắn của người dùng 2026-12-28",
+ "stage": 3,
+ "stages": [
+  [
+   [
+    {
+     "season": "bluelock",
+     "code": "bl",
+     "choose": 5,
+     "level": 8
+    }
+   ],
+   [
+    {
+     "season": "bluelock",
+     "code": "bl",
+     "choose": 7,
+     "level": 8
+    }
+   ],
+   [
+    {
+     "season": "bluelock",
+     "code": "bl",
+     "choose": 10,
+     "level": 8
+    }
+   ],
+   [
+    {
+     "season": "bluelock",
+     "code": "bl",
+     "choose": 12,
+     "level": 8
+    }
+   ],
+   [
+    {
+     "season": "bluelock",
+     "code": "bl",
+     "choose": 15,
+     "level": 8
+    }
+   ],
+   [
+    {
+     "season": "bluelock",
+     "code": "bl",
+     "choose": 17,
+     "level": 8
+    }
+   ],
+   [
+    {
+     "season": "bluelock",
+     "code": "bl",
+     "choose": 20,
+     "level": 8
+    }
+   ],
+   [
+    {
+     "season": "bluelock",
+     "code": "bl",
+     "choose": 22,
+     "level": 8
+    }
+   ],
+   [
+    {
+     "season": "bluelock",
+     "code": "bl",
+     "choose": 25,
+     "level": 8
+    }
+   ],
+   [
+    {
+     "season": "bluelock",
+     "code": "bl",
+     "choose": 27,
+     "level": 8
+    }
+   ]
+  ]
+ ]
+}

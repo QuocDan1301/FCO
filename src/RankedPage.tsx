@@ -727,7 +727,7 @@ export default function RankedPage({ save, online, board, onBoard, draftKey, loa
     try {
       // Hiện "Đang tìm đối thủ" tối thiểu vài giây (đồng hồ chạy), máy chủ ghép trận song song.
       const wait = new Promise<void>(done => steadyTimeout(done, (RANKED_INTRO_SEARCH + Math.random() * 1.5) * 1000));
-      const [found] = await Promise.all([play({ board, week: rules?.week, formation: team.formation, slots: team.slots.map(({ uid, role, x, y, ovr }) => ({ uid, role, x: x ?? 50, y: y ?? 50, ovr })) }), wait]);
+      const [found] = await Promise.all([play({ board, week: rules?.week, set: team.set, formation: team.formation, slots: team.slots.map(({ uid, role, x, y, ovr }) => ({ uid, role, x: x ?? 50, y: y ?? 50, ovr })) }), wait]);
       const foundAt = Date.now();
       setIntroNow(foundAt);
       setIntro({ startedAt, match: found, foundAt });

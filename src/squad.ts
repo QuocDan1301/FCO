@@ -5,6 +5,8 @@ import clubHistoryData from './player-club-history.json';
 import { marketQuote } from './market';
 import { analyzeTeamColors, DEFAULT_TEAM_COLOR_CONFIG, upgradeColorName } from './teamColor';
 import type { BuffResult, TeamColorReport } from './teamColor';
+import { gearBonus } from './album-gear';
+import type { WithGear } from './album-gear';
 
 // Đội hình riêng: tối đa 50 thẻ, mỗi cầu thủ (playerId) chỉ một thẻ. 400 là mốc lương tham khảo (2026-11-18: 310 → 330 → 350; 2026-12-10: 400): được phép vượt, chỉ đổi màu cảnh báo.
 // Quy tắc đội hình (2026-11-23, người dùng): ĐH chính tối đa 11 (không quá 1 thủ môn), Thay thế tối đa 7 (không giới hạn thủ môn), Dự bị (danh sách ngoài) tối đa 10
@@ -215,6 +217,7 @@ const positionKey = (p: Pick<Player, 'name' | 'nation'>) => `${p.name}|${p.natio
 // Thẻ riêng xin đá thêm vị trí (ghi chú của người chơi, admin duyệt), khoá "tên|quốc tịch". Ba vị trí đầu hiện ở bảng Thông tin cầu thủ nên xếp xen kẽ công / giữa.
 const EXTRA_POSITIONS: Record<string, string[]> = {
   'Florentino Pérez|Tây Ban Nha': ['ST', 'CAM', 'CM', 'CF', 'LW', 'RW', 'LM', 'RM', 'CDM'],   // 5655: "đá all vị trí af và mf" (2026-12-26)
+  'Chàng béo quê miền Tây|Việt Nam': ['ST', 'CAM', 'CM', 'CF', 'LW', 'RW', 'LM', 'RM', 'CDM'],   // 5690: "đá all vị trí công và tuyến giữa" (2026-12-29)
 };
 let careerPositions: Map<string, Set<string>> | null = null;
 export function playerPositions(p: Pick<Player, 'name' | 'nation' | 'pos'>): string[] {
@@ -456,7 +459,8 @@ export const playerClubs = (p: Pick<Player, 'name' | 'club'> & Partial<Pick<Play
 // Mọi cầu thủ trong đội hình riêng (đá chính lẫn dự bị) được cộng cố định LINEUP_BONUS OVR; team color chỉ cộng thêm cho người đá chính.
 export const LINEUP_BONUS = 5;
 const LINEUP_BUFF = { kind: 'lineup' as const, key: 'lineup', tier: 1, ovr: LINEUP_BONUS, stats: {} };
-export function lineupTeamColor(state: Pick<Save, 'cards' | 'squad'>, set: Lineup): TeamColorReport {
+// Lá bài Sổ sưu tầm (state.gear, chỉ có với đội của mình) cộng cho người đá chính ở bộ đang dùng; OVR từng người làm tròn, OVR đội tính phần lẻ (như fco_ranked_play).
+export function lineupTeamColor(state: Pick<Save, 'cards' | 'squad'> & Partial<Pick<Save, 'lineups'>> & WithGear, set: Lineup): TeamColorReport {
   const byUid = new Map(squadCards(state).map(c => [c.uid, c])), slots = lineupSlots(set);
   const report = analyzeTeamColors(set.slots.flatMap((uid, i) => {
     const card = uid ? byUid.get(uid) : undefined;
@@ -464,7 +468,12 @@ export function lineupTeamColor(state: Pick<Save, 'cards' | 'squad'>, set: Lineu
     const p = getPlayer(card);
     return [{ id: card.uid, baseOvr: slotOvr(card, slots[i].role), upgradeLevel: card.level, clubIds: playerClubs(p), nationId: p.nation ?? '', seasonId: seasons[p.tier] ?? '' }];
   }));
-  return { ...report, players: report.players.map(r => ({ ...r, ovrBonus: r.ovrBonus + LINEUP_BONUS, finalOvr: r.finalOvr + LINEUP_BONUS, applied: [LINEUP_BUFF, ...r.applied] })) };
+  const active = state.lineups?.active ?? 0;
+  return { ...report, players: report.players.map(r => {
+    const p = getPlayer(byUid.get(r.playerId)!), extra = state.gear ? gearBonus(state.gear, active, r.playerId, p, playerClubs(p)) : 0, add = LINEUP_BONUS + Math.round(extra);
+    return { ...r, ovrBonus: r.ovrBonus + add, finalOvr: r.finalOvr + add, applied: [LINEUP_BUFF, ...r.applied, ...(extra ? [{ kind: 'album' as const, key: 'album', tier: 1, ovr: extra, stats: {} }] : [])],
+      ...(extra ? { exactOvr: r.finalOvr + LINEUP_BONUS + extra } : {}) };
+  }) };
 }
 // CLB và quốc gia của team color mạnh nhất đang kích hoạt ở bộ đang dùng (cấp cao hơn, rồi đông người hơn); undefined nếu chưa kích hoạt.
 export function activeTeamColors(state: Pick<Save, 'cards' | 'squad' | 'lineups'>) {
@@ -477,14 +486,14 @@ export function activeTeamColors(state: Pick<Save, 'cards' | 'squad' | 'lineups'
 // Phần OVR cộng thẳng và từng nguồn cộng của mọi cầu thủ trong đội hình riêng: người đá chính ở bộ đang dùng có +5 và team color,
 // dự bị chỉ có +5. Thẻ không nằm trong đội hình riêng không có trong bảng.
 export const benchBuff = (card: Card): BuffResult => ({ playerId: card.uid, baseOvr: ovr(card), ovrBonus: LINEUP_BONUS, finalOvr: ovr(card) + LINEUP_BONUS, stats: { pace: 0, shooting: 0, passing: 0, dribbling: 0, defending: 0, physical: 0 }, applied: [LINEUP_BUFF] });
-export function teamColorDetails(state: Pick<Save, 'cards' | 'squad' | 'lineups'>): Map<string, BuffResult> {
+export function teamColorDetails(state: Pick<Save, 'cards' | 'squad' | 'lineups'> & WithGear): Map<string, BuffResult> {
   const lineups = getLineups(state), result = new Map(lineupTeamColor(state, lineups.sets[lineups.active]).players.map(r => [r.playerId, r]));
   for (const card of setCards(state, lineups.sets[lineups.active])) if (!result.has(card.uid)) result.set(card.uid, benchBuff(card));
   return result;
 }
-export const teamColorBonuses = (state: Pick<Save, 'cards' | 'squad' | 'lineups'>) => new Map([...teamColorDetails(state)].map(([uid, r]) => [uid, r.ovrBonus]));
+export const teamColorBonuses = (state: Pick<Save, 'cards' | 'squad' | 'lineups'> & WithGear) => new Map([...teamColorDetails(state)].map(([uid, r]) => [uid, r.ovrBonus]));
 // OVR đội = trung bình OVR theo vị trí (đã cộng team color) của các ô đã có người; lương và giá trị tính trên 11 cầu thủ đá chính.
-export function lineupSummary(state: Pick<Save, 'cards' | 'squad'>, set: Lineup) {
+export function lineupSummary(state: Pick<Save, 'cards' | 'squad'> & Partial<Pick<Save, 'lineups'>> & WithGear, set: Lineup) {
   const byUid = new Map(squadCards(state).map(c => [c.uid, c])), colors = lineupTeamColor(state, set);
   let wageSum = 0, value = 0;
   for (const uid of set.slots) {
@@ -494,7 +503,7 @@ export function lineupSummary(state: Pick<Save, 'cards' | 'squad'>, set: Lineup)
     value += marketQuote(card).price ?? 0;
   }
   const filled = colors.players.length;
-  return { ovr: filled ? Math.round(colors.players.reduce((sum, r) => sum + r.finalOvr, 0) / filled) : 0, wage: wageSum, value, filled, colors };
+  return { ovr: filled ? Math.round(colors.players.reduce((sum, r) => sum + (r.exactOvr ?? r.finalOvr), 0) / filled) : 0, wage: wageSum, value, filled, colors };
 }
 
 // Chuyển dữ liệu cũ sang quy tắc đội hình mới (chạy MỘT lần cho mỗi tài khoản, đánh dấu squadRules): mỗi bộ A / B / C thành một đội riêng với danh sách rõ ràng

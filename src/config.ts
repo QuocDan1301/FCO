@@ -70,3 +70,9 @@ export const EVENT_TCSS_PREVIEW = false;
 // Sự kiện Thăng cấp đỉnh cao (src/TcdcPage.tsx, máy chủ 202612240012_fco_tcdc.sql): MỞ 2026-12-24; máy chủ tự khoá lượt chơi 0h 03/01/2027. false = người chơi không thấy.
 export const EVENT_TCDC_ENABLED = true;
 export const EVENT_TCDC_PREVIEW = !!import.meta.env?.DEV;
+
+// Sổ sưu tầm (src/AlbumPage.tsx, supabase/migrations/202612270011_fco_album.sql, người dùng 2026-12-27): mở pack 10 lá bài, đủ trang nhận quà, đổi bài.
+// Đang ẨN chờ ảnh lá bài + quà từng trang; npm run dev vẫn thấy với dữ liệu mẫu (src/album-demo.ts).
+// Mở cho người chơi = đặt true rồi build + máy chủ bật fco_album_config.open bằng migration thêm bài.
+export const ALBUM_ENABLED: boolean = false;
+export const ALBUM_PREVIEW = !!import.meta.env?.DEV;

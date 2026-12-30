@@ -1,4 +1,4 @@
-# Danh sách migration (555 file)
+# Danh sách migration (581 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -685,7 +685,7 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612260021_fco_custom_card_lelouch.sql](migrations/202612260021_fco_custom_card_lelouch.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5667 Lelouch -Vi Britannia (mùa PXR, CAM, OVR 132, Đức, CSA vàng Ảo thuật gia)
 - [202612260022_fco_custom_card_dyadia.sql](migrations/202612260022_fco_custom_card_dyadia.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5668 Dyadia (mùa MY, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
 
-## 27/12/2026 (19 file)
+## 27/12/2026 (22 file)
 
 - [202612270001_fco_custom_card_phung_khanh_linh.sql](migrations/202612270001_fco_custom_card_phung_khanh_linh.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5669 Phùng Khánh Linh (mùa MY, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm)
 - [202612270002_fco_custom_card_keria.sql](migrations/202612270002_fco_custom_card_keria.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5670 Keria (mùa PXR, CM, OVR 132, Hàn Quốc, CSA vàng Chặn đà tấn công)
@@ -697,6 +697,9 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612270008_fco_custom_protect_free.sql](migrations/202612270008_fco_custom_protect_free.sql): Miễn phí Bảo vệ nâng cấp cho thẻ đặc biệt (thẻ riêng) + hoàn BP bảo vệ đã trả ngày 27/12 vào hộp quà (cần 202612240001 + 202612240010 trước)
 - [202612270009_fco_custom_protect_2bars.sql](migrations/202612270009_fco_custom_protect_2bars.sql): Thẻ đặc biệt (thẻ riêng) dưới 2 vạch năng lượng thì không được Bảo vệ nâng cấp
 - [202612270010_fco_custom_card_g_muller.sql](migrations/202612270010_fco_custom_card_g_muller.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5673 G. Müller (mùa PXR, ST, OVR 130, Đức, CSA vàng Sát thủ băng cắt)
+- [202612270011_fco_album.sql](migrations/202612270011_fco_album.sql): Sổ sưu tầm: mở pack 10 lá bài 5 độ hiếm, đủ trang nhận quà, đổi bài giữa người chơi (đang TẮT, chưa có lá bài và quà)
+- [202612270012_fco_album_trade_confirm.sql](migrations/202612270012_fco_album_trade_confirm.sql): Sổ sưu tầm, đổi bài bản mới: đăng tin tìm lá thiếu, đổi nhiều lá dư, hai bên xác nhận, lưu lịch sử (chạy sau 202612270011)
+- [202612270013_fco_album_secret.sql](migrations/202612270013_fco_album_secret.sql): Sổ sưu tầm, độ hiếm thứ 6 Secret (0,05% mỗi lá), che danh tính lá chưa sở hữu (chạy sau 202612270012)
 - [202612270014_fco_custom_card_michu.sql](migrations/202612270014_fco_custom_card_michu.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5674 Michu (mùa PXR, LW, OVR 136, Tây Ban Nha, CSA vàng Bậc thầy chạy chỗ)
 - [202612270015_fco_custom_card_tran_ha_linh.sql](migrations/202612270015_fco_custom_card_tran_ha_linh.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5675 Trần Hà Linh (mùa PXR, RB, OVR 136, Việt Nam, CSA vàng Chuyên gia đeo bám)
 - [202612270016_fco_custom_card_p_cam.sql](migrations/202612270016_fco_custom_card_p_cam.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5676 P.Cam (mùa DB, CB, OVR 130, Việt Nam, CSA vàng Siêu đánh chặn)
@@ -707,14 +710,40 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612270021_fco_custom_card_acheron.sql](migrations/202612270021_fco_custom_card_acheron.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5681 Acheron (mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Sát thủ băng cắt)
 - [202612270022_fco_ranked_v2_ovr_cap.sql](migrations/202612270022_fco_ranked_v2_ovr_cap.sql): GLXH 2.0 chỉ ghép đối thủ hơn tối đa 3 OVR, không có ai thì gặp đội máy (GLXH thường không đổi)
 
-## 28/12/2026 (4 file)
+## 28/12/2026 (5 file)
 
-- [202612280002_fco_ranked_squad_value_bonus.sql](migrations/202612280002_fco_ranked_squad_value_bonus.sql): GLXH + GLXH 2.0, đội hình chính có tổng BP lớn hơn được cộng thêm tối đa 10% tỉ lệ thắng (chạy sau 202612240022 và 202612250007) — đã thay bằng 202612280004, không cần chạy
-- [202612280003_fco_ranked_squad_value_bonus_20.sql](migrations/202612280003_fco_ranked_squad_value_bonus_20.sql): GLXH + GLXH 2.0, nâng phần cộng cho đội hình chính nhiều BP hơn lên tối đa 20% tỉ lệ thắng (đã gồm 202612280002, chạy một mình là đủ) — đã thay bằng 202612280004, không cần chạy
-- [202612280004_fco_ranked_squad_value_bonus_50.sql](migrations/202612280004_fco_ranked_squad_value_bonus_50.sql): GLXH + GLXH 2.0, đội hình chính nhiều BP hơn được cộng tối đa 50% tỉ lệ thắng, càng chênh càng cộng nhiều (đã gồm 202612280002 + 0003, chạy một mình là đủ)
+- [202612280001_fco_topup_race_final_bl.sql](migrations/202612280001_fco_topup_race_final_bl.sql): Top Đặc Huấn, chặng Tổng kết đổi quà sang gói BL chỉ định (+8) cho Top 1–10 (chạy sau khi đưa bản game mới lên + Đồng bộ dữ liệu, trước 0h 01/01/2027)
+- [202612280002_fco_ranked_squad_value_bonus.sql](migrations/202612280002_fco_ranked_squad_value_bonus.sql): GLXH + GLXH 2.0, đội hình chính có tổng BP lớn hơn được cộng thêm tối đa 10% tỉ lệ thắng (chạy sau 202612240022 và 202612250007) — đã thay bằng 202612290003, không cần chạy
+- [202612280003_fco_ranked_squad_value_bonus_20.sql](migrations/202612280003_fco_ranked_squad_value_bonus_20.sql): GLXH + GLXH 2.0, nâng phần cộng cho đội hình chính nhiều BP hơn lên tối đa 20% tỉ lệ thắng (đã gồm 202612280002, chạy một mình là đủ) — đã thay bằng 202612290003, không cần chạy
+- [202612280004_fco_ranked_squad_value_bonus_50.sql](migrations/202612280004_fco_ranked_squad_value_bonus_50.sql): GLXH + GLXH 2.0, đội hình chính nhiều BP hơn được cộng tối đa 50% tỉ lệ thắng, càng chênh càng cộng nhiều (đã gồm 202612280002 + 0003, chạy một mình là đủ) — đã thay bằng 202612290003, không cần chạy
 - [202612280005_fco_ranked_ovr_half.sql](migrations/202612280005_fco_ranked_ovr_half.sql): GLXH + GLXH 2.0, giảm một nửa phần tỉ lệ thắng do chênh OVR (đã gồm 202612250007; chạy trước hay sau 202612280004 đều được) — đã thay bằng 202612290002, không cần chạy
 
-## 29/12/2026 (2 file)
+## 29/12/2026 (14 file)
 
 - [202612290001_fco_ranked_ovr_third.sql](migrations/202612290001_fco_ranked_ovr_third.sql): GLXH + GLXH 2.0, ảnh hưởng của chênh OVR còn 1/3 so với bảng gốc (đã gồm 202612250007 + 202612280005; chạy trước hay sau 202612280004 đều được) — đã thay bằng 202612290002, không cần chạy
 - [202612290002_fco_ranked_ovr_sixth.sql](migrations/202612290002_fco_ranked_ovr_sixth.sql): GLXH + GLXH 2.0, ảnh hưởng của chênh OVR còn 1/6 so với bảng gốc (đã gồm 202612250007, 202612280005, 202612290001; chạy trước hay sau 202612280004 đều được)
+- [202612290003_fco_ranked_squad_value_bonus_70.sql](migrations/202612290003_fco_ranked_squad_value_bonus_70.sql): GLXH + GLXH 2.0, đội hình chính nhiều BP hơn được cộng tối đa 70% tỉ lệ thắng, càng chênh càng cộng nhiều (đã gồm 202612280002 + 0003 + 0004, chạy một mình là đủ; chạy trước hay sau 202612290002 đều được)
+- [202612290004_fco_custom_card_garnacho.sql](migrations/202612290004_fco_custom_card_garnacho.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5682 A. Garnacho (mùa NARUTO, CAM, OVR 132, Argentina, CSA vàng Bậc thầy chạy chỗ)
+- [202612290005_fco_custom_card_truc_linh.sql](migrations/202612290005_fco_custom_card_truc_linh.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5683 Trúc Linh (mùa PXR, LW, OVR 134, Việt Nam, CSA vàng Siêu Bứt Tốc)
+- [202612290006_fco_custom_card_tlinh.sql](migrations/202612290006_fco_custom_card_tlinh.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5684 Tlinh (mùa PXR, RW, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc)
+- [202612290007_fco_custom_card_wxrdie.sql](migrations/202612290007_fco_custom_card_wxrdie.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5685 WXRDIE (mùa EL, CDM, OVR 130, Việt Nam, CSA vàng Siêu Bứt Tốc)
+- [202612290008_fco_custom_card_khai.sql](migrations/202612290008_fco_custom_card_khai.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5686 Khai (mùa PXR, RW, OVR 134, Pháp, CSA vàng Bậc thầy chạy chỗ)
+- [202612290009_fco_custom_card_lunin.sql](migrations/202612290009_fco_custom_card_lunin.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5687 A. Lunin (mùa PXR, GK, OVR 136, Ukraine, CSA vàng GK áp đảo không chiến)
+- [202612290010_fco_custom_card_quoc_diu.sql](migrations/202612290010_fco_custom_card_quoc_diu.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5688 Quốc Dịu (mùa PXR, RW, OVR 130, Việt Nam, CSA vàng Chuyên gia vô lê)
+- [202612290011_fco_custom_card_x_dao.sql](migrations/202612290011_fco_custom_card_x_dao.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5689 X Đạo (mùa MY, CB, OVR 136, Việt Nam, CSA vàng Chủ Động Cản Phá)
+- [202612290012_fco_custom_card_chang_beo_mien_tay.sql](migrations/202612290012_fco_custom_card_chang_beo_mien_tay.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5690 Chàng béo quê miền Tây (mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
+- [202612290013_fco_custom_card_a_long.sql](migrations/202612290013_fco_custom_card_a_long.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5691 A Long (mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Dứt điểm 1 chạm)
+- [202612290014_fco_custom_card_giang_ca_thot.sql](migrations/202612290014_fco_custom_card_giang_ca_thot.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5692 Giang Cà Thọt (mùa PXR, CM, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc)
+
+## 30/12/2026 (10 file)
+
+- [202612300001_fco_tfc.sql](migrations/202612300001_fco_tfc.sql): Tiền tệ TFC: số dư + sổ ghi trên máy chủ, đổi 100 FC = 1 TFC (một chiều)
+- [202612300002_fco_album_tfc.sql](migrations/202612300002_fco_album_tfc.sql): Sổ sưu tầm: pack chỉ mua bằng TFC, 100 TFC một pack (chạy sau 202612300001 và các file Sổ sưu tầm)
+- [202612300005_fco_album_catalog.sql](migrations/202612300005_fco_album_catalog.sql): Sổ sưu tầm: danh mục 32 chủ đề, 470 lá (ảnh WebP), quà đủ bộ 5.000 / 50.000 FC, kho ảnh lá Secret (chạy sau 202612270013). Sau đó tải ảnh + phim Secret lên bucket album-secret rồi chạy file riêng private/album-secret/so-suu-tam-secret.sql
+- [202612300006_fco_album_gear.sql](migrations/202612300006_fco_album_gear.sql): Sổ sưu tầm: gắn lá bài cho cầu thủ / đội hình để tăng OVR, tối đa +5, tính vào GLXH + GLXH 2.0 (chạy sau 202612300005 và các file GLXH)
+- [202612300007_fco_album_odds.sql](migrations/202612300007_fco_album_odds.sql): Sổ sưu tầm: giảm nhẹ tỉ lệ Epic / Legendary / Secret trong pack (ĐÃ THAY bằng 202612300012, bỏ qua)
+- [202612300008_fco_album_rewards_up.sql](migrations/202612300008_fco_album_rewards_up.sql): Sổ sưu tầm: quà đủ bộ 10.000 FC mỗi chủ đề, chủ đề bí mật 70.000 FC (ĐÃ THAY bằng 202612300010, bỏ qua)
+- [202612300009_fco_album_mission_ranked.sql](migrations/202612300009_fco_album_mission_ranked.sql): Sổ sưu tầm: nhiệm vụ treo GLXH, 10 trận = 1 pack, tối đa 10 pack mỗi ngày (chạy sau 202612270011)
+- [202612300010_fco_album_rewards_secret_50k.sql](migrations/202612300010_fco_album_rewards_secret_50k.sql): Sổ sưu tầm: quà đủ bộ 10.000 FC mỗi chủ đề, chủ đề bí mật 50.000 FC (thay 202612300008, chạy sau 202612300005)
+- [202612300011_fco_album_mission_ranked_5.sql](migrations/202612300011_fco_album_mission_ranked_5.sql): Sổ sưu tầm: nhiệm vụ treo GLXH còn tối đa 5 pack mỗi ngày (chạy sau 202612300009)
+- [202612300012_fco_album_odds_secret.sql](migrations/202612300012_fco_album_odds_secret.sql): Sổ sưu tầm: tỉ lệ pack, Secret còn 0,02% mỗi lá (thay 202612300007, chạy sau 202612270013)

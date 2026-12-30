@@ -22,6 +22,7 @@ import type { FeedbackAdminState, FeedbackKind, FeedbackState } from './feedback
 import type { MycardInfo, MycardKind, MycardRequest, MycardState, MycardUse } from './mycard';
 import type { ServerRecord } from './inventory-sync';
 import type { NameEffect } from './name-effects';
+import type { AlbumApi } from './album';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
 import type { KickDive, KickShot, PenaltyRun, PenaltyStart } from './penalty';
 import type { AdminAccountList, AdminGift, AdminStats, AnomalyRow, CheatSuspect, GuardSummary, SecurityLog, BilacConfig, BilacRace, BilacResult, BilacReward, BilacShopItem, CtpConfig, CtpDraftResult, CtpTop, CtpPending, CtpPendingResult, CtpResult, CtpReward, DcssConfig, GoatConfig, GoatSpinManyResult, GoatHistRow, GoatSpinResult, DcssDraftResult, DcssHistKind, DcssHistRow, DcssHistShot, DcssTop, DcssMsAction, DcssMsResult, DcssQuickResult, DcssResult, DcssState, DcssTacticPick, DcssWheelSpin, VqtgConfig, VqtgResult, VqtgReward, VqtgTop, Plus8Board, Plus8History, RankRound, EventPlayResult, FcStats, GiftCodeRow, CustomLeaderboard, Leaderboard, LedgerRow, ServerJackpot, TcssDraftResult, TcssHistKind, TcdcDraftResult, TcdcRace, ChangePasswordResult, TcdcResult, TcssHistRow, TcssRace, TcssResult, TcssState, Wallet } from './wallet-state';
@@ -59,6 +60,8 @@ export const reportUpgradeRank = (ovr: number, playerId: number, level: number) 
 export const reportSquadRank = (value: number) => call<null>('fco_rank_squad', { p_value: Math.max(0, Math.floor(value)) });
 export const spendFc = (amount: number, detail: Record<string, unknown>) => call<Wallet>('fco_spend_fc', { p_amount: amount, p_reason: 'shop', p_detail: detail });
 export const buyMembership = (id: MembershipId) => call<Wallet>('fco_buy_membership', { p_tier: id });
+// Đổi FC lấy TFC, 100 FC = 1 TFC (202612300001).
+export const exchangeTfc = (tfc: number) => call<Wallet>('fco_tfc_exchange', { p_tfc: tfc });
 // Gói Star Point (202611110007): save = bản lưu mới khi máy chủ giữ kho, null thì game tự cộng vật phẩm (grantStp).
 export const buyStpPackage = (id: StpPackageId) => call<{ wallet: Wallet; save: ServerRecord | null; items: StpItem[]; bought?: string[] }>('fco_stp_buy', { p_package: id });
 // Gói Star Point đã mua hôm nay (mỗi gói 1 lần mỗi ngày, 202611120001).
@@ -375,3 +378,21 @@ export const fetchTopupRace = (stage?: number) => call<Parameters<typeof normali
 export const claimVqtg = (index: number, choice: number | null) => call<{ rewards: VqtgReward[]; wallet: Wallet; save?: ServerRecord | null }>('fco_vqtg_claim', { p_index: index, p_choice: choice });
 // Chọn nhanh Shop Đổi Vé (202611140008): nhiều lượt một mốc trong một lần, choices = lựa chọn từng lượt; quà cùng loại máy chủ gộp sẵn.
 export const claimVqtgMany = (index: number, choices: number[]) => call<{ rewards: VqtgReward[]; count: number; wallet: Wallet; save?: ServerRecord | null }>('fco_vqtg_claim_many', { p_index: index, p_choices: choices });
+
+// Sổ sưu tầm (supabase/migrations/202612270011_fco_album.sql, đổi bài 202612270012_fco_album_trade_confirm.sql).
+export const albumApi: AlbumApi = {
+  state: () => call('fco_album_state'),
+  claimPack: source => call('fco_album_claim_pack', { p_source: source }),
+  buy: count => call('fco_album_buy', { p_with: 'tfc', p_count: count }),
+  open: count => call('fco_album_open', { p_count: count }),
+  claimPage: page => call('fco_album_claim_page', { p_page: page }),
+  trades: () => call('fco_album_trades'),
+  post: (want, give) => call('fco_album_post', { p_want: want, p_give: give }),
+  postCancel: id => call('fco_album_post_cancel', { p_id: id }),
+  offer: (post, give, take) => call('fco_album_offer', { p_post: post, p_give: give, p_take: take }),
+  offerCancel: id => call('fco_album_offer_cancel', { p_id: id }),
+  answer: (id, ok) => call('fco_album_offer_answer', { p_id: id, p_ok: ok }),
+  gear: () => call('fco_album_gear'),
+  attach: (card, to) => call('fco_album_attach', { p_card: card, p_uid: 'uid' in to ? to.uid : null, p_set: 'set' in to ? to.set : null }),
+  detach: card => call('fco_album_detach', { p_card: card }),
+};

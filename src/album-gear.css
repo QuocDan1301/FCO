@@ -1,0 +1,49 @@
+/* Gắn thẻ (AlbumGear.tsx): sân nỉ bên trái, danh sách lá hợp bên phải. Kích thước theo chiều cao vùng xem (cqh của .al-view). */
+.al-gear{display:flex;height:100%;min-height:228px;gap:clamp(8px,1.4cqw,20px);padding:clamp(6px,2cqh,18px) clamp(10px,1.8cqw,26px) clamp(8px,2.2cqh,20px);font-size:16px}
+.al-gear :is(h2,h3,p,ul){margin:0;padding:0;list-style:none}
+.al-field{flex:1;min-width:0;display:flex;flex-direction:column;gap:clamp(5px,1.5cqh,12px)}
+.al-field header{flex:none;display:flex;align-items:center;gap:clamp(10px,1.6cqw,22px)}
+.al-field header p{margin-left:auto;color:#d6dbe2;white-space:nowrap}.al-field header b{margin-left:6px;color:#8ff0b2;font-size:21px;font-variant-numeric:tabular-nums}
+.al-turf{--u:min(12.4cqh,7.2cqw);position:relative;flex:1;min-height:0;margin:5px;border-radius:10px;background:linear-gradient(#ffffff12,#0000 45%,#00130c70),url(/assets/album/felt-v1.webp);box-shadow:0 0 0 5px #2a1a12,0 0 0 6px #6d4a2e,0 12px 22px 4px #0009,inset 0 3px 12px #0007}
+.al-pitch-lines{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px)}.al-pitch-lines *{fill:none;stroke:#eaf5ec4d;stroke-width:1.5}
+
+.al-man{position:absolute;translate:-50% -50%;display:grid;justify-items:center;gap:1px;padding:3px 5px;border:0;border-radius:8px;background:none;color:#fff;font:inherit;line-height:1.15;cursor:pointer}
+.al-man-top{position:relative}.al-man-top>:is(.al-card,i){position:absolute;left:calc(100% - 4px);bottom:0}
+.al-man-face{display:block;width:var(--u);height:var(--u);overflow:hidden;border-radius:50%;background:#0b2f23;box-shadow:0 0 0 2px #e9f3ec80,0 4px 8px #0008}
+.al-man-face img{width:100%;height:100%;object-fit:cover;object-position:50% 0}
+.al-man .al-card{width:calc(var(--u)*.72);border-radius:3px;box-shadow:0 0 0 2px #ffd86b,0 4px 9px #0009!important}
+.al-man-free{display:grid;place-items:center;width:calc(var(--u)*.56);aspect-ratio:548/690;border:2px dashed #ffe19a;border-radius:4px;background:#06271bb3;color:#ffe19a}
+.al-man-name{max-width:calc(var(--u)*2.3);overflow:hidden;font-size:clamp(12px,2.1cqh,15px);font-weight:600;text-overflow:ellipsis;text-shadow:0 1px 3px #000;white-space:nowrap}
+.al-man-ovr{font-size:clamp(12px,2.2cqh,16px);font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px #000}
+.al-man-ovr b{margin-left:4px;color:#8ff0b2}
+.al-man:hover{background:#ffffff1a}.al-man[aria-pressed=true]{background:#ffdc913d;box-shadow:inset 0 0 0 2px #ffdc91}
+.al-man.is-empty{padding:6px 10px;border:1px dashed #ffffff66;color:#e3ede6;font-size:14px;cursor:default}
+.al-team{display:flex;align-items:center;gap:10px;padding:4px 14px 4px 5px;border:0;border-radius:8px;background:#06231ad9;color:#fff;font:inherit;text-align:left;cursor:pointer}
+.al-team .al-card,.al-team i{width:clamp(28px,6.6cqh,46px)}.al-team i{display:grid;place-items:center;aspect-ratio:548/690;border:2px dashed #ffe19a;border-radius:4px;color:#ffe19a}
+.al-team span:last-child{display:grid;color:#dbe7df;font-size:15px;line-height:1.3;white-space:nowrap}.al-field header .al-team b{margin:0;font-size:16px;font-variant-numeric:tabular-nums}
+.al-team:hover{background:#0a3426}.al-team[aria-pressed=true]{box-shadow:inset 0 0 0 2px #ffdc91}
+
+.al-fits{flex:none;display:flex;flex-direction:column;width:clamp(230px,30cqw,400px);min-height:0;border:1px solid #c9a86a3d;border-radius:10px;background:#0c1625e8}
+.al-fits header{flex:none;padding:clamp(8px,1.8cqh,16px) 16px clamp(6px,1.4cqh,12px);border-bottom:1px solid #c9a86a2e}
+.al-fits h2{overflow:hidden;color:#ffdf9f;font-size:20px;text-overflow:ellipsis;white-space:nowrap}
+.al-fits header p{margin-top:4px;color:#c6d1de;font-size:14px;line-height:1.4;text-wrap:pretty}
+.al-fits-list{flex:1;min-height:0;padding:10px 10px 12px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:#bea06788 transparent}
+.al-fits-list>ul:not(.is-missing){display:grid;gap:6px}
+.al-fits-list li button{display:flex;align-items:center;gap:12px;width:100%;padding:7px 10px 7px 7px;border:0;border-radius:8px;background:#ffffff0d;color:#eef3f8;font:inherit;text-align:left;cursor:pointer}
+.al-fits-list li button:hover:not(:disabled){background:#ffffff1f}.al-fits-list li.is-on button{background:#1d4b37;box-shadow:inset 0 0 0 2px #7fe0a8}
+.al-fits-list button .al-card{flex:none;width:56px}
+.al-fit-text{flex:1;min-width:0;display:grid;gap:1px;line-height:1.3}.al-fit-text b{color:#8ff0b2;font-size:18px;font-variant-numeric:tabular-nums}
+.al-fit-text span{overflow:hidden;font-size:15px;text-overflow:ellipsis;white-space:nowrap}.al-fit-text small{color:#ffd08a;font-size:13px}
+.al-fits-list em{flex:none;color:#ffdc91;font-style:normal;font-weight:700}
+.al-fits-hint{margin:0 0 10px!important;padding:10px 12px!important;border-radius:8px;background:#5a3c14;color:#ffe9c4;font-size:15px;line-height:1.4}
+.al-fits-list h3{margin:16px 4px 8px;color:#aebccb;font-size:14px;font-weight:600}
+.al-fits-list .is-missing{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px 8px;padding:0 4px}
+.al-fits-list .is-missing li>span:last-child{display:block;margin-top:3px;color:#aebccb;font-size:13px;text-align:center;font-variant-numeric:tabular-nums}
+@container (max-height:360px){.al-fits header p{font-size:13px;line-height:1.3}.al-fits h2{font-size:17px}.al-fits-list button .al-card{width:42px}.al-field header .al-seg button{min-height:32px}.al-man{gap:0;padding:2px 4px}.al-team{gap:7px;padding:2px 10px 2px 3px}.al-team span:last-child,.al-field header .al-team b{font-size:13px}.al-field header b{font-size:17px}.al-turf{--u:min(10.6cqh,7.2cqw)}}
+
+/* Dòng "gắn được cho ai" dưới lá bài đang xem (AlbumCardSpin.tsx) */
+.al-showcase-fit{position:absolute;inset:auto 0 max(14px,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:center;gap:14px;padding:0 16px;color:#eef3f8;font-size:16px;text-align:center;text-shadow:0 1px 4px #000;pointer-events:none}
+.al-showcase-fit b{color:#8ff0b2}.al-showcase-fit .al-btn{background:#ecc77f;color:#1c1505;text-shadow:none;pointer-events:auto}
+/* Màn Đội hình: phần cộng từ lá bài */
+.lu-detail-gear{color:#8ff0b2;font-size:13px}
+@container album (max-width:950px){.al-tabs svg{display:none}}

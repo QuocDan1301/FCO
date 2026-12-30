@@ -55,11 +55,11 @@ export interface TeamColorConfig {
 
 // 'lineup': phần cộng cố định cho mọi cầu thủ đá chính (squad.ts), không phải team color nhưng hiện cùng chỗ.
 // 'season': team color mùa thẻ (2026-11-14) — như CLB / quốc gia, mỗi cầu thủ chỉ nhận MỘT trong ba loại (loại mạnh nhất).
-export type TeamColorKind = 'club' | 'nation' | 'season' | 'upgrade' | 'lineup';
+export type TeamColorKind = 'club' | 'nation' | 'season' | 'upgrade' | 'lineup' | 'album';
 type IdentityKind = 'club' | 'nation' | 'season';
 /** Một buff một cầu thủ thực nhận (key = mã CLB / quốc gia / id quy tắc cấp thẻ). */
 export interface AppliedBuff {
-  kind: TeamColorKind;
+  kind: TeamColorKind;  // 'album' = lá bài Sổ sưu tầm đang gắn, ovr có thể lẻ 0,5 (album-gear.ts)
   key: string;
   tier: number;
   ovr: number;
@@ -76,6 +76,7 @@ export interface BuffResult {
   baseOvr: number;
   ovrBonus: number;
   finalOvr: number;
+  exactOvr?: number;  // finalOvr chưa làm tròn (lá bài cộng lẻ 0,5), dùng tính OVR đội
   stats: StatTotals;
   applied: AppliedBuff[];
 }
@@ -105,7 +106,7 @@ const UPGRADE_COLORS: { id: string; name: string; minLevel: number; tiers: [numb
 ];
 export const upgradeColorName = (minLevel: number) => UPGRADE_COLORS.find(c => c.minLevel === minLevel)?.name ?? `Cấp +${minLevel}`;
 // Tên hiển thị của một team color: "QG Brazil cấp 1", "Vàng cấp 2".
-export const teamColorName = (c: Pick<AppliedBuff, 'kind' | 'key' | 'tier' | 'minLevel'>) => c.kind === 'lineup' ? 'Vào đội hình' : `${c.kind === 'upgrade' ? upgradeColorName(c.minLevel!) : `${c.kind === 'club' ? 'CLB' : c.kind === 'season' ? 'Mùa' : 'QG'} ${c.kind === 'club' ? clubFullName(c.key) : c.key}`} cấp ${c.tier}`;
+export const teamColorName = (c: Pick<AppliedBuff, 'kind' | 'key' | 'tier' | 'minLevel'>) => c.kind === 'lineup' ? 'Vào đội hình' : c.kind === 'album' ? 'Lá bài Sổ sưu tầm' : `${c.kind === 'upgrade' ? upgradeColorName(c.minLevel!) : `${c.kind === 'club' ? 'CLB' : c.kind === 'season' ? 'Mùa' : 'QG'} ${c.kind === 'club' ? clubFullName(c.key) : c.key}`} cấp ${c.tier}`;
 export const DEFAULT_TEAM_COLOR_CONFIG: TeamColorConfig = {
   maxPlayers: 11,
   club: tiers(['passing', 'dribbling']),
@@ -227,7 +228,7 @@ export function analyzeTeamColors(startingXI: readonly Player[], config: TeamCol
   });
 
   // Danh sách kích hoạt: CLB → quốc gia → cấp thẻ; trong từng loại mốc cao trước, nhóm đông trước.
-  const order = { club: 0, nation: 1, season: 2, upgrade: 3, lineup: 4 };
+  const order = { club: 0, nation: 1, season: 2, upgrade: 3, lineup: 4, album: 5 };
   // Team color không ai nhận thì không hiện: đủ thẻ +8 thì không còn hiện bạc; 3 cầu thủ Pháp đều đã nhận CLB Barcelona mạnh hơn
   // thì không hiện QG Pháp (CLB và quốc gia không cộng dồn, mỗi người chỉ nhận một mức).
   const list = [...active.values(), ...activeRules].filter(color => color.beneficiaries.length).sort((a, b) => order[a.kind] - order[b.kind] || (b.minLevel ?? 0) - (a.minLevel ?? 0) || b.tier - a.tier || b.members.length - a.members.length || (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));

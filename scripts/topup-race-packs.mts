@@ -4,6 +4,8 @@
 //   npx tsx scripts/topup-race-packs.mts                           xem thử
 //   npx tsx scripts/topup-race-packs.mts --write                   ghi src/packs.json (thay gói tdhm-* cũ) + ghép ảnh còn thiếu (--art: ghép lại hết)
 //   npx tsx scripts/topup-race-packs.mts --sql <tên file>          in migration điền fco_topup_stage_rewards ra supabase/migrations/<tên file> (không ghi đè file đã có)
+//   npx tsx scripts/topup-race-packs.mts --table topup-race-rewards-bl.json --write   chỉ thêm / thay các gói trong bảng riêng đó (chặng Tổng kết = gói BL,
+//                                                                  2026-12-28, migration 202612280001 viết tay), không đụng gói tdhm-* khác
 // Mã gói: tdhm-<mùa>-c<N>-<cấp>. Một gói có thể là quà của nhiều hạng / chặng. Gói chỉ định: người chơi tự chọn 1 trong N cầu thủ giá cao nhất.
 // Giá gói = giá trị trung bình thẻ mở ra × 0,078, làm tròn 3 chữ số (như các gói quà sự kiện khác). Gói vượt 1.000 tỷ thì ghi 1.000 tỷ (trần của pack-rules).
 import { execFileSync } from 'node:child_process';
@@ -15,11 +17,12 @@ const { customPack, packOdds, fixedLevel, ovr, isMilestonePack, isBilacPrizePack
 const { marketQuote } = await mod('market.ts');
 const { packError } = await mod('admin/pack-rules.ts');
 const WRITE = process.argv.includes('--write'), ART = process.argv.includes('--art');
+const tableAt = process.argv.indexOf('--table'), TABLE = tableAt > 0 ? process.argv[tableAt + 1] : '';
 const sqlAt = process.argv.indexOf('--sql'), SQL = sqlAt > 0 ? process.argv[sqlAt + 1] : '';
 const S: Record<string, [string, string]> = { dr: ['DR', 'DERBY RIVALS'], ws: ['WS', 'WINNING STREAK'], prime: ['IP', 'INFINITE PRIME'], el: ['EL', 'ETERNAL LEGENDS'],
-  tsubasa: ['TSUBASA', 'CAPTAIN TSUBASA'], prm: ['PRIME', 'PRIME'], my: ['MY', 'MYTHIC MY'] };
+  tsubasa: ['TSUBASA', 'CAPTAIN TSUBASA'], prm: ['PRIME', 'PRIME'], my: ['MY', 'MYTHIC MY'], bluelock: ['BL', 'BLUE LOCK'] };
 type R = { season: string; code: string; choose: number; level: number };
-const table = JSON.parse(readFileSync(join(process.cwd(), 'scripts', 'data', 'topup-race-rewards.json'), 'utf8')) as { source: string; stageNames: string[]; stages: R[][][] };
+const table = JSON.parse(readFileSync(join(process.cwd(), 'scripts', 'data', TABLE || 'topup-race-rewards.json'), 'utf8')) as { source: string; stageNames: string[]; stages: R[][][] };
 const idOf = (r: R) => `tdhm-${r.code}-c${r.choose}-${r.level}`;
 const defs = new Map<string, R>();
 for (const stage of table.stages) for (const row of stage) for (const r of row) defs.set(idOf(r), r);
@@ -50,7 +53,7 @@ console.log(out.length, 'goi');
 if (WRITE) {
   const file = join(process.cwd(), 'src', 'packs.json');
   const data = JSON.parse(readFileSync(file, 'utf8'));
-  data.packs = [...data.packs.filter((p: any) => !p.id.startsWith('tdhm-')), ...out];
+  data.packs = [...data.packs.filter((p: any) => TABLE ? !defs.has(p.id) : !p.id.startsWith('tdhm-') || p.id.startsWith('tdhm-bl-')), ...out];
   writeFileSync(file, JSON.stringify(data, null, 2) + '\n', 'utf8');
   console.log('da ghi', out.length, 'goi tdhm-* vao src/packs.json');
   let made = 0;
@@ -61,6 +64,7 @@ if (WRITE) {
   }
   console.log('da ghep', made, 'anh /', art.length);
 }
+if (SQL && TABLE) throw new Error('--table khong sinh migration, viet tay');
 if (SQL) {
   const file = join(process.cwd(), 'supabase', 'migrations', SQL);
   if (existsSync(file)) throw new Error('migration da co, khong ghi de: ' + SQL);

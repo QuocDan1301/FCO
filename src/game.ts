@@ -102,7 +102,7 @@ export type Lineup = { formation: string; slots: (string | null)[]; custom?: (Li
 // 10 chiến thuật đội hình: người chơi đặt tên và sơ đồ cho từng chiến thuật (squad.ts getTactics).
 export type Tactic = { name: string; formation: string };
 export type Lineups = { active: number; sets: Lineup[] };
-export type Save = { version: 1; squadRules?: number; tactics?: Tactic[]; balance: number; cards: Card[]; history: Entry[]; daily: string; opened: number; upgrades: number; sound: boolean; reduced: boolean; quick?: boolean; light?: boolean; open3d?: boolean; lightUpgrade?: boolean; pitchCards?: boolean; unopened?: Record<string, number>; bridge?: BridgeState; squad?: string[]; lineups?: Lineups; locked?: string[]; protection?: { pct: number; fixed: boolean }; fc?: number; membership?: Membership; event?: EventState; reset?: string; bpReset?: string; codes?: string[]; inv?: 1; profile?: Profile; stp?: number; taxVouchers?: TaxVouchers; premiumUntil?: number | null; luxuryUntil?: number | null; royal?: boolean; supreme?: boolean; imperial?: boolean;
+export type Save = { version: 1; squadRules?: number; tactics?: Tactic[]; balance: number; cards: Card[]; history: Entry[]; daily: string; opened: number; upgrades: number; sound: boolean; reduced: boolean; quick?: boolean; light?: boolean; open3d?: boolean; lightUpgrade?: boolean; pitchCards?: boolean; unopened?: Record<string, number>; bridge?: BridgeState; squad?: string[]; lineups?: Lineups; locked?: string[]; protection?: { pct: number; fixed: boolean }; fc?: number; membership?: Membership; event?: EventState; reset?: string; bpReset?: string; codes?: string[]; inv?: 1; profile?: Profile; stp?: number; tfc?: number; taxVouchers?: TaxVouchers; premiumUntil?: number | null; luxuryUntil?: number | null; royal?: boolean; supreme?: boolean; imperial?: boolean;
   // Miniface người chơi chọn (portraits.ts): 'tên|quốc tịch' → spid chân dung, hoặc 'card' = dùng ảnh thẻ.
   minifaces?: Record<string, string>;
   // Phòng thay đồ (src/LockerRoom.tsx, 2026-11-24): trang phục từng thẻ (theo uid) và thiết lập chung của đội; chỉ để hiển thị.
@@ -1096,6 +1096,7 @@ export function validateSave(data: unknown): data is Save {
   // FC và tiến trình sự kiện sai kiểu thì bỏ, không làm hỏng cả bản lưu.
   if (s.fc !== undefined && !(Number.isSafeInteger(s.fc) && s.fc >= 0)) delete s.fc;
   if (s.stp !== undefined && !(Number.isSafeInteger(s.stp) && s.stp >= 0)) delete s.stp;
+  if (s.tfc !== undefined && !(Number.isSafeInteger(s.tfc) && s.tfc >= 0)) delete s.tfc;
   // Miniface: chỉ giữ khoá chuỗi ngắn → spid 9 số, mã ảnh riêng (chữ thường / số nối bằng '-') hoặc 'card', tối đa 1.000 mục.
   if (s.minifaces !== undefined) {
     const m = s.minifaces;
