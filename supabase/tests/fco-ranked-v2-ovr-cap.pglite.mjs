@@ -29,7 +29,7 @@ const run = async f => {
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 };
-const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
+const files = readdirSync(dir).filter(f => f.endsWith('.sql') && f !== '202612310001_fco_ranked_weekly_close.sql').sort();   // file đó đóng GLXH 2.0; ở đây vẫn kiểm tra luật 2.0
 for (const f of files) if (f !== MIG) await run(f);
 let fails = 0;
 const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };

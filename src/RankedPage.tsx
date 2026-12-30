@@ -14,7 +14,7 @@ import WeeklyLineup, { WeeklyBans } from './WeeklyLineup';
 import { marketNow } from './market';
 import { FORMATIONS, DEFAULT_FORMATION } from './squad';
 import { RANKED_AUTO_DELAY, RANKED_INTRO_FOUND, RANKED_INTRO_SEARCH, RANKED_START, RANKED_TRAIT_HINT, RANKED_WAGE_CAP, autoLeft, rankedPlayed, nextTier, rankedTeam, saveRankedAuto, savedRankedAuto, tierById, tierOf } from './ranked';
-import { weeklyLineup } from './ranked';
+import { RANKED_WEEKLY_ENABLED, weeklyLineup } from './ranked';
 import type { RankedBoard, RankedEntry, RankedFinish, RankedMatch, RankedSlot, RankedState, WeeklyDraft } from './ranked';
 import { slotTraits, MatchSim, ballAt, minuteAt, statsAt } from './ranked-sim';
 import type { SimEvent, SimSlot, TraitEvent } from './ranked-sim';
@@ -693,6 +693,8 @@ export default function RankedPage({ save, online, board, onBoard, draftKey, loa
     load(board).then(s => {
       if (id !== request.current) return;
       if (s.activeBoard && s.activeBoard !== board) { onBoard(s.activeBoard); return; }
+      // GLXH 2.0 đã bỏ: chỉ mở lại để đá nốt trận dở, xong thì về GLXH thường.
+      if (board === 'weekly' && !RANKED_WEEKLY_ENABLED && !s.live) { onBoard('ranked'); return; }
       setState(s);
       if (s.live && !introRef.current) setMatch(m => m ?? s.live!);
     }).catch(e => { if (id === request.current) setError((e as Error).message); });
@@ -713,6 +715,7 @@ export default function RankedPage({ save, online, board, onBoard, draftKey, loa
   // fromAuto: trận do chế độ tự đá mở — đội hình không hợp lệ hoặc máy chủ báo lỗi thì tắt auto và báo lý do.
   const find = async (fromAuto = false) => {
     if (busy) return;
+    if (weekly && !RANKED_WEEKLY_ENABLED) { onBoard('ranked'); return; }
     if (weekly && (!rules || marketNow() >= rules.endsAt)) {
       if (fromAuto) setAuto(false);
       setError('Đã sang tuần mới. Kiểm tra lại đội hình trước khi tìm trận.');

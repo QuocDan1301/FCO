@@ -95,7 +95,7 @@ export default function GlxhWheel({ state, spin, onState, onClose, history }: Pr
           <button type="button" className="gw-close" onClick={onClose} aria-label="Đóng"><X size={22}/></button>
         </div>
       </header>
-      <p className="gw-rule">Mỗi trận <b>thắng</b> ở GLXH hoặc GLXH 2.0 được <b>1 lượt quay</b>, mỗi ngày nhận tối đa <b>{cap} lượt</b> tính chung cả hai. Lượt chưa quay được giữ lại, cộng dồn qua các ngày.</p>
+      <p className="gw-rule">Mỗi trận <b>thắng</b> ở GLXH được <b>1 lượt quay</b>, mỗi ngày nhận tối đa <b>{cap} lượt</b>. Lượt chưa quay được giữ lại, cộng dồn qua các ngày.</p>
       {hist.open ? <WheelHistory rows={hist.rows} error={hist.error}/> : <div className="gw-body">
         <div className="gw-wheel-wrap">
           <i className="gw-pointer" aria-hidden="true"/>
@@ -119,7 +119,7 @@ export default function GlxhWheel({ state, spin, onState, onClose, history }: Pr
           </div>
           {busy && pending.current && <button type="button" className="gw-skip" onClick={skip}>Bỏ qua hiệu ứng</button>}
           {!state && <p className="gw-note">Đang tải lượt quay…</p>}
-          {state && spins < 1 && !won && <p className="gw-note">Chưa có lượt quay. Thắng 1 trận GLXH hoặc GLXH 2.0 để nhận lượt.</p>}
+          {state && spins < 1 && !won && <p className="gw-note">Chưa có lượt quay. Thắng 1 trận GLXH để nhận lượt.</p>}
           {won && <div className="gw-won" role="status">
             <h3>Bạn nhận được{won.rewards.length > 1 ? ` (${won.rewards.length} lượt)` : ''}</h3>
             <ul>{wheelSummary(won.rewards).map(r => <li key={r.key} className={`is-${r.kind}`}>{r.text}</li>)}</ul>

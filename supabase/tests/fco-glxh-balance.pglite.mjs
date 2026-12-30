@@ -31,7 +31,7 @@ const run = async f => {
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 };
-const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
+const files = readdirSync(dir).filter(f => f.endsWith('.sql') && f !== '202612310001_fco_ranked_weekly_close.sql').sort();   // file đó đóng GLXH 2.0; ở đây vẫn kiểm tra luật 2.0
 // Áp dụng bản 10, 15 và 20 mùa sau khi đã tạo danh sách 5 mùa bằng hàm cũ.
 const TEN_BANS = '202612240004_fco_ranked_ten_bans.sql', FIFTEEN_BANS = '202612240005_fco_ranked_fifteen_bans.sql', TWENTY_BANS = '202612240006_fco_ranked_twenty_bans.sql';
 for (const f of files) if (![TEN_BANS, FIFTEEN_BANS, TWENTY_BANS].includes(f)) await run(f);

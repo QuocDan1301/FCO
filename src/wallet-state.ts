@@ -230,6 +230,7 @@ const MESSAGES: Record<string, string> = {
   FCO_NOT_ENOUGH_TFC: 'Không đủ TFC. Hãy đổi thêm từ FC.',
   FCO_BAD_CLUB: 'Logo CLB không hợp lệ.',
   FCO_RANKED_TEAM: 'Bộ đội hình đang dùng chưa đủ 11 cầu thủ.',
+  FCO_RANKED_WEEKLY_CLOSED: 'GLXH 2.0 đã đóng. Hãy chuyển sang GLXH thường.',
   FCO_RANKED_BANNED: 'Có thẻ thuộc mùa bị cấm hoặc chưa rõ mùa. Hãy chọn lại cầu thủ.',
   FCO_RANKED_WEEK_CHANGED: 'Đã sang tuần mới. Hãy kiểm tra lại danh sách mùa bị cấm trước khi tìm trận.',
   FCO_RANKED_BANS_UNAVAILABLE: 'Máy chủ chưa có đủ 20 mùa thẻ. Vui lòng thử lại sau.',

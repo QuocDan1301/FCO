@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { getPlayer, players, seasons } from '../src/game.ts';
 import { FORMATIONS } from '../src/squad.ts';
-import { RANKED_TIERS, RANKED_WAGE_CAP, nextTier, rankedTeam, tierOf, weeklyLineup } from '../src/ranked.ts';
+import { RANKED_WEEKLY_ENABLED, RANKED_TIERS, RANKED_WAGE_CAP, nextTier, rankedTeam, tierOf, weeklyLineup } from '../src/ranked.ts';
 import { GOAL_GAP, MatchSim, TRAITS, ballAt, buildTimeline, minuteAt, spreadGoals, statsAt } from '../src/ranked-sim.ts';
 import type { Teams } from '../src/ranked-sim.ts';
 
@@ -478,4 +478,14 @@ test('Đồng hồ nền: không có Worker thì dùng hẹn giờ thường, hu
     await new Promise(r => setTimeout(r, 150));
     assert.deepEqual([many, once, never], [3, 1, 0]);
   } finally { g.window = had.window; g.Worker = had.Worker; }
+});
+
+test('Bỏ GLXH 2.0 (2026-12-31): ẩn nút chuyển chế độ, chữ không còn nhắc 2.0, máy chủ chặn trận mới', () => {
+  assert.equal(RANKED_WEEKLY_ENABLED, false);
+  const src = (f: string) => readFileSync(`src/${f}`, 'utf8');
+  assert.match(src('RankedModes.tsx'), /if \(!RANKED_WEEKLY_ENABLED\) return null;/);
+  assert.match(src('RankedPage.tsx'), /board === 'weekly' && !RANKED_WEEKLY_ENABLED && !s\.live/);
+  assert.ok(!src('GlxhWheel.tsx').includes('GLXH 2.0'));
+  const sql = readFileSync('supabase/migrations/202612310001_fco_ranked_weekly_close.sql', 'utf8');
+  assert.ok(sql.includes('FCO_RANKED_WEEKLY_CLOSED') && !/\b(delete|truncate|drop)\b/i.test(sql));
 });

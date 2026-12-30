@@ -1,4 +1,4 @@
-# Danh sách migration (589 file)
+# Danh sách migration (590 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -755,3 +755,7 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612300018_fco_custom_card_r_james.sql](migrations/202612300018_fco_custom_card_r_james.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5693 R. James (mùa PXR, RB, OVR 134, Anh, CSA vàng Chuyên gia đeo bám)
 - [202612300019_fco_topup_tfc.sql](migrations/202612300019_fco_topup_tfc.sql): Trang nạp: nạp TFC bằng tiền, 1.000đ = 10 TFC, admin duyệt như đơn FC (chạy sau 202612300001)
 - [202612300020_fco_custom_cards_bay_the.sql](migrations/202612300020_fco_custom_cards_bay_the.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 7 thẻ 5694–5700 (Chipp Yeuu, Lê Minh Quang, Cristiano Đức, P. Evra, Phan Nam, A kiên, Saitakien)
+
+## 31/12/2026 (1 file)
+
+- [202612310001_fco_ranked_weekly_close.sql](migrations/202612310001_fco_ranked_weekly_close.sql): Bỏ GLXH 2.0: máy chủ không nhận trận mới, trận dở và quà đợt đang chạy vẫn chốt (chạy sau 202612240003)

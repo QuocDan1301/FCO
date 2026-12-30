@@ -51,6 +51,9 @@ export type RankedTop = { name: string; points: number; tier: RankedTierId; wins
 export type RankedHistory = { time: number; opponent: string; for: number; against: number; delta: number; points: number };
 // live: trận đang diễn (tải lại tab / tắt máy giữa trận) để xem tiếp đúng thời điểm.
 export type RankedBoard = 'ranked' | 'weekly';
+// Người dùng 2026-12-31: "bỏ GLXH 2.0". false = ẩn nút chuyển chế độ ở GLXH và BXH; máy chủ chặn trận mới (202612310001_fco_ranked_weekly_close.sql).
+// Trận 2.0 đang đá dở vẫn mở lại được để đá nốt. Mở lại chế độ: đổi thành true và cho public.fco_ranked_weekly_open() trả về true.
+export const RANKED_WEEKLY_ENABLED: boolean = false;
 export type RankedWeek = { week: string; endsAt: number; bans: string[] };
 // set = đội hình A / B / C (0 / 1 / 2) đang đá: máy chủ lấy lá bài chung gắn cho đội hình đó (202612300006_fco_album_gear.sql).
 export type RankedEntry = { board: RankedBoard; week?: string; set?: number; formation: string; slots: { uid: string; role: string; x: number; y: number; ovr: number }[] };
