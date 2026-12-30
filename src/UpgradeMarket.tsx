@@ -20,6 +20,8 @@ type Props = {
   balance: number;
   onBuy: (offer: Offer) => void;
   onBulkBuy: (offer: Offer, count: number, maxPrice: number) => void;
+  // Số thẻ tối đa một lần mua, theo chỗ trống của kho (buyLimit).
+  maxCount: number;
   levelBadge: (level: number) => string;
 };
 
@@ -38,7 +40,7 @@ function offers() {
   }
   return catalog = list.sort((a, b) => a.price - b.price || b.ovr - a.ovr || a.level - b.level);
 }
-const LIST_LIMIT = 100, MAX_BULK = 100;   // mua hàng loạt tối đa 100 thẻ (người dùng 2026-11-28; máy chủ: 202611280002_fco_mkt_bulk_buy_100.sql)
+const LIST_LIMIT = 100;
 // Ô nhập giá phải hiện đủ số: money() viết gọn từ 1M ("123M") nên gõ tiếp sẽ bị đọc lại thành số nhỏ.
 const fullMoney = new Intl.NumberFormat('vi-VN').format;
 const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
@@ -60,7 +62,7 @@ function Dropdown({ value, options, render, onChange, label, className = '' }: {
   </div>;
 }
 
-export default function UpgradeMarket({ mode, target, free, balance, onBuy, onBulkBuy, levelBadge }: Props) {
+export default function UpgradeMarket({ mode, target, free, balance, onBuy, onBulkBuy, levelBadge, maxCount }: Props) {
   const all = offers();
   const [minOvrAll, maxOvrAll] = useMemo(() => all.reduce(([lo, hi], o) => [Math.min(lo, o.ovr), Math.max(hi, o.ovr)], [Infinity, -Infinity]), [all]);
   const tiers = useMemo(() => TIERS.filter(tier => all.some(o => o.tier === tier)), [all]);
@@ -73,11 +75,11 @@ export default function UpgradeMarket({ mode, target, free, balance, onBuy, onBu
   const [classes, setClasses] = useState<Tier[]>([]);
   const [classesOpen, setClassesOpen] = useState(false);
   const [maxPrice, setMaxPrice] = useState(0);
-  const [count, setCount] = useState(1);
+  const [wanted, setCount] = useState(1), count = Math.min(wanted, maxCount);   // kho vơi chỗ thì số lượng hạ theo
   // Ô số lượng cho gõ tự do (kể cả để trống lúc đang gõ); rời ô thì về lại số hợp lệ.
   const [countText, setCountText] = useState('1');
   useEffect(() => { setCountText(String(count)); }, [count]);
-  const typeCount = (text: string) => { const digits = text.replace(/\D/g, '').slice(0, 3); setCountText(digits); if (digits) setCount(Math.min(MAX_BULK, Math.max(1, Number(digits)))); };
+  const typeCount = (text: string) => { const digits = text.replace(/\D/g, '').slice(0, 3); setCountText(digits); if (digits) setCount(Math.min(maxCount, Math.max(1, Number(digits)))); };
   const listRef = useRef<HTMLDivElement>(null), classBox = useRef<HTMLDivElement>(null);
   useEffect(() => { setOvrs(defaultOvr()); }, [target?.uid, target?.level]);
   useEffect(() => {
@@ -147,7 +149,7 @@ export default function UpgradeMarket({ mode, target, free, balance, onBuy, onBu
       </div>
       <div className="um-bulk-group">
         <label className="um-bulk-row um-max"><span>Giá trị tối đa mỗi thẻ</span><span className="um-max-field"><input inputMode="numeric" value={fullMoney(maxPrice)} onChange={e => setMaxPrice(Math.min(Number.MAX_SAFE_INTEGER, Number(e.target.value.replace(/\D/g, '')) || 0))} onFocus={e => e.target.select()}/><small>{pick ? `Mua với giá ${money(pick.price)}` : money(maxPrice)}</small></span></label>
-        <div className="um-bulk-row"><span>Số lượng</span><div className="um-stepper"><input aria-label="Số lượng thẻ mua" inputMode="numeric" value={countText} onChange={e => typeCount(e.target.value)} onBlur={() => setCountText(String(count))} onFocus={e => e.target.select()} onKeyDown={e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setCount(c => Math.min(MAX_BULK, Math.max(1, c + (e.key === 'ArrowUp' ? 1 : -1)))); } }}/><span><button aria-label="Tăng số lượng" disabled={count >= MAX_BULK} onClick={() => setCount(c => Math.min(MAX_BULK, c + 1))}><ChevronUp size={14}/></button><button aria-label="Giảm số lượng" disabled={count <= 1} onClick={() => setCount(c => Math.max(1, c - 1))}><ChevronDown size={14}/></button></span></div></div>
+        <div className="um-bulk-row"><span>Số lượng</span><div className="um-stepper"><input aria-label="Số lượng thẻ mua" inputMode="numeric" value={countText} onChange={e => typeCount(e.target.value)} onBlur={() => setCountText(String(count))} onFocus={e => e.target.select()} onKeyDown={e => { if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); setCount(c => Math.min(maxCount, Math.max(1, c + (e.key === 'ArrowUp' ? 1 : -1)))); } }}/><span><button aria-label="Tăng số lượng" disabled={count >= maxCount} onClick={() => setCount(c => Math.min(maxCount, c + 1))}><ChevronUp size={14}/></button><button aria-label="Giảm số lượng" disabled={count <= 1} onClick={() => setCount(c => Math.max(1, c - 1))}><ChevronDown size={14}/></button></span></div></div>
       </div>
       <div className="um-bulk-row um-total"><span>Tổng số tiền tiêu hao dự tính</span><strong>{money(estimate)}</strong></div>
       <p className="um-note">{blocked || `Bạn sẽ mua ${count} cầu thủ với giá sàn từ tổng số tiền tiêu hao dự tính trên.${free ? ' Chế độ thử: không trừ BP.' : ''}`}</p>

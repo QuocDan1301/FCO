@@ -60,6 +60,7 @@ import './profile.css';
 import './name-effects.css';
 import { avatarEffectClass, nameEffectClass } from './name-effects';
 import type { NameEffect } from './name-effects';
+import { buyInChunks, buyLimit } from './market-bulk';
 import { INVENTORY_BLOCKED, INVENTORY_LOADING, fetchOldCardCut, fetchInventoryNoCap, adminSyncCatalog, fetchInventoryState, inventoryMode, serverClaimGifts, serverOpen, serverOpenDraft, serverRelease, serverGold, serverPick, serverShop, serverUpgrade, serverMarketBulkBuy, serverMarketSell, serverSell, serverMarketBuy, serverMarketCancel, serverMarketClaim, serverMarketTake, fetchMarketTakeQuote, fetchMarketBook, fetchMarketDepth, fetchMarketQuotes, fetchMyOrders } from './inventory-server';
 import BuyOrderDialog from './BuyOrderDialog';
 import type { InventoryState, ServerRecord, MarketDepth } from './inventory-server';
@@ -391,6 +392,7 @@ type AppProps = { storage?: Pick<Storage, 'getItem' | 'setItem'>; storageKey?: s
 
 // ZaloIcon: src/ZaloIcon.tsx (dùng chung với trang đăng nhập).
 
+const NO_SELLER = walletMessage(new Error('FCO_NO_SELLER'));
 export default function App({ storage = localStorage, storageKey = STORAGE_KEY, accountName, accountEmail = null, joined = null, syncStatus, onLogout, onDeleteAccount, signingOut = false, online = false }: AppProps = {}) {
   const seenKey = `${storageKey}:seen`;
   const [loadNotice] = useState(() => { try { const raw = storage.getItem(storageKey); return raw && !validateSave(JSON.parse(raw)) ? 'Dữ liệu cũ không hợp lệ. Đã mở bộ dữ liệu khởi đầu.' : ''; } catch { return 'Không đọc được dữ liệu đã lưu. Kiểm tra quyền lưu trữ của trình duyệt.'; } });
@@ -825,20 +827,25 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     } catch (e) { notify((e as Error).message); return false; }
     finally { busy.current = false; }
   };
-  // Cửa sổ Mua › Mua thường với số lượng > 1: gửi lần lượt từng lệnh cùng giá, dừng ở lệnh lỗi, báo gộp một lần.
+  // Cửa sổ Mua › Mua thường với số lượng > 1: dừng ở lệnh lỗi, báo gộp một lần.
   const placeBuyOrders = async (card: Pick<Card, 'playerId' | 'level'>, price: number, count: number, direct = false) => {
     if (count <= 1) return placeBuyOrder(card, price, direct);
     if (busy.current) return false;
     const gate = inventoryGate(); if (gate) { notify(gate); return false; }
     busy.current = true;
-    let bought = 0, spent = 0, ordered = 0, error = '';
+    let ordered = 0;
     try {
-      for (let i = 0; i < count; i++) {
+      // Mua hết phần đang có người bán trong giá trước (gộp lệnh), còn thiếu mới treo lệnh từng cái.
+      let saved: ServerRecord | null = null;
+      const now = await buyInChunks(count, async n => { const r = await serverMarketBulkBuy(card.playerId, card.level, n, price, direct); saved = r.save; return r; });
+      let { bought, spent } = now, error = now.error === NO_SELLER ? '' : now.error;
+      if (saved) try { adoptRecord(saved); } catch (e) { error = (e as Error).message; }
+      for (let i = bought; i < count && !error; i++) {
         try {
           const result = await serverMarketBuy(card.playerId, card.level, price, direct);
           adoptRecord(result.save);
           if (result.system || result.matched) { bought++; spent += result.price; } else ordered++;
-        } catch (e) { error = (e as Error).message; break; }
+        } catch (e) { error = (e as Error).message; }
       }
       if (bought && !direct) setMarketPending(p => ({ ...p, cards: p.cards + bought }));
       const name = `${getPlayer(card).name} +${card.level}`;
@@ -904,11 +911,13 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
     const gate = inventoryGate(); if (gate) { notify(gate); return false; }
     busy.current = true;
     try {
-      const result = await serverMarketBulkBuy(card.playerId, card.level, count, maxPrice, direct);
+      let saved: ServerRecord | null = null;
+      const result = await buyInChunks(count, async n => { const r = await serverMarketBulkBuy(card.playerId, card.level, n, maxPrice, direct); saved = r.save; return r; });
+      if (!result.bought) { notify(result.error); return false; }
       // Mua thẳng vào kho (màn nâng cấp): về ngay tab Cầu thủ đang sở hữu, trước khi nạp bản lưu (lỗi nạp không giữ người chơi ở tab mua).
-      if (direct && result.bought > 0) setMatTab('owned');
-      adoptRecord(result.save);
-      if (result.bought < count) notify(`Đã mua ${result.bought}${result.bought < count ? `/${count}` : ''} × ${getPlayer(card).name} +${card.level}, tổng ${money(result.spent)} BP. ${direct ? 'Thẻ đã vào kho.' : 'Thẻ chờ nhận ở TTCN › Lịch sử chuyển nhượng.'}${result.bought < count ? ' Không còn ai bán thêm trong mức giá tối đa.' : ''}`); playSound('success', latest.current.sound);
+      if (direct) setMatTab('owned');
+      if (saved) adoptRecord(saved);
+      if (result.bought < count) notify(`Đã mua ${result.bought}${result.bought < count ? `/${count}` : ''} × ${getPlayer(card).name} +${card.level}, tổng ${money(result.spent)} BP. ${direct ? 'Thẻ đã vào kho.' : 'Thẻ chờ nhận ở TTCN › Lịch sử chuyển nhượng.'}${result.error && result.error !== NO_SELLER ? ` Dừng lại: ${result.error}` : ' Không còn ai bán thêm trong mức giá tối đa hoặc bạn đã hết BP.'}`); playSound('success', latest.current.sound);
       if (!direct) setMarketPending(p => ({ ...p, cards: p.cards + result.bought }));
       return true;
     } catch (e) { notify((e as Error).message); return false; }
@@ -1875,7 +1884,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
             const guard = target && protectionApplies(target) ? activeProtection(save, target, info.energy) : null, guardCost = target && guard ? protectionCost(target, guard) : null;
             return <button className={`fco-ghost fco-protect${guard ? ' is-on' : ''}`} onClick={() => setProtectOpen(true)} disabled={guard === null} title={guard === null ? `Áp dụng cho thẻ từ +${PROTECT_MIN_LEVEL}` : guardShort ? 'Thẻ đặc biệt cần ít nhất 2 vạch năng lượng mới được bảo vệ' : 'Chọn mức bảo vệ khi thất bại'}><ShieldPlus size={15}/>{guardShort ? 'Bảo vệ: cần 2 vạch' : guard ? `Bảo vệ ${guard}%${guardCost ? ` · ${shortPrice(guardCost)}` : ''}` : 'Bảo vệ nâng cấp'}</button>;
           })()}<button className="fco-ghost" onClick={autoPick} disabled={!target || target.level >= MAX_LEVEL} title="Chọn tối đa 5 phôi đủ 5 vạch với tổng giá thấp nhất"><Sparkles size={15}/>Chọn tự động</button><button className="fco-go" onClick={() => { if (!target) return; setTargetOpen(false); setConfirm({ target, materials }); }} disabled={!target || !materials.length || target.level >= MAX_LEVEL || info.chance <= 0} title={needBar ? 'Thẻ riêng cần ít nhất 1 vạch năng lượng mới đập được. Hãy thêm phôi hoặc chọn phôi OVR cao hơn.' : materials.length && info.chance <= 0 ? 'Phôi quá thấp so với thẻ chính nên tỷ lệ thành công là 0%. Hãy thêm phôi OVR cao hơn.' : undefined}>{target?.level === MAX_LEVEL ? 'Đã đạt cấp tối đa' : needBar ? 'Cần ít nhất 1 vạch' : materials.length && info.chance <= 0 ? 'Phôi quá thấp' : 'Tiếp theo'}<ArrowRight size={18}/></button></div></>
-          : <UpgradeMarket mode={matTab} target={target} free={UNLIMITED_COINS} balance={save.balance} onBuy={offer => requestTrade({ kind: 'buy', card: { uid: `market-${offer.playerId}-${offer.level}`, playerId: offer.playerId, level: offer.level, received: 0 } }, true)} onBulkBuy={bulkBuy} levelBadge={levelBadge}/>}
+          : <UpgradeMarket mode={matTab} target={target} free={UNLIMITED_COINS} balance={save.balance} onBuy={offer => requestTrade({ kind: 'buy', card: { uid: `market-${offer.playerId}-${offer.level}`, playerId: offer.playerId, level: offer.level, received: 0 } }, true)} onBulkBuy={bulkBuy} levelBadge={levelBadge} maxCount={buyLimit(cardRoom, 0, true)}/>}
         </div>
       </section>}
       {(view === 'collection' || view === 'lineup') && <nav className="squad-tabs" aria-label="Quản lý đội"><button type="button" className={view === 'collection' ? 'active' : undefined} aria-current={view === 'collection' ? 'page' : undefined} onClick={() => switchView('collection')}>Đăng ký cầu thủ</button><button type="button" className={view === 'lineup' ? 'active' : undefined} aria-current={view === 'lineup' ? 'page' : undefined} onClick={() => switchView('lineup')}>Đội hình</button><button type="button" onClick={() => notify('Chiến thuật đội sắp ra mắt.')}>Chiến thuật đội</button><button type="button" onClick={() => notify('Vai trò cầu thủ sắp ra mắt.')}>Vai trò cầu thủ</button><button type="button" onClick={() => notify('Team color sắp ra mắt.')}>Team color</button></nav>}
@@ -1940,7 +1949,7 @@ export default function App({ storage = localStorage, storageKey = STORAGE_KEY, 
       })()}
     <AnimatePresence>{toast && <motion.div className="toast" role="status" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 10 }}><Info size={18}/><span>{toast}</span><button className="icon-button" aria-label="Đóng thông báo" onClick={() => setToast('')}><X size={15}/></button></motion.div>}</AnimatePresence>
     <AnimatePresence>
-      {buyOrder && <BuyOrderDialog key={`${buyOrder.playerId}-${buyOrder.level}`} card={buyOrder} balance={!serverMode && UNLIMITED_COINS ? Number.MAX_SAFE_INTEGER : save.balance} renderCard={card => <PlayerCard card={card}/>} levelBadge={levelBadge} seasonShort={seasonShort} loadDepth={serverMode ? fetchMarketDepth : localDepth} onPlace={serverMode ? (c, price, count) => placeBuyOrders(c, price, count, !!buyOrder.direct) : localPlace} onBuyNow={serverMode ? (c, count, max) => bulkBuyOnServer(c, count, max, !!buyOrder.direct) : localBuy} onClose={() => setBuyOrder(null)}/>}
+      {buyOrder && <BuyOrderDialog key={`${buyOrder.playerId}-${buyOrder.level}`} card={buyOrder} balance={!serverMode && UNLIMITED_COINS ? Number.MAX_SAFE_INTEGER : save.balance} renderCard={card => <PlayerCard card={card}/>} levelBadge={levelBadge} seasonShort={seasonShort} loadDepth={serverMode ? fetchMarketDepth : localDepth} limit={buyLimit(cardRoom, marketPending.cards, !serverMode || !!buyOrder.direct)} onPlace={serverMode ? (c, price, count) => placeBuyOrders(c, price, count, !!buyOrder.direct) : localPlace} onBuyNow={serverMode ? (c, count, max) => bulkBuyOnServer(c, count, max, !!buyOrder.direct) : localBuy} onClose={() => setBuyOrder(null)}/>}
       {eventMenuOpen && eventChoices.length > 1 && <EventMenu events={eventChoices} onClose={() => setEventMenuOpen(false)}/>}
       {sellOpen && <SellDialog key={`${sellOpen.tab}-${sellOpen.uid ?? ''}`} loadDepth={serverMode ? fetchMarketDepth : undefined} loadQuotes={serverMode ? fetchMarketQuotes : undefined} save={save} initial={sellOpen} free={UNLIMITED_COINS} renderCard={card => <PlayerCard card={card}/>} levelBadge={levelBadge} seasonShort={seasonShort} onSell={sellFromDialog} onClose={() => setSellOpen(null)}/>}
       {packPreview && <Modal key="pack-preview" className="pack-preview-modal" label={`Xem trước ${packPreview.pack.name}`} onClose={() => { if (!previewCard) setPackPreview(null); }}><PackPreview online={online} onPlayer={setPreviewCard} pack={packPreview.pack} count={packPreview.count} free={UNLIMITED_COINS} balance={save.fc ?? 0} onClose={() => setPackPreview(null)} onBuy={() => { const target = packPreview; void purchasePacks(target.pack, target.count).then(ok => { if (ok) setPackPreview(null); }); }} onOpenNow={() => { setPackPreview(null); void buyAndOpen(packPreview.pack, packPreview.count); }}/></Modal>}

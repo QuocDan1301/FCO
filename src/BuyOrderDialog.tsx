@@ -5,6 +5,7 @@ import { MAX_LEVEL, getPlayer, money } from './game';
 import type { Card, Tier } from './game';
 import { PRICE_PERIOD_HOURS, SELL_BAND_PERCENT, SYSTEM_BUY_LEVEL, hasSystemSale, sellRange } from './market';
 import type { MarketDepth } from './inventory-server';
+import { MAX_OPEN_BUY } from './market-bulk';
 import { PriceChart, priceHistory } from './SellDialog';
 import LevelPicker from './LevelPicker';
 import { extraOf } from './player-extra';
@@ -26,14 +27,15 @@ type Props = {
   // Mua thường: count lệnh cùng giá. Mua ngay: tối đa count thẻ, mỗi thẻ không quá maxPrice (fco_mkt_bulk_buy).
   onPlace: (card: Pick<Card, 'playerId' | 'level'>, price: number, count: number) => Promise<boolean>;
   onBuyNow: (card: Pick<Card, 'playerId' | 'level'>, count: number, maxPrice: number) => Promise<boolean>;
+  // Số thẻ tối đa một lần mua, theo chỗ trống của kho (buyLimit).
+  limit: number;
   onClose: () => void;
 };
-const MAX_COUNT = 10;
 const BOOK_ROWS = 8;
 const fullFormat = new Intl.NumberFormat('en-US');
 type Level = { price: number; count: number | string; system?: boolean } | null;
 
-export default function BuyOrderDialog({ card: initial, balance, renderCard, levelBadge, seasonShort, loadDepth, onPlace, onBuyNow, onClose }: Props) {
+export default function BuyOrderDialog({ card: initial, balance, renderCard, levelBadge, seasonShort, loadDepth, limit, onPlace, onBuyNow, onClose }: Props) {
   const [level, setLevel] = useState(initial.level);
   const card = { playerId: initial.playerId, level };
   const player = getPlayer(card), range = sellRange(card);
@@ -80,7 +82,9 @@ export default function BuyOrderDialog({ card: initial, balance, renderCard, lev
   const typed = Number(priceText.replace(/\D/g, '')) || 0;
   const price = tab === 'now' ? bestAsk ?? 0 : typed;
   const priceOk = tab === 'now' ? bestAsk !== null : !!range && price >= range.min && price <= range.max;
-  const maxCount = tab === 'now' ? Math.max(1, Math.min(MAX_COUNT, atBest)) : MAX_COUNT;
+  // Mua ngay: số đang bán ở giá thấp nhất. Mua thường: số đang bán trong giá đặt + tối đa MAX_OPEN_BUY lệnh treo.
+  const onSale = tab === 'now' ? atBest : asks.reduce((n, a) => n + (a.price > typed ? 0 : a.count === '∞' ? Infinity : Number(a.count)), 0) + MAX_OPEN_BUY;
+  const maxCount = Math.max(1, Math.min(limit, onSale));
   const shownCount = Math.min(count, maxCount);
   const putCount = (n: number) => { setCountText(null); setCount(Math.min(maxCount, Math.max(1, n))); };
   const typeCount = (text: string) => { const digits = text.replace(/\D/g, '').slice(0, 3); if (digits) putCount(Number(digits)); else setCountText(''); };
