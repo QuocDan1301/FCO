@@ -10,7 +10,8 @@ from PIL import Image
 root = Path(__file__).resolve().parent.parent
 source = Path(sys.argv[1])
 output = root / 'public/assets/info-frames'
-boxes = [(120,210,168,247),(110,243,176,309),(109,397,186,449),(0,480,555,684)]
+# 2026-12-30: vùng chữ vị trí nới 120–168 → 111–173 (CAM / CDM in sẵn rộng 116–168 cộng mép mờ, hẹp hơn thì sót nét cũ); bản -v3.
+boxes = [(111,210,173,248),(110,243,176,309),(109,397,186,449),(0,480,555,684)]
 count = 0
 for row in csv.DictReader((root/'scripts/data/naruto.csv').open(encoding='utf-8'), delimiter='|'):
     art_path = source / f"art-{row['id']}.png"
@@ -39,6 +40,6 @@ for row in csv.DictReader((root/'scripts/data/naruto.csv').open(encoding='utf-8'
     patch = Image.new('RGBA',(555,684))
     for box in boxes:
         patch.paste(card.crop(box),box[:2])
-    patch.save(output/f"naruto-{row['id']}-v2.webp",lossless=True)
+    patch.save(output/f"naruto-{row['id']}-v3.webp",lossless=True)
     count += 1
 print(f'Generated {count} original-art cleanup patches')

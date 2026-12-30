@@ -264,7 +264,7 @@ const CARD_ANIM: Partial<Record<string, { frame: string; over: string }>> = {
   bluelock: { frame: asset('/assets/bluelock-frame-anim.webp'), over: '/assets/bluelock-over/' },
 };
 // Lớp riêng đã sửa sau khi lên bản chạy thật: tên file thêm hậu tố để người chơi không dính ảnh cũ trong cache (4843: LW + miniface to, 2026-12-14).
-const OVER_REV: Partial<Record<number, string>> = { 4843: '-v2', 4854: '-v2', 4913: '-v2' };
+const OVER_REV: Partial<Record<number, string>> = { 4843: '-v2', 4854: '-v2', 4913: '-v2', 5658: '-v2' };
 // PXR, BLUE LOCK: lớp riêng luôn cùng hậu tố với ảnh thẻ (…-card-v2.webp ↔ <id>-v2.webp), khỏi kê từng mã (2026-12-27, vẽ lại chữ vị trí cả mùa).
 const overRev = (p: Pick<Player, 'id' | 'tier' | 'cardFace'>) => p.tier === 'pxr' || p.tier === 'bluelock' ? /-card(-v\d+)\.webp$/.exec(p.cardFace ?? '')?.[1] ?? '' : OVER_REV[p.id] ?? '';
 const ITM_ANIM_ON = typeof navigator !== 'undefined';

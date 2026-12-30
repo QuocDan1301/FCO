@@ -15,10 +15,10 @@ type Layout = { size: readonly [number, number]; content: Box; clear: readonly B
 // emblem areas are restored; frames, portraits and animation assets are kept.
 const layouts: Record<string, Layout> = {
   my: { size:[427,572], content:[61,80,369,470], clear:[[74,175,150,267],[132,389,291,441]], frame:'my', ink:'#906651' },
-  pxr: { size:[504,752], content:[134,150,386,620], clear:[[149,273,184,302],[139,306,194,362],[180,539,326,587]], frame:'pxr', ink:'#ffd880', nameInk:'#ffe2a6' },
+  pxr: { size:[504,752], content:[134,150,386,620], clear:[[134,270,199,304],[139,306,194,362],[180,539,326,587]], frame:'pxr', ink:'#ffd880', nameInk:'#ffe2a6' },
   db: { size:[1052,1494], content:[175,268,880,1193], clear:[[192,522,302,730],[160,900,892,1166]], frame:'db-clean-v2', ink:'#ffe48f' },
   ts25: { size:[300,414], content:[42,38,268,384], clear:[[38,105,104,201],[96,337,218,379]], frame:'ts25', ink:'#fff' },
-  naruto: { size:[555,684], content:[115,103,419,618], clear:[[120,210,168,247],[110,243,176,309],[109,397,186,449],[0,480,555,684]], frame:'naruto', ink:'#ffc25a', nameInk:'#fff' },
+  naruto: { size:[555,684], content:[115,103,419,618], clear:[[111,210,173,248],[110,243,176,309],[109,397,186,449],[0,480,555,684]], frame:'naruto', ink:'#ffc25a', nameInk:'#fff' },
   ch: { size:[298,373], content:[44,45,254,345], clear:[[62,109,94,135],[61,146,94,184],[107,299,192,328]], ink:'#fff' },
   tsubasa: { size:[264,310], content:[44,37,220,297], clear:[[64,99,96,121],[63,125,97,157],[52,190,104,224],[95,256,176,279]], ink:'#1929c9' },
   el: { size:[273,293], content:[54,29,218,271], clear:[[63,82,96,105],[63,108,96,139],[53,173,103,206],[96,237,178,267]], ink:'#eedfb0', nameInk:'#373a40' },
@@ -47,7 +47,7 @@ export default function UniformCardInformation({ player, card, source, rating, l
     if (!root || !outer) return;
     void (async () => {
       try {
-        const [image, frame] = await Promise.all([load(source), layout.frame ? load(asset(player.tier==='naruto'&&player.id!==4346 ? `/assets/info-frames/naruto-${player.id}-v2.webp` : `/assets/info-frames/${layout.frame}${player.tier==='naruto'&&player.club==='Real Madrid'?'-sand':''}.${player.tier==='db'?'webp':'png'}`)) : Promise.resolve(null)]);
+        const [image, frame] = await Promise.all([load(source), layout.frame ? load(asset(player.tier==='naruto'&&player.id!==4346 ? `/assets/info-frames/naruto-${player.id}-v3.webp` : `/assets/info-frames/${layout.frame}${player.tier==='naruto'&&player.club==='Real Madrid'?'-sand':''}.${player.tier==='db'?'webp':'png'}`)) : Promise.resolve(null)]);
         if (!live || !canvas.current) return;
         const W=image.naturalWidth,H=image.naturalHeight;
         canvas.current.width=W;canvas.current.height=H;
@@ -65,9 +65,14 @@ export default function UniformCardInformation({ player, card, source, rating, l
           }
         }
         if(pxrMask){
-          for(let y=Math.floor(273/752*H);y<Math.ceil(302/752*H);y++)for(let x=Math.floor(149/504*W);x<Math.ceil(184/504*W);x++){
+          // Chữ vị trí in sẵn canh giữa x = 166: hai chữ rộng nhất 145–186 (RW), ba chữ 138–194 (CDM). Nới 2px để xoá cả mép mờ và quầng,
+          // không thì chữ mới đè lên phần chữ cũ còn sót (người dùng 2026-12-30: thẻ Cambiasso).
+          const half=player.pos.length>2?31:24,grow=Math.max(1,Math.round(2*W/504));
+          const tx0=Math.floor((166-half)/504*W),tx1=Math.ceil((166+half)/504*W),ty0=Math.floor(272/752*H),ty1=Math.ceil(303/752*H);
+          for(let y=ty0;y<ty1;y++)for(let x=tx0;x<tx1;x++){
             const i=(y*W+x)*4,r=original.data[i],g=original.data[i+1],b=original.data[i+2];
-            if(Math.abs(r-255)<80&&Math.abs(g-216)<80&&Math.abs(b-128)<90)pxrMask[y*W+x]=1;
+            if(!(Math.abs(r-255)<80&&Math.abs(g-216)<80&&Math.abs(b-128)<90))continue;
+            for(let dy=-grow;dy<=grow;dy++)for(let dx=-grow;dx<=grow;dx++)if(y+dy>=ty0&&y+dy<ty1&&x+dx>=tx0&&x+dx<tx1)pxrMask[(y+dy)*W+x+dx]=1;
           }
         }
         let blank: ImageData | null=null;

@@ -396,6 +396,7 @@ with probe(file, kind, a, b) as (values
   ($q$202612300016_fco_album_trade_5.sql$q$, 'sql', $q$fco_album_config$q$, $q$select (exists (select 1 from public.fco_album_config where id = 1 and rules->'trade'->>'daily' = '5')) as c$q$),
   ($q$202612300017_fco_tcdc_race_top15.sql$q$, 'sql', $q$fco_tcdc_race_rewards$q$, $q$select (exists (select 1 from public.fco_tcdc_race_rewards where rank = 15 and rewards::text like '%tdt-%')) as c$q$),
   ($q$202612300017_fco_tcdc_race_top15.sql$q$, 'fn', $q$fco_tcdc_race_top$q$, $q$limit 15$q$),
+  ($q$202612300020_fco_custom_cards_bay_the.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select ((select count(*) from public.fco_custom_cards where player_id between 5694 and 5700) = 7) as c$q$),
   ($q$202612300019_fco_topup_tfc.sql$q$, 'fn', $q$fco_admin_topup_decide$q$, $q$fco_apply_tfc$q$),
   ($q$202612300019_fco_topup_tfc.sql$q$, 'fn', $q$fco_topup_tfc_order_create$q$, $q$fco_topup_tfc_rate$q$),
   ($q$202612270022_fco_ranked_v2_ovr_cap.sql$q$, 'fn', $q$fco_ranked_play$q$, $q$202612270022: GLXH 2.0 tối đa hơn 3 OVR$q$),

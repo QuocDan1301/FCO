@@ -1291,6 +1291,41 @@
    "label": "Thẻ riêng",
    "card": 5693
   },
+  "mycard-chipp-yeuu": {
+   "person": "Chipp Yeuu|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5694
+  },
+  "mycard-le-minh-quang": {
+   "person": "Lê Minh Quang|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5695
+  },
+  "mycard-cristiano-duc": {
+   "person": "Cristiano Đức|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5696
+  },
+  "mycard-p-evra": {
+   "person": "P. Evra|Senegal",
+   "label": "Thẻ riêng",
+   "card": 5697
+  },
+  "mycard-phan-nam": {
+   "person": "Phan Nam|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5698
+  },
+  "mycard-a-kien": {
+   "person": "A kiên|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5699
+  },
+  "mycard-saitakien": {
+   "person": "Saitakien|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5700
+  },
   "pxr-cristiano-ronaldo": {
    "person": "Cristiano Ronaldo|Bồ Đào Nha",
    "label": "PXR"

@@ -18,7 +18,7 @@ import { playerClubs, playerPenalty, playerPositions } from '../src/squad.ts';
 const MIGRATION = 'supabase/migrations/202612100023_fco_custom_card_nani.sql';
 
 test('thẻ riêng Nani 4836: mùa EL, RW, OVR 133, CSA vàng Siêu Bứt Tốc, ảnh thẻ + khung động + miniface riêng', () => {
-  assert.deepEqual([...CUSTOM_CARD_IDS], [4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4886, 4887, 4888, 4889, 4890, 4891, 4892, 4893, 4894, 4895, 4896, 4897, 4898, 4899, 4900, 4901, 4902, 4903, 4904, 4905, 4906, 4907, 4908, 4909, 4910, 4911, 4912, 4913, 4914, 4915, 4916, 4917, 4918, 4919, 4920, 4921, 4922, 4923, 5655, 5656, 5657, 5658, 5659, 5660, 5661, 5662, 5663, 5664, 5665, 5666, 5667, 5668, 5669, 5670, 5671, 5672, 5673, 5674, 5675, 5676, 5677, 5678, 5679, 5680, 5681, 5682, 5683, 5684, 5685, 5686, 5687, 5688, 5689, 5690, 5691, 5692, 5693]);
+  assert.deepEqual([...CUSTOM_CARD_IDS], [4836, 4837, 4838, 4839, 4840, 4841, 4842, 4843, 4844, 4845, 4846, 4847, 4848, 4849, 4850, 4851, 4852, 4853, 4854, 4886, 4887, 4888, 4889, 4890, 4891, 4892, 4893, 4894, 4895, 4896, 4897, 4898, 4899, 4900, 4901, 4902, 4903, 4904, 4905, 4906, 4907, 4908, 4909, 4910, 4911, 4912, 4913, 4914, 4915, 4916, 4917, 4918, 4919, 4920, 4921, 4922, 4923, 5655, 5656, 5657, 5658, 5659, 5660, 5661, 5662, 5663, 5664, 5665, 5666, 5667, 5668, 5669, 5670, 5671, 5672, 5673, 5674, 5675, 5676, 5677, 5678, 5679, 5680, 5681, 5682, 5683, 5684, 5685, 5686, 5687, 5688, 5689, 5690, 5691, 5692, 5693, 5694, 5695, 5696, 5697, 5698, 5699, 5700]);
   const p = players.find(x => x.id === 4836)!;
   assert.equal(p.name, 'Nani'); assert.equal(p.tier, 'el'); assert.equal(p.pos, 'RW'); assert.equal(p.nation, 'Bồ Đào Nha');
   assert.equal(ovr({ playerId: 4836, level: 1 }), 133);
@@ -1008,15 +1008,15 @@ test('thẻ riêng R. Gullit 5657: mùa MY, ST, OVR 136, Hà Lan, team color Che
   assert.ok(sql.includes("(5657, 'R. Gullit · MY')") && sql.includes("(5657,'my')") && sql.includes("('MYCARD-5657', 5657, 5657)"));
 });
 
-test('thẻ riêng Hoàng Bảo 5658: mùa MY, ST, OVR 132, Việt Nam, team color Real, 1m85 78 kg chân 5/5; không bán, BP 0', () => {
+test('thẻ riêng Hoàng Bảo 5658: mùa MY, ST, OVR 136, Việt Nam, team color Real, 1m85 78 kg chân 5/5; không bán, BP 0', () => {
   const p = players.find(x => x.id === 5658)!;
-  assert.equal(p.name, 'Hoàng Bảo'); assert.equal(p.tier, 'my'); assert.equal(p.pos, 'ST'); assert.equal(p.nation, 'Việt Nam'); assert.equal(p.flag, 'VN'); assert.equal(p.wage, 34);
-  assert.equal(ovr({ playerId: 5658, level: 1 }), 132);
+  assert.equal(p.name, 'Hoàng Bảo'); assert.equal(p.tier, 'my'); assert.equal(p.pos, 'ST'); assert.equal(p.nation, 'Việt Nam'); assert.equal(p.flag, 'VN'); assert.equal(p.wage, 36);
+  assert.equal(ovr({ playerId: 5658, level: 1 }), 136);
   assert.equal(goldTraitOf(5658)?.name, 'Bậc thầy chạy chỗ');
   assert.ok(playerClubs(p).includes('Madrid')); assert.ok(extraOf(5658));
   assert.deepEqual(physicalOf(5658), { height: 185, weight: 78, body: 'TB', left: 5, right: 5 });
-  assert.match(readFileSync('scripts/add-custom-cards.py', 'utf8'), /dict\(id=5658, slug='mycard-hoang-bao', [^\n]*season='my', pos='ST', wage='34', flag='VN'/);
-  for (const f of ['my-5658-card.webp', 'my-over/5658.webp', 'portraits/custom/mycard-hoang-bao.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
+  assert.match(readFileSync('scripts/add-custom-cards.py', 'utf8'), /dict\(id=5658, slug='mycard-hoang-bao', [^\n]*season='my', pos='ST', wage='36', flag='VN'/);
+  for (const f of ['my-5658-card-v2.webp', 'my-over/5658-v2.webp', 'portraits/custom/mycard-hoang-bao.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
   assert.equal(customDefaultOf(5658), 'mycard-hoang-bao');
   assert.ok(isCustomCard(5658) && isTradeLocked({ playerId: 5658 }) && !hasSystemSale({ playerId: 5658 }));
   assert.ok(!packOdds(defaultPacks.find(k => k.id === 'my')!).pool.some(o => o.player.id === 5658), 'gói MY không ra thẻ riêng');
@@ -1613,4 +1613,117 @@ test('thẻ riêng R. James 5693: mùa PXR, RB, OVR 134, Anh, CSA vàng Chuyên 
   for (let level = 1; level <= 16; level++) assert.equal(marketQuote({ playerId: 5693, level }).price, 0);
   const sql = readFileSync('supabase/migrations/202612300018_fco_custom_card_r_james.sql', 'utf8');
   assert.ok(sql.includes("(5693, 'R. James · PXR')") && sql.includes("(5693,'pxr')") && sql.includes("('MYCARD-5693', 5693, 5693)"));
+});
+
+test('thẻ riêng Chipp Yeuu 5694: mùa MY, LW, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ, club Madrid; không bán, BP 0', () => {
+  const p = players.find(x => x.id === 5694)!;
+  assert.deepEqual([p.name, p.tier, p.pos, p.nation, p.flag, p.wage], ['Chipp Yeuu', 'my', 'LW', 'Việt Nam', 'VN', 36]);
+  assert.equal(ovr({ playerId: 5694, level: 1 }), 136);
+  assert.equal(goldTraitOf(5694)?.name, 'Bậc thầy chạy chỗ');
+  assert.deepEqual(playerClubs(p), ['Madrid']); assert.equal(extraOf(5694)!.birth, null);
+  assert.deepEqual(physicalOf(5694), { height: 168, weight: 55, body: 'Nhỏ', left: 5, right: 5 });
+  for (const f of ['my-5694-card.webp', 'my-over/5694.webp', 'portraits/custom/mycard-chipp-yeuu.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
+  assert.equal(customDefaultOf(5694), 'mycard-chipp-yeuu');
+  assert.ok(isCustomCard(5694) && isTradeLocked({ playerId: 5694 }) && !hasSystemSale({ playerId: 5694 }));
+  assert.ok(!packOdds(defaultPacks.find(k => k.id === 'my')!).pool.some(o => o.player.id === 5694), 'gói MY không ra thẻ riêng');
+  for (let level = 1; level <= 16; level++) assert.equal(marketQuote({ playerId: 5694, level }).price, 0);
+  const sql = readFileSync('supabase/migrations/202612300020_fco_custom_cards_bay_the.sql', 'utf8');
+  assert.ok(sql.includes("(5694, 'Chipp Yeuu · MY')") && sql.includes("(5694,'my')") && sql.includes("('MYCARD-5694', 5694, 5694)"));
+});
+
+test('thẻ riêng Lê Minh Quang 5695: mùa MY, ST, OVR 132, Việt Nam, CSA vàng Sát thủ băng cắt, club Madrid; không bán, BP 0', () => {
+  const p = players.find(x => x.id === 5695)!;
+  assert.deepEqual([p.name, p.tier, p.pos, p.nation, p.flag, p.wage], ['Lê Minh Quang', 'my', 'ST', 'Việt Nam', 'VN', 34]);
+  assert.equal(ovr({ playerId: 5695, level: 1 }), 132);
+  assert.equal(goldTraitOf(5695)?.name, 'Sát thủ băng cắt');
+  assert.deepEqual(playerClubs(p), ['Madrid']); assert.equal(extraOf(5695)!.birth, null);
+  assert.deepEqual(physicalOf(5695), { height: 187, weight: 85, body: 'TB', left: 5, right: 5 });
+  for (const f of ['my-5695-card.webp', 'my-over/5695.webp', 'portraits/custom/mycard-le-minh-quang.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
+  assert.equal(customDefaultOf(5695), 'mycard-le-minh-quang');
+  assert.ok(isCustomCard(5695) && isTradeLocked({ playerId: 5695 }) && !hasSystemSale({ playerId: 5695 }));
+  assert.ok(!packOdds(defaultPacks.find(k => k.id === 'my')!).pool.some(o => o.player.id === 5695), 'gói MY không ra thẻ riêng');
+  for (let level = 1; level <= 16; level++) assert.equal(marketQuote({ playerId: 5695, level }).price, 0);
+  const sql = readFileSync('supabase/migrations/202612300020_fco_custom_cards_bay_the.sql', 'utf8');
+  assert.ok(sql.includes("(5695, 'Lê Minh Quang · MY')") && sql.includes("(5695,'my')") && sql.includes("('MYCARD-5695', 5695, 5695)"));
+});
+
+test('thẻ riêng Cristiano Đức 5696: mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ, club Madrid; không bán, BP 0', () => {
+  const p = players.find(x => x.id === 5696)!;
+  assert.deepEqual([p.name, p.tier, p.pos, p.nation, p.flag, p.wage], ['Cristiano Đức', 'pxr', 'ST', 'Việt Nam', 'VN', 36]);
+  assert.equal(ovr({ playerId: 5696, level: 1 }), 136);
+  assert.equal(goldTraitOf(5696)?.name, 'Bậc thầy chạy chỗ');
+  assert.deepEqual(playerClubs(p), ['Madrid']); assert.equal(extraOf(5696)!.birth, null);
+  assert.deepEqual(physicalOf(5696), { height: 187, weight: 85, body: 'TB', left: 5, right: 5 });
+  for (const f of ['pxr-5696-card.webp', 'pxr-over/5696.webp', 'portraits/custom/mycard-cristiano-duc.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
+  assert.deepEqual(statDeltas(p), statDeltas(players.find(x => x.id === 4711)!), 'chỉ số như C. Ronaldo MY');
+  assert.equal(customDefaultOf(5696), 'mycard-cristiano-duc');
+  assert.ok(isCustomCard(5696) && isTradeLocked({ playerId: 5696 }) && !hasSystemSale({ playerId: 5696 }));
+  assert.ok(!packOdds(defaultPacks.find(k => k.id === 'pxr')!).pool.some(o => o.player.id === 5696), 'gói PXR không ra thẻ riêng');
+  for (let level = 1; level <= 16; level++) assert.equal(marketQuote({ playerId: 5696, level }).price, 0);
+  const sql = readFileSync('supabase/migrations/202612300020_fco_custom_cards_bay_the.sql', 'utf8');
+  assert.ok(sql.includes("(5696, 'Cristiano Đức · PXR')") && sql.includes("(5696,'pxr')") && sql.includes("('MYCARD-5696', 5696, 5696)"));
+});
+
+test('thẻ riêng P. Evra 5697: mùa PXR, LB, OVR 130, Senegal, CSA vàng Chuyên gia đeo bám, club Manchester Đỏ; không bán, BP 0', () => {
+  const p = players.find(x => x.id === 5697)!;
+  assert.deepEqual([p.name, p.tier, p.pos, p.nation, p.flag, p.wage], ['P. Evra', 'pxr', 'LB', 'Senegal', 'SN', 32]);
+  assert.equal(ovr({ playerId: 5697, level: 1 }), 130);
+  assert.equal(goldTraitOf(5697)?.name, 'Chuyên gia đeo bám');
+  assert.ok(playerClubs(p).includes('Manchester Đỏ')); assert.equal(extraOf(5697)!.birth, '1981.5.14');
+  assert.deepEqual(physicalOf(5697), { height: 175, weight: 76, body: 'TB', left: 5, right: 3 });
+  for (const f of ['pxr-5697-card.webp', 'pxr-over/5697.webp', 'portraits/custom/mycard-p-evra.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
+  assert.equal(customDefaultOf(5697), 'mycard-p-evra');
+  assert.ok(isCustomCard(5697) && isTradeLocked({ playerId: 5697 }) && !hasSystemSale({ playerId: 5697 }));
+  assert.ok(!packOdds(defaultPacks.find(k => k.id === 'pxr')!).pool.some(o => o.player.id === 5697), 'gói PXR không ra thẻ riêng');
+  for (let level = 1; level <= 16; level++) assert.equal(marketQuote({ playerId: 5697, level }).price, 0);
+  const sql = readFileSync('supabase/migrations/202612300020_fco_custom_cards_bay_the.sql', 'utf8');
+  assert.ok(sql.includes("(5697, 'P. Evra · PXR')") && sql.includes("(5697,'pxr')") && sql.includes("('MYCARD-5697', 5697, 5697)"));
+});
+
+test('thẻ riêng Phan Nam 5698: mùa PXR, CDM, OVR 125, Việt Nam, CSA vàng Nhạc trưởng, club Madrid; không bán, BP 0', () => {
+  const p = players.find(x => x.id === 5698)!;
+  assert.deepEqual([p.name, p.tier, p.pos, p.nation, p.flag, p.wage], ['Phan Nam', 'pxr', 'CDM', 'Việt Nam', 'VN', 32]);
+  assert.equal(ovr({ playerId: 5698, level: 1 }), 125);
+  assert.equal(goldTraitOf(5698)?.name, 'Nhạc trưởng');
+  assert.deepEqual(playerClubs(p), ['Madrid']); assert.equal(extraOf(5698)!.birth, null);
+  assert.deepEqual(physicalOf(5698), { height: 175, weight: 68, body: 'TB', left: 5, right: 5 });
+  for (const f of ['pxr-5698-card.webp', 'pxr-over/5698.webp', 'portraits/custom/mycard-phan-nam.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
+  assert.equal(customDefaultOf(5698), 'mycard-phan-nam');
+  assert.ok(isCustomCard(5698) && isTradeLocked({ playerId: 5698 }) && !hasSystemSale({ playerId: 5698 }));
+  assert.ok(!packOdds(defaultPacks.find(k => k.id === 'pxr')!).pool.some(o => o.player.id === 5698), 'gói PXR không ra thẻ riêng');
+  for (let level = 1; level <= 16; level++) assert.equal(marketQuote({ playerId: 5698, level }).price, 0);
+  const sql = readFileSync('supabase/migrations/202612300020_fco_custom_cards_bay_the.sql', 'utf8');
+  assert.ok(sql.includes("(5698, 'Phan Nam · PXR')") && sql.includes("(5698,'pxr')") && sql.includes("('MYCARD-5698', 5698, 5698)"));
+});
+
+test('thẻ riêng A kiên 5699: mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ, club Madrid; không bán, BP 0', () => {
+  const p = players.find(x => x.id === 5699)!;
+  assert.deepEqual([p.name, p.tier, p.pos, p.nation, p.flag, p.wage], ['A kiên', 'pxr', 'ST', 'Việt Nam', 'VN', 36]);
+  assert.equal(ovr({ playerId: 5699, level: 1 }), 136);
+  assert.equal(goldTraitOf(5699)?.name, 'Bậc thầy chạy chỗ');
+  assert.deepEqual(playerClubs(p), ['Madrid']); assert.equal(extraOf(5699)!.birth, null);
+  assert.deepEqual(physicalOf(5699), { height: 190, weight: 85, body: 'TB', left: 5, right: 5 });
+  for (const f of ['pxr-5699-card.webp', 'pxr-over/5699.webp', 'portraits/custom/mycard-a-kien.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
+  assert.equal(customDefaultOf(5699), 'mycard-a-kien');
+  assert.ok(isCustomCard(5699) && isTradeLocked({ playerId: 5699 }) && !hasSystemSale({ playerId: 5699 }));
+  assert.ok(!packOdds(defaultPacks.find(k => k.id === 'pxr')!).pool.some(o => o.player.id === 5699), 'gói PXR không ra thẻ riêng');
+  for (let level = 1; level <= 16; level++) assert.equal(marketQuote({ playerId: 5699, level }).price, 0);
+  const sql = readFileSync('supabase/migrations/202612300020_fco_custom_cards_bay_the.sql', 'utf8');
+  assert.ok(sql.includes("(5699, 'A kiên · PXR')") && sql.includes("(5699,'pxr')") && sql.includes("('MYCARD-5699', 5699, 5699)"));
+});
+
+test('thẻ riêng Saitakien 5700: mùa PXR, LW, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ, club Milano; không bán, BP 0', () => {
+  const p = players.find(x => x.id === 5700)!;
+  assert.deepEqual([p.name, p.tier, p.pos, p.nation, p.flag, p.wage], ['Saitakien', 'pxr', 'LW', 'Việt Nam', 'VN', 36]);
+  assert.equal(ovr({ playerId: 5700, level: 1 }), 136);
+  assert.equal(goldTraitOf(5700)?.name, 'Bậc thầy chạy chỗ');
+  assert.deepEqual(playerClubs(p), ['Milano']); assert.equal(extraOf(5700)!.birth, null);
+  assert.deepEqual(physicalOf(5700), { height: 175, weight: 70, body: 'TB', left: 5, right: 5 });
+  for (const f of ['pxr-5700-card.webp', 'pxr-over/5700.webp', 'portraits/custom/mycard-saitakien.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
+  assert.equal(customDefaultOf(5700), 'mycard-saitakien');
+  assert.ok(isCustomCard(5700) && isTradeLocked({ playerId: 5700 }) && !hasSystemSale({ playerId: 5700 }));
+  assert.ok(!packOdds(defaultPacks.find(k => k.id === 'pxr')!).pool.some(o => o.player.id === 5700), 'gói PXR không ra thẻ riêng');
+  for (let level = 1; level <= 16; level++) assert.equal(marketQuote({ playerId: 5700, level }).price, 0);
+  const sql = readFileSync('supabase/migrations/202612300020_fco_custom_cards_bay_the.sql', 'utf8');
+  assert.ok(sql.includes("(5700, 'Saitakien · PXR')") && sql.includes("(5700,'pxr')") && sql.includes("('MYCARD-5700', 5700, 5700)"));
 });

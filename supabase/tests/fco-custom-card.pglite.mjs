@@ -63,6 +63,14 @@ const one = async (sql, params = []) => (await db.query(sql, params)).rows[0];
 ok((await one(`select public.fco_trade_locked(4836) as v`)).v === true && (await one(`select public.fco_trade_locked(4139) as v`)).v === false, 'khoá giao dịch đúng thẻ riêng');
 ok((await one(`select public.fco_is_custom_card(4836) as a, public.fco_is_custom_card(4139) as b, public.fco_is_custom_card(null) as c`)).a === true, 'fco_is_custom_card');
 
+// 7 thẻ 5694–5700 (202612300020): đủ bảng, mùa, khoá giao dịch; chạy lại được.
+{
+  const f = '202612300020_fco_custom_cards_bay_the.sql';
+  try { await db.exec(readFileSync(`${dir}/${f}`, 'utf8')); ok(!errs.some(e => e.startsWith('202612300020')), 'bảy thẻ mới: chạy lại được'); } catch (e) { ok(false, 'bảy thẻ mới: ' + e.message); try { await db.exec('rollback'); } catch {} }
+  const v = await one(`select bool_and(public.fco_is_custom_card(i) and public.fco_trade_locked(i)) as a, (select string_agg(tier, ',' order by player_id) from public.fco_player_tiers where player_id between 5694 and 5700) as t from generate_series(5694, 5700) i`);
+  ok(v.a === true && v.t === 'my,my,pxr,pxr,pxr,pxr,pxr', 'bảy thẻ mới: thẻ riêng, khoá giao dịch, đúng mùa');
+}
+
 // BXH đập thẻ OVR.
 await db.query(`insert into public.fco_ranks(user_id, best_ovr, best_player, best_level, best_at) values ($1, 150, 4836, 8, now())`, [Q]);
 let r = await one(`select best_ovr, best_player from public.fco_ranks where user_id = $1`, [Q]);
