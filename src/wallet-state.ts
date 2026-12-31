@@ -335,6 +335,7 @@ const MESSAGES: Record<string, string> = {
   FCO_OTHER_DEVICE: OTHER_DEVICE_MESSAGE,
   FCO_PAGE_SESSION: 'Hãy mở game để làm việc này.',
   FCO_BAD_AMOUNT: 'Số FC không hợp lệ.',
+  FCO_BAD_BP: 'Số BP không hợp lệ.',
   FCO_BAD_UPGRADE_RATE: 'Tỉ lệ đập thẻ phải từ 0 đến 100%, tối đa 2 số lẻ, và chỉ chỉnh được từ +14 trở lên.',
   FCO_LEDGER_NOT_FOUND: 'Không tìm thấy dòng sổ cái này.',
   FCO_LEDGER_NOT_ADMIN_CREDIT: 'Chỉ đổi được lần cộng FC do admin thực hiện.',

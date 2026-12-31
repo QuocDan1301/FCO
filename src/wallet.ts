@@ -281,6 +281,16 @@ export const adminGiftBulk = (batch: string, target: { users: string[] } | { all
 // không thì bỏ qua (skipped). Mỗi lần tối đa 200 tài khoản; cùng batch không trừ hai lần; done / doneFc = cả đợt tới giờ.
 export const adminDeduct = (batch: string, target: { users: string[] } | { all: true; search: string; status: string | null }, amount: number, clamp: boolean, note: string) =>
   call<{ deducted: number; fc: number; balance: number | null; skipped: number; remaining: number; done: number; doneFc: number }>('fco_admin_deduct', { p_batch: batch, p_amount: amount, ...('all' in target ? { p_all: true, p_search: target.search, p_status: target.status } : { p_users: target.users }), p_clamp: clamp, p_note: note });
+// Thu hồi BP (migration 202701010001): cùng cách với trừ FC, trừ thẳng số dư trong kho máy chủ, mỗi lượt 50 tài khoản.
+// adminRecall gộp hai loại tiền về một kết quả: total = tổng đã thu trong cả đợt, balance = số còn lại (chỉ khi vừa trừ trong lượt này).
+export type RecallTarget = { users: string[] } | { all: true; search: string; status: string | null };
+export type RecallResult = { done: number; total: number; balance: number | null; skipped: number; remaining: number };
+export const adminRecall = async (kind: 'bp' | 'fc', batch: string, target: RecallTarget, amount: number, clamp: boolean, note: string): Promise<RecallResult> => {
+  if (kind === 'fc') { const r = await adminDeduct(batch, target, amount, clamp, note); return { done: r.done, total: r.doneFc, balance: r.balance, skipped: r.skipped, remaining: r.remaining }; }
+  const r = await call<{ done: number; doneBp: number; balance: number | null; skipped: number; remaining: number }>('fco_admin_recall_bp', { p_batch: batch, p_amount: amount, ...('all' in target ? { p_all: true, p_search: target.search, p_status: target.status } : { p_users: target.users }), p_clamp: clamp, p_note: note });
+  return { done: r.done, total: r.doneBp, balance: r.balance, skipped: r.skipped, remaining: r.remaining };
+};
+export const adminBpRecalls = (user: string) => call<{ totalBp: number; items: { bp: number; left: number; note: string; time: number }[] }>('fco_admin_bp_recalls', { p_user: user });
 export const adminGiftList = (user: string) => call<AdminGift[]>('fco_admin_gift_list', { p_user: user });
 export const fetchMyGifts = () => call<AdminGift[]>('fco_my_admin_gifts');
 export const ackMyGifts = (ids: number[]) => call<number>('fco_my_admin_gifts_ack', { p_ids: ids });

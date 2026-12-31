@@ -1463,14 +1463,14 @@ test('thẻ riêng Tlinh 5684: mùa PXR, RW, OVR 136, Việt Nam, CSA vàng Siê
   assert.ok(sql.includes("(5684, 'Tlinh · PXR')") && sql.includes("(5684,'pxr')") && sql.includes("('MYCARD-5684', 5684, 5684)"));
 });
 
-test('thẻ riêng WXRDIE 5685: mùa EL, CDM, OVR 130, Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid; không bán, BP 0', () => {
+test('thẻ riêng WXRDIE 5685: mùa EL, CDM, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid; không bán, BP 0', () => {
   const p = players.find(x => x.id === 5685)!;
-  assert.deepEqual([p.name, p.tier, p.pos, p.nation, p.flag, p.wage], ['WXRDIE', 'el', 'CDM', 'Việt Nam', 'VN', 33]);
-  assert.equal(ovr({ playerId: 5685, level: 1 }), 130);
+  assert.deepEqual([p.name, p.tier, p.pos, p.nation, p.flag, p.wage], ['WXRDIE', 'el', 'CDM', 'Việt Nam', 'VN', 37]);
+  assert.equal(ovr({ playerId: 5685, level: 1 }), 136);
   assert.equal(goldTraitOf(5685)?.name, 'Siêu Bứt Tốc');
   assert.deepEqual(playerClubs(p), ['Madrid']); assert.equal(extraOf(5685)!.birth, null);
   assert.deepEqual(physicalOf(5685), { height: 175, weight: 70, body: 'TB', left: 5, right: 5 });
-  for (const f of ['el-5685-card.webp', 'el-over/5685.webp', 'portraits/custom/mycard-wxrdie.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
+  for (const f of ['el-5685-card-v2.webp', 'el-over/5685-v2.webp', 'portraits/custom/mycard-wxrdie.webp']) assert.ok(existsSync(`public/assets/${f}`), f);
   assert.equal(customDefaultOf(5685), 'mycard-wxrdie');
   assert.ok(isCustomCard(5685) && isTradeLocked({ playerId: 5685 }) && !hasSystemSale({ playerId: 5685 }));
   assert.ok(!packOdds(defaultPacks.find(k => k.id === 'el')!).pool.some(o => o.player.id === 5685), 'gói EL không ra thẻ riêng');

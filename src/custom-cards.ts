@@ -94,7 +94,7 @@
 // 2026-12-29: 5682 A. Garnacho (mùa NARUTO, CAM, OVR 132, Argentina, CSA vàng Bậc thầy chạy chỗ, club Madrid) — migration 202612290004_fco_custom_card_garnacho.sql.
 // 2026-12-29: 5683 Trúc Linh (mùa PXR, LW, OVR 134, Việt Nam, CSA vàng Siêu Bứt Tốc, club Milano) — migration 202612290005_fco_custom_card_truc_linh.sql.
 // 2026-12-29: 5684 Tlinh (mùa PXR, RW, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid) — migration 202612290006_fco_custom_card_tlinh.sql.
-// 2026-12-29: 5685 WXRDIE (mùa EL, CDM, OVR 130, Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid) — migration 202612290007_fco_custom_card_wxrdie.sql.
+// 2026-12-29: 5685 WXRDIE (mùa EL, CDM, OVR 136 (làm 130, người dùng nâng 2026-12-31), Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid) — migration 202612290007_fco_custom_card_wxrdie.sql.
 // 2026-12-29: 5686 Khai (mùa PXR, RW, OVR 134, Pháp, CSA vàng Bậc thầy chạy chỗ, club Chelsea) — migration 202612290008_fco_custom_card_khai.sql.
 // 2026-12-29: 5687 A. Lunin (mùa PXR, GK, OVR 136, Ukraine, CSA vàng GK áp đảo không chiến, club Madrid) — migration 202612290009_fco_custom_card_lunin.sql.
 // 2026-12-29: 5688 Quốc Dịu (mùa PXR, RW, OVR 130, Việt Nam, CSA vàng Chuyên gia vô lê, club Manchester Đỏ) — migration 202612290010_fco_custom_card_quoc_diu.sql.

@@ -4,7 +4,7 @@ import { UPGRADE_LEVELS, money, packs } from './game';
 import { RATE_EDIT_MIN_LEVEL, parseUpgradeRates } from './upgrade-rates';
 import { ago, hours, vnd } from './Stats';
 import { giftRewardText } from './gift-codes';
-import { fetchUpgradeRates, adminSubCreate, adminSubSet, adminAccountDelete, adminAccountLock, adminConfirmEmail, adminPinReset, adminPinSet, adminAccountTier, adminCreditStp, adminResetPassword, adminAccountReset, adminAccounts, adminAccountsDelete, adminAccountsPause, adminCredit, adminGiftList, adminLedger, adminSendGift, LEDGER_REASONS, adminGiftBulk, adminDeduct, adminTopupBp, adminBpTopups, BP_PER_VND, BP_TOPUP_MIN_VND, BP_TOPUP_MAX_VND, adminUpgradeBoost, adminUpgradeBoosts } from './wallet';
+import { fetchUpgradeRates, adminSubCreate, adminSubSet, adminAccountDelete, adminAccountLock, adminConfirmEmail, adminPinReset, adminPinSet, adminAccountTier, adminCreditStp, adminResetPassword, adminAccountReset, adminAccounts, adminAccountsDelete, adminAccountsPause, adminCredit, adminGiftList, adminLedger, adminSendGift, LEDGER_REASONS, adminGiftBulk, adminRecall, adminBpRecalls, adminTopupBp, adminBpTopups, BP_PER_VND, BP_TOPUP_MIN_VND, BP_TOPUP_MAX_VND, adminUpgradeBoost, adminUpgradeBoosts } from './wallet';
 import type { AdminAccount, AdminAccountList, AdminGift, LedgerRow } from './wallet';
 import { CreditKindField, LedgerKindButton } from './LedgerKind';
 import type { CreditKind } from './LedgerKind';
@@ -257,35 +257,49 @@ function BpTopupField({ account, busy, run }: { account: AdminAccount; busy: boo
     {log && log.items.length > 0 && <p className="pa-gift-note">Đã nạp BP: <b>{vnd(log.totalVnd)}</b> · {money(log.totalBp)} BP · lần gần nhất {ago(log.items[0].at, Date.now())}</p>}
   </form>;
 }
-// Trừ FC (migration 202611130003): thu hồi / phạt, lý do 'admin_deduct', không làm giảm Đã nạp và doanh thu như ô Cộng / trừ FC nhập số âm.
-function DeductFc({ account, busy, run, onDone }: { account: AdminAccount; busy: boolean; run: (task: () => Promise<string>) => void; onDone: () => void }) {
+// Thu hồi BP / FC: FC từ migration 202611130003 (lý do 'admin_deduct', không làm giảm Đã nạp và doanh thu như ô Cộng / trừ FC nhập số âm),
+// BP từ 202701010001 (trừ số dư trong kho, người chơi thấy lý do trong lịch sử).
+type RecallKind = 'bp' | 'fc';
+const RECALL_KINDS = <><option value="bp">BP</option><option value="fc">FC</option></>;
+const recallHint = (kind: RecallKind) => kind === 'fc' ? 'ghi vào sổ cái' : 'người chơi thấy trong lịch sử';
+const recallNote = (kind: RecallKind) => kind === 'fc' ? 'Không tính vào Đã nạp, doanh thu và FC người chơi đã dùng.' : 'Chỉ trừ BP trong số dư; BP đang ở lệnh mua trên chợ, tiền bán chưa nhận và quà chưa nhận giữ nguyên.';
+function RecallMoney({ account, busy, run, onDone }: { account: AdminAccount; busy: boolean; run: (task: () => Promise<string>) => void; onDone: () => void }) {
+  const [kind, setKind] = useState<RecallKind>('bp');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [clamp, setClamp] = useState(false);
-  // Mã đợt: bấm lại sau lỗi mạng thì máy chủ không trừ lần hai; đổi số / tài khoản thì đợt mới.
+  const [log, setLog] = useState<Awaited<ReturnType<typeof adminBpRecalls>> | null>(null);
+  // Mã đợt: bấm lại sau lỗi mạng thì máy chủ không trừ lần hai; đổi loại / số / tài khoản thì đợt mới.
   const batch = useRef<string | null>(null);
-  useEffect(() => { batch.current = null; }, [amount, clamp, account.id]);
-  const value = Number(amount.replace(/[.\s]/g, ''));
+  useEffect(() => { batch.current = null; }, [kind, amount, clamp, account.id]);
+  const loadLog = () => { void adminBpRecalls(account.id).then(setLog).catch(() => setLog(null)); };
+  useEffect(loadLog, [account.id]);
+  const unit = giftUnit(kind), have = kind === 'fc' ? account.fc : account.hasSave ? account.bp : 0;
+  const value = giftValue(amount);
   const valid = Number.isSafeInteger(value) && value > 0;
   const submit = () => {
     if (!valid) return;
-    if (!confirm(`Trừ ${money(value)} FC của ${account.login}?${clamp ? ' Không đủ thì trừ hết số đang có.' : ''}\n(Không tính vào Đã nạp và doanh thu)`)) return;
+    if (!confirm(`Thu hồi ${money(value)} ${unit} của ${account.login}?${clamp ? ' Không đủ thì trừ hết số đang có.' : ''}`)) return;
     run(async () => {
       const id = batch.current ??= crypto.randomUUID();
-      const r = await adminDeduct(id, { users: [account.id] }, value, clamp, note.trim());
+      const r = await adminRecall(kind, id, { users: [account.id] }, value, clamp, note.trim());
       batch.current = null;
-      if (!r.done) throw new Error(r.skipped ? `${account.login} không đủ ${money(value)} FC (hoặc chưa vào game lần nào). Tích "Không đủ thì trừ hết" để trừ hết số đang có.` : 'Không trừ được FC.');
-      setAmount(''); setNote(''); setClamp(false); onDone();
-      return `Đã trừ ${money(r.doneFc)} FC của ${account.login}${r.balance !== null ? ` · còn ${money(r.balance)} FC` : ''}.`;
+      if (!r.done) throw new Error(r.skipped ? `${account.login} không đủ ${money(value)} ${unit} (hoặc chưa vào game lần nào). Tích "Không đủ thì trừ hết" để trừ hết số đang có.` : `Không thu hồi được ${unit}.`);
+      setAmount(''); setNote(''); setClamp(false); onDone(); loadLog();
+      return `Đã thu hồi ${money(r.total)} ${unit} của ${account.login}${r.balance !== null ? ` · còn ${money(r.balance)} ${unit}` : ''}.`;
     });
   };
   return <form onSubmit={e => { e.preventDefault(); submit(); }}>
-    <h3>Trừ FC</h3>
-    <p className="pa-gift-note">Thu hồi FC (phạt, cộng nhầm quà…). Không tính vào Đã nạp, doanh thu và FC người chơi đã dùng. Sửa một lần nạp theo bill bị nhầm thì dùng ô Cộng / trừ FC với số âm.</p>
-    <label className="pa-field"><span>Số FC cần trừ <small>đang có {money(account.fc)} FC</small></span><input value={amount} inputMode="numeric" onChange={e => setAmount(e.target.value.replace(/[^\d.\s]/g, '').slice(0, 16))} placeholder="vd. 5000" autoComplete="off"/></label>
-    <label className="pa-field"><span>Lý do <small>ghi vào sổ cái</small></span><input value={note} onChange={e => setNote(e.target.value)} maxLength={200}/></label>
+    <h3>Thu hồi BP / FC</h3>
+    <label className="pa-field"><span>Loại</span><select value={kind} onChange={e => { setKind(e.target.value as RecallKind); setAmount(''); }}>{RECALL_KINDS}</select></label>
+    <label className="pa-field"><span>Số {unit} thu hồi <small>đang có {money(have)} {unit}</small></span><input value={amount} inputMode="numeric" onChange={e => setAmount(giftInput(kind, e.target.value))} placeholder={kind === 'fc' ? 'vd. 5000' : 'vd. 10.000.000.000'} autoComplete="off"/></label>
+    {valid && <p className="pa-gift-note">= <b>{money(value)} {unit}</b></p>}
+    <button type="button" className="pa-account-link" disabled={busy || have <= 0} onClick={() => { setAmount(String(have)); setClamp(true); }}>Lấy hết số đang có</button>
+    <label className="pa-field"><span>Lý do <small>{recallHint(kind)}</small></span><input value={note} onChange={e => setNote(e.target.value)} maxLength={200}/></label>
     <label className="pa-account-check"><input type="checkbox" checked={clamp} onChange={e => setClamp(e.target.checked)}/>Không đủ thì trừ hết số đang có</label>
-    <button type="submit" className="primary-button" disabled={busy || !valid}><CircleMinus size={16}/>Trừ FC</button>
+    <button type="submit" className="primary-button" disabled={busy || !valid}><CircleMinus size={16}/>Thu hồi {unit}</button>
+    <p className="pa-gift-note">{recallNote(kind)}{kind === 'fc' ? ' Sửa một lần nạp theo bill bị nhầm thì dùng ô Cộng / trừ FC với số âm.' : ''}</p>
+    {kind === 'bp' && log && log.items.length > 0 && <div className="pa-account-ledger"><p><b>Đã thu hồi {money(log.totalBp)} BP</b></p>{log.items.map((x, i) => <p key={`${x.time}-${i}`}><b className="pa-minus">−{money(x.bp)} BP</b> <small>{x.note ? `${x.note} · ` : ''}còn {money(x.left)} · {time(x.time)}</small></p>)}</div>}
   </form>;
 }
 function ManageAccount({ account, onChanged, onDeleted }: { account: AdminAccount; onChanged: () => void; onDeleted: (login: string) => void }) {
@@ -368,7 +382,7 @@ function ManageAccount({ account, onChanged, onDeleted }: { account: AdminAccoun
         <label className="pa-field"><span>Ghi chú <small>vd. mã giao dịch ngân hàng</small></span><input value={note} onChange={e => setNote(e.target.value)} maxLength={200}/></label>
         <button type="submit" className="primary-button" disabled={busy}><Coins size={16}/>Xác nhận</button>
       </form>
-      <DeductFc account={account} busy={busy} run={task => void run(task)} onDone={() => void loadLedger()}/>
+      <RecallMoney account={account} busy={busy} run={task => void run(task)} onDone={() => void loadLedger()}/>
       <SendGift account={account} busy={busy} run={task => void run(task)} onSent={() => void loadLedger()}/>
       <StarPointField account={account} busy={busy} run={task => void run(task)}/>
       <BpTopupField account={account} busy={busy} run={task => void run(task)}/>
@@ -440,13 +454,14 @@ export default function Accounts({ initialSearch = '' }: { initialSearch?: strin
   // Mã đợt tặng: giữ khi bấm lại sau lỗi (máy chủ bỏ qua người đã nhận trong đợt), đổi khi tặng xong / đổi quà / đổi danh sách chọn.
   const giftBatch = useRef<string | null>(null);
   useEffect(() => { giftBatch.current = null; }, [giftKind, giftAmount, giftPack, selected, allMatching, search, status]);
-  // Trừ FC hàng loạt (migration 202611130003): cùng mã đợt thì gọi lại không trừ hai lần.
+  // Thu hồi BP / FC hàng loạt (202701010001, 202611130003): cùng mã đợt thì gọi lại không trừ hai lần.
   const [bulkDeduct, setBulkDeduct] = useState(false);
+  const [deductKind, setDeductKind] = useState<RecallKind>('bp');
   const [deductAmount, setDeductAmount] = useState('');
   const [deductNote, setDeductNote] = useState('');
   const [deductClamp, setDeductClamp] = useState(false);
   const deductBatch = useRef<string | null>(null);
-  useEffect(() => { deductBatch.current = null; }, [deductAmount, deductClamp, selected, allMatching, search, status]);
+  useEffect(() => { deductBatch.current = null; }, [deductKind, deductAmount, deductClamp, selected, allMatching, search, status]);
   const [bulkDeleteText, setBulkDeleteText] = useState('');
   const request = useRef(0);
   const view = useRef({ search, sort, asc, page, status }); view.current = { search, sort, asc, page, status };
@@ -513,24 +528,24 @@ export default function Accounts({ initialSearch = '' }: { initialSearch?: strin
     } catch (e) { setError(`${(e as Error).message} Bấm Tặng quà lại để tặng nốt (giữ nguyên quà và danh sách chọn thì người đã nhận không nhận trùng).`); }
     finally { setBusy(false); }
   };
-  const bulkDeductFc = async () => {
-    const value = Number(deductAmount.replace(/[.\s]/g, ''));
-    if (!Number.isSafeInteger(value) || value <= 0) { setError('Nhập số FC muốn trừ.'); return; }
-    if (!confirm(`Trừ ${money(value)} FC của ${allMatching ? 'tất cả ' : ''}${money(selectedCount)} tài khoản?\n${deductClamp ? 'Tài khoản không đủ thì trừ hết số đang có.' : 'Tài khoản không đủ FC thì bỏ qua.'}${allMatching ? ' Bỏ qua tài khoản admin.' : ''}\n(Không tính vào Đã nạp và doanh thu)`)) return;
+  const bulkRecall = async () => {
+    const value = giftValue(deductAmount), unit = giftUnit(deductKind);
+    if (!Number.isSafeInteger(value) || value <= 0) { setError(`Nhập số ${unit} muốn thu hồi.`); return; }
+    if (!confirm(`Thu hồi ${money(value)} ${unit} của ${allMatching ? 'tất cả ' : ''}${money(selectedCount)} tài khoản?\n${deductClamp ? 'Tài khoản không đủ thì trừ hết số đang có.' : `Tài khoản không đủ ${unit} thì bỏ qua.`}${allMatching ? ' Bỏ qua tài khoản admin.' : ''}`)) return;
     const batch = deductBatch.current ??= crypto.randomUUID();
     const target = allMatching ? { all: true as const, search, status } : { users: [...selected] };
     setBusy(true); setError(''); setNotice('');
     try {
       let result = null;
       for (let round = 0; round < 1000; round++) {
-        result = await adminDeduct(batch, target, value, deductClamp, deductNote.trim());
-        setNotice(`Đang trừ FC… ${money(result.done)} tài khoản xong${result.remaining ? `, còn ${money(result.remaining)}` : ''}.`);
+        result = await adminRecall(deductKind, batch, target, value, deductClamp, deductNote.trim());
+        setNotice(`Đang thu hồi ${unit}… ${money(result.done)} tài khoản xong${result.remaining ? `, còn ${money(result.remaining)}` : ''}.`);
         if (!result.remaining) break;
       }
-      setNotice(`Đã trừ tổng ${money(result?.doneFc ?? 0)} FC của ${money(result?.done ?? 0)} tài khoản${result?.skipped ? `, bỏ qua ${money(result.skipped)} tài khoản ${deductClamp ? 'không có FC' : 'không đủ FC'}` : ''}.`);
+      setNotice(`Đã thu hồi tổng ${money(result?.total ?? 0)} ${unit} của ${money(result?.done ?? 0)} tài khoản${result?.skipped ? `, bỏ qua ${money(result.skipped)} tài khoản ${deductClamp ? 'không có' : 'không đủ'} ${unit}` : ''}.`);
       deductBatch.current = null;
       setBulkDeduct(false); setDeductAmount(''); setDeductNote(''); setDeductClamp(false); clearSelection(); void load();
-    } catch (e) { setError(`${(e as Error).message} Bấm Trừ FC lại để trừ nốt (giữ nguyên số FC và danh sách chọn thì tài khoản đã bị trừ không bị trừ lần nữa).`); }
+    } catch (e) { setError(`${(e as Error).message} Bấm Thu hồi lại để trừ nốt (giữ nguyên số ${unit} và danh sách chọn thì tài khoản đã bị trừ không bị trừ lần nữa).`); }
     finally { setBusy(false); }
   };
   const bulkRemove = async () => {
@@ -581,7 +596,7 @@ export default function Accounts({ initialSearch = '' }: { initialSearch?: strin
       <button type="button" className="secondary-button" disabled={busy} onClick={() => void bulkPause(true)}><Pause size={15}/>Tạm dừng</button>
       <button type="button" className="secondary-button" disabled={busy} onClick={() => void bulkPause(false)}><Play size={15}/>Bỏ tạm dừng</button>
       <button type="button" className="secondary-button" disabled={busy} aria-expanded={bulkGift} onClick={() => { setBulkGift(!bulkGift); setBulkDelete(false); setBulkDeduct(false); }}><Gift size={15}/>Tặng quà</button>
-      <button type="button" className="secondary-button" disabled={busy} aria-expanded={bulkDeduct} onClick={() => { setBulkDeduct(!bulkDeduct); setBulkGift(false); setBulkDelete(false); }}><CircleMinus size={15}/>Trừ FC</button>
+      <button type="button" className="secondary-button" disabled={busy} aria-expanded={bulkDeduct} onClick={() => { setBulkDeduct(!bulkDeduct); setBulkGift(false); setBulkDelete(false); }}><CircleMinus size={15}/>Thu hồi</button>
       <button type="button" className="secondary-button pa-account-bulk-delete" disabled={busy} aria-expanded={bulkDelete} onClick={() => { setBulkDelete(!bulkDelete); setBulkDeleteText(''); setBulkGift(false); setBulkDeduct(false); }}><Trash2 size={15}/>Xoá</button>
       <button type="button" className="pa-account-link" disabled={busy} onClick={clearSelection}>Bỏ chọn</button>
       {!allMatching && pageAllSelected && data && data.matched > data.accounts.length && <button type="button" className="pa-account-link" disabled={busy} onClick={() => setAllMatching(true)}>Chọn tất cả {money(data.matched)} tài khoản{search || status ? ' đang lọc' : ''}</button>}
@@ -594,12 +609,13 @@ export default function Accounts({ initialSearch = '' }: { initialSearch?: strin
           <button type="submit" className="primary-button" disabled={busy}><Gift size={16}/>{busy ? 'Đang tặng…' : `Tặng cho ${allMatching ? 'tất cả ' : ''}${money(selectedCount)} tài khoản`}</button>
           <p className="pa-gift-note">Không tính vào Đã nạp, doanh thu và Top Đặc Huấn. FC vào ví và pack vào Sổ sưu tầm ngay; gói và BP vào kho khi người chơi mở game. Mỗi tài khoản nhận đúng một lần trong đợt tặng.</p>
         </form>}
-      {bulkDeduct && <form className="pa-account-bulk-confirm pa-account-bulk-gift" onSubmit={e => { e.preventDefault(); void bulkDeductFc(); }}>
-          <label className="pa-field"><span>Số FC trừ mỗi tài khoản</span><input value={deductAmount} onChange={e => setDeductAmount(e.target.value.replace(/[^\d.\s]/g, '').slice(0, 16))} inputMode="numeric" placeholder="vd. 5000" autoComplete="off"/></label>
-          <label className="pa-field"><span>Lý do <small>ghi vào sổ cái</small></span><input value={deductNote} onChange={e => setDeductNote(e.target.value)} maxLength={200}/></label>
+      {bulkDeduct && <form className="pa-account-bulk-confirm pa-account-bulk-gift" onSubmit={e => { e.preventDefault(); void bulkRecall(); }}>
+          <label className="pa-field"><span>Loại</span><select value={deductKind} onChange={e => { setDeductKind(e.target.value as RecallKind); setDeductAmount(''); }}>{RECALL_KINDS}</select></label>
+          <label className="pa-field"><span>Số {giftUnit(deductKind)} thu hồi mỗi tài khoản{giftValue(deductAmount) > 0 && <small> = {money(giftValue(deductAmount))} {giftUnit(deductKind)}</small>}</span><input value={deductAmount} onChange={e => setDeductAmount(giftInput(deductKind, e.target.value))} inputMode="numeric" placeholder={deductKind === 'fc' ? 'vd. 5000' : 'vd. 10.000.000.000'} autoComplete="off"/></label>
+          <label className="pa-field"><span>Lý do <small>{recallHint(deductKind)}</small></span><input value={deductNote} onChange={e => setDeductNote(e.target.value)} maxLength={200}/></label>
           <label className="pa-account-check"><input type="checkbox" checked={deductClamp} onChange={e => setDeductClamp(e.target.checked)}/>Không đủ thì trừ hết số đang có</label>
-          <button type="submit" className="primary-button" disabled={busy}><CircleMinus size={16}/>{busy ? 'Đang trừ…' : `Trừ FC của ${allMatching ? 'tất cả ' : ''}${money(selectedCount)} tài khoản`}</button>
-          <p className="pa-gift-note">Không tính vào Đã nạp và doanh thu. {deductClamp ? 'Tài khoản không đủ thì trừ về 0.' : 'Tài khoản không đủ FC thì bỏ qua, không trừ.'} Mỗi tài khoản bị trừ đúng một lần trong đợt.</p>
+          <button type="submit" className="primary-button" disabled={busy}><CircleMinus size={16}/>{busy ? 'Đang thu hồi…' : `Thu hồi ${giftUnit(deductKind)} của ${allMatching ? 'tất cả ' : ''}${money(selectedCount)} tài khoản`}</button>
+          <p className="pa-gift-note">{recallNote(deductKind)} {deductClamp ? 'Tài khoản không đủ thì trừ về 0.' : `Tài khoản không đủ ${giftUnit(deductKind)} thì bỏ qua, không trừ.`} Mỗi tài khoản bị trừ đúng một lần trong đợt.</p>
         </form>}
       {bulkDelete && <form className="pa-account-bulk-confirm" onSubmit={e => { e.preventDefault(); void bulkRemove(); }}>
         <label className="pa-field"><span>Xoá vĩnh viễn {allMatching ? 'tất cả ' : ''}{money(selectedCount)} tài khoản: gõ <b>{selectedCount}</b> để xác nhận <small>Mất thẻ, BP, FC và sổ cái của các tài khoản này; không khôi phục được. Tài khoản admin được bỏ qua.{allMatching ? ' Tài khoản khớp bộ lọc lúc bấm xoá đều bị xoá, kể cả tài khoản mới đăng ký sau khi chọn.' : ''}</small></span><input value={bulkDeleteText} onChange={e => setBulkDeleteText(e.target.value.replace(/\D/g, ''))} inputMode="numeric" autoComplete="off" aria-label={`Gõ ${selectedCount} để xác nhận xoá`}/></label>

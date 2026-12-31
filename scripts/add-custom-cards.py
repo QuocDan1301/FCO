@@ -245,8 +245,8 @@ CARDS = [
     dict(id=5683, slug='mycard-truc-linh', src='truc-linh.png', season='pxr', pos='LW', wage='35', flag='VN', sfade=(0, 90), face=(180, 420, 870), mini_face=(270, 420, 700)),
     # 2026-12-29: Tlinh (id 5684, mùa PXR, RW, OVR 136, Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid, vé vạn năng) — ảnh mũ đỏ đội ngược (mycard-src/tlinh-mask.py); lương 36 như PXR OVR 136 (5656).
     dict(id=5684, slug='mycard-tlinh', src='tlinh.png', season='pxr', pos='RW', wage='36', flag='VN', face=(35, -20, 1180), mini_face=(240, -65, 670)),
-    # 2026-12-29: WXRDIE (id 5685, mùa EL, CDM, OVR 130, Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid) — tóc dreadlock, áo cổ lông (mycard-src/wxrdie-mask.py); vị trí CDM lấy từ thẻ M. Essien 4157, lương 33 từ Zamorano 4163.
-    dict(id=5685, slug='mycard-wxrdie', src='wxrdie.png', season='el', base=4157, pos=4157, wage=4163, alpha=True, flagpng='VN', width=156, cx=155, bottom=212, bfade=24, mini_face=(225, 60, 1000)),
+    # 2026-12-29: WXRDIE (id 5685, mùa EL, CDM, OVR 136 (làm 130, người dùng nâng 2026-12-31 → lương 37, ảnh -v2), Việt Nam, CSA vàng Siêu Bứt Tốc, club Madrid) — tóc dreadlock, áo cổ lông (mycard-src/wxrdie-mask.py); vị trí CDM lấy từ thẻ M. Essien 4157, lương 37 từ Beckenbauer 4091.
+    dict(id=5685, slug='mycard-wxrdie', src='wxrdie.png', rev='-v2', season='el', base=4157, pos=4157, wage=4091, alpha=True, flagpng='VN', width=156, cx=155, bottom=212, bfade=24, mini_face=(225, 60, 1000)),
     # 2026-12-29: Khai (id 5686, mùa PXR, RW, OVR 134, Pháp, CSA vàng Bậc thầy chạy chỗ, club Chelsea) — ảnh nền đen áo Chelsea 2012, đeo kính, tay cầm điếu thuốc có sẵn trong ảnh (mycard-src/khai-mask.py); lương 35 như Trúc Linh 5683.
     dict(id=5686, slug='mycard-khai', src='khai.png', season='pxr', pos='RW', wage='35', flag='FR', sfade=(180, 90), mini_sfade=None, face=(-60, 120, 1100), mini_face=(130, 90, 720)),
     # 2026-12-29: A. Lunin (id 5687, mùa PXR, GK, OVR 136, Ukraine, CSA vàng GK áp đảo không chiến, club Madrid) — ảnh nền trắng áo GK Real đen, găng trắng (mycard-src/lunin-mask.py); lương 36 như PXR OVR 136 (5656).

@@ -406,6 +406,8 @@ with probe(file, kind, a, b) as (values
   ($q$202612310004_fco_mycard_restore_lost.sql$q$, 'col', $q$fco_mycard_restores$q$, $q$press_at$q$),
   ($q$202612310006_fco_admin_gift_album.sql$q$, 'fn', $q$fco_admin_gift_bulk$q$, $q$if p_album is not null then$q$),
   ($q$202612310006_fco_admin_gift_album.sql$q$, 'fn', $q$fco_inv_reward_text$q$, $q$pack Sổ sưu tầm$q$),
+  ($q$202701010001_fco_admin_recall_bp.sql$q$, 'fn', $q$fco_admin_recall_bp$q$, $q$insert into public.fco_bp_recalls$q$),
+  ($q$202701010001_fco_admin_recall_bp.sql$q$, 'fn', $q$fco_flag$q$, $q$public.fco_bp_recalls$q$),
   ($q$202612270022_fco_ranked_v2_ovr_cap.sql$q$, 'fn', $q$fco_ranked_play$q$, $q$202612270022: GLXH 2.0 tối đa hơn 3 OVR$q$),
   ($q$202612300013_fco_topup_race_final_bl_keep.sql (thay 202612280001)$q$, 'sql', $q$fco_topup_stage_rewards$q$, $q$select (exists (select 1 from public.fco_topup_stage_rewards where stage = 3 and rewards::text like '%tdhm-bl-%' and rewards::text like '%tdhm-ip-%')) as c$q$),
   ($q$202612290002_fco_ranked_ovr_sixth.sql$q$, 'fn', $q$fco_ranked_odds$q$, $q$-- 202612290002: chỉ giữ 1/6$q$),
