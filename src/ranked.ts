@@ -33,7 +33,7 @@ export type RankedMe = { points: number; tier: RankedTierId; wins: number; draws
 // traits: số CSA vàng của 11 người đá chính (CSA gốc + ô tự chọn) do máy chủ đếm; traitShift: OVR hiệu dụng mình được cộng (âm = bị trừ)
 // khi tính kết quả — migration 202612230007_fco_ranked_gold_traits.sql; trận cũ không có.
 export type RankedMatch = {
-  // Gặp người thật: valueBonus = phần tỉ lệ thắng cộng cho đội hình chính nhiều BP hơn, value = tổng giá 11 thẻ (tối đa 70%, 202612290003_fco_ranked_squad_value_bonus_70.sql).
+  // Gặp người thật: valueBonus = phần tỉ lệ thắng cộng cho đội hình chính nhiều BP hơn, value = tổng giá 11 thẻ (tối đa 90%, 202612310005_fco_ranked_squad_value_bonus_90.sql).
   // Gặp đội máy: priceShift = OVR hiệu dụng từ giá, value = giá trung bình nhân (202612240022_fco_ranked_price_shift.sql).
   seed: number; score: [number, number]; goals: RankedGoal[]; traitShift?: number; priceShift?: number; valueBonus?: number;
   // effect: viền Premium của chủ đội (name-effects.ts), migration 202611120007.

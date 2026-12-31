@@ -23,7 +23,7 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-const MIG = '202612290002_fco_ranked_ovr_sixth.sql', SHARE = 6, OLDER = ['202612280005_fco_ranked_ovr_half.sql', '202612290001_fco_ranked_ovr_third.sql'], FAVOR = '202612250007_fco_ranked_ovr_favor_2.sql', BONUS = '202612290003_fco_ranked_squad_value_bonus_70.sql';
+const MIG = '202612290002_fco_ranked_ovr_sixth.sql', SHARE = 6, OLDER = ['202612280005_fco_ranked_ovr_half.sql', '202612290001_fco_ranked_ovr_third.sql'], FAVOR = '202612250007_fco_ranked_ovr_favor_2.sql', BONUS = '202612310005_fco_ranked_squad_value_bonus_90.sql';
 const run = async f => {
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
@@ -60,9 +60,9 @@ for (const t of Object.keys(botWas)) ok(show(await T(5, 0, 1, true, t)) === botW
 for (const [d, b] of [[1, 0], [3, 0], [-3, 0], [10, 0], [1, .28], [-3, .56], [3, -.42]]) { const o = await V(d, b);
   const s = (await db.query(`select avg((s.gm > s.go)::int)::float win, avg((s.gm = s.go)::int)::float draw, avg((s.gm < s.go)::int)::float loss from generate_series(1, ${N}) g, lateral public.fco_ranked_score_value($1::double precision + g * 0, 0, false, 'bronze', 0, $2) s`, [d, b])).rows[0];
   ok(['win', 'draw', 'loss'].every(k => Math.abs(s[k] - o[k]) < .022), `mô phỏng ${N} trận chênh ${d} OVR, BP ${b}: ${show(s)} (tính ra ${show(o)})`); }
-for (const d of [-5, -3, -1, 0, 1, 3, 5]) { const row = []; for (const b of [0, .14, .28, .42, .56, .7]) row.push(await V(d, b)); ok(row.every((x, i) => !i || x.win > row[i - 1].win), `chênh ${d} OVR theo BP (x1 x2 x4 x8 x16 x32): ${row.map(x => pc(x.win)).join(' · ')}`); }
+for (const d of [-5, -3, -1, 0, 1, 3, 5]) { const row = []; for (const b of [0, .25, .5, .75, .9]) row.push(await V(d, b)); ok(row.every((x, i) => !i || x.win > row[i - 1].win), `chênh ${d} OVR theo BP (x1 x2 x4 x8 x16): ${row.map(x => pc(x.win)).join(' · ')}`); }
 const def = () => one(`select string_agg(pg_get_functiondef(p.oid), '' order by p.oid::regprocedure::text) from pg_proc p where p.proname like 'fco\\_ranked\\_%'`), a = await def();
-await run(BONUS); ok(await def() === a && !errs.some(e => e.startsWith(BONUS)), 'chạy lại 202612290003 sau file này không làm mất luật mới');
+await run(BONUS); ok(await def() === a && !errs.some(e => e.startsWith(BONUS)), 'chạy lại 202612310005 sau file này không làm mất luật mới');
 for (const f of OLDER) { await run(f); const back = await def() !== a; await run(MIG); ok(back && await def() === a, `chạy file này sau ${f.slice(0, 12)} ra đúng luật mới`); }
 await run(FAVOR); ok(show(await T(3)) === show(was[3]), 'chạy lại 202612250007 thì về luật cũ'); await run(MIG); ok(await def() === a, 'chạy lại file này là đúng lại');
 const probes = readFileSync(`${root}/supabase/queries/kiem-tra-thieu-migration.sql`, 'utf8').split('\n').filter(l => /_fco_ranked_(squad|price|ovr_|gold|v2_ovr)/.test(l) && l.includes("'fn'"));

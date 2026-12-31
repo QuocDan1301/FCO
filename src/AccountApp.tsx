@@ -4,6 +4,7 @@ import type { User } from '@supabase/supabase-js';
 import { ArrowRight, Eye, EyeOff, SkipForward } from 'lucide-react';
 import App from './App';
 import { accountClient, accountError, saveRemote } from './account-client';
+import { newResetState, resetPassword } from './password-reset';
 import { renameProblem } from './RenameCoach';
 import { walletMessage } from './wallet-state';
 import { CloudSaveStore } from './cloud-save';
@@ -61,6 +62,8 @@ function AccountForm({ maintenance, onHold }: { maintenance: MaintenanceState | 
   const [agree, setAgree] = useState(false);   // đồng ý Điều khoản dịch vụ (bắt buộc khi đăng ký)
   const [terms, setTerms] = useState(false);
   const submitting = useRef(false);
+  const resetState = useRef(newResetState());
+  const [codeOk, setCodeOk] = useState(false);   // mã đặt lại mật khẩu đã được nhận, chỉ còn bước đổi mật khẩu
   const configured = !!accountClient;
   // Bảo trì: chỉ còn đăng nhập (admin vẫn phải vào được để tắt), không mở đăng ký.
   const closed = !!maintenance?.enabled;
@@ -158,18 +161,27 @@ function AccountForm({ maintenance, onHold }: { maintenance: MaintenanceState | 
   });
 
   // Đặt lại mật khẩu: nhập mã (đăng nhập tạm) rồi đổi mật khẩu; giữ màn này tới khi đổi xong mới vào game.
+  // Mã chỉ dùng được một lần: mã đã nhận mà bước đổi mật khẩu lỗi thì giữ phiên tạm, bấm lại chỉ làm tiếp bước đổi mật khẩu (src/password-reset.ts).
   const reset = () => run(async () => {
     if (password !== confirmation) throw new Error('Mật khẩu nhập lại chưa khớp.');
     if (password.length < 8) throw new Error('Mật khẩu mới cần ít nhất 8 ký tự.');
     onHold(true);
+    setIntroPending(true);
     try {
-      setIntroPending(true);
-      const { error } = await client().auth.verifyOtp({ email: gmail, token: code.trim(), type: 'recovery' });
-      if (error) { setIntroPending(false); throw error; }
-      const updated = await client().auth.updateUser({ password });
-      if (updated.error) { await client().auth.signOut({ scope: 'local' }); throw updated.error; }
-    } finally { onHold(false); }
+      await resetPassword(client().auth, { email: gmail, code: code.trim(), password }, resetState.current);
+      resetState.current = newResetState(); setCodeOk(false); onHold(false);
+    } catch (error) {
+      setIntroPending(false);
+      setCodeOk(resetState.current.verified);
+      if (!resetState.current.verified) onHold(false);
+      throw error;
+    }
   });
+  // Rời màn Đặt mật khẩu mới khi mã đã nhận mà chưa đổi xong: bỏ phiên tạm, không để vào thẳng game.
+  useEffect(() => {
+    if (mode === 'reset' || !codeOk) return;
+    void run(async () => { resetState.current = newResetState(); setCodeOk(false); await client().auth.signOut({ scope: 'local' }).catch(() => {}); onHold(false); });
+  }, [mode, codeOk]);
 
   const resend = () => run(async () => {
     const email = normalizeGmail(gmail);
@@ -206,9 +218,9 @@ function AccountForm({ maintenance, onHold }: { maintenance: MaintenanceState | 
         {mode === 'register' && <><label htmlFor="account-name">Tên huấn luyện viên<input id="account-name" name="name" autoComplete="nickname" required minLength={3} maxLength={24} value={name} onChange={e => setName(e.target.value)}/></label>{gmailField}<small>Chỉ nhận địa chỉ @gmail.com. Mỗi Gmail một tài khoản.</small>{passwordField('Mật khẩu', 'new-password')}<small>Dùng ít nhất 8 ký tự.</small>{confirmField}<label className="account-agree"><input type="checkbox" name="agree" required checked={agree} onChange={e => setAgree(e.target.checked)}/><span>Tôi đã đọc và đồng ý với {termsLink}</span></label></>}
         {mode === 'verify' && <>{gmailField}{codeField}</>}
         {mode === 'forgot' && gmailField}
-        {mode === 'reset' && <>{codeField}{passwordField('Mật khẩu mới', 'new-password')}{confirmField}</>}
+        {mode === 'reset' && <>{codeOk ? <p className="account-notice" role="status">Mã xác nhận đã đúng, không cần nhập lại. Chỉ còn bước đổi mật khẩu.</p> : codeField}{passwordField('Mật khẩu mới', 'new-password')}{confirmField}</>}
         <button className="account-primary" type="submit">{busy ? 'Đang xử lý…' : button[mode]}<ArrowRight size={18}/></button>
-        {(mode === 'verify' || mode === 'reset') && <button type="button" className="account-guest" disabled={busy || cooldown > 0 || !gmail.trim()} onClick={() => void resend()}>{cooldown > 0 ? `Gửi lại mã sau ${cooldown} giây` : 'Gửi lại mã'}</button>}
+        {(mode === 'verify' || (mode === 'reset' && !codeOk)) && <button type="button" className="account-guest" disabled={busy || cooldown > 0 || !gmail.trim()} onClick={() => void resend()}>{cooldown > 0 ? `Gửi lại mã sau ${cooldown} giây` : 'Gửi lại mã'}</button>}
         {mode === 'login' && <button type="button" className="account-guest" disabled={busy} onClick={() => { changeMode('forgot'); if (identifier.includes('@')) setGmail(identifier); }}>Quên mật khẩu?</button>}
         {/* Đã đăng ký nhưng lỡ đóng màn nhập mã: vào thẳng ô nhập mã (không gửi mã mới). */}
         {(mode === 'login' || mode === 'register') && !closed && <button type="button" className="account-guest" disabled={busy} onClick={() => { const g = mode === 'login' && identifier.includes('@') ? identifier : gmail; changeMode('verify'); setGmail(g); setMessage('Nhập Gmail đã đăng ký và mã 6 số trong mail mới nhất. Chưa có mã thì bấm "Gửi lại mã".'); }}>Đã đăng ký? Nhập mã xác nhận</button>}

@@ -270,8 +270,9 @@ export const renameCoach = (name: string) => call<{ name: string; cost: number; 
 export const setNameEffect = (effect: NameEffect | null) => call<Wallet>('fco_set_name_effect', { p_effect: effect });
 export const adminAccountDelete = (id: string) => call<{ deleted: boolean }>('fco_admin_account_delete', { p_user: id });
 // Quà admin: FC (vào ví ngay), gói hoặc BP (BP từ migration 202611180017_fco_admin_gift_bp.sql; chờ trong hàng Quà từ Admin, game tự nhận).
-export type AdminGiftInput = { fc: number } | { pack: string; count: number } | { bp: number };
-const giftArgs = (gift: AdminGiftInput) => 'fc' in gift ? { p_fc: gift.fc } : 'bp' in gift ? { p_bp: gift.bp } : { p_pack: gift.pack, p_count: gift.count };
+// album: pack Sổ sưu tầm, cộng thẳng vào sổ (202612310006_fco_admin_gift_album.sql).
+export type AdminGiftInput = { fc: number } | { pack: string; count: number } | { bp: number } | { album: number };
+const giftArgs = (gift: AdminGiftInput) => 'fc' in gift ? { p_fc: gift.fc } : 'bp' in gift ? { p_bp: gift.bp } : 'album' in gift ? { p_album: gift.album } : { p_pack: gift.pack, p_count: gift.count };
 export const adminSendGift = (user: string, gift: AdminGiftInput, note: string) => call<{ id: number; fc: number | null }>('fco_admin_send_gift', { p_user: user, ...giftArgs(gift), p_note: note });
 // Tặng quà hàng loạt (migration 202611130002): mỗi lần tối đa 200 tài khoản, remaining = số còn lại; cùng batch không tặng trùng.
 export const adminGiftBulk = (batch: string, target: { users: string[] } | { all: true; search: string; status: string | null }, gift: AdminGiftInput, note: string) =>

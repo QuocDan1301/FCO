@@ -90,9 +90,15 @@ export function saveRemote(userId: string): SaveRemote {
 }
 
 export const NETWORK_MESSAGE = 'Không kết nối được tới máy chủ tài khoản. Kiểm tra mạng (Wi-Fi / 4G), tắt VPN hoặc trình chặn quảng cáo, rồi bấm lại. Vẫn lỗi thì thử trình duyệt khác hoặc mạng khác.';
+// Thư viện đăng nhập gộp cả lỗi 5xx của MÁY CHỦ vào AuthRetryableFetchError (người dùng 2026-12-31, ảnh màn Đặt mật khẩu mới):
+// có mã 5xx nghĩa là đã tới được máy chủ, không được bảo người chơi đi kiểm tra mạng.
+export function isServerError(error: unknown) {
+  const e = error as { name?: string; status?: number } | null;
+  return !!e && e.name === 'AuthRetryableFetchError' && (e.status ?? 0) >= 500;
+}
 export function isNetworkError(error: unknown) {
   const e = error as { name?: string; message?: string; status?: number } | null;
-  return !!e && (e.name === 'AuthRetryableFetchError' || /failed to fetch|load failed|networkerror|network request failed|fetch failed/i.test(e.message ?? ''));
+  return !!e && !isServerError(e) && (e.name === 'AuthRetryableFetchError' || /failed to fetch|load failed|networkerror|network request failed|fetch failed/i.test(e.message ?? ''));
 }
 export function accountError(error: unknown) {
   const code = (error as { code?: string })?.code;
@@ -113,6 +119,10 @@ export function accountError(error: unknown) {
   };
   // Không tới được máy chủ (đã tự thử lại): fetch báo "Failed to fetch" (Chrome) / "Load failed" (Safari) / "NetworkError…" (Firefox).
   if (isNetworkError(error)) return NETWORK_MESSAGE;
+  if (isServerError(error)) {
+    const e = error as { status: number; message?: string };
+    return `Máy chủ tài khoản đang bận hoặc gặp lỗi (${e.status}${e.message?.trim() ? `: ${e.message.trim().slice(0, 120)}` : ''}). Đợi khoảng 1 phút rồi bấm lại. Vẫn lỗi thì chụp màn hình này gửi quản trị game.`;
+  }
   const wait = /after (\d+) seconds?/i.exec((error as { message?: string })?.message ?? '');
   if (wait && (code === 'over_email_send_rate_limit' || !code)) return `Vừa gửi mã xong. Đợi ${wait[1]} giây rồi bấm lại (mã cũ vẫn dùng được nếu chưa có mail mới).`;
   if (code && messages[code]) return messages[code];

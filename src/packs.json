@@ -24538,21 +24538,21 @@
     },
     {
       "id": "blue-lock-2",
-      "name": "BLUE LOCK chỉ định 1",
+      "name": "Gói BLUE LOCK chỉ định 10",
       "short": "BLUE",
       "title": "BLUE LOCK",
       "seasons": [
         "bluelock"
       ],
       "minOvr": null,
-      "topPrice": 1,
+      "topPrice": 10,
       "levels": [
         1,
         1
       ],
       "price": 67000000,
       "description": "Gói chỉ định BL: tự chọn 1 cầu thủ, mở gói nhận ngẫu nhiên 1 người trong danh sách.",
-      "range": "139–139",
+      "range": "138–139",
       "back": "/assets/custom/blue-lock-2-back.webp",
       "published": true,
       "eventOnly": true,
