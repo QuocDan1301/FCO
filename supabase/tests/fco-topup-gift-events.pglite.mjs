@@ -43,6 +43,7 @@ const iso = h => new Date(Date.now() + h * 3600e3).toISOString();
 // Sự kiện FC đang chạy; mốc quà 10.000đ (1 STP).
 let r = await call(A, `public.fco_admin_topup_event_save(null, 'KM FC', $1, $2)`, [iso(-2), iso(48)]); ok(!r.e, 'tạo sự kiện FC ' + (r.e ?? ''));
 r = await call(A, `public.fco_admin_topup_gift_tiers_save($1::jsonb)`, [JSON.stringify([{ vnd: 10000, rewards: [{ stp: 7 }] }])]); ok(!r.e, 'lưu mốc quà ' + (r.e ?? ''));
+await db.query(`insert into public.fco_verified_accounts(user_id) select id from auth.users on conflict do nothing`);   // trang nạp chỉ mở cho tài khoản đã xác nhận
 const credit = async (fc, ago = 0) => { await db.query(`update public.fco_wallets set fc = fc + $2 where user_id = $1`, [P, fc]); await db.query(`insert into public.fco_fc_ledger(user_id, delta, balance, reason, detail, actor, created_at) select $1, $2, fc, 'admin', '{}', $3, now() - make_interval(mins => $4) from public.fco_wallets where user_id = $1`, [P, fc, A, ago]); };
 const stp = async () => Number((await db.query(`select coalesce(stp, 0) s from public.fco_wallets where user_id = $1`, [P])).rows[0].s);
 await credit(20000, 60);  // nạp 1 giờ trước (trong sự kiện FC, trước đợt quà)

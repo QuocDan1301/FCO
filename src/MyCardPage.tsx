@@ -3,7 +3,7 @@ import { BadgeCheck, Clock3, Crown, Info, PencilLine, Send, Shield, Sparkles, Ti
 import { ZALO_GROUP } from './config';
 import { money } from './game';
 import ZaloIcon from './ZaloIcon';
-import { MYCARD_BASE_OVR, MYCARD_MAX_OVR, MYCARD_MILESTONES, MYCARD_STEP_FC, mycardKinds, mycardNext, mycardOpenRequest, mycardProgress } from './mycard';
+import { MYCARD_BASE_OVR, MYCARD_GOAL_FC, MYCARD_MAX_OVR, MYCARD_MILESTONES, MYCARD_STEP_FC, mycardKinds, mycardNext, mycardNormalTickets, mycardOpenRequest, mycardProgress, mycardRound, mycardTurns } from './mycard';
 import type { MycardKind, MycardState, MycardUse } from './mycard';
 import { mycardSeasonLabel, mycardTeamColor } from './mycard-labels';
 import MyCardForm from './MyCardForm';
@@ -28,14 +28,17 @@ export default function MyCardPage({ name, load }: Props) {
     load().then(s => { if (live) setState(s); }).catch(e => { if (live) setError((e as Error).message || 'Không tải được tiến độ.'); });
     return () => { live = false; };
   }, [load]);
-  const fc = state?.fc ?? 0;
+  // Nạp vượt 40.000 FC thì thanh sang vòng mới (202612310002); fc = FC của vòng đang nạp.
+  const round = mycardRound(state ?? { fc: 0 });
+  const fc = round.fc;
   const next = mycardNext(fc);
   const progress = mycardProgress(fc);
-  // Admin bấm "Đã tạo thẻ" (vé thường) → máy chủ tính nạp lại từ lúc đó (resetAt, 202612160014): thanh về 0, mốc mới cho thẻ tiếp theo.
+  // Admin bấm "Đã tạo thẻ" khi chưa đủ một vòng → máy chủ tính nạp lại từ lúc đó (resetAt); đủ vòng thì chỉ trừ 40.000 FC (usedFc).
   const reset = state?.resetAt && state.resetAt > state.startsAt ? state.resetAt : null;
-  const period = state ? `Tính nạp từ ${reset ? `lần tạo thẻ gần nhất (${dayTime(reset)})` : day(state.startsAt)}${state.endsAt ? ` đến hết ${day(state.endsAt - 1)}` : ''}` : '';
+  const period = state ? `Tính nạp từ ${reset ? `lần tạo thẻ ${dayTime(reset)}` : day(state.startsAt)}${state.endsAt ? ` đến hết ${day(state.endsAt - 1)}` : ''}${state.usedFc ? `, đã trừ ${money(state.usedFc)} FC cho thẻ đã tạo` : ''}` : '';
   // Lượt tạo thẻ còn lại (vé tạo thẻ + vé vạn năng). Gửi thông tin chưa trừ lượt, admin bấm "Đã tạo thẻ" mới trừ.
   const kinds = state ? mycardKinds(state) : [];
+  const turns = state ? mycardTurns(state) : 0, tickets = state ? mycardNormalTickets(state) : 0;
   const canFill = !!state?.requests;
   const waiting = state ? kinds.filter(k => mycardOpenRequest(state, k)) : [];
   const nextKind = kinds.find(k => !waiting.includes(k)) ?? kinds[0];
@@ -66,9 +69,9 @@ export default function MyCardPage({ name, load }: Props) {
           <li className="mc-step">
             <span className="mc-step-no">Bước 1</span>
             <h2>Nạp tích luỹ nhận vé tạo thẻ</h2>
-            <p>Nạp tích luỹ <b>{money(MYCARD_STEP_FC)} FC</b> nhận <b>1 vé tạo thẻ</b> bất kỳ mùa nào (mùa <b>Blue Lock</b> chưa mở), OVR ở mức thẻ <b>+1</b> từ <b>{MYCARD_BASE_OVR}</b> trở xuống. Mỗi {money(MYCARD_STEP_FC)} FC tích luỹ thêm được tăng <b>2 OVR</b>, tối đa <b>{MYCARD_MAX_OVR}</b>.</p>
+            <p>Nạp tích luỹ <b>{money(MYCARD_STEP_FC)} FC</b> nhận <b>1 vé tạo thẻ</b> bất kỳ mùa nào (mùa <b>Blue Lock</b> chưa mở), OVR ở mức thẻ <b>+1</b> từ <b>{MYCARD_BASE_OVR}</b> trở xuống. Mỗi {money(MYCARD_STEP_FC)} FC tích luỹ thêm được tăng <b>2 OVR</b>, tối đa <b>{MYCARD_MAX_OVR}</b>.{round.rounds && <> Nạp đủ <b>{money(MYCARD_GOAL_FC)} FC</b> là xong một vòng, phần nạp vượt được tính sang vòng mới để nhận thêm vé.</>}</p>
             <div className="mc-track" role="group" aria-label="Thanh nạp tích luỹ">
-              <div className="mc-track-head"><span>{reset ? 'Đã nạp từ lần tạo thẻ trước' : 'Đã nạp trong sự kiện'}</span><b>{state ? `${money(fc)} FC` : error ? '—' : 'Đang tải…'}</b></div>
+              <div className="mc-track-head"><span>{round.rounds ? <><strong className="mc-round">Vòng {round.no}</strong>Đã nạp trong vòng này</> : reset ? 'Đã nạp từ lần tạo thẻ trước' : 'Đã nạp trong sự kiện'}</span><b>{state ? `${money(fc)} FC` : error ? '—' : 'Đang tải…'}</b></div>
               <div className="mc-bar" role="progressbar" aria-valuemin={0} aria-valuemax={MYCARD_MILESTONES[MYCARD_MILESTONES.length - 1].fc} aria-valuenow={fc} aria-valuetext={`${money(fc)} FC`}>
                 <span className="mc-bar-fill" style={{ width: `${progress * 100}%` }}/>
                 {MYCARD_MILESTONES.map((m, i) => <span key={m.fc} className={`mc-mark${fc >= m.fc ? ' is-on' : ''}`} style={{ left: `${((i + 1) / MYCARD_MILESTONES.length) * 100}%` }}>
@@ -78,7 +81,7 @@ export default function MyCardPage({ name, load }: Props) {
               <p className="mc-track-note" role="status">
                 {error ? <span className="mc-error">{error}</span>
                   : !state ? null
-                  : next ? <>{state.maxOvr ? <>Bạn đang có vé <b>OVR tối đa {state.maxOvr}</b>. </> : null}Nạp thêm <b>{money(next.fc - fc)} FC</b> để {state.maxOvr ? 'lên' : 'nhận vé'} <b>OVR {next.ovr}</b>.</>
+                  : next ? <>{round.full ? <>Bạn đã nạp đủ {round.full} vòng: <b>{round.full} vé OVR {MYCARD_MAX_OVR}</b>. </> : null}{round.maxOvr ? <>{round.full ? 'Vòng này' : 'Bạn'} đang có vé <b>OVR tối đa {round.maxOvr}</b>. </> : null}Nạp thêm <b>{money(next.fc - fc)} FC</b> để {round.maxOvr ? 'lên' : round.full ? 'nhận thêm vé' : 'nhận vé'} <b>OVR {next.ovr}</b>.</>
                   : <>Bạn đã đạt mức cao nhất: vé <b>OVR tối đa {MYCARD_MAX_OVR}</b>.</>}
               </p>
               {period && <p className="mc-period"><Clock3 size={13} aria-hidden="true"/>{period}</p>}
@@ -96,7 +99,7 @@ export default function MyCardPage({ name, load }: Props) {
               <li><Crown size={15} aria-hidden="true"/>1 chỉ số ẩn vàng</li>
               <li><Shield size={15} aria-hidden="true"/>Team color (CLB, quốc gia)</li>
             </ul>
-            {state && canFill && <p className="mc-turns-line">{kinds.length ? <>Bạn có <b>{kinds.length} lượt tạo thẻ</b>{waiting.length ? `, ${waiting.length} lượt đã gửi thông tin` : ''}.</> : 'Bạn chưa có lượt tạo thẻ.'}</p>}
+            {state && canFill && <p className="mc-turns-line">{kinds.length ? <>Bạn có <b>{turns} lượt tạo thẻ</b>{waiting.length ? `, ${waiting.length} lượt đã gửi thông tin` : ''}.{tickets > 1 ? ' Vé tạo thẻ dùng lần lượt: admin tạo xong thẻ này thì bạn gửi thông tin thẻ tiếp theo.' : ''}</> : 'Bạn chưa có lượt tạo thẻ.'}</p>}
             <div className="mc-actions">
               {canFill && <button type="button" className="mc-send" disabled={!nextKind} onClick={() => nextKind && setForm(nextKind)}><PencilLine size={16} aria-hidden="true"/>{nextKind && waiting.includes(nextKind) ? 'Sửa thông tin' : 'Điền thông tin'}</button>}
               <a className="mc-zalo" href={ZALO_GROUP} target="_blank" rel="noopener noreferrer"><ZaloIcon size={24}/><span>Gửi thông tin qua Zalo</span><Send size={15} aria-hidden="true"/></a>
@@ -111,11 +114,12 @@ export default function MyCardPage({ name, load }: Props) {
 
         <aside className="mc-side">
           <h2 className="mc-side-title"><Ticket size={17} aria-hidden="true"/>Vé của bạn</h2>
-          <p className="mc-turns"><span>Lượt tạo thẻ</span><b>{state ? kinds.length : error ? '—' : '…'}</b></p>
+          <p className="mc-turns"><span>Lượt tạo thẻ</span><b>{state ? turns : error ? '—' : '…'}</b></p>
           {/* Có vé mới (nạp đủ mốc sau lần tạo thẻ trước) thì hiện vé mới; lần tạo trước ghi kèm bên dưới. */}
           <div className={`mc-ticket${state?.maxOvr ? ' is-on' : state?.normalUsed ? ' is-used' : ''}`}>
             <b>Vé tạo thẻ</b>
             <span>{!state ? '…' : state.maxOvr ? `OVR tối đa ${state.maxOvr}` : state.normalUsed ? usedText(state.normalUsed) : `Chưa có · cần ${money(MYCARD_STEP_FC)} FC`}</span>
+            {tickets > 1 && <small>Có {tickets} vé: {round.full} vé OVR {MYCARD_MAX_OVR}{round.maxOvr ? `, 1 vé OVR ${round.maxOvr} của vòng ${round.no}` : ''}</small>}
             {state?.maxOvr && state.normalUsed ? <small>Lần trước: {usedText(state.normalUsed).toLowerCase()}</small> : null}
             {requestOf('normal')}
           </div>

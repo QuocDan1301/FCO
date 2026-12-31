@@ -1,8 +1,9 @@
--- CHỈ ĐỌC, không sửa gì. Vì sao một tài khoản nạp mà mốc OVR ở sự kiện Tạo thẻ cầu thủ không tăng?
+-- CHỈ ĐỌC, không sửa gì. Chạy sau 202612310002_fco_mycard_rounds.sql. Vì sao một tài khoản nạp mà mốc OVR ở sự kiện Tạo thẻ cầu thủ không tăng?
 -- Thay EMAIL_NGUOI_CHOI ở dòng dưới bằng Gmail của người chơi rồi bấm Run. Dòng đầu là kết luận, các dòng sau là từng lần nạp (mới trước).
 with cfg as (select 'EMAIL_NGUOI_CHOI'::text as gmail),
 u as (select a.id, a.created_at from cfg c join auth.users a on lower(a.email) = lower(trim(c.gmail))),
-ev as (select e.starts_at, e.ends_at, r.reset_at, greatest(e.starts_at, coalesce(r.reset_at, e.starts_at)) as from_at
+ev as (select e.starts_at, e.ends_at, r.reset_at, greatest(e.starts_at, coalesce(r.reset_at, e.starts_at)) as from_at,
+    case when r.card_at >= e.starts_at then r.used_fc else 0 end as used_fc
   from public.fco_mycard_event e left join u on true left join public.fco_mycard_resets r on r.user_id = u.id where e.id = 1),
 led as (
   select l.id, l.created_at as at, l.delta, l.reason, coalesce(l.detail->>'note', '') as note,
@@ -18,7 +19,8 @@ led as (
   from u join public.fco_fc_ledger l on l.user_id = u.id cross join ev
   where l.reason in ('admin', 'admin_old', 'admin_gift', 'admin_deduct', 'topup_bonus')),
 s as (select u.id, public.fco_mycard_fc(u.id) as fc, public.fco_mycard_max_ovr(public.fco_mycard_fc(u.id)) as top, public.fco_is_sub(u.id) as sub,
-    greatest(0, coalesce((select sum(delta) from led where led.counted), 0)) as expect,
+    greatest(0, coalesce((select sum(delta) from led where led.counted), 0) - coalesce((select used_fc from ev), 0)) as expect,
+    coalesce((select used_fc from ev), 0) as used_fc,
     coalesce((select sum(delta) from led, ev where led.reason = 'admin' and led.at >= ev.starts_at and led.at < ev.from_at), 0) as before_reset,
     coalesce((select sum(delta) from led, ev where led.reason = 'admin_gift' and led.at >= ev.from_at), 0) as gift,
     (select count(*) from public.fco_topup_orders o where o.user_id = u.id and o.status in ('pending', 'paid')) as waiting,
@@ -27,9 +29,10 @@ s as (select u.id, public.fco_mycard_fc(u.id) as fc, public.fco_mycard_max_ovr(p
 rows as (
   select 0 as nhom, null::timestamptz as at, 'KẾT LUẬN' as viec, null::bigint as fc, '' as tinh,
     case when not exists (select 1 from u) then 'Không có tài khoản nào dùng Gmail này: người chơi nhập nhầm hoặc nạp ở tài khoản khác'
-    else (select 'Đang tính ' || s.fc || ' FC → ' || coalesce('vé OVR ' || s.top, 'chưa có vé')
-        || case when s.fc < 40000 then ', còn thiếu ' || (10000 - s.fc % 10000) || ' FC để lên mốc kế (mỗi mốc 10.000 FC)' else ', đã tối đa' end
-        || case when s.expect <> s.fc then ' · LỆCH: sổ cái ra ' || s.expect || ' FC, hàm trên máy chủ là bản cũ, cần chạy 202612160014_fco_mycard_reset_on_use.sql' else '' end
+    else (select 'Đang tính ' || s.fc || ' FC → ' || case when s.fc >= 40000 then (s.fc / 40000) || ' vé OVR 136 + vòng mới ' || (s.fc % 40000) || ' FC' || coalesce(' (vé OVR ' || public.fco_mycard_max_ovr(s.fc % 40000) || ')', '') else coalesce('vé OVR ' || s.top, 'chưa có vé') end
+        || ', còn thiếu ' || (10000 - s.fc % 10000) || ' FC để lên mốc kế (mỗi mốc 10.000 FC)'
+        || case when s.used_fc > 0 then ' · đã trừ ' || s.used_fc || ' FC cho thẻ đã tạo' else '' end
+        || case when s.expect <> s.fc then ' · LỆCH: sổ cái ra ' || s.expect || ' FC, hàm trên máy chủ là bản cũ, cần chạy 202612310002_fco_mycard_rounds.sql' else '' end
         || case when s.before_reset > 0 then ' · ' || s.before_reset || ' FC nạp trước lần bấm Đã tạo thẻ nên không tính' else '' end
         || case when s.gift > 0 then ' · ' || s.gift || ' FC bị ghi là Tặng nên không tính' else '' end
         || case when s.waiting > 0 then ' · còn ' || s.waiting || ' đơn nạp chưa duyệt' else '' end

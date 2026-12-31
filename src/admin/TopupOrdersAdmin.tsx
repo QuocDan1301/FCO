@@ -109,10 +109,10 @@ function TierEditor({ api }: { api: TopupAdminApi }) {
   </section>;
 }
 
-// Mốc quà tích luỹ (202611250004): song song mốc FC, cùng sự kiện. Mỗi mốc 1–10 phần quà: gói cầu thủ (mã gói + số lượng), BP hoặc STP.
-type GiftKind = 'pack' | 'bp' | 'stp';
+// Mốc quà tích luỹ (202611250004): song song mốc FC, cùng sự kiện. Mỗi mốc 1–10 phần quà: gói cầu thủ (mã gói + số lượng), BP, STP hoặc pack Sổ sưu tầm (202612310003).
+type GiftKind = 'pack' | 'bp' | 'stp' | 'album';
 type GiftDraft = { kind: GiftKind; pack: string; amount: string };
-const toDraft = (r: TopupGiftReward): GiftDraft => 'pack' in r ? { kind: 'pack', pack: r.pack, amount: String(r.count) } : 'bp' in r ? { kind: 'bp', pack: '', amount: String(r.bp) } : { kind: 'stp', pack: '', amount: String(r.stp) };
+const toDraft = (r: TopupGiftReward): GiftDraft => 'pack' in r ? { kind: 'pack', pack: r.pack, amount: String(r.count) } : 'bp' in r ? { kind: 'bp', pack: '', amount: String(r.bp) } : 'album' in r ? { kind: 'album', pack: '', amount: String(r.album) } : { kind: 'stp', pack: '', amount: String(r.stp) };
 function GiftTierEditor({ api }: { api: TopupAdminApi }) {
   const [rows, setRows] = useState<{ vnd: string; rewards: GiftDraft[]; claims: number }[] | null>(null);
   const [eventTitle, setEventTitle] = useState('');
@@ -129,16 +129,17 @@ function GiftTierEditor({ api }: { api: TopupAdminApi }) {
   const num = (s: string) => Number(s.replace(/[.\s]/g, ''));
   const setRow = (i: number, patch: Partial<(typeof rows)[number]>) => setRows(rows.map((r, j) => j === i ? { ...r, ...patch } : r));
   const setGift = (i: number, k: number, patch: Partial<GiftDraft>) => setRow(i, { rewards: rows[i].rewards.map((g, j) => j === k ? { ...g, ...patch } : g) });
-  const toReward = (g: GiftDraft): TopupGiftReward => g.kind === 'pack' ? { pack: g.pack.trim(), count: num(g.amount) || 1 } : g.kind === 'bp' ? { bp: num(g.amount) } : { stp: num(g.amount) };
+  const toReward = (g: GiftDraft): TopupGiftReward => g.kind === 'pack' ? { pack: g.pack.trim(), count: num(g.amount) || 1 } : g.kind === 'bp' ? { bp: num(g.amount) } : g.kind === 'album' ? { album: num(g.amount) } : { stp: num(g.amount) };
   const save = () => { setMsg(null);
     const tiers = rows.filter(r => r.vnd.trim()).map(r => ({ vnd: num(r.vnd), rewards: r.rewards.filter(g => g.kind === 'pack' ? g.pack.trim() : num(g.amount) > 0).map(toReward) }));
     if (tiers.some(t => !t.rewards.length)) return setMsg({ ok: false, text: 'Mỗi mốc cần ít nhất một phần quà.' });
+    if (tiers.some(t => t.rewards.some(r => 'album' in r && !(Number.isInteger(r.album) && r.album <= 1000)))) return setMsg({ ok: false, text: 'Mỗi phần quà tối đa 1.000 pack Sổ sưu tầm.' });
     const unknown = tiers.flatMap(t => t.rewards).filter((r): r is { pack: string; count: number } => 'pack' in r && !packList.some(p => p.id === r.pack));
     if (unknown.length) return setMsg({ ok: false, text: `Không có gói: ${unknown.map(r => r.pack).join(', ')}.` });
     void api.saveGifts!(tiers).then(d => { apply(d); setMsg({ ok: true, text: `Đã lưu ${d.tiers.length} mốc quà. Người chơi thấy ở trang nạp khi đang có sự kiện.` }); }).catch(e => setMsg({ ok: false, text: (e as Error).message })); };
   return <section className="ta-block" aria-label="Mốc quà tích luỹ">
     <header className="ta-block-head"><div><h3>Mốc quà</h3>
-      <p>Tổng nạp trong sự kiện quà qua mốc nào, máy chủ tự trao quà mốc đó khi duyệt đơn: gói và BP vào kho khi người chơi vào game, STP cộng thẳng.{eventTitle && <> Số người đã nhận tính theo sự kiện gần nhất: <b>{eventTitle}</b>.</>}</p></div></header>
+      <p>Tổng nạp trong sự kiện quà qua mốc nào, máy chủ tự trao quà mốc đó khi duyệt đơn: gói và BP vào kho khi người chơi vào game, STP và pack Sổ sưu tầm cộng thẳng.{eventTitle && <> Số người đã nhận tính theo sự kiện gần nhất: <b>{eventTitle}</b>.</>}</p></div></header>
     <datalist id="tpa-gift-packs">{packList.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</datalist>
     <div className="ta-gifts">
       {rows.map((r, i) => <div key={i} className="ta-gift">
@@ -148,9 +149,9 @@ function GiftTierEditor({ api }: { api: TopupAdminApi }) {
           <button type="button" className="ta-icon" aria-label="Xoá mốc" onClick={() => setRows(rows.filter((_, j) => j !== i))}><Trash2 size={15}/></button>
         </div>
         {r.rewards.map((g, k) => <div key={k} className={`ta-reward is-${g.kind}`}>
-          <select value={g.kind} aria-label="Loại quà" onChange={e => setGift(i, k, { kind: e.target.value as GiftKind })}><option value="pack">Gói / phiếu</option><option value="bp">BP</option><option value="stp">STP</option></select>
+          <select value={g.kind} aria-label="Loại quà" onChange={e => setGift(i, k, { kind: e.target.value as GiftKind })}><option value="pack">Gói / phiếu</option><option value="bp">BP</option><option value="stp">STP</option><option value="album">Pack sưu tầm</option></select>
           {g.kind === 'pack' && <input className="ta-reward-pack" list="tpa-gift-packs" value={g.pack} placeholder="Mã gói" aria-label="Mã gói" onChange={e => setGift(i, k, { pack: e.target.value.trim().slice(0, 64) })}/>}
-          <input className="ta-reward-qty" value={g.amount} inputMode="numeric" placeholder={g.kind === 'pack' ? 'Số gói' : g.kind === 'bp' ? 'Số BP' : 'Số STP'} aria-label="Số lượng" onChange={e => setGift(i, k, { amount: e.target.value.replace(/[^\d.]/g, '').slice(0, 19) })}/>
+          <input className="ta-reward-qty" value={g.amount} inputMode="numeric" placeholder={g.kind === 'pack' ? 'Số gói' : g.kind === 'bp' ? 'Số BP' : g.kind === 'album' ? 'Số pack' : 'Số STP'} aria-label="Số lượng" onChange={e => setGift(i, k, { amount: e.target.value.replace(/[^\d.]/g, '').slice(0, 19) })}/>
           <small>{g.kind === 'pack' ? (g.pack ? packLabel(g.pack) : 'Gõ để tìm gói') : giftRewardText(toReward(g))}</small>
           <button type="button" className="ta-icon" aria-label="Xoá phần quà" onClick={() => setRow(i, { rewards: r.rewards.filter((_, j) => j !== k) })}><X size={14}/></button>
         </div>)}

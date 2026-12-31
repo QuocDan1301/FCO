@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MYCARD_MAX_OVR, MYCARD_MILESTONES, MYCARD_NAME_MAX, MYCARD_NOTE_MAX, MYCARD_OVR_MIN, MYCARD_POSITIONS, mycardInfoError, mycardKinds, mycardMaxOvr, mycardNext, mycardNoteJoin, mycardNoteSplit, mycardOpenRequest, mycardOvrMax, mycardProgress } from '../src/mycard.ts';
-import type { MycardRequest } from '../src/mycard.ts';
+import { MYCARD_MAX_OVR, MYCARD_MILESTONES, MYCARD_NAME_MAX, MYCARD_NOTE_MAX, MYCARD_OVR_MIN, MYCARD_POSITIONS, mycardInfoError, mycardKinds, mycardMaxOvr, mycardNext, mycardNormalTickets, mycardNoteJoin, mycardNoteSplit, mycardOpenRequest, mycardOvrMax, mycardProgress, mycardRound, mycardTurns } from '../src/mycard.ts';
+import type { MycardRequest, MycardState } from '../src/mycard.ts';
 
 // Người dùng 2026-12-10: trang sự kiện "Tạo thẻ cầu thủ của bạn", banner trên băng chuyền trang chủ; nạp tích luỹ 10k FC → vé OVR ≤ 130,
 // mỗi 10k FC +2 OVR tối đa 136; Luxury trở lên có vé vạn năng.
@@ -90,4 +90,19 @@ test('tạo thẻ riêng: điền thông tin trên trang + lượt tạo thẻ (
   for (const code of new Set(sql.match(/FCO_[A-Z_]+/g))) assert.ok(errors.includes(`${code}:`), code);
   const panel = readFileSync('src/AdminPanel.tsx', 'utf8');
   assert.match(panel, /id === 'mycard' && badges\.mycard/);
+});
+// Người dùng 2026-12-31: nạp vượt mốc 40.000 FC thì sang vòng mới, phần dư không mất.
+test('tạo thẻ riêng: nạp vượt 40.000 FC sang vòng mới (202612310002)', () => {
+  const s = (fc: number, round?: number): MycardState => ({ fc, round, maxOvr: mycardMaxOvr(fc), tier: '', universal: false, normalUsed: null, universalUsed: null, startsAt: 0, endsAt: null });
+  assert.deepEqual(mycardRound(s(39999, 1)), { no: 1, rounds: true, full: 0, fc: 39999, maxOvr: 134 });
+  assert.deepEqual(mycardRound(s(40000, 2)), { no: 2, rounds: true, full: 1, fc: 0, maxOvr: null });
+  assert.deepEqual(mycardRound(s(55000, 2)), { no: 2, rounds: true, full: 1, fc: 15000, maxOvr: 130 });
+  assert.deepEqual([0, 9999, 10000, 40000, 49999, 55000, 95000].map(fc => mycardNormalTickets(s(fc, 1))), [0, 0, 1, 1, 1, 2, 3]);
+  assert.equal(mycardTurns({ ...s(55000, 2), universal: true }), 3, 'cộng vé vạn năng');
+  assert.equal(mycardTurns({ ...s(55000, 2), universal: true, universalUsed: { ovr: 136, at: 1 } }), 2);
+  // Máy chủ chưa chạy migration: vẫn một vé, thanh dừng ở mức cao nhất như trước.
+  assert.deepEqual(mycardRound(s(55000)), { no: 1, rounds: false, full: 0, fc: 55000, maxOvr: 136 }); assert.equal(mycardTurns(s(55000)), 1);
+  const sql = readFileSync('supabase/migrations/202612310002_fco_mycard_rounds.sql', 'utf8');
+  assert.match(sql, /select 40000::bigint/); assert.match(sql, /'round', coalesce\(d\.cards, 0\) \+ f\.fc \/ public\.fco_mycard_round_fc\(\) \+ 1/);
+  assert.match(sql, /and l\.created_at >= greatest\(e\.starts_at, coalesce\(r\.reset_at, e\.starts_at\)\)/);
 });

@@ -1,5 +1,6 @@
 // Sự kiện "Tạo thẻ cầu thủ của bạn" (người dùng 2026-12-10; máy chủ: supabase/migrations/202612100021_fco_mycard.sql).
 // Nạp tích luỹ trong đợt 10.000 FC → vé tạo thẻ OVR (+1) tối đa 130; mỗi 10.000 FC thêm +2 OVR, tối đa 136. Luxury trở lên có thêm vé vạn năng (cũng tối đa 136 từ 2026-12-26, 202612260017).
+// Nạp vượt 40.000 FC thì sang vòng mới (người dùng 2026-12-31, 202612310002): mỗi vòng đủ giữ 1 vé 136, phần dư tính vào vòng sau.
 export const MYCARD_STEP_FC = 10_000;
 export const MYCARD_BASE_OVR = 130;
 export const MYCARD_MAX_OVR = 136;
@@ -10,7 +11,9 @@ export const MYCARD_GOAL_FC = MYCARD_MILESTONES[MYCARD_MILESTONES.length - 1].fc
 
 export type MycardUse = { ovr: number | null; at: number } | null;
 // resetAt (202612160014): lúc admin bấm "Đã tạo thẻ" gần nhất — thanh tích luỹ tính nạp lại từ đó (null = chưa tạo thẻ nào).
+// fc = FC còn dùng được (đã trừ các vòng đã tạo thẻ). round / cards / usedFc không có = máy chủ chưa chạy 202612310002: chỉ một vé, tạo thẻ xong thanh về 0.
 export type MycardState = {
+  round?: number; cards?: number; usedFc?: number;
   fc: number; maxOvr: number | null; tier: string; universal: boolean;
   normalUsed: MycardUse; universalUsed: MycardUse; startsAt: number; endsAt: number | null; resetAt?: number | null;
   teamColor?: boolean;   // máy chủ đã nhận team color (202612250004)
@@ -27,7 +30,7 @@ export const MYCARD_POSITIONS = ['ST', 'CF', 'LW', 'RW', 'CAM', 'LM', 'RM', 'CM'
 export const MYCARD_LOCKED_SEASONS: ReadonlySet<string> = new Set(['bluelock']);
 export const MYCARD_NAME_MAX = 24, MYCARD_NOTE_MAX = 200, MYCARD_OVR_MIN = 60;
 type Tickets = Pick<MycardState, 'maxOvr' | 'universal' | 'universalUsed' | 'requests'>;
-// Loại vé còn lượt; số lượt tạo thẻ = số phần tử.
+// Loại vé còn lượt. Vé thường có thể có nhiều vé (mycardNormalTickets), dùng lần lượt từng vé.
 export const mycardKinds = (s: Tickets): MycardKind[] => [...(s.maxOvr !== null ? ['normal' as const] : []), ...(s.universal && !s.universalUsed ? ['universal' as const] : [])];
 // Thông tin đang mở (chờ admin / cần sửa) của một loại vé còn lượt.
 export const mycardOpenRequest = (s: Tickets, kind: MycardKind) => mycardKinds(s).includes(kind) ? s.requests?.find(r => r.kind === kind && r.status !== 'done') ?? null : null;
@@ -59,3 +62,11 @@ export const mycardMaxOvr = (fc: number) => fc < MYCARD_STEP_FC ? null : Math.mi
 export const mycardNext = (fc: number) => MYCARD_MILESTONES.find(m => fc < m.fc) ?? null;
 // Phần thanh tô màu (0–1): các mốc cách đều nhau.
 export const mycardProgress = (fc: number) => Math.max(0, Math.min(1, fc / MYCARD_GOAL_FC));
+// Vòng đang nạp: no = số thứ tự, full = số vòng đã đủ 40.000 FC chưa tạo thẻ (mỗi vòng 1 vé 136), fc / maxOvr = của riêng vòng này. Máy chủ cũ: một vòng duy nhất.
+export const mycardRound = (s: Pick<MycardState, 'fc' | 'round'>) => {
+  const rounds = s.round !== undefined, full = rounds ? Math.floor(s.fc / MYCARD_GOAL_FC) : 0, fc = s.fc - full * MYCARD_GOAL_FC;
+  return { no: s.round ?? 1, rounds, full, fc, maxOvr: mycardMaxOvr(fc) };
+};
+export const mycardNormalTickets = (s: Pick<MycardState, 'fc' | 'round'>) => { const r = mycardRound(s); return r.full + (r.maxOvr !== null ? 1 : 0); };
+// Tổng lượt tạo thẻ còn lại, kể cả vé vạn năng.
+export const mycardTurns = (s: MycardState) => mycardNormalTickets(s) + (mycardKinds(s).includes('universal') ? 1 : 0);

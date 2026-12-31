@@ -25,6 +25,7 @@ export type TopUpApi = { config: () => Promise<TopupConfig>; orders: () => Promi
 const LIVE: TopUpApi = { config: fetchTopupConfig, orders: fetchMyTopupOrders, create: createTopupOrder, createTfc: createTfcTopupOrder, paid: markTopupPaid, cancel: cancelTopupOrder, stats: fetchFcStats,
   tiers: fetchTopupTiersMe, claim: claimTopupTier, gifts: fetchTopupGiftsMe, claimGift: claimTopupGift };
 const packName = (id: string) => packs.find(p => p.id === id)?.name ?? id;
+const hasAlbumPack = (t: { rewards: TopupGiftState['tiers'][number]['rewards'] }) => t.rewards.some(r => 'album' in r);
 const giftText = (t: { rewards: TopupGiftState['tiers'][number]['rewards'] }) => t.rewards.map(r => giftRewardText(r, packName)).join(' + ');
 
 // Giao diện trang nạp (làm lại 2026-12-01, người dùng: "Nâng cấp giao diện trang nạp … đẹp và rõ ràng hơn"; kiểu ở src/standalone/nap.css):
@@ -72,10 +73,11 @@ function TierTrack({ data, onClaim, busy }: { data: TopupTierState; onClaim: (vn
 
 // Mốc quà (202611250004; sự kiện riêng từ 202612010003): quà là gói cầu thủ / BP / STP, tự trao khi admin duyệt đơn.
 function GiftTrack({ data, onClaim, busy }: { data: TopupGiftState; onClaim: (vnd: number) => void; busy: boolean }) {
-  return <MilestonePanel tone="gift" title={data.event?.title ?? 'Quà mốc nạp'} intro="Nạp đủ mốc nhận gói cầu thủ, BP, STP. Qua hết mốc thì sang vòng mới, nạp tiếp được nhận lại từ mốc đầu. Gói và BP vào kho khi bạn vào game, STP cộng ngay." event={data.event} totalVnd={data.totalVnd} busy={busy} onClaim={onClaim} doneText="Đã trao"
+  const album = data.tiers.some(hasAlbumPack);
+  return <MilestonePanel tone="gift" title={data.event?.title ?? 'Quà mốc nạp'} intro={`Nạp đủ mốc nhận gói cầu thủ, BP, STP${album ? ', pack Sổ sưu tầm' : ''}. Qua hết mốc thì sang vòng mới, nạp tiếp được nhận lại từ mốc đầu. Gói và BP vào kho khi bạn vào game, STP${album ? ' và pack Sổ sưu tầm' : ''} cộng ngay.`} event={data.event} totalVnd={data.totalVnd} busy={busy} onClaim={onClaim} doneText="Đã trao"
     round={data.round ? { n: data.round, cumulative: data.cumulativeVnd ?? data.totalVnd } : undefined}
     items={data.tiers.map(t => ({ vnd: t.vnd, claimed: t.claimed, hint: `${vnd(t.vnd)}: ${giftText(t)}`,
-      body: <small className="np-gifts">{t.rewards.map((r, i) => <em key={i} className={`np-gift is-${'pack' in r ? 'pack' : 'bp' in r ? 'bp' : 'stp'}`}>{giftRewardText(r, packName)}</em>)}</small> }))}/>;
+      body: <small className="np-gifts">{t.rewards.map((r, i) => <em key={i} className={`np-gift is-${'pack' in r ? 'pack' : 'bp' in r ? 'bp' : 'album' in r ? 'album' : 'stp'}`}>{giftRewardText(r, packName)}</em>)}</small> }))}/>;
 }
 
 function CopyField({ label, value, copyValue }: { label: string; value: string; copyValue?: string }) {
@@ -246,7 +248,7 @@ export default function TopUp({ online, onCredited, api = LIVE }: { online: bool
     {giftsOn && <GiftTrack data={gifts!} busy={busy} onClaim={v => void run(async () => {
       const t = gifts!.tiers.find(x => x.vnd === v); const res = await api.claimGift?.(v) as { round?: number } | undefined; onCredited?.();
       setGifts(await api.gifts!());
-      setGiftMsg(`Đã nhận quà mốc ${vnd(v)}${res?.round && res.round > 1 ? ` (vòng ${res.round})` : ''}: ${t ? giftText(t) : ''}. Gói / BP vào kho khi bạn vào game.`);
+      setGiftMsg(`Đã nhận quà mốc ${vnd(v)}${res?.round && res.round > 1 ? ` (vòng ${res.round})` : ''}: ${t ? giftText(t) : ''}. Gói / BP vào kho khi bạn vào game${t && hasAlbumPack(t) ? ', pack đã vào Sổ sưu tầm' : ''}.`);
     })}/>}
     {giftMsg && <p className="np-claimed" role="status">{giftMsg}</p>}
     </aside>}

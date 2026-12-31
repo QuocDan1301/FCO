@@ -7,7 +7,7 @@ import { EXCLUSIVE_LABEL, EXCLUSIVE_SEASONS } from './season-names';
 import { mycardSeasonLabel, mycardTeamColor } from './mycard-labels';
 import TeamColorPicker, { teamColorKey } from './TeamColorPicker';
 import { goldChoicesFor, goldTraitDesc, goldTraitIcon, goldTraitName } from './gold-traits';
-import { MYCARD_KIND_NAME, MYCARD_LOCKED_SEASONS, MYCARD_NAME_MAX, MYCARD_NOTE_MAX, MYCARD_OVR_MIN, MYCARD_POSITIONS, mycardInfoError, mycardNoteJoin, mycardNoteSplit, mycardKinds, mycardOpenRequest, mycardOvrMax } from './mycard';
+import { MYCARD_KIND_NAME, MYCARD_LOCKED_SEASONS, MYCARD_NAME_MAX, MYCARD_NOTE_MAX, MYCARD_OVR_MIN, MYCARD_POSITIONS, mycardInfoError, mycardNoteJoin, mycardNoteSplit, mycardKinds, mycardOpenRequest, mycardOvrMax, mycardNormalTickets, mycardTurns } from './mycard';
 import type { MycardKind, MycardState } from './mycard';
 import { PHOTO_ACCEPT, readMycardPhoto } from './mycard-photo';
 import { mycardPhoto, submitMycard } from './wallet';
@@ -78,9 +78,9 @@ export default function MyCardForm({ state, initialKind, drafts, onClose, onSave
       <header><h2 id="mc-form-title">Thông tin thẻ của bạn</h2><button type="button" className="icon-button" aria-label="Đóng" disabled={busy} onClick={onClose}><X/></button></header>
       <div className="mc-form-body" ref={body}>
         {request?.status === 'returned' && <p className="mc-form-reason" role="note"><b>Admin yêu cầu sửa:</b> {request.reason}</p>}
-        <fieldset className="mc-form-kinds"><legend>Dùng lượt ({kinds.length} lượt tạo thẻ)</legend>
+        <fieldset className="mc-form-kinds"><legend>Dùng lượt ({mycardTurns(state)} lượt tạo thẻ)</legend>
           {kinds.map(k => <label key={k} className={kind === k ? 'is-on' : ''}><input type="radio" name="mc-kind" checked={kind === k} disabled={busy} onChange={() => pickKind(k)}/>
-            {k === 'normal' ? <Ticket size={16} aria-hidden="true"/> : <Crown size={16} aria-hidden="true"/>}<span><b>{MYCARD_KIND_NAME[k]}</b><small>OVR tối đa {mycardOvrMax(state, k)}{mycardOpenRequest(state, k) ? ' · đã gửi' : ''}</small></span></label>)}
+            {k === 'normal' ? <Ticket size={16} aria-hidden="true"/> : <Crown size={16} aria-hidden="true"/>}<span><b>{MYCARD_KIND_NAME[k]}</b><small>OVR tối đa {mycardOvrMax(state, k)}{k === 'normal' && mycardNormalTickets(state) > 1 ? ` · còn ${mycardNormalTickets(state)} vé` : ''}{mycardOpenRequest(state, k) ? ' · đã gửi' : ''}</small></span></label>)}
         </fieldset>
         <div className="mc-form-main">
           <label className={`mc-form-photo${preview ? ' has-photo' : ''}`}>

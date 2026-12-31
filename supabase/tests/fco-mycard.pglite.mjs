@@ -55,7 +55,7 @@ const ovr = async fc => (await db.query(`select public.fco_mycard_max_ovr($1::bi
 ok(await ovr(9999) === null && await ovr(10000) === 130 && await ovr(19999) === 130 && await ovr(20000) === 132 && await ovr(30000) === 134 && await ovr(40000) === 136 && await ovr(900000) === 136, 'mốc OVR 130/132/134/136');
 
 // Chỉ tính nạp trong đợt (từ 00:00 10/12/2026 giờ VN), không tính lý do khác.
-await topup(P, 50000, '2026-12-09 23:59:00+07');
+await topup(P, 5000, '2026-12-09 23:59:00+07');   // tổng nạp < 50.000 FC, kẻo tự lên Luxury (202612140001) và có vé vạn năng
 await topup(P, 15000, '2026-12-10 00:00:00+07');
 await db.query(`insert into public.fco_fc_ledger(user_id, delta, balance, reason, created_at) values ($1, 90000, 0, 'topup_bonus', now())`, [P]);
 let me = await call(P, `public.fco_mycard_me()`);
@@ -90,7 +90,7 @@ ok(list.r?.players.find(p => p.id === P)?.name === 'mycardplayeronetest@gmail.co
 // Đánh dấu dùng vé.
 let u = await call(ADMIN, `public.fco_admin_mycard_use($1::uuid, 'normal', true, 137, '')`, [P]);
 ok((u.e ?? '').includes('FCO_MYCARD_OVR'), 'vé thường không cho OVR vượt mức (137 > 136)');
-u = await call(ADMIN, `public.fco_admin_mycard_use($1::uuid, 'universal', true, 150, '')`, [P]);
+u = await call(ADMIN, `public.fco_admin_mycard_use($1::uuid, 'universal', true, 150, '')`, [Q]);
 ok((u.e ?? '').includes('FCO_MYCARD_NO_TICKET'), 'không có vé vạn năng thì không đánh dấu được');
 u = await call(ADMIN, `public.fco_admin_mycard_use($1::uuid, 'normal', true, 136, 'Thẻ ST 136')`, [P]);
 ok(!u.e && u.r.players.find(p => p.id === P)?.normalUsed?.ovr === 136, 'đánh dấu vé thường đã dùng ' + (u.e ?? ''));

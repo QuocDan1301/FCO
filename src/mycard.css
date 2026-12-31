@@ -25,6 +25,7 @@
 .mc-track{margin-top:14px;padding:14px 16px 12px;border:1px solid var(--mc-line);background:#0a1120}
 .mc-track-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:12.5px;color:#aeb6c4}
 .mc-track-head b{color:var(--mc-gold);font-size:18px;font-weight:900}
+.mc-round{margin-right:8px;padding:2px 9px;border:1px solid var(--mc-gold);color:var(--mc-gold);font-size:12px;font-weight:800;white-space:nowrap}   /* vòng đang nạp (202612310002) */
 .mc-bar{position:relative;height:10px;margin:14px 34px 52px 0;border-radius:999px;background:#ffffff14;box-shadow:inset 0 1px 2px #000a}
 .mc-bar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;background:linear-gradient(90deg,var(--mc-gold2),var(--mc-gold),#fff1c2);box-shadow:0 0 10px #f4d27a88;transition:width .6s cubic-bezier(.4,0,.2,1)}
 .mc-mark{position:absolute;top:50%;display:grid;justify-items:center;gap:2px;translate:-50% -9px;white-space:nowrap}

@@ -4,7 +4,7 @@ import { getPlayer, money, ovr } from '../game';
 import { CUSTOM_CARD_IDS } from '../custom-cards';
 import { adminMycardEvent, adminMycardGrant, adminMycardList, adminMycardPhoto, adminMycardReturn, adminMycardUse } from '../wallet';
 import type { MycardAdminPlayer, MycardAdminState } from '../wallet';
-import { MYCARD_KIND_NAME, MYCARD_MAX_OVR } from '../mycard';
+import { MYCARD_KIND_NAME, MYCARD_MAX_OVR, mycardNormalTickets, mycardRound } from '../mycard';
 import type { MycardRequest } from '../mycard';
 import { mycardSeasonLabel, mycardTeamColor } from '../mycard-labels';
 import { goldTraitIcon, goldTraitName } from '../gold-traits';
@@ -88,7 +88,10 @@ export default function MycardAdmin() {
   const use = (p: MycardAdminPlayer, kind: Kind) => {
     const f = field(p, kind), ovr = f.ovr ? Number(f.ovr) : null;
     if (ovr !== null && (!Number.isInteger(ovr) || ovr < 1 || ovr > 200)) return setStatus({ kind: 'error', text: 'OVR phải là số nguyên 1–200.' });
-    void run(() => adminMycardUse(p.id, kind, true, ovr, f.note.trim()), `Đã đánh dấu ${p.name} dùng ${kind === 'normal' ? 'vé tạo thẻ' : 'vé vạn năng'}.`);
+    const left = kind === 'normal' ? mycardNormalTickets(p) - 1 : 0;
+    // Xoá ô đã nhập: vé kế tiếp của người này (nếu còn) phải điền lại từ đầu.
+    void run(async () => { const next = await adminMycardUse(p.id, kind, true, ovr, f.note.trim()); setDraft(d => { const { [key(p, kind)]: _, ...rest } = d; return rest; }); return next; },
+      `Đã đánh dấu ${p.name} dùng ${kind === 'normal' ? 'vé tạo thẻ' : 'vé vạn năng'}.${left > 0 && p.round !== undefined && p.fc >= 40_000 ? ` Còn ${left} vé.` : ''}`);
   };
   const giveBack = (p: MycardAdminPlayer, r: MycardRequest) => {
     const reason = prompt(`Cần ${p.name} sửa gì? (người chơi sẽ thấy dòng này)`)?.trim();
@@ -121,8 +124,8 @@ export default function MycardAdmin() {
   const ticket = (p: MycardAdminPlayer, kind: Kind) => {
     const used = kind === 'normal' ? p.normalUsed : p.universalUsed;
     const has = kind === 'normal' ? p.maxOvr !== null : p.universal;
-    const label = kind === 'normal' ? <>Vé tạo thẻ{p.maxOvr ? <b> · OVR ≤ {p.maxOvr}</b> : null}</> : <><Crown size={13}/>Vé vạn năng</>;
-    // Vé thường: bấm Đã tạo thẻ thì máy chủ reset mốc nạp (202612160014); nạp đủ 10.000 FC tiếp là có vé mới → hiện ô nhập, lần trước ghi kèm.
+    const label = kind === 'normal' ? <>Vé tạo thẻ{p.maxOvr ? <b> · OVR ≤ {p.maxOvr}{mycardNormalTickets(p) > 1 ? ` · còn ${mycardNormalTickets(p)} vé` : ''}</b> : null}</> : <><Crown size={13}/>Vé vạn năng</>;
+    // Vé thường: bấm Đã tạo thẻ thì máy chủ trừ một vòng 40.000 FC, chưa đủ vòng thì về 0 (202612310002). Còn vé hoặc có vé mới → hiện ô nhập, lần trước ghi kèm nút trả vé.
     if (used && (kind === 'universal' || !has)) return <div className="pa-mycard-ticket is-used"><span>{label}</span><small>Đã tạo{used.ovr ? ` OVR ${used.ovr}` : ''} · {day(used.at)}</small>
       <button type="button" className="icon-button" aria-label="Trả lại vé" title="Trả lại vé" disabled={busy} onClick={() => undo(p, kind)}><Undo2 size={15}/></button></div>;
     if (!has) return null;
@@ -130,7 +133,8 @@ export default function MycardAdmin() {
     return <div className="pa-mycard-ticket"><span>{label}{used ? <small>Lần trước: OVR {used.ovr ?? '—'} · {day(used.at)}</small> : null}</span>
       <input aria-label="OVR thẻ đã tạo" inputMode="numeric" placeholder="OVR" value={f.ovr} onChange={e => setField(p, kind, { ovr: e.target.value.replace(/\D/g, '').slice(0, 3) })}/>
       <input aria-label="Ghi chú" placeholder="Ghi chú (tên thẻ, mùa…)" maxLength={200} value={f.note} onChange={e => setField(p, kind, { note: e.target.value })}/>
-      <button type="button" className="secondary-button pa-gift-random" disabled={busy} onClick={() => use(p, kind)}><Check size={14}/>Đã tạo thẻ</button></div>;
+      <button type="button" className="secondary-button pa-gift-random" disabled={busy} onClick={() => use(p, kind)}><Check size={14}/>Đã tạo thẻ</button>
+      {used && p.round !== undefined && <button type="button" className="icon-button" aria-label="Trả lại vé lần trước" title="Trả lại vé lần trước" disabled={busy} onClick={() => undo(p, kind)}><Undo2 size={15}/></button>}</div>;
   };
 
   const request = (p: MycardAdminPlayer, kind: Kind) => {
@@ -143,7 +147,7 @@ export default function MycardAdmin() {
     <div className="pa-form">
       <div className="pa-row"><h2 className="pa-gift-title">Tạo thẻ cầu thủ của bạn</h2><button type="button" className="secondary-button pa-gift-random" disabled={busy} onClick={load}><RotateCcw size={15}/>Tải lại</button></div>
       {status && <p className={`pa-message is-${status.kind}`} role={status.kind === 'error' ? 'alert' : 'status'}>{status.text}</p>}
-      <p className="pa-gift-note">Vé tạo thẻ: FC nạp (sổ cái lý do nạp, như ô Đã nạp) trong khung giờ dưới đây ≥ 10.000 FC → OVR tối đa 130, mỗi 10.000 FC thêm +2, tối đa 136. Vé vạn năng: hạng Luxury trở lên, OVR tối đa 136. Dựng thẻ xong bấm <b>Đã tạo thẻ</b> để đánh dấu vé đã dùng — vé tạo thẻ thì thanh tích luỹ của người đó về 0 ngay, nạp tiếp tính mốc mới cho thẻ sau (Trả lại vé thì khôi phục tiến độ cũ).</p>
+      <p className="pa-gift-note">Vé tạo thẻ: FC nạp (sổ cái lý do nạp, như ô Đã nạp) trong khung giờ dưới đây ≥ 10.000 FC → OVR tối đa 130, mỗi 10.000 FC thêm +2, tối đa 136. Vé vạn năng: hạng Luxury trở lên, OVR tối đa 136. Dựng thẻ xong bấm <b>Đã tạo thẻ</b> để đánh dấu vé đã dùng — mỗi 40.000 FC là một vòng: đủ vòng thì chỉ trừ 40.000 FC và giữ phần nạp vượt cho vòng sau, chưa đủ vòng thì thanh tích luỹ về 0 (Trả lại vé thì khôi phục số FC cũ).</p>
       <div className="pa-row">
         <label className="pa-field"><span>Tính nạp từ</span><input type="datetime-local" value={starts} onChange={e => setStarts(e.target.value)}/></label>
         <label className="pa-field"><span>Đến <small>bỏ trống = chưa kết thúc</small></span><input type="datetime-local" value={ends} onChange={e => setEnds(e.target.value)}/></label>
@@ -157,7 +161,7 @@ export default function MycardAdmin() {
         <label className="pa-mycard-search"><Search size={14} aria-hidden="true"/><input aria-label="Tìm người chơi" placeholder="Tìm tên…" value={query} onChange={e => setQuery(e.target.value)}/></label></div>
       {state && !players.length && <p className="pa-empty">{state.players.length ? 'Không có ai khớp.' : 'Chưa có người chơi nào đủ điều kiện.'}</p>}
       {players.map(p => <div key={p.id} className="pa-gift-item pa-mycard-item">
-        <div><b>{p.name}</b><small>{ACCOUNT_TIERS[accountTierOf(p.tier)]} · {p.resetAt ? 'đã nạp từ lần tạo thẻ trước' : 'đã nạp trong sự kiện'} {money(p.fc)} FC</small></div>
+        <div><b>{p.name}</b><small>{ACCOUNT_TIERS[accountTierOf(p.tier)]} · {p.round !== undefined ? `vòng ${p.round} · ${money(mycardRound(p).fc)} / 40.000 FC${mycardRound(p).full ? ` · đủ ${mycardRound(p).full} vòng chưa tạo thẻ` : ''}` : `${p.resetAt ? 'đã nạp từ lần tạo thẻ trước' : 'đã nạp trong sự kiện'} ${money(p.fc)} FC`}</small></div>
         <div className="pa-mycard-tickets">{request(p, 'normal')}{ticket(p, 'normal')}{request(p, 'universal')}{ticket(p, 'universal')}
           {CUSTOM_CARDS.length > 0 && <button type="button" className="secondary-button pa-gift-random" disabled={busy} onClick={() => void grant(p)}><Gift size={14}/>Tặng thẻ</button>}</div>
       </div>)}

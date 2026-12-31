@@ -30,13 +30,14 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 160)); try { await db.exec('rollback'); } catch {} }
 }
 let fails = 0; const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
-for (const m of ['202611250004', '202612010003', '202612010005']) ok(!errs.some(e => e.startsWith(m)), `Migration ${m} chạy được ` + errs.filter(e => e.startsWith(m)).join(' | '));
+for (const m of ['202611250004', '202612010003', '202612010005', '202612310003']) ok(!errs.some(e => e.startsWith(m)), `Migration ${m} chạy được ` + errs.filter(e => e.startsWith(m)).join(' | '));
 const as = uid => db.query(`select set_config('test.uid', $1, false)`, [uid]);
 const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0])[0];
 const A = '00000000-0000-0000-0000-0000000000a1', U = '00000000-0000-0000-0000-0000000000d1', V = '00000000-0000-0000-0000-0000000000d2';
 await db.query(`insert into auth.users(id, email) values ($1, 'giftadminx@gmail.com'), ($2, 'giftplayeru@gmail.com'), ($3, 'giftplayerv@gmail.com')`, [A, U, V]);
 await db.query('insert into public.fco_admins(user_id) values ($1)', [A]);
 for (const x of [A, U, V]) await db.query(`select public.fco_wallet_lock($1)`, [x]);
+await db.query(`insert into public.fco_verified_accounts(user_id) select id from auth.users on conflict do nothing`);   // trang nạp chỉ mở cho tài khoản đã xác nhận
 await db.exec(`delete from public.fco_topup_tiers; insert into public.fco_topup_tiers(min_vnd, bonus_fc) values (100000, 10000), (500000, 60000);
   delete from public.fco_topup_rates; insert into public.fco_topup_rates(vnd_per_1000, effective_from) values (5000, '2020-01-01');
   delete from public.fco_topup_events;`);
@@ -104,4 +105,28 @@ bad = ''; try { await db.query(`select public.fco_topup_gift_claim(50000)`); } c
 ok(bad.includes('FCO_TOPUP_NO_EVENT'), 'hết sự kiện: không bấm Nhận được');
 // Sổ STP ghi lý do topup_milestone.
 ok(Number(await one(`select count(*) from public.fco_stp_ledger where user_id = $1 and reason = 'topup_milestone'`, [U])) === 4, 'sổ STP: 4 dòng topup_milestone');
+// Pack Sổ sưu tầm (202612310003): cộng thẳng vào sổ, không vào hàng chờ quà.
+const W = '00000000-0000-0000-0000-0000000000d3', X = '00000000-0000-0000-0000-0000000000d4';
+await db.query(`insert into auth.users(id, email) values ($1, 'giftplayerw@gmail.com'), ($2, 'giftplayerx@gmail.com')`, [W, X]);
+for (const u of [W, X]) await db.query(`select public.fco_wallet_lock($1)`, [u]);
+await db.query(`insert into public.fco_verified_accounts(user_id) select id from auth.users on conflict do nothing`);   // trang nạp chỉ mở cho tài khoản đã xác nhận
+const album = async u => (await db.query(`select packs from public.fco_album_players where user_id = $1`, [u])).rows[0]?.packs ?? null;
+await as(A);
+for (const r of [{ album: 0 }, { album: 1001 }, { album: 1.5 }, { album: '5' }, { album: 5, stp: 1 }, { album: -3 }]) {
+  bad = ''; try { await db.query(`select public.fco_admin_topup_gift_tiers_save($1::jsonb)`, [JSON.stringify([{ vnd: 50000, rewards: [r] }])]); } catch (e) { bad = e.message; }
+  ok(bad.includes('FCO_GIFT_BAD_REWARDS'), 'chặn quà pack sai: ' + JSON.stringify(r));
+}
+const al = await one(`select public.fco_admin_topup_gift_tiers_save($1::jsonb)`, [JSON.stringify([{ vnd: 50000, rewards: [{ album: 3 }] }, { vnd: 100000, rewards: [{ pack: 'ch', count: 1 }, { album: 5 }, { album: 2 }, { stp: 10 }] }])]);
+ok(JSON.stringify(al.tiers[0].rewards) === '[{"album":3}]', 'lưu mốc quà có pack');
+await db.query(`insert into public.fco_topup_events(title, starts_at, ends_at, kind) values ('Đợt pack', now() - interval '1 minute', now() + interval '2 days', 'gift')`);
+await db.query(`insert into public.fco_album_players(user_id, packs) values ($1, 4)`, [X]);
+await db.query(`select public.fco_apply_fc($1, 10000, 'admin', '{}')`, [W]);
+ok(await album(W) === 3 && (await gifts(W)).length === 0, `chưa có sổ: mốc 50k cộng 3 pack, không vào hàng chờ quà (${await album(W)})`);
+await db.query(`select public.fco_apply_fc($1, 20000, 'admin', '{}')`, [X]);
+ok(await album(X) === 4 + 3 + 7, `đang có 4 pack: qua mốc 50k + 100k thành 14 (${await album(X)})`);
+ok(JSON.stringify(await gifts(X)) === '[[{"pack":"ch","count":1}]]' && await stp(X) === 10, 'gói và STP cùng mốc vẫn trao như cũ');
+await db.query(`select public.fco_apply_fc($1, 1000, 'admin', '{}')`, [X]); ok(await album(X) === 14, 'không cộng lặp');
+await db.query(`select public.fco_apply_fc($1, 9000, 'admin', '{}')`, [X]); ok(await album(X) === 17, 'vòng 2: mốc 50k cộng thêm 3 pack');
+await as(X); ok((await one(`select public.fco_topup_gifts_me()`)).recent.length === 3, 'trang nạp thấy các lần trao pack');
+bad = ''; try { await db.query(`select public.fco_topup_gift_claim(50000)`); } catch (e) { bad = e.message; } ok(bad.includes('FCO_MILESTONE_CLAIMED') && await album(X) === 17, 'bấm Nhận lại không được thêm pack');
 console.log(fails ? `${fails} lỗi` : 'TẤT CẢ ĐẠT'); process.exit(fails ? 1 : 0);

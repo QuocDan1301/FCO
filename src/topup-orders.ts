@@ -57,7 +57,8 @@ export type AdminTopupEvent = { id: number; title: string; startsAt: number; end
 export type AdminTopupEvents = { claimDays: number; now: number; events: AdminTopupEvent[] };
 
 // Mốc quà tích luỹ (migration 202611250004_fco_topup_gift_tiers.sql): chạy song song mốc FC, cùng sự kiện nạp tích luỹ.
-export type TopupGiftReward = { pack: string; count: number } | { bp: number } | { stp: number };
+// album = số pack Sổ sưu tầm, máy chủ cộng thẳng vào sổ (202612310003_fco_topup_gift_album.sql).
+export type TopupGiftReward = { pack: string; count: number } | { bp: number } | { stp: number } | { album: number };
 export type TopupGiftTier = { vnd: number; rewards: TopupGiftReward[] };
 // Theo vòng (202612010005_fco_topup_gift_rounds.sql): một vòng dài bằng mốc cao nhất, qua hết mốc thì sang vòng mới và nhận lại từ đầu.
 // totalVnd = tiến độ trong vòng hiện tại, tiers[].claimed = đã nhận ở vòng hiện tại; cumulativeVnd = tổng cả sự kiện; recent = các lần trao gần nhất.
@@ -66,9 +67,9 @@ export type TopupGiftState = { event: TopupEvent | null; totalVnd: number; tiers
   cumulativeVnd?: number; round?: number; cycleVnd?: number | null; recent?: TopupGiftClaim[] };
 export type AdminTopupGifts = { event: { id: number; title: string } | null; tiers: (TopupGiftTier & { claims: number })[] };
 const groupDigits = (n: number) => n.toLocaleString('vi-VN');
-/** Chữ một phần quà: "2 × Gói CH (ALL)", "5.000.000.000 BP", "50 STP". packName: tên gói theo id (mặc định id). */
+/** Chữ một phần quà: "2 × Gói CH (ALL)", "5.000.000.000 BP", "50 STP", "5 pack Sổ sưu tầm". packName: tên gói theo id (mặc định id). */
 export const giftRewardText = (r: TopupGiftReward, packName: (id: string) => string = id => id) =>
-  'pack' in r ? `${r.count > 1 ? `${r.count} × ` : ''}${packName(r.pack)}` : 'bp' in r ? `${groupDigits(r.bp)} BP` : `${groupDigits(r.stp)} STP`;
+  'pack' in r ? `${r.count > 1 ? `${r.count} × ` : ''}${packName(r.pack)}` : 'bp' in r ? `${groupDigits(r.bp)} BP` : 'album' in r ? `${groupDigits(r.album)} pack Sổ sưu tầm` : `${groupDigits(r.stp)} STP`;
 /** Mốc quà mới mở khi nạp thêm vnd, theo vòng: mốc m của vòng r (từ 1) nằm ở (r − 1) × chu kỳ + m trên tổng nạp cả sự kiện. */
 export const giftsUnlockedBy = (state: TopupGiftState, vnd: number) => unlockedByRounds(state, vnd);
 /** Dùng chung cho quà mốc và KM FC: mốc m của vòng r (từ 1) nằm ở (r − 1) × chu kỳ + m trên tổng nạp cả sự kiện. */

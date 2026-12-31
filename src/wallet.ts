@@ -219,7 +219,7 @@ export const mycardPhoto = (id: number) => call<string | null>('fco_mycard_photo
 export const adminMycardPhoto = (id: number) => call<string | null>('fco_admin_mycard_photo', { p_id: id }, 60000);
 export const adminMycardPending = () => call<number>('fco_admin_mycard_pending');
 export const adminMycardReturn = (id: number, reason: string) => call<MycardAdminState>('fco_admin_mycard_return', { p_id: id, p_reason: reason });
-export type MycardAdminPlayer = { id: string; name: string; fc: number; maxOvr: number | null; tier: string; universal: boolean; normalUsed: MycardUse; universalUsed: MycardUse; resetAt?: number | null; requests?: MycardRequest[] };
+export type MycardAdminPlayer = { id: string; name: string; fc: number; maxOvr: number | null; tier: string; universal: boolean; normalUsed: MycardUse; universalUsed: MycardUse; resetAt?: number | null; requests?: MycardRequest[]; round?: number; usedFc?: number };
 export type MycardAdminState = { startsAt: number; endsAt: number | null; players: MycardAdminPlayer[] };
 export const adminMycardList = () => call<MycardAdminState>('fco_admin_mycard_list');
 export const adminMycardUse = (user: string, kind: 'normal' | 'universal', used: boolean, ovr: number | null = null, note = '') =>

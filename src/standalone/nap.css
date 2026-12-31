@@ -119,6 +119,7 @@ body:has(.sa-nap) { background: repeating-linear-gradient(45deg, transparent 0 4
 .np-gift.is-pack { background: #ffb02e22; color: #ffd27a; }
 .np-gift.is-bp { background: #4fb3ff22; color: #9fd6ff; }
 .np-gift.is-stp { background: #b57bff22; color: #d9b8ff; }
+.np-gift.is-album { background: #2ed8a022; color: #8ff0cf; }
 
 /* ---- Tài khoản: đã nạp / đã dùng, Royal, tự gia hạn ---- */
 .np-account { display: flex; flex-direction: column; gap: 12px; padding: 18px; border: 1px solid var(--line); border-radius: 18px; background: #0e1723cc; }

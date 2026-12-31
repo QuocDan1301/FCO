@@ -132,6 +132,7 @@ test('Mốc quà tích luỹ (202611250004): gói / BP / STP song song mốc FC,
   assert.equal(giftRewardText({ pack: 'ch', count: 1 }), 'ch');
   assert.equal(giftRewardText({ bp: 5_000_000_000 }), '5.000.000.000 BP');
   assert.equal(giftRewardText({ stp: 50 }), '50 STP');
+  assert.equal(giftRewardText({ album: 5 }), '5 pack Sổ sưu tầm');   // người dùng 2026-12-31 (202612310003)
   const state = { event: null, totalVnd: 60_000, tiers: [{ vnd: 50_000, rewards: [{ stp: 1 }], claimed: true }, { vnd: 100_000, rewards: [{ stp: 2 }], claimed: false }, { vnd: 300_000, rewards: [{ bp: 1 }], claimed: false }] };
   assert.deepEqual(giftsUnlockedBy(state, 50_000).map(t => t.vnd), [100_000]);
     // Theo vòng (202612010005): vòng dài bằng mốc cao nhất (300k); 60k + 300k = 360k → hết vòng 1 và qua mốc 50k của vòng 2.
