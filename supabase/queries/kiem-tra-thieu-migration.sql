@@ -403,6 +403,7 @@ with probe(file, kind, a, b) as (values
   ($q$202612310002_fco_mycard_rounds.sql$q$, 'fn', $q$fco_admin_mycard_use$q$, $q$full_round := (r ->> 'fc')::bigint >= public.fco_mycard_round_fc();$q$),
   ($q$202612310003_fco_topup_gift_album.sql$q$, 'fn', $q$fco_topup_gift_grant$q$, $q$coalesce(sum((x->>'album')::integer) filter (where x ? 'album'), 0)$q$),
   ($q$202612310003_fco_topup_gift_album.sql$q$, 'fn', $q$fco_topup_gift_reward_ok$q$, $q$when r ? 'album' then$q$),
+  ($q$202612310004_fco_mycard_restore_lost.sql$q$, 'col', $q$fco_mycard_restores$q$, $q$press_at$q$),
   ($q$202612270022_fco_ranked_v2_ovr_cap.sql$q$, 'fn', $q$fco_ranked_play$q$, $q$202612270022: GLXH 2.0 tối đa hơn 3 OVR$q$),
   ($q$202612300013_fco_topup_race_final_bl_keep.sql (thay 202612280001)$q$, 'sql', $q$fco_topup_stage_rewards$q$, $q$select (exists (select 1 from public.fco_topup_stage_rewards where stage = 3 and rewards::text like '%tdhm-bl-%' and rewards::text like '%tdhm-ip-%')) as c$q$),
   ($q$202612290002_fco_ranked_ovr_sixth.sql$q$, 'fn', $q$fco_ranked_odds$q$, $q$-- 202612290002: chỉ giữ 1/6$q$),

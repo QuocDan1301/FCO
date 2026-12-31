@@ -1,4 +1,4 @@
-# Danh sách migration (592 file)
+# Danh sách migration (593 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -756,8 +756,9 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612300019_fco_topup_tfc.sql](migrations/202612300019_fco_topup_tfc.sql): Trang nạp: nạp TFC bằng tiền, 1.000đ = 10 TFC, admin duyệt như đơn FC (chạy sau 202612300001)
 - [202612300020_fco_custom_cards_bay_the.sql](migrations/202612300020_fco_custom_cards_bay_the.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 7 thẻ 5694–5700 (Chipp Yeuu, Lê Minh Quang, Cristiano Đức, P. Evra, Phan Nam, A kiên, Saitakien)
 
-## 31/12/2026 (3 file)
+## 31/12/2026 (4 file)
 
 - [202612310001_fco_ranked_weekly_close.sql](migrations/202612310001_fco_ranked_weekly_close.sql): Bỏ GLXH 2.0: máy chủ không nhận trận mới, trận dở và quà đợt đang chạy vẫn chốt (chạy sau 202612240003)
 - [202612310002_fco_mycard_rounds.sql](migrations/202612310002_fco_mycard_rounds.sql): Tạo thẻ cầu thủ của bạn: nạp vượt 40.000 FC thì sang vòng mới, tạo thẻ chỉ trừ một vòng và giữ phần dư (chạy sau 202612260017)
 - [202612310003_fco_topup_gift_album.sql](migrations/202612310003_fco_topup_gift_album.sql): Quà mốc nạp tích luỹ: thêm loại quà pack Sổ sưu tầm, qua mốc là cộng thẳng vào sổ (chạy sau 202612270011)
+- [202612310004_fco_mycard_restore_lost.sql](migrations/202612310004_fco_mycard_restore_lost.sql): Tạo thẻ cầu thủ của bạn: trả lại FC tích luỹ vượt 40.000 đã mất ở lần tạo thẻ gần nhất, mỗi người một lần (chạy sau 202612310002)
