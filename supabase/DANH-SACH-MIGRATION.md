@@ -1,4 +1,4 @@
-# Danh sách migration (596 file)
+# Danh sách migration (597 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -721,7 +721,7 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 ## 29/12/2026 (14 file)
 
 - [202612290001_fco_ranked_ovr_third.sql](migrations/202612290001_fco_ranked_ovr_third.sql): GLXH + GLXH 2.0, ảnh hưởng của chênh OVR còn 1/3 so với bảng gốc (đã gồm 202612250007 + 202612280005; chạy trước hay sau 202612280004 đều được) — đã thay bằng 202612290002, không cần chạy
-- [202612290002_fco_ranked_ovr_sixth.sql](migrations/202612290002_fco_ranked_ovr_sixth.sql): GLXH + GLXH 2.0, ảnh hưởng của chênh OVR còn 1/6 so với bảng gốc (đã gồm 202612250007, 202612280005, 202612290001; chạy trước hay sau 202612280004 đều được)
+- [202612290002_fco_ranked_ovr_sixth.sql](migrations/202612290002_fco_ranked_ovr_sixth.sql): GLXH + GLXH 2.0, ảnh hưởng của chênh OVR còn 1/6 so với bảng gốc (đã gồm 202612250007, 202612280005, 202612290001; chạy trước hay sau 202612280004 đều được) — đã thay bằng 202701010002
 - [202612290003_fco_ranked_squad_value_bonus_70.sql](migrations/202612290003_fco_ranked_squad_value_bonus_70.sql): GLXH + GLXH 2.0, đội hình chính nhiều BP hơn được cộng tối đa 70% tỉ lệ thắng, càng chênh càng cộng nhiều (đã gồm 202612280002 + 0003 + 0004, chạy một mình là đủ; chạy trước hay sau 202612290002 đều được)
 - [202612290004_fco_custom_card_garnacho.sql](migrations/202612290004_fco_custom_card_garnacho.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5682 A. Garnacho (mùa NARUTO, CAM, OVR 132, Argentina, CSA vàng Bậc thầy chạy chỗ)
 - [202612290005_fco_custom_card_truc_linh.sql](migrations/202612290005_fco_custom_card_truc_linh.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5683 Trúc Linh (mùa PXR, LW, OVR 134, Việt Nam, CSA vàng Siêu Bứt Tốc)
@@ -765,6 +765,7 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612310005_fco_ranked_squad_value_bonus_90.sql](migrations/202612310005_fco_ranked_squad_value_bonus_90.sql): GLXH: đội hình chính nhiều BP hơn được cộng tới 90% tỉ lệ thắng, mỗi lần gấp đôi +25% (thay 202612290003, chạy một mình đủ)
 - [202612310006_fco_admin_gift_album.sql](migrations/202612310006_fco_admin_gift_album.sql): Admin tặng quà: thêm loại quà pack Sổ sưu tầm, cho một hoặc nhiều tài khoản, cộng thẳng vào sổ (chạy sau 202612270011)
 
-## 01/01/2027 (1 file)
+## 01/01/2027 (2 file)
 
 - [202701010001_fco_admin_recall_bp.sql](migrations/202701010001_fco_admin_recall_bp.sql): Admin thu hồi BP của một hoặc nhiều tài khoản, có lý do và lịch sử; không ghi oan nghi vấn cho người đang online (chạy sau 202611140010)
+- [202701010002_fco_ranked_ovr_twelfth.sql](migrations/202701010002_fco_ranked_ovr_twelfth.sql): GLXH: ảnh hưởng của chênh OVR còn 1/12 so với bảng gốc (thay 202612290002; chạy trước hay sau 202612310005 đều được)

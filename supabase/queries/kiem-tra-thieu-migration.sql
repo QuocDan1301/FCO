@@ -410,7 +410,7 @@ with probe(file, kind, a, b) as (values
   ($q$202701010001_fco_admin_recall_bp.sql$q$, 'fn', $q$fco_flag$q$, $q$public.fco_bp_recalls$q$),
   ($q$202612270022_fco_ranked_v2_ovr_cap.sql$q$, 'fn', $q$fco_ranked_play$q$, $q$202612270022: GLXH 2.0 tối đa hơn 3 OVR$q$),
   ($q$202612300013_fco_topup_race_final_bl_keep.sql (thay 202612280001)$q$, 'sql', $q$fco_topup_stage_rewards$q$, $q$select (exists (select 1 from public.fco_topup_stage_rewards where stage = 3 and rewards::text like '%tdhm-bl-%' and rewards::text like '%tdhm-ip-%')) as c$q$),
-  ($q$202612290002_fco_ranked_ovr_sixth.sql$q$, 'fn', $q$fco_ranked_odds$q$, $q$-- 202612290002: chỉ giữ 1/6$q$),
+  ($q$202701010002_fco_ranked_ovr_twelfth.sql (thay 202612290002)$q$, 'fn', $q$fco_ranked_odds$q$, $q$-- 202701010002: chỉ giữ 1/12$q$),
   ($q$202612310005_fco_ranked_squad_value_bonus_90.sql (thay 202612290003)$q$, 'fn', $q$fco_ranked_value_bonus$q$, $q$least(.90, greatest(-.90, .25 * ln($q$),
   ($q$202612270005_fco_custom_card_su_tu_nha_name.sql$q$, 'sql', $q$fco_custom_cards$q$, $q$select (exists (select 1 from public.fco_custom_cards where player_id = 5672 and label = 'sư tử nhà · PXR')) as c$q$),
   ($q$202612270006_fco_goat_hide.sql$q$, 'sql', $q$fco_goat_state$q$, $q$select (not exists (select 1 from public.fco_goat_state where id = 1 and open)) as c$q$),

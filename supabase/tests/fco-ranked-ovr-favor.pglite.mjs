@@ -31,7 +31,7 @@ const run = async f => {
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 };
 const files = readdirSync(dir).filter(f => f.endsWith('.sql')).sort();
-const LATER = /_fco_ranked_ovr_(half|third|sixth)\.sql/;  // luật thay bảng này, xem fco-ranked-ovr-weight.pglite.mjs
+const LATER = /_fco_ranked_ovr_(half|third|sixth|twelfth)\.sql/;  // luật thay bảng này, xem fco-ranked-ovr-weight.pglite.mjs
 for (const f of files) if (!LATER.test(f)) await run(f);
 let fails = 0;
 const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };

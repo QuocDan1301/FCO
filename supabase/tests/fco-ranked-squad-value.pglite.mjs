@@ -31,7 +31,7 @@ const run = async f => {
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 };
 const files = readdirSync(dir).filter(f => f.endsWith('.sql') && f !== '202612310001_fco_ranked_weekly_close.sql').sort();   // file đó đóng GLXH 2.0; ở đây vẫn kiểm tra luật 2.0
-for (const f of files) if (f !== MIG && !OLDS.includes(f) && !/_fco_ranked_ovr_(half|third|sixth)\.sql/.test(f)) await run(f);  // OVR giảm còn 1/6: xem fco-ranked-ovr-weight.pglite.mjs
+for (const f of files) if (f !== MIG && !OLDS.includes(f) && !/_fco_ranked_ovr_(half|third|sixth|twelfth)\.sql/.test(f)) await run(f);  // OVR giảm còn 1/12: xem fco-ranked-ovr-weight.pglite.mjs
 let fails = 0;
 const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
 const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0] ?? {})[0];

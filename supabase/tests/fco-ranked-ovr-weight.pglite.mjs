@@ -1,4 +1,4 @@
-// GLXH: phần lợi thế do chênh OVR còn 1/6 bảng gốc (202612290002_fco_ranked_ovr_sixth.sql; trước đó 1/2 ở 202612280005, 1/3 ở 202612290001).
+// GLXH: phần lợi thế do chênh OVR còn 1/12 bảng gốc (202701010002_fco_ranked_ovr_twelfth.sql; trước đó 1/2 ở 202612280005, 1/3 ở 202612290001, 1/6 ở 202612290002).
 // Chạy: node fco-ranked-ovr-weight.pglite.mjs <thư mục dự án>  (từ thư mục có @electric-sql/pglite, ví dụ D:\FCOvv-tmp\pg)
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
@@ -23,7 +23,7 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-const MIG = '202612290002_fco_ranked_ovr_sixth.sql', SHARE = 6, OLDER = ['202612280005_fco_ranked_ovr_half.sql', '202612290001_fco_ranked_ovr_third.sql'], FAVOR = '202612250007_fco_ranked_ovr_favor_2.sql', BONUS = '202612310005_fco_ranked_squad_value_bonus_90.sql';
+const MIG = '202701010002_fco_ranked_ovr_twelfth.sql', SHARE = 12, OLDER = ['202612280005_fco_ranked_ovr_half.sql', '202612290001_fco_ranked_ovr_third.sql', '202612290002_fco_ranked_ovr_sixth.sql'], FAVOR = '202612250007_fco_ranked_ovr_favor_2.sql', BONUS = '202612310005_fco_ranked_squad_value_bonus_90.sql';
 const run = async f => {
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');

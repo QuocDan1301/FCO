@@ -60,7 +60,7 @@ export type RankedEntry = { board: RankedBoard; week?: string; set?: number; for
 export type RankedState = { weekly?: RankedWeek | null; activeBoard?: RankedBoard | null; me: RankedMe; top: RankedTop[]; history: RankedHistory[]; live?: RankedMatch | null; tierRewards?: RankedTierRewardRow[] };
 
 // CSA vàng trong kết quả GLXH (đúng fco_ranked_trait_shift / fco_ranked_odds trên máy chủ): mỗi CSA nhiều hơn đối thủ = +0,15 OVR hiệu dụng,
-// chặn ±2 OVR (từ 202612290002_fco_ranked_ovr_sixth.sql: 1/6 kết quả theo bảng chênh OVR, 5/6 theo tỉ lệ lúc hai đội bằng OVR); gặp đội máy (không có CSA) mỗi 1 OVR hiệu dụng = +2,5% thắng (tối đa +5%).
+// chặn ±2 OVR (từ 202701010002_fco_ranked_ovr_twelfth.sql: 1/12 kết quả theo bảng chênh OVR, 11/12 theo tỉ lệ lúc hai đội bằng OVR); gặp đội máy (không có CSA) mỗi 1 OVR hiệu dụng = +2,5% thắng (tối đa +5%).
 export const RANKED_TRAIT_STEP = .15, RANKED_TRAIT_CAP = 2, RANKED_TRAIT_BOT_WIN = 2.5;
 export const rankedTraitShift = (mine: number, opp: number) => Math.min(RANKED_TRAIT_CAP, Math.max(-RANKED_TRAIT_CAP, RANKED_TRAIT_STEP * (mine - opp)));
 export const RANKED_TRAIT_HINT = 'Chỉ số ẩn vàng của 11 cầu thủ đá chính (gốc + ô tự chọn). Mỗi chỉ số nhiều hơn đối thủ = +0,15 OVR khi tính kết quả, tối đa ±2 OVR. Gặp đội máy: +0,375% thắng mỗi chỉ số, tối đa +5%.';
