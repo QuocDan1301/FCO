@@ -780,3 +780,4 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202701010011_fco_custom_card_shin.sql](migrations/202701010011_fco_custom_card_shin.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5707 Shin (mùa PXR, CB, OVR 136, Việt Nam, CSA vàng Siêu đánh chặn)
 - [202701010012_fco_custom_card_nguyen.sql](migrations/202701010012_fco_custom_card_nguyen.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5708 Nguyên (mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
 - [202701010013_fco_custom_card_phuc.sql](migrations/202701010013_fco_custom_card_phuc.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5709 Phúc (mùa DB, CB, OVR 136, Việt Nam, CSA vàng Chuyên gia đeo bám)
+- [202701010014_fco_ranked_naruto_quarter.sql](migrations/202701010014_fco_ranked_naruto_quarter.sql): GLXH: thẻ mùa NARUTO chỉ còn tính 25% giá BP khi so giá trị đội hình (thay 202701010004, chạy sau 202612310005)

@@ -1,4 +1,4 @@
-// GLXH: thẻ NARUTO chỉ tính 50% giá BP (202701010004_fco_ranked_naruto_half.sql). Chạy: node supabase/tests/fco-ranked-naruto.pglite.mjs <thư mục dự án>
+// GLXH: thẻ NARUTO chỉ tính 25% giá BP (202701010014_fco_ranked_naruto_quarter.sql). Chạy: node supabase/tests/fco-ranked-naruto.pglite.mjs <thư mục dự án>
 import { PGlite } from '@electric-sql/pglite';
 import { pgcrypto } from '@electric-sql/pglite/contrib/pgcrypto';
 import { readFileSync, readdirSync } from 'node:fs';
@@ -22,14 +22,14 @@ await db.exec(`
 `);
 const dir = `${root}/supabase/migrations`;
 const errs = [];
-const MIG = '202701010004_fco_ranked_naruto_half.sql', BONUS = '202612310005_fco_ranked_squad_value_bonus_90.sql';
+const MIG = '202701010014_fco_ranked_naruto_quarter.sql', OLD = '202701010004_fco_ranked_naruto_half.sql', BONUS = '202612310005_fco_ranked_squad_value_bonus_90.sql';
 const run = async f => {
   let text = readFileSync(`${dir}/${f}`, 'utf8');
   if (f.startsWith('202611220004')) text = text.replace(/if n > 0 then raise exception/, 'if false then raise exception');
   if (f.startsWith('20261122000')) text = text.replace(/do \$\$\nbegin\n  if \(select count\(\*\) from public\.fco_cat_packs[\s\S]*?end \$\$;\n/, '');
   try { await db.exec(text); } catch (e) { errs.push(f + ': ' + e.message.slice(0, 200)); try { await db.exec('rollback'); } catch {} }
 };
-for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f < MIG).sort()) await run(f);
+for (const f of readdirSync(dir).filter(f => f.endsWith('.sql') && f < MIG && f !== OLD).sort()) await run(f);
 let fails = 0;
 const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
 const one = async (sql, p) => Object.values((await db.query(sql, p)).rows[0] ?? {})[0];
@@ -40,6 +40,9 @@ const def = () => one(`select pg_get_functiondef('public.fco_ranked_play(jsonb)'
 const d0 = await def(); await run(MIG); const d1 = await def(); await run(MIG);
 ok(!errs.some(e => e.startsWith(MIG)) && d0 !== d1 && await def() === d1, 'chạy được, chạy lại không đổi thêm ' + errs.filter(e => e.startsWith(MIG)).join(' | '));
 await run(BONUS); ok(await def() === d1, 'chạy lại 202612310005 không làm mất');
+const weight = () => one(`select public.fco_ranked_card_weight('NARUTO')`);
+await run(OLD); const half = await weight(); await run(MIG);
+ok(half === .5 && await weight() === .25 && await one(`select public.fco_ranked_card_weight('MY')`) === 1 && await def() === d1, 'máy chủ đã chạy 202701010004: 50% → 25%, mùa khác giữ nguyên');
 ok(['fco_ranked_weekly_open', 'fco_ranked_trait_shift', 'fco_ranked_price_shift', 'FCO_RANKED_WAGE'].every(x => d1.includes(x)), 'giữ các luật khác');
 const ME = 'bbbbbbbb-0000-0000-0000-000000000001', OPP = 'bbbbbbbb-0000-0000-0000-000000000002';
 const roles = ['LW', 'ST', 'RW', 'LCM', 'CM', 'RCM', 'LB', 'LCB', 'RCB', 'RB', 'GK'];
@@ -80,12 +83,12 @@ const play = async (board = 'ranked') => {
 const mix = n => roles.map((_, i) => i < n ? 4346 : 20);   // n thẻ NARUTO, còn lại thẻ thường cùng giá 1.000
 const meet = async (mine, opp) => { await setCards(ME, cards('m', mine)); await setCards(OPP, cards('o', opp)); await db.query(`update public.fco_ranked set updated_at = now() where user_id = $1`, [OPP]); return play(); };
 let r = await meet(20, 20); ok(!r.e && !r.opp.bot && r.valueBonus === 0, 'không có NARUTO: như cũ ' + (r.e ?? ''));
-r = await meet(4346, 20); ok(!r.e && r.me.value === 5500 && r.valueBonus === -.25, `11 thẻ NARUTO gặp đội ngang BP: ${r.me?.value} so với ${r.opp?.value} → ${r.valueBonus}`);
-r = await meet(20, 4346); ok(!r.e && r.valueBonus === .25, `đối thủ dùng NARUTO: mình được ${r.valueBonus}`);
+r = await meet(4346, 20); ok(!r.e && r.me.value === 2750 && r.valueBonus === -.5, `11 thẻ NARUTO gặp đội ngang BP: ${r.me?.value} so với ${r.opp?.value} → ${r.valueBonus}`);
+r = await meet(20, 4346); ok(!r.e && r.valueBonus === .5, `đối thủ dùng NARUTO: mình được ${r.valueBonus}`);
 r = await meet(4346, 4346); ok(!r.e && r.valueBonus === 0, 'hai đội cùng toàn NARUTO: ngang nhau');
-let last = .01; for (const n of [1, 3, 6]) { r = await meet(mix(n), 20); ok(!r.e && r.me.value === 11000 - 500 * n && r.valueBonus < last, `${n} thẻ NARUTO: ${r.valueBonus}`); last = r.valueBonus; }
-r = await meet(5682, 20); ok(!r.e && r.me.value === 5500, 'thẻ riêng NARUTO (giá tham chiếu) cũng tính 50%');
-const W = async s => (await db.query(`select * from public.fco_ranked_odds_value(0, 0, false, 'bronze', 0::double precision, public.fco_ranked_value_bonus($1::double precision, 1)) o`, [1 - s * .5])).rows[0];
+let last = .01; for (const n of [1, 3, 6]) { r = await meet(mix(n), 20); ok(!r.e && r.me.value === 11000 - 750 * n && r.valueBonus < last, `${n} thẻ NARUTO: ${r.valueBonus}`); last = r.valueBonus; }
+r = await meet(5682, 20); ok(!r.e && r.me.value === 2750, 'thẻ riêng NARUTO (giá tham chiếu) cũng tính 25%');
+const W = async s => (await db.query(`select * from public.fco_ranked_odds_value(0, 0, false, 'bronze', 0::double precision, public.fco_ranked_value_bonus($1::double precision, 1)) o`, [1 - s * .75])).rows[0];
 for (const s of [0, .1, .25, .5, 1]) { const o = await W(s); console.log(`   NARUTO chiếm ${s * 100}% BP: ${pc(o.win)}/${pc(o.draw)}/${pc(o.loss)}`); }
 ok(Number(await one(`select public.fco_ranked_team_total('[{"pid":4346,"lv":1}]')`)) === 1000, 'giá trị đội hình thường không đổi');
 ok(!(await one(`select has_function_privilege('authenticated', 'public.fco_ranked_team_power(jsonb)', 'execute')`)), 'người chơi không gọi thẳng được');
