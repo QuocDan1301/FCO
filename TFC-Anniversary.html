@@ -1,0 +1,42 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>TFC Anniversary</title>
+<style>body{background:radial-gradient(ellipse,#302319,#09090d 73%);margin:0;display:grid;place-content:center;justify-items:center;min-height:100dvh;color:#ffe4a9;font:15px system-ui;text-align:center}canvas{height:min(81dvh,138vw);display:block}button,a,label{font:inherit;display:inline-block;border:1px solid #897044;border-radius:8px;color:#ffdf9b;background:#191715;padding:9px;margin:4px;cursor:pointer}button:disabled{opacity:.45}p{max-width:460px;margin:8px} [hidden]{display:none}</style>
+<canvas id=c width=1024 height=1536 hidden></canvas><p id=msg>Dán hoặc chọn ảnh khiên TFC lông vũ để xem chuyển động.</p><div><a id=link href="https://chatgpt.com/api/library/files/libfile_e4dd84c37ae08191819cd94a7eaef72c/download" target=_blank>Tải ảnh gốc</a><label>Chọn ảnh<input id=f type=file accept="image/*" hidden></label><button disabled id=pause>Tạm dừng</button><button disabled id=save>Xuất WebP động</button></div>
+<script>
+const img=new Image(),ctx=c.getContext('2d'),T=Math.PI*2
+let live=true,clock=0,prev=0,ready=false
+function frame(g,t){
+g.save();g.scale(g.canvas.width/1024,g.canvas.height/1536);g.clearRect(0,0,1024,1536);g.drawImage(img,0,0,1024,1536)
+let pulse=(m,s)=>Math.exp(-(((t-m)/s)**2)),burst=pulse(4.35,.62)
+g.globalCompositeOperation='source-atop';g.fillStyle='rgba(12,5,1,'+(.32*pulse(3.82,.82))+')';g.fillRect(0,0,1024,1536)
+function glow(x,y,r,a,h=1){if(a<.008)return;g.save();g.translate(x,y);g.scale(1,h);g.globalAlpha=Math.min(1,a);let v=g.createRadialGradient(0,0,0,0,0,r);v.addColorStop(0,'#fffde0');v.addColorStop(.21,'#ffdc72cf');v.addColorStop(.55,'#ff97054a');v.addColorStop(1,'#ff9a0000');g.fillStyle=v;g.fillRect(-r,-r,r*2,r*2);g.restore()}
+function star(x,y,r,a){glow(x,y,r,a);glow(x,y,r*1.5,a,.035);glow(x,y,r*.04,a,28)}
+let stairs=[[366,1246,125],[340,1203,157],[319,1167,131],[303,1134,103],[275,1105,90],[253,1073,77],[231,1047,61],[210,1022,52],[197,1000,49],[185,980,50],[176,961,46],[173,942,43],[173,923,41],[175,904,42],[184,884,43],[193,868,42],[210,852,40],[228,837,33],[244,822,22]]
+stairs.forEach(([x,y,w],i)=>{let a=pulse(.35+i*.075,.14);glow(x,y,w*1.35,a,8/w);glow(x,y,w,a*.6,.46)})
+let u=Math.max(0,Math.min(1,(t-1.65)/2.15)),a=Math.min(1,u*14,(1-u)*15)
+for(let d of [-1,1])for(let k=20;k>=0;k--){let q=2.72+d*(u*Math.PI-k*.024),x=510+277*Math.cos(q),y=700+269*Math.sin(q);if(k)glow(x,y,22,a*(1-k/21)*.26);else star(x,y,60,a)}
+for(let [x,y] of [[290,468],[725,469],[292,918],[738,918]])glow(x,y,129,burst*.84+.14*(1-Math.cos(T*t/3)))
+let logo=new Path2D('M274 591H481L453 628H403V757L359 713V628H303Z M409 753L501 591H622L601 626H541L524 656H579L557 691H505L469 753Z M543 733L643 591H752L704 655H662L683 627H663L596 719H620L641 693H691L650 753H559Z M411 771H616L513 896Z')
+g.save();g.clip(logo);g.globalAlpha=burst*.37;g.fillStyle='#fff4b1';g.fillRect(260,580,510,330);let x=50+(t-3.45)*530,v=g.createLinearGradient(x,600,x+128,645);v.addColorStop(0,'#fff0');v.addColorStop(.5,'#fffce7');v.addColorStop(1,'#fff0');g.globalAlpha=1;g.fillStyle=v;g.fillRect(260,580,510,330);g.restore()
+;[[511,149,.4],[510,1416,5.38],[591,1103,5],[370,591,4.12],[617,770,4.75],[509,385,2.1],[664,298,2.38],[812,169,2.66],[946,70,2.9],[850,386,3.23],[917,540,3.55],[120,1087,.9]].forEach(([x,y,m])=>star(x,y,69,pulse(m,.19)))
+for(let i=0;i<82;i++){let j=(i*.618+t/6)%1,x=130+(i*137%766)+22*Math.sin(j*T+i),y=1230-j*1000;if(Math.hypot(x-510,y-700)<308)continue;g.save();g.translate(x,y);g.rotate(j*T+i);g.globalAlpha=Math.sin(j*Math.PI)**2*.9;g.fillStyle='#ffdf86';g.fillRect(-1,-3,2,6);g.restore()}
+g.restore()}
+function tick(n){if(ready&&live){clock=(clock+Math.min(60,n-prev)/1000)%6;frame(ctx,clock)}prev=n;requestAnimationFrame(tick)}requestAnimationFrame(tick)
+img.onload=()=>{ready=true;c.hidden=link.hidden=false;link.hidden=true;msg.textContent='TFC ANNIVERSARY  ·  6 giây';pause.disabled=save.disabled=false;frame(ctx,0)}
+f.onchange=()=>{if(f.files[0])img.src=URL.createObjectURL(f.files[0])}
+pause.onclick=()=>{live=!live;pause.textContent=live?'Tạm dừng':'Phát tiếp'}
+onpaste=e=>{let b=e.clipboardData.files[0];if(b)img.src=URL.createObjectURL(b)}
+ondragover=e=>e.preventDefault()
+ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])img.src=URL.createObjectURL(e.dataTransfer.files[0])}
+
+const le=(n,k=4)=>Uint8Array.from({length:k},(_,i)=>n>>>(8*i)&255),chunk=(s,...b)=>{let v=new Blob(b);return new Blob([s,le(v.size),v,le(0,v.size%2)])}
+async function encode(N=150,W=768){
+let H=W*1.5,o=document.createElement('canvas');o.width=W;o.height=H;let g=o.getContext('2d'),dims=[le(W-1,3),le(H-1,3)],chunks=[chunk('VP8X',le(18),...dims),chunk('ANIM',le(0,6))]
+for(let i=0;i<N;i++){
+msg.textContent='Đang xuất '+(i+1)+' / '+N;frame(g,i*6/N)
+let b=await new Promise(r=>o.toBlob(r,'image/webp',.935)),v=new DataView(await b.arrayBuffer()),p=12
+while(p<b.size&&![0x414c5048,0x56503820,0x5650384c].includes(v.getUint32(p)))p+=8+((v.getUint32(p+4,true)+1)&~1)
+if(p>=b.size)throw Error('Trình duyệt không hỗ trợ WebP')
+chunks.push(chunk('ANMF',le(0,6),...dims,le(6000/N,3),le(2,1),b.slice(p)))}
+return new Blob([chunk('RIFF','WEBP',...chunks)],{type:'image/webp'})}
+save.onclick=async()=>{save.disabled=f.disabled=true;try{let a=document.createElement('a');a.download='TFC-Anniversary.webp';a.href=URL.createObjectURL(await encode());a.click();msg.textContent='Đã xuất WebP · 768 × 1152 · 25 fps'}catch(e){msg.textContent=e.message}finally{save.disabled=f.disabled=false}}
+</script>

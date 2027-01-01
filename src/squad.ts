@@ -218,6 +218,7 @@ const positionKey = (p: Pick<Player, 'name' | 'nation'>) => `${p.name}|${p.natio
 const EXTRA_POSITIONS: Record<string, string[]> = {
   'Florentino Pérez|Tây Ban Nha': ['ST', 'CAM', 'CM', 'CF', 'LW', 'RW', 'LM', 'RM', 'CDM'],   // 5655: "đá all vị trí af và mf" (2026-12-26)
   'Chàng béo quê miền Tây|Việt Nam': ['ST', 'CAM', 'CM', 'CF', 'LW', 'RW', 'LM', 'RM', 'CDM'],   // 5690: "đá all vị trí công và tuyến giữa" (2026-12-29)
+  'Khánh Duy|Việt Nam': ['CAM', 'CDM', 'LM', 'RM'],   // 5705: "đá được mọi vị trí ở hàng tiền vệ" (2027-01-01)
 };
 let careerPositions: Map<string, Set<string>> | null = null;
 export function playerPositions(p: Pick<Player, 'name' | 'nation' | 'pos'>): string[] {

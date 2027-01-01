@@ -4,8 +4,9 @@ import { getPlayer, makeCard, ovr, players, upgrade, validateSave } from '../src
 import type { Save, Tier } from '../src/game.ts';
 import clubHistory from '../src/player-club-history.json';
 import { initialSave } from './stocked-save.ts';
-import { activeTeamColors, addToSquad, clearLineup, DEFAULT_FORMATION, FORMATIONS, getLineups, isLocked, lineupSlots, lineupSummary, moveSlot, optimizeLineup, placeCard, playerClubs, playerPenalty, playerPositions, positionPenalty, releaseCard, removeFromSquad, resetPositions, selectLineup, setFormation, setReserve, slotOvr, squadCards, squadSummary, teamColorBonuses, teamColorDetails, toggleLock, LINEUP_BONUS, zoneAt, SQUAD_LIMIT, SQUAD_RESERVE_MAX, SQUAD_SUBS_MAX, SQUAD_WAGE_CAP, XI, samePersonKey } from '../src/squad.ts';
+import { activeTeamColors, addToSquad, clearLineup, DEFAULT_FORMATION, FORMATIONS, getLineups, isLocked, lineupSlots, lineupSummary, moveSlot, optimizeLineup, placeCard, playerClubs, playerPenalty, playerPositions, positionPenalty, releaseCard, removeFromSquad, resetPositions, selectLineup, setFormation, setReserve, slotOvr, squadCards, squadSummary, teamColorBonuses, teamColorDetails, toggleLock, LINEUP_BONUS, NOT_CLUBS, zoneAt, SQUAD_LIMIT, SQUAD_RESERVE_MAX, SQUAD_SUBS_MAX, SQUAD_WAGE_CAP, XI, samePersonKey } from '../src/squad.ts';
 import { sellPlayer } from '../src/market.ts';
+import { CUSTOM_CARD_IDS } from '../src/custom-cards.ts';
 import { readFileSync } from 'node:fs';
 
 test('Vùng vị trí: hàng trống là một vùng rộng, có người thì chia đôi hoặc chia ba, hai biên có vùng riêng', () => {
@@ -329,3 +330,12 @@ test('Sơ đồ: đủ 35 sơ đồ như game; mỗi ô nằm đúng vùng vị 
     assert.equal(zoneAt(s.x, s.y, taken)?.label, s.label, `${name}: ${s.label} (${s.x}, ${s.y})`);
   }
 });
+
+test('Mọi thẻ thường đều có team color CLB theo CLB từng đá (2027-01-01), trừ 4 người chưa từng đá cho CLB nào có trong game', () => {
+  const real = new Set(players.flatMap(p => p.club && !NOT_CLUBS.has(p.club) ? [p.club] : [])), known = new Set([...real, ...Object.entries(clubHistory.clubs).filter(([n]) => !ADDED.includes(n)).flatMap(([, c]) => c)]);
+  assert.deepEqual(players.filter(p => !playerClubs(p).length && !CUSTOM_CARD_IDS.has(p.id)).map(p => p.name).sort(), ['C. Bassogog', 'G. Busio', 'G. Zusi', 'I. Akinfeev']);
+  for (const n of ADDED) for (const c of (clubHistory.clubs as Record<string, string[]>)[n]) assert.ok(known.has(c), `${n}: "${c}" phải là CLB đã có trong game`);
+  const want: Record<string, string[]> = {"Romário": ["PSV", "Barcelona", "Flamengo", "Valencia", "Al Sadd"], "A. Robben": ["PSV", "Chelsea", "Madrid", "Bayern"], "Dida": ["Corinthians", "Milano", "Grêmio", "Internacional"], "J. Terry": ["Chelsea", "Nottingham Forest", "Aston Villa"], "G. Popescu": ["PSV", "Tottenham", "Barcelona", "Galatasaray", "Lecce"], "G. Weah": ["Monaco", "Paris", "Milano", "Chelsea", "Manchester Xanh", "Marseille"], "D. Villa": ["Valencia", "Barcelona", "Atlético"]};
+  for (const [name, clubs] of Object.entries(want)) for (const p of players.filter(x => x.name === name)) assert.deepEqual([...playerClubs(p)].sort(), [...clubs].sort(), `${name} ${p.id}`);
+});
+const ADDED = ["C. Montes", "C. Traoré", "L. Burnet", "Walace", "M. Bourabia", "A. Ayew", "P. Aimar", "M. Richards", "Santi Cazorla", "J. Dudek", "T. Walcott", "Romário", "A. Robben", "Dida", "J. Terry", "G. Popescu", "G. Weah", "D. Villa", "J. Seri", "M. Luongo", "M. Turner", "O. Pineda", "S. Moore", "A. Bedoya", "Emerson Palmieri", "M. Robinson", "M. Ryan", "O. González", "K. Acosta", "M. Yoshida", "P. Arriola", "S. Lletget", "S. Vines", "Vieirinha", "A. Belotti", "D. Nagbe", "Danilo Pereira", "O. Diakité"];

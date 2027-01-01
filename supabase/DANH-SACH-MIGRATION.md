@@ -1,4 +1,4 @@
-# Danh sách migration (599 file)
+# Danh sách migration (608 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -765,9 +765,18 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612310005_fco_ranked_squad_value_bonus_90.sql](migrations/202612310005_fco_ranked_squad_value_bonus_90.sql): GLXH: đội hình chính nhiều BP hơn được cộng tới 90% tỉ lệ thắng, mỗi lần gấp đôi +25% (thay 202612290003, chạy một mình đủ)
 - [202612310006_fco_admin_gift_album.sql](migrations/202612310006_fco_admin_gift_album.sql): Admin tặng quà: thêm loại quà pack Sổ sưu tầm, cho một hoặc nhiều tài khoản, cộng thẳng vào sổ (chạy sau 202612270011)
 
-## 01/01/2027 (4 file)
+## 01/01/2027 (13 file)
 
 - [202701010001_fco_admin_recall_bp.sql](migrations/202701010001_fco_admin_recall_bp.sql): Admin thu hồi BP của một hoặc nhiều tài khoản, có lý do và lịch sử; không ghi oan nghi vấn cho người đang online (chạy sau 202611140010)
 - [202701010002_fco_ranked_ovr_twelfth.sql](migrations/202701010002_fco_ranked_ovr_twelfth.sql): GLXH: ảnh hưởng của chênh OVR còn 1/12 so với bảng gốc (thay 202612290002; chạy trước hay sau 202612310005 đều được)
 - [202701010003_fco_topup_gift_makeup.sql](migrations/202701010003_fco_topup_gift_makeup.sql): Lệnh bù quà mốc nạp cho người đã nạp trước khi đổi quà: xem trước, rồi chạy fco_topup_gift_makeup(true) để phát (chạy sau 202612310003)
 - [202701010004_fco_ranked_naruto_half.sql](migrations/202701010004_fco_ranked_naruto_half.sql): GLXH: thẻ mùa NARUTO chỉ tính 50% giá BP khi so giá trị đội hình (chạy sau 202612310005)
+- [202701010005_fco_custom_card_van_nghia_naruto.sql](migrations/202701010005_fco_custom_card_van_nghia_naruto.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5701 Văn Nghĩa (mùa NARUTO, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
+- [202701010006_fco_custom_card_crazy.sql](migrations/202701010006_fco_custom_card_crazy.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5702 crazy (mùa MY, RW, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
+- [202701010007_fco_custom_card_eren_yeager.sql](migrations/202701010007_fco_custom_card_eren_yeager.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5703 Eren Yeager (mùa PXR, ST, OVR 132, Đức, CSA vàng Sát thủ băng cắt)
+- [202701010008_fco_custom_card_minh_ha.sql](migrations/202701010008_fco_custom_card_minh_ha.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5704 Minh Hà (mùa PXR, CM, OVR 125, Việt Nam, CSA vàng Ảo thuật gia)
+- [202701010009_fco_custom_card_khanh_duy.sql](migrations/202701010009_fco_custom_card_khanh_duy.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5705 Khánh Duy (mùa EL, CM, OVR 132, Việt Nam, CSA vàng Siêu đánh chặn)
+- [202701010010_fco_custom_card_francisco_gento.sql](migrations/202701010010_fco_custom_card_francisco_gento.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5706 Francisco Gento (mùa MY, CAM, OVR 136, Việt Nam, CSA vàng Ảo thuật gia)
+- [202701010011_fco_custom_card_shin.sql](migrations/202701010011_fco_custom_card_shin.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5707 Shin (mùa PXR, CB, OVR 136, Việt Nam, CSA vàng Siêu đánh chặn)
+- [202701010012_fco_custom_card_nguyen.sql](migrations/202701010012_fco_custom_card_nguyen.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5708 Nguyên (mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
+- [202701010013_fco_custom_card_phuc.sql](migrations/202701010013_fco_custom_card_phuc.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5709 Phúc (mùa DB, CB, OVR 136, Việt Nam, CSA vàng Chuyên gia đeo bám)

@@ -277,6 +277,24 @@ CARDS = [
     dict(id=5699, slug='mycard-a-kien', src='a-kien.png', season='pxr', pos='ST', wage='36', flag='VN', sfade=(200, 60), mini_sfade=None, face=(270, 0, 1210), mini_face=(420, 180, 860)),
     # 2026-12-30: Saitakien (id 5700, mùa PXR, LW, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ, club Milano → AC Milan) — tranh anime đầu trọc áo choàng trắng (mycard-src/saitakien-mask.py); lương 36 như PXR OVR 136 (5656).
     dict(id=5700, slug='mycard-saitakien', src='saitakien.png', season='pxr', pos='LW', wage='36', flag='VN', sfade=(330, 90, 110), mini_sfade=None, face=(700, -5, 905), mini_face=(900, 200, 700)),
+    # 2027-01-01: Văn Nghĩa — thẻ thứ hai cùng tên sau 4845 MY (id 5701, mùa NARUTO, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ, club Madrid) — ảnh áo vàng tay tựa cột (mycard-src/van-nghia-naruto-mask.py), đầu cẳng tay chạm mép trong khung; lương 36 như ST NARUTO 136
+    dict(id=5701, slug='mycard-van-nghia-naruto', src='van-nghia-naruto.png', season='naruto', pos='ST', wage='36', flag='VN', club='Madrid', frame_club='Real Madrid', art_bottom=1080, art_box=(105, 165, 415, 482), face=(355, 250, 595), mini_lfade=(45, 150)),
+    # 2027-01-01: crazy (id 5702, mùa MY, RW, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ, club Madrid) — selfie gương thang máy, áo khoác bò đen (mycard-src/crazy-mask.py); lương 36
+    dict(id=5702, slug='mycard-crazy', src='crazy.png', season='my', pos='RW', wage='36', flag='VN', face=(510, 105, 900), mini_face=(600, 110, 680)),
+    # 2027-01-01: Eren Yeager (id 5703, mùa PXR, ST, OVR 132, Đức, CSA vàng Sát thủ băng cắt, club Nhật Bản) — tranh anime nền biển (mycard-src/eren-yeager-mask.py); lương 34 như PXR OVR 132
+    dict(id=5703, slug='mycard-eren-yeager', src='eren-yeager.png', season='pxr', pos='ST', wage='34', flag='DE', face=(-50, -20, 1800), mini_face=(30, -40, 1600)),
+    # 2027-01-01: Minh Hà (id 5704, mùa PXR, CM, OVR 125, Việt Nam, CSA vàng Ảo thuật gia, club Madrid) — ảnh chụp trận phủi, áo kem số 10 (mycard-src/minh-ha-mask.py); lương 32 như PXR OVR 125
+    dict(id=5704, slug='mycard-minh-ha', src='minh-ha.png', season='pxr', pos='CM', wage='32', flag='VN', face=(45, 5, 800), mini_face=(125, 10, 590)),
+    # 2027-01-01: Khánh Duy (id 5705, mùa EL, CM, OVR 132, Việt Nam, CSA vàng Siêu đánh chặn, club Madrid) — ảnh tách nền sẵn, lễ phục ôm Quả bóng vàng; nền + CM + lương 34 của Schweinsteiger 4151
+    dict(id=5705, slug='mycard-khanh-duy', src='khanh-duy.png', season='el', base=4151, pos=4151, wage=4151, alpha=True, flagpng='VN', crop=(0, 0, 1245, 1245), width=168, cx=160, bottom=214, bfade=24, mini_face=(215, -20, 800)),
+    # 2027-01-01: Francisco Gento (id 5706, mùa MY, CAM, OVR 136, Việt Nam theo phiếu, CSA vàng Ảo thuật gia, club Madrid) — ảnh đen trắng áo Real (mycard-src/francisco-gento-mask.py); lương 36
+    dict(id=5706, slug='mycard-francisco-gento', src='francisco-gento.png', season='my', pos='CAM', wage='36', flag='VN', sfade=(170, 0), rsoft=28, face=(40, 290, 1350), mini_face=(290, 390, 960)),
+    # 2027-01-01: Shin (id 5707, mùa PXR, CB, OVR 136, Việt Nam, CSA vàng Siêu đánh chặn) — em bé đội mũ tai gấu, chim đậu trên mũ; tách nền bằng shin-mask.py:
+    dict(id=5707, slug='mycard-shin', src='shin.png', season='pxr', pos='CB', wage='36', flag='VN', face=(-235, 0, 1290), mini_face=(-265, 0, 1180)),
+    # 2027-01-01: Nguyên (id 5708, mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ, club Barcelona) — ảnh đã tách nền sẵn, lấy từ vai trở lên (nguyen-mask.py):
+    dict(id=5708, slug='mycard-nguyen', src='nguyen.png', season='pxr', pos='ST', wage='36', flag='VN', rsoft=28, face=(85, 5, 900), mini_face=(150, 5, 760)),
+    # 2027-01-01: Phúc (id 5709, mùa DB, CB, OVR 136, Việt Nam, CSA vàng Chuyên gia đeo bám, club Madrid) — selfie áo xanh đậm; tách nền bằng phuc-mask.py; lương 36 như DB OVR 136 (4850):
+    dict(id=5709, slug='mycard-phuc', src='phuc.png', season='db', pos='CB', wage='36', flag='VN', clean=True, crop=(150, 330, 1200, 1215)),
 ]
 MY_SRC, MY_FLAGS = r'D:/FCOvv-tmp/my/src', r'D:/FCOvv-tmp/ch/flags'
 DB_SRC = r'D:/FCOvv-tmp/db/src'   # frame.png + logo.png như import-db.py
@@ -658,6 +676,8 @@ def build_naruto(c):
     ns['ART_BOX'] = box
     x0, y0, side = c['face']
     sq = Image.new('RGBA', (side, side), (0, 0, 0, 0)); sq.alpha_composite(person.crop((x0, y0, x0 + side, y0 + side)))
+    if c.get('mini_lfade'):   # tay chạm mép trái ô mini face: mờ dần từ cột n0 tới n1 (px trên ô vuông) cho khỏi đường cắt thẳng, khỏi đè ô chân thuận
+        n0, n1 = c['mini_lfade']; qa = np.asarray(sq).copy(); qa[..., 3] = (qa[..., 3] * np.clip((np.arange(side) - n0) / (n1 - n0), 0, 1)[None, :]).astype(np.uint8); sq = Image.fromarray(qa, 'RGBA')
     if c.get('mini_logo'):
         # Người dùng 2026-12-10: "logo T1 ngay trên đầu mini face" (bản đầu chữ T1 đỏ tự vẽ) → người dùng gửi logo T1 vàng 5 sao (PNG nền trong suốt,
         # scripts/data/mycard-src/<mini_logo>): cắt sát, cao 24 % ô, canh giữa theo đỉnh đầu (cột alpha cao nhất của người), đáy logo cách đỉnh đầu 6 px.

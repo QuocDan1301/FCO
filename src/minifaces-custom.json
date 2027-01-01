@@ -1326,6 +1326,51 @@
    "label": "Thẻ riêng",
    "card": 5700
   },
+  "mycard-van-nghia-naruto": {
+   "person": "Văn Nghĩa|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5701
+  },
+  "mycard-crazy": {
+   "person": "crazy|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5702
+  },
+  "mycard-eren-yeager": {
+   "person": "Eren Yeager|Đức",
+   "label": "Thẻ riêng",
+   "card": 5703
+  },
+  "mycard-minh-ha": {
+   "person": "Minh Hà|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5704
+  },
+  "mycard-khanh-duy": {
+   "person": "Khánh Duy|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5705
+  },
+  "mycard-francisco-gento": {
+   "person": "Francisco Gento|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5706
+  },
+  "mycard-shin": {
+   "person": "Shin|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5707
+  },
+  "mycard-nguyen": {
+   "person": "Nguyên|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5708
+  },
+  "mycard-phuc": {
+   "person": "Phúc|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5709
+  },
   "pxr-cristiano-ronaldo": {
    "person": "Cristiano Ronaldo|Bồ Đào Nha",
    "label": "PXR"

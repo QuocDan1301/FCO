@@ -48,7 +48,7 @@ export const hasRealStats = (id: number) => realRow(id) !== null;
 // Thẻ riêng xin chỉ số giống một cầu thủ khác: mã thẻ → mã thẻ lấy chỉ số (cùng nhóm vị trí). 5664 Đức Cris → C. Ronaldo mùa MY 4711 (người chơi 2026-12-26: "chỉ số kiểu như anh bảy").
 // 5691 A Long, 5692 Giang Cà Thọt → R. Gullit đá CM 3945 (người chơi 2026-12-29: "chỉ số như gullit là đẹp").
 // 5696 Cristiano Đức → C. Ronaldo mùa MY 4711 (người chơi 2026-12-30: "chỉ số như cristiano ronaldo").
-const STATS_LIKE: Record<number, number> = { 5664: 4711, 5691: 3945, 5692: 3945, 5696: 4711 };
+const STATS_LIKE: Record<number, number> = { 5664: 4711, 5691: 3945, 5692: 3945, 5696: 4711, 5705: 3710 };   // 5705 Khánh Duy: "mạnh về tốc độ và thể lực, cắt bóng tốt" → dáng chỉ số B. Matuidi 3710
 
 // Thẻ riêng xin hẳn một nhóm chỉ số bằng 0: luôn hiện 0 ở mọi cấp thẻ; ở GLXH nhóm đó rơi xuống sàn (GROUP_FLOOR). 5667 Lelouch -Vi Britannia (người chơi 2026-12-26: "thủ = 0").
 const ZERO = -1000;

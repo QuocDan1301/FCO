@@ -38,7 +38,10 @@ test('Gói trong src/packs.json: dữ liệu hợp lệ, mã không trùng, có 
 });
 
 test('Gói rút đúng: chỉ mùa đã chọn, đủ OVR +1 tối thiểu, đúng khoảng cấp, tỷ lệ mùa khớp bảng công bố; mua, mở, lưu được', () => {
-  for (const data of [...all, sample]) {
+  // Chạy song song: PACK_SHARD=k/n chỉ kiểm gói thứ i có i % n = k; không đặt thì kiểm đủ mọi gói.
+  const [shard, shards] = (process.env.PACK_SHARD ?? '0/1').split('/').map(Number);
+  assert.ok(shards >= 1 && shard >= 0 && shard < shards);
+  for (const data of [...all, sample].filter((_, i) => i % shards === shard)) {
     if (data.voucher) continue;  // phiếu giảm thuế: test riêng bên dưới
     const pack = customPack(data), { pool } = packOdds(pack), [low, high] = data.levels;
     // Gói chưa có cầu thủ (vd. mùa mới chưa thêm thẻ): Shop hiện "Sắp ra mắt", không mở / mua được.

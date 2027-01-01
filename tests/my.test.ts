@@ -138,3 +138,9 @@ test('Thẻ MY có số thứ tự sở hữu như EL (người dùng 2026-12-07
   assert.ok(css && css.includes('position:absolute'));
   assert.ok(readFileSync('scripts/import-my.py', 'utf8').includes(css), 'import-my.py ghi lại đúng luật này khi dựng lại thẻ');
 });
+
+test('A. Costacurta MY 4741: team color AC Milan + Monza (CLB từng đá, player-club-history.json) cạnh team color Ý', async () => {
+  const { playerClubs } = await import('../src/squad.ts'), p = players.find(x => x.id === 4741)!;
+  assert.equal(p.name, 'A. Costacurta'); assert.equal(p.nation, 'Ý');
+  assert.deepEqual(playerClubs(p), ['Milano', 'Monza']);
+});
