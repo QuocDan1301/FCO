@@ -71,7 +71,7 @@ export const EVENT_TCSS_PREVIEW = false;
 export const EVENT_TCDC_ENABLED = true;
 export const EVENT_TCDC_PREVIEW = !!import.meta.env?.DEV;
 // Đấu trí chỉ số (BXH 2 đợt mỗi tuần, quà như GLXH). false: chỉ bản chạy thử (npm run dev) thấy trò chơi. Đổi true khi mở cho người chơi, sau khi máy chủ đã chạy 202701020005 và admin đã Đồng bộ dữ liệu.
-export const STAT_DUEL_ENABLED = false;
+export const STAT_DUEL_ENABLED = true;
 
 // Sổ sưu tầm (src/AlbumPage.tsx, supabase/migrations/202612270011_fco_album.sql, người dùng 2026-12-27): mở pack 10 lá bài, đủ trang nhận quà, đổi bài.
 // MỞ 2026-12-30: máy chủ mở bằng 202612300014_fco_album_open.sql (chạy trước khi đưa bản này lên). false = người chơi không thấy, npm run dev dùng dữ liệu mẫu.
