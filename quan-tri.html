@@ -17,9 +17,9 @@
     </script>
     <script id="main-domain">
       // Địa chỉ chính là tfcvip.com (người dùng 2026-12-24). Bản GitHub Pages cùng dữ liệu nhưng khác tên miền nên trình duyệt giữ phiên đăng nhập
-      // riêng: mở cả hai là tự đẩy nhau ra. Mở bản github.io thì chuyển sang địa chỉ chính, giữ #mục và tham số.
+      // riêng: mở cả hai là tự đẩy nhau ra. Mở bản github.io hoặc pages.dev (người dùng 2027-01-01: mọi link game chỉ còn tfcvip.com) thì chuyển sang địa chỉ chính, giữ #mục và tham số.
       (function () {
-        if (!/\.github\.io$/.test(location.hostname)) return;
+        if (!/\.(github\.io|pages\.dev)$/.test(location.hostname)) return;
         document.documentElement.style.setProperty("display", "none", "important");
         location.replace("https://tfcvip.com/quan-tri" + location.search + location.hash);
       })();

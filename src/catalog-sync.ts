@@ -17,6 +17,11 @@ export function chunkBySize<T>(rows: readonly T[], limit = SYNC_CHUNK_CHARS): T[
   return out;
 }
 
+/** Bảng chỉ số chi tiết cho Đấu trí chỉ số (fco_admin_duel_cards, 202701020005). Gửi sau khi chốt danh mục; mỗi phần ghi đè theo mã thẻ nên gửi song song được. */
+export async function sendDuelCards(rows: readonly unknown[], run: (label: string, fn: string, args: Record<string, unknown>) => Promise<unknown>) {
+  await Promise.all(chunkBySize(rows).map((part, i) => run(`chỉ số Đấu trí, phần ${i + 1}`, 'fco_admin_duel_cards', { p_rows: part })));
+}
+
 /** run: gọi hàm máy chủ (tự báo lỗi, tự thử lại nếu muốn). Lỗi một phần thì không gửi thêm phần nào và không chốt: dữ liệu đang dùng giữ nguyên. */
 export async function sendCatalog<S>(catalog: Catalog, version: string, run: <T>(label: string, fn: string, args: Record<string, unknown>) => Promise<T>, progress: (done: number, total: number) => void = () => {}): Promise<S> {
   const jobs = [

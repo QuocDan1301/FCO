@@ -33,9 +33,12 @@ for (const f of readdirSync(dir).filter(f => f.endsWith('.sql')).sort()) {
 
 console.log('migrations áp xong, migration khác lỗi (bỏ qua):', errs.length);
 const one = async (sql, params) => Object.values((await db.query(sql, params)).rows[0])[0];
+// 202612100020: tài khoản phải xác nhận mới chơi được → tài khoản thử nào tạo ra cũng xác nhận ngay.
+await db.exec(`create function public.test_verify() returns trigger language plpgsql as $$ begin insert into public.fco_verified_accounts(user_id) values (new.id) on conflict do nothing; return null; end $$;
+  create trigger zz_test_verify after insert on auth.users for each row execute function public.test_verify();`);
 const users = {};
 // ===== Penalty kiểu FC Online (202612070001_fco_penalty_fco.sql) =====
-assert.ok(!errs.some(x => x.startsWith('20261207000')), 'migration Penalty FCO lỗi: ' + errs.join(' | '));
+assert.ok(!errs.some(x => x.startsWith('20261207000') || x.startsWith('202701020004')), 'migration Penalty FCO lỗi: ' + errs.join(' | '));
 // 202612070002_fco_penalty_fewer_deflects.sql: lõi 92%, chạm tay vẫn vào chỉ khi lực ≥ 0,85 và không phải panenka, phạt phản xạ từ 220 ms, thu 15–20%.
 const near = (a, b, msg) => assert.ok(Math.abs(a - b) < 1e-9, `${msg}: ${a} ≠ ${b}`);
 // 1. Bộ máy SQL khớp src/penaltyEngine.ts (supabase/tests/penalty-engine-cases.json do scripts/penalty-fixture.ts sinh).
@@ -46,9 +49,10 @@ for (const c of cases.targets) {
 }
 for (const c of cases.radii) near(await one('select public.fco_pk_error_radius($1, $2, $3, $4, $5)', [c.kind, c.power, c.pen, c.comp, c.pressure]), c.out, `bán kính ${JSON.stringify(c)}`);
 for (const c of cases.boxes) {
-  const b = await one('select public.fco_pk_box($1, $2, $3, $4, $5, $6, $7)', [c.dive, c.pos, c.div, c.ref, c.h, c.dt, c.slow]);
+  const b = await one('select public.fco_pk_box($1, $2, $3, $4, $5, $6, $7, $8)', [c.dive, c.pos, c.div, c.ref, c.h, c.dt, c.slow, c.weak]);
   [c.out.x0, c.out.x1, c.out.y0, c.out.y1].forEach((v, i) => near(b[i], v, `hitbox ${c.dive} #${i}`));
 }
+for (const c of cases.weak) near(await one('select public.fco_pk_weak($1, $2)', [c.kind, c.power]), c.out, `độ yếu ${JSON.stringify(c)}`);
 for (const c of cases.resolves) assert.equal(await one('select public.fco_pk_resolve($1, $2, $3, $4::double precision[], $5)', [c.fx, c.fy, c.power, c.box, c.kind]), c.out, `phân xử ${JSON.stringify(c)}`);
 {
   const R = (x, p, k) => one(`select public.fco_pk_resolve($1, 0.3, $2, array[-0.3, 0.3, 0, 0.62]::double precision[], $3)`, [x, p, k]);
@@ -57,9 +61,9 @@ for (const c of cases.resolves) assert.equal(await one('select public.fco_pk_res
   assert.equal(await R(.29, .9, 'panenka'), 'saved', 'panenka không bật qua tay');
   assert.equal(await R(.29, .84, 'normal'), 'saved', 'lực < 0,85 thì bắt');
   assert.equal(await R(.27, 1, 'normal'), 'saved', 'lõi 92% luôn bắt');
-  const w = b => b[1] - b[0], base = await one(`select public.fco_pk_box('right', 0, 100, 100, 188, 0, false)`);
-  assert.equal(w(await one(`select public.fco_pk_box('right', 0, 100, 100, 188, 220, false)`)), w(base), 'trong 220 ms không bị co');
-  near(1 - w(await one(`select public.fco_pk_box('right', 0, 100, 100, 188, 2000, false)`)) / w(base), .2, 'co tối đa 20%');
+  const w = b => b[1] - b[0], base = await one(`select public.fco_pk_box('right', 0, 100, 100, 188, 0, false, 0)`);
+  assert.equal(w(await one(`select public.fco_pk_box('right', 0, 100, 100, 188, 220, false, 0)`)), w(base), 'trong 220 ms không bị co');
+  near(1 - w(await one(`select public.fco_pk_box('right', 0, 100, 100, 188, 2000, false, 0)`)) / w(base), .2, 'co tối đa 20%');
 }
 for (const c of cases.dives) assert.equal(await one('select public.fco_pk_best_dive($1, $2)', [c.x, c.y]), c.out, `hướng đổ người ${c.x},${c.y}`);
 console.log('bộ máy SQL khớp TS:', cases.targets.length + cases.radii.length + cases.boxes.length + cases.resolves.length + cases.dives.length, 'ca');

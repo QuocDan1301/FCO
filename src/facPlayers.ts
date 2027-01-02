@@ -193,5 +193,5 @@ export const facPlayers: Player[] = [
   { id: 5472, name: "R. Hendriks", ovr: 111, pos: "CB", nation: "Hà Lan", flag: "NL", club: "Stuttgart", tier: "fac", wage: 25, cardFace: asset("/assets/fac-5472-card.webp"), teamLogo: asset("/assets/clubs/134.webp") },
   { id: 5473, name: "R. Holding", ovr: 111, pos: "CB", nation: "Anh", flag: "EN", club: "Colorado Rapids", tier: "fac", wage: 25, cardFace: asset("/assets/fac-5473-card.webp"), teamLogo: asset("/assets/clubs/184.webp") },
   { id: 5474, name: "Ruiz de Galarreta", ovr: 111, pos: "CM", nation: "Tây Ban Nha", flag: "ES", club: "Athletic Club", tier: "fac", wage: 26, cardFace: asset("/assets/fac-5474-card.webp"), teamLogo: asset("/assets/clubs/93.webp") },
-  { id: 5475, name: "S. Beukema", ovr: 111, pos: "CB", nation: "Hà Lan", flag: "NL", club: "Napoli", tier: "fac", wage: 25, cardFace: asset("/assets/fac-5475-card.webp"), teamLogo: asset("/assets/clubs/114.webp") },
+  { id: 5475, name: "S. Beukema", ovr: 111, pos: "CB", nation: "Hà Lan", flag: "NL", club: "Napoli", tier: "fac", wage: 25, cardFace: asset("/assets/fac-5475-card-v2.webp"), teamLogo: asset("/assets/clubs/114.webp") },
 ];

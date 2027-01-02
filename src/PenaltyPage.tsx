@@ -5,7 +5,7 @@ import { CrowdAudio, savePenaltyMute, savedPenaltyMute } from './penalty-audio';
 import { setUpdateHold } from './update-check';
 import { BALL_SPOT, FLIGHT_VISUAL, NEUTRAL_SPOT, aimToStage, bezier, diveStage, fitDive, flightPath, hitsBar, keeperLeft, reboundFrom } from './penalty';
 import type { DivePose, KickDive, KickResult, KickShot, PenaltyRole, PenaltyRun, PenaltyStart, Point } from './penalty';
-import { DEFAULT_SHOOTER, KeeperMachine, ShooterMachine, TUNING, diveSide, errorRadius, flightSeconds, isGoal, isPressureKick, shotTarget } from './penaltyEngine';
+import { DEFAULT_SHOOTER, KeeperMachine, ShooterMachine, TUNING, diveSide, errorRadius, flightSeconds, isGoal, isPressureKick, shotTarget, shotWeakness } from './penaltyEngine';
 import type { Dive, KickKind, KickOutcome } from './penaltyEngine';
 import { PenaltyInput } from './penaltyInput';
 import { PowerGauge, RunHud, TouchControls, TouchToggle, saveTouch, savedTouch } from './penaltyUI';
@@ -598,7 +598,7 @@ export default function PenaltyPage({ online, reduced, onStart, onKick, onKeepSt
   const fit = useRef<{ pose: DivePose; ball: Point } | null>(null);
   const takeResult = (r: KickResult) => {
     result.current = r;
-    fit.current = fitDive(diveStage(r.dive.dive, r.dive.pos), aimToStage(r.shot.fx, r.shot.fy), r.outcome === 'saved' || r.outcome === 'deflected');
+    fit.current = fitDive(diveStage(r.dive.dive, r.dive.pos), aimToStage(r.shot.fx, r.shot.fy), r.outcome === 'saved' || r.outcome === 'deflected', shotWeakness(r.shot.kind, r.shot.power));
     // Người chơi làm thủ môn đã thấy mình đổ người: chỉnh tư thế theo lựa chọn máy chủ ghi nhận (không đổ = đứng bắt tại chỗ).
     if (roleRef.current === 'keeper' && !pvpRef.current?.spectator) setDiveView(fit.current.pose);
   };
@@ -1000,7 +1000,7 @@ export default function PenaltyPage({ online, reduced, onStart, onKick, onKeepSt
           ? <><h2>Hết lượt</h2><p>Chuỗi thành công: <b>{streak}</b>.{streak > 0 && streak >= best ? ' Kỷ lục mới!' : ` Kỷ lục: ${best}.`}</p></>
           : <><h2>Penalty</h2><p>{keeping
             ? <>Làm <b>thủ môn</b>: bước ngang trên vạch vôi, canh lúc cầu thủ chạm bóng rồi đổ người (D + mũi tên hoặc vuốt). Đổ quá sớm dễ bị đánh lừa, quá trễ (hơn 0,22 giây sau khi bóng rời chân) thì với không tới.</>
-            : <>Giữ nút sút để lên lực (vạch xanh là lực đẹp, quá đỏ dễ vọt xà), thả để chạy đà, chỉnh hướng tới 3/4 đà. <b>Cứa lòng</b> chậm hơn nhưng chuẩn hơn, <b>Panenka</b> lốp nhẹ vào giữa.</>}
+            : <>Giữ nút sút để lên lực (vạch xanh là lực đẹp, quá đỏ dễ vọt xà, nhẹ quá thì thủ môn kịp với lại), thả để chạy đà, chỉnh hướng tới 3/4 đà. <b>Cứa lòng</b> chậm hơn nhưng chuẩn hơn, <b>Panenka</b> lốp nhẹ vào giữa.</>}
             {' '}Sút vào hay bắt được đều +1 chuỗi; thất bại là hết lượt. Từ lượt 4 có áp lực (sai số tăng).{canKeep ? ' Đổi vai Cầu thủ sút / Thủ môn giữa hai lượt.' : ''}</p></>}
         <div className="pk-shooters" role="radiogroup" aria-label="Chọn cầu thủ sút">
           {SHOOTERS.map(s => <button key={s.id} type="button" role="radio" aria-checked={shooter === s.id} className={`pk-shooter is-${s.id}`} onClick={() => pickShooter(s.id)} disabled={phase === 'starting'}>

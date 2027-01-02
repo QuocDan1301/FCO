@@ -1371,6 +1371,26 @@
    "label": "Thẻ riêng",
    "card": 5709
   },
+  "mycard-g-pique": {
+   "person": "G. Piqué|Tây Ban Nha",
+   "label": "Thẻ riêng",
+   "card": 5793
+  },
+  "mycard-ronaldo-milan-real": {
+   "person": "Ronaldo|Brazil",
+   "label": "Thẻ riêng",
+   "card": 5794
+  },
+  "mycard-santiago-bernabeu": {
+   "person": "Santiago Bernabéu|Tây Ban Nha",
+   "label": "Thẻ riêng",
+   "card": 5795
+  },
+  "mycard-thy-bae": {
+   "person": "Thy Bae|Việt Nam",
+   "label": "Thẻ riêng",
+   "card": 5796
+  },
   "pxr-cristiano-ronaldo": {
    "person": "Cristiano Ronaldo|Bồ Đào Nha",
    "label": "PXR"

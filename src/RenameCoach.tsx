@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Check, X } from 'lucide-react';
 import type { RenameInfo } from './wallet';
 
-// Đổi tên HLV (bảng Thông tin HLV, migration 202611160004): lần đầu miễn phí, sau đó 100 FC; 7 ngày đổi 1 lần; không trùng tên người khác.
+// Đổi tên HLV (bảng Thông tin HLV, migration 202611160004 + 202701020001): lần đầu miễn phí, sau đó 100 FC; 3 ngày đổi 1 lần; không trùng tên người khác.
 // Máy chủ kiểm tra lại mọi điều kiện; ở đây chỉ báo sớm lỗi độ dài / ký tự cho người chơi.
 export const RENAME_MIN = 3, RENAME_MAX = 24;
 const BAD_CHARS = /[\u0000-\u001f<>"'`\\/@#$%^&*(){}[\]|;:=+~?!,]/;
@@ -40,8 +40,8 @@ export default function RenameCoach({ current, load, onRename, onClose }: { curr
       <button type="button" className="secondary-button" onClick={onClose} aria-label="Huỷ đổi tên"><X size={15}/></button>
     </div>
     <p className={`profile-rename-note${problem || error ? ' is-error' : ''}`} role={problem || error ? 'alert' : undefined}>
-      {error || problem || (!info ? 'Đang tải…' : waiting ? `Mỗi 7 ngày đổi tên 1 lần. Đổi lại được từ ${when(waiting)}.`
-        : info.cost === 0 ? 'Lần đổi tên đầu tiên miễn phí. Các lần sau 100 FC, mỗi 7 ngày 1 lần.' : `Phí đổi tên ${info.cost} FC. Mỗi 7 ngày đổi 1 lần.`)}
+      {error || problem || (!info ? 'Đang tải…' : waiting ? `Mỗi 3 ngày đổi tên 1 lần. Đổi lại được từ ${when(waiting)}.`
+        : info.cost === 0 ? 'Lần đổi tên đầu tiên miễn phí. Các lần sau 100 FC, mỗi 3 ngày 1 lần.' : `Phí đổi tên ${info.cost} FC. Mỗi 3 ngày đổi 1 lần.`)}
     </p>
   </form>;
 }

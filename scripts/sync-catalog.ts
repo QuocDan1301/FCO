@@ -7,7 +7,8 @@
 import { readFileSync } from 'node:fs';
 import { createClient } from '@supabase/supabase-js';
 import { buildCatalog, catalogVersion } from '../src/inventory-catalog';
-import { sendCatalog } from '../src/catalog-sync';
+import { sendCatalog, sendDuelCards } from '../src/catalog-sync';
+import { duelCatalog } from '../src/stat-duel-pool';
 
 function envUrl() {
   if (process.env.SUPABASE_URL) return process.env.SUPABASE_URL;
@@ -40,5 +41,6 @@ if (state.version === version && !process.argv.includes('--force')) {
   process.exit(0);
 }
 const done = await sendCatalog<{ version: string }>(catalog, version, (_label, fn, args) => rpc(fn, args));
+await sendDuelCards(duelCatalog(), (_label, fn, args) => rpc(fn, args)).catch((e: Error) => console.log(`Bỏ qua bảng chỉ số Đấu trí: ${e.message}`));
 if (done.version !== version) throw new Error('Đồng bộ xong nhưng mã dữ liệu máy chủ không khớp.');
 console.log(`Đã đồng bộ ${catalog.players.length} cầu thủ, ${catalog.packs.length} gói · mã ${version.slice(0, 12)}.`);

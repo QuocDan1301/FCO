@@ -66,14 +66,15 @@ function bodyGap(s: DivePose, ball: Point) {
 const gap = (a: Point, b: Point) => Math.hypot(a.left - b.left, (a.top - b.top) * ASPECT);
 // Bắt được / chạm tay vẫn vào (contact): bóng trúng thân thì giữ nguyên; không thì kéo thủ môn về phía bóng (tối đa 7% sân) và cho bóng chạm đúng găng.
 // Bóng vào lưới / ra ngoài / dội cột: đẩy thủ môn ra để găng cách bóng ≥ 6% sân, thân ≥ 4,5% (không chạm bóng trên hình).
-export const GLOVE_CLEAR = 6, GLOVE_PULL = 7;
-export function fitDive(s: DivePose, ball: Point, contact: boolean): { pose: DivePose; ball: Point } {
+// Bóng yếu (weak = shotWeakness, 2027-01-02): thủ môn kịp với lại nên được kéo xa hơn, bóng không phải bẻ về găng.
+export const GLOVE_CLEAR = 6, GLOVE_PULL = 7, GLOVE_PULL_WEAK = 24;
+export function fitDive(s: DivePose, ball: Point, contact: boolean, weak = 0): { pose: DivePose; ball: Point } {
   const g = glovePoint(s, ball), d = gap(g, ball);
   const move = (dx: number, dyTop: number) => ({ ...s, left: Math.max(18, Math.min(82, s.left + dx)), bottom: Math.max(38, Math.min(62, s.bottom - dyTop)) });
   if (contact) {
     // Bóng đã trúng thân thủ môn: giữ đúng điểm rơi (thân chắn bóng), không kéo về găng.
     if (bodyGap(s, ball).d <= BODY_HALF) return { pose: s, ball };
-    const k = d > GLOVE_PULL ? GLOVE_PULL / d : 1;
+    const pull = GLOVE_PULL + (GLOVE_PULL_WEAK - GLOVE_PULL) * Math.min(1, weak * 2), k = d > pull ? pull / d : 1;
     const pose = move((ball.left - g.left) * k, (ball.top - g.top) * k);
     return { pose, ball: glovePoint(pose, ball) };
   }

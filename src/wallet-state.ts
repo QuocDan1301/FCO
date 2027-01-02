@@ -79,7 +79,7 @@ export type LeaderboardPenalty = { name: string; goals: number; mine: boolean; e
 export type Plus8Row = { name: string; count: number; mine: boolean; effect?: NameEffect | null; club?: string | null };
 // Vòng đua BXH GLXH + Penalty (fco_rank_round_state, migration 202611140017): quà Top 1–5 (FC, 202612240008), mốc kết thúc, người thắng vòng trước.
 export type RankRoundWinner = { rank: number; name: string; score: number; fc: number; pack?: string | null; mine: boolean };
-export type RankRound = { round: number; endsAt: number; prizes: number[]; last: Partial<Record<'ranked' | 'weekly' | 'penalty' | 'plus8', RankRoundWinner[]>> };
+export type RankRound = { round: number; endsAt: number; prizes: number[]; last: Partial<Record<'ranked' | 'weekly' | 'penalty' | 'plus8' | 'duel', RankRoundWinner[]>> };
 export type Plus8Board = { top: Plus8Row[]; me: { count: number; rank: number | null } };
 // Lịch sử đập +8 của một HLV (fco_plus8_history, 202611140012): counted = được tính điểm (mỗi mùa 3 cầu thủ đạt sớm nhất).
 export type Plus8History = { name: string; mine: boolean; club?: string | null; items: { pid: number; at: number; counted: boolean }[] };
@@ -225,7 +225,7 @@ const MESSAGES: Record<string, string> = {
   FCO_NAME_RESERVED: 'Tên này không được dùng (dễ nhầm với admin / hỗ trợ).',
   FCO_NAME_SAME: 'Tên mới giống tên hiện tại.',
   FCO_NAME_TAKEN: 'Tên này đã có HLV khác dùng. Hãy chọn tên khác.',
-  FCO_NAME_COOLDOWN: 'Mỗi 7 ngày chỉ đổi tên được 1 lần.',
+  FCO_NAME_COOLDOWN: 'Mỗi 3 ngày chỉ đổi tên được 1 lần.',
   FCO_NOT_ENOUGH_STP: 'Không đủ Star Point.',
   FCO_NOT_ENOUGH_TFC: 'Không đủ TFC. Hãy đổi thêm từ FC.',
   FCO_BAD_CLUB: 'Logo CLB không hợp lệ.',
@@ -236,6 +236,9 @@ const MESSAGES: Record<string, string> = {
   FCO_RANKED_BANS_UNAVAILABLE: 'Máy chủ chưa có đủ 20 mùa thẻ. Vui lòng thử lại sau.',
   FCO_RANKED_CARD: 'Đội hình có thẻ không còn trong kho. Hãy kiểm tra lại Đội hình.',
   FCO_RANKED_WAGE: 'Đội hình vượt mức lương 400. Hãy giảm lương đội hình ở mục Đội hình rồi đá GLXH.',
+  FCO_DUEL_TOO_FAST: 'Đợi vài giây rồi vào ván tiếp theo.',
+  FCO_DUEL_RUN: 'Ván này đã dừng vì bạn vào ván khác ở nơi khác. Hãy vào ván mới.',
+  FCO_DUEL_NO_CARDS: 'Máy chủ chưa có bảng chỉ số thẻ. Admin cần bấm Đồng bộ dữ liệu, trong lúc đó bạn vẫn chơi thử được.',
   FCO_RANKED_TOO_FAST: 'Đợi vài giây rồi đá trận tiếp theo.',
   FCO_RANKED_EARLY: 'Trận đấu chưa kết thúc.',
   FCO_RANKED_IN_PROGRESS: 'Bạn đang có một trận chưa kết thúc.',

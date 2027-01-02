@@ -35,4 +35,13 @@ test('Đăng ký: chặn tên trùng / không hợp lệ ở form và ở máy c
   assert.match(app, /database error saving new user/);
   assert.match(app, /display_name: coach/);
   assert.match(app, /minLength=\{3\} maxLength=\{24\}/);
+});test('Đổi tên HLV mỗi 3 ngày 1 lần (người dùng 2027-01-02, trước 7 ngày): máy chủ và chữ trong game khớp nhau', () => {
+  const sql = readFileSync('supabase/migrations/202701020001_fco_rename_3_days.sql', 'utf8');
+  assert.ok(sql.includes("replace(def, 'interval ''7 days''', 'interval ''3 days''')"));
+  for (const f of ['public.fco_rename_info()', 'public.fco_rename(text)']) assert.ok(sql.includes(f), f);
+  for (const f of ['src/RenameCoach.tsx', 'src/wallet-state.ts']) {
+    const t = readFileSync(f, 'utf8');
+    assert.match(t, /[Mm]ỗi 3 ngày/, f);
+    assert.doesNotMatch(t, /[Mm]ỗi 7 ngày (đổi|chỉ đổi|1 lần)/, f);
+  }
 });

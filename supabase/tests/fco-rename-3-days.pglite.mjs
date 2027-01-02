@@ -1,0 +1,26 @@
+// Đổi tên HLV mỗi 3 ngày (202701020001_fco_rename_3_days.sql). Chạy: node supabase/tests/fco-rename-3-days.pglite.mjs <thư mục dự án>
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+const dir = `${process.argv[2]}/supabase/migrations`, sql = f => readFileSync(`${dir}/${f}`, 'utf8');
+const db = new PGlite(), U = '00000000-0000-0000-0000-000000000001';
+await db.exec(`create role anon; create role authenticated; create schema auth;
+  create table auth.users(id uuid primary key, email text, raw_user_meta_data jsonb);
+  insert into auth.users values ('${U}', 'a@gmail.com', '{"display_name":"Ten Cu"}');
+  create function public.fco_public_name(p_uid uuid) returns text language sql stable as $$ select 'Ten Cu'::text $$;
+  create function public.fco_require_user() returns uuid language sql stable as $$ select '${U}'::uuid $$;
+  create table public.fc(d integer);
+  create function public.fco_apply_fc(u uuid, n integer, r text, m jsonb) returns bigint language sql as $$ insert into public.fc values (n); select 0::bigint $$;`);
+let fails = 0; const ok = (c, m) => { console.log(c ? 'PASS' : 'FAIL', m); if (!c) fails++; };
+const M = '202701020001_fco_rename_3_days.sql';
+const ren = async n => { try { return (await db.query('select public.fco_rename($1) r', [n])).rows[0].r; } catch (e) { return e.message; } };
+const ago = h => db.query(`update public.fco_display_names set changed_at = now() - make_interval(hours => $1) where user_id = '${U}'`, [h]);
+let e = ''; try { await db.exec(sql(M)); } catch (x) { e = x.message; await db.exec('rollback'); } ok(/202611160004/.test(e), 'chưa có hàm đổi tên: báo chạy file gốc trước');
+await db.exec(sql('202611160004_fco_rename.sql'));
+ok((await ren('Ten Mot')).cost === 0, 'lần đầu miễn phí'); await ago(73); ok(await ren('Ten Hai') === 'FCO_NAME_COOLDOWN', 'trước migration: 73 giờ vẫn bị chặn');
+await db.exec(sql(M)); await db.exec(sql(M));
+await ago(71); ok(await ren('Ten Hai') === 'FCO_NAME_COOLDOWN', '71 giờ: chưa được đổi');
+await ago(73); const i = (await db.query('select public.fco_rename_info() r')).rows[0].r; ok(i.nextAt < i.now && i.cost === 100, 'thông tin: đã hết chờ, phí 100 FC');
+const r = await ren('Ten Hai'); ok(r.cost === 100 && Math.abs(r.nextAt - Date.now() - 3 * 864e5) < 6e4, 'quá 3 ngày: đổi được, lần sau sau 3 ngày');
+ok((await db.query('select sum(d)::int s from public.fc')).rows[0].s === -100, 'trừ đúng 100 FC');
+const g = async x => (await db.query(`select has_function_privilege('${x}', 'public.fco_rename(text)', 'execute') g`)).rows[0].g; ok(await g('authenticated') && !await g('anon'), 'quyền gọi giữ nguyên');
+console.log(fails ? `HỎNG ${fails}` : 'fco-rename-3-days OK'); process.exit(fails ? 1 : 0);

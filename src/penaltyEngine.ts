@@ -1,6 +1,6 @@
 // Bộ máy Penalty kiểu FC Online (người dùng 2026-12-07): máy trạng thái lượt sút, điểm rơi, vòng sai số, hitbox thủ môn, phân xử kết quả.
 // File THUẦN (không React, không DOM) để game, test và bản SQL trên máy chủ dùng cùng công thức.
-// Kết quả thật do MÁY CHỦ tính bằng bản SQL giống hệt (supabase/migrations/202612070001_fco_penalty_fco.sql, các hàm fco_pk_*):
+// Kết quả thật do MÁY CHỦ tính bằng bản SQL giống hệt (supabase/migrations/202612070001_fco_penalty_fco.sql, 202612070002, 202701020004; các hàm fco_pk_*):
 // game gửi thao tác (kiểu sút, lực, hướng đã khoá / vị trí + hướng đổ người + thời điểm), máy chủ tung sai số + thủ môn / người sút máy
 // rồi phân xử. Đổi bất kỳ hằng số nào trong TUNING / HITBOXES phải sửa cả hàm SQL tương ứng (tests/penalty-engine.test.ts +
 // supabase/tests/fco-penalty-fco.pglite.mjs so khớp hai bên).
@@ -70,6 +70,11 @@ export const TUNING = {
   // + không phải panenka mới bật qua tay vào lưới (cứa lòng lực thấp bị loại nhờ ngưỡng lực).
   CORE: .92,
   DEFLECT_POWER: .85,
+  // Bóng yếu (người dùng 2027-01-02: "dùng lực nhẹ đá vòng giữa có tỉ lệ thắng rất cao" — trước đó mọi hướng đổ người đều hở dải giữa khung nên chạm
+  // nhẹ vào giữa gần như luôn vào): lực < 0,55 thì bóng đi chậm, thủ môn đã đổ người vẫn kịp với lại — tầm với phía trong nới qua giữa khung, mép dưới hạ xuống.
+  WEAK_FROM: .55, WEAK_FULL: .25,   // lực 0,55 chưa yếu → ≤ 0,25 yếu hoàn toàn (không tính panenka)
+  WEAK_REACH: .42,          // nới mép trong của các hướng đổ hai bên: −0,12 → tới +0,30 khi yếu hoàn toàn
+  WEAK_LOW: 1, WEAK_LOW_UP: .85,    // hạ mép dưới hitbox: đổ ngang về sát cỏ; bật / đổ chéo lên hạ 85%
   // --- Máy (PvE) ---
   AI_GUESS: .45,            // thủ môn máy đoán đúng hướng (trái / giữa / phải) ~45%; máy chủ cộng thêm theo chuỗi (xem SQL)
 } as const;
@@ -125,9 +130,12 @@ export function applyError(target: { x: number; y: number }, radius: number, u1:
 export const flightSeconds = (kind: KickKind, power: number) => (TUNING.FLIGHT_BASE_S - TUNING.FLIGHT_POWER_S * clamp01(power)) / TUNING.SPEED[kind];
 
 // ===================== THỦ MÔN =====================
+// Độ yếu của cú sút 0…1 (0 = đủ lực). Panenka là kiểu lốp nhẹ có luật riêng nên không tính.
+export const shotWeakness = (kind: KickKind, power: number) => kind === 'panenka' ? 0 : clamp01((TUNING.WEAK_FROM - clamp01(power)) / (TUNING.WEAK_FROM - TUNING.WEAK_FULL));
 // Hitbox tuyệt đối của thủ môn: vị trí trên vạch vôi + chỉ số (Đổ người nới tầm với X, chiều cao nới mép trên) + phạt phản xạ khi đổ người trễ.
+// weak: độ yếu của cú sút (shotWeakness) — bóng chậm thì thủ môn đã đổ người vẫn với lại được phía giữa.
 // dtMs: thời điểm đổ người so với lúc bóng rời chân (âm = đổ trước). slow: bóng chậm (panenka) — đứng im kịp bật lên bắt tới xà.
-export function keeperBox(dive: Dive, pos: number, k: KeeperStats = DEFAULT_KEEPER, dtMs = 0, slow = false): Box {
+export function keeperBox(dive: Dive, pos: number, k: KeeperStats = DEFAULT_KEEPER, dtMs = 0, slow = false, weak = 0): Box {
   const b = HITBOXES[dive];
   const reach = 1 + (stat(k.diving) - 100) / TUNING.REACH_DIVING;
   let x0 = b.x0 * reach, x1 = b.x1 * reach;
@@ -138,7 +146,10 @@ export function keeperBox(dive: Dive, pos: number, k: KeeperStats = DEFAULT_KEEP
     const shrink = TUNING.SHRINK_MIN + (TUNING.SHRINK_MAX - TUNING.SHRINK_MIN) * Math.min(1, (dtMs - late) / TUNING.SHRINK_SPAN_MS);
     x0 *= 1 - shrink; x1 *= 1 - shrink;
   }
-  return { x0: pos + x0, x1: pos + x1, y0: b.y0, y1 };
+  const side = diveSide(dive);
+  if (side < 0) x1 += TUNING.WEAK_REACH * weak; else if (side > 0) x0 -= TUNING.WEAK_REACH * weak;
+  const y0 = b.y0 * (1 - weak * (dive.startsWith('up') ? TUNING.WEAK_LOW_UP : TUNING.WEAK_LOW));
+  return { x0: pos + x0, x1: pos + x1, y0, y1 };
 }
 // Phân xử theo thứ tự: cột dọc / xà ngang → hitbox thủ môn (lõi 92% bắt được; viền 8% + lực ≥ 0,85 + không phải panenka + bóng hướng vào
 // khung = chạm tay vẫn vào) → trong khung (vào) → ngoài khung (ra ngoài / vọt xà).

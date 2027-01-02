@@ -3,7 +3,7 @@ import type { SellItem } from './market';
 import { MISSING_FUNCTION, walletMessage, type Wallet } from './wallet-state';
 import { rpcCall } from './wallet';
 import { buildCatalog, catalogVersion } from './inventory-catalog';
-import { sendCatalog } from './catalog-sync';
+import { sendCatalog, sendDuelCards } from './catalog-sync';
 import type { InventoryState, ServerRecord } from './inventory-sync';
 export * from './inventory-sync';
 
@@ -99,7 +99,7 @@ export function adminSyncCatalog(progress: (done: number, total: number) => void
   return syncing;
 }
 async function syncCatalogOnce(progress: (done: number, total: number) => void) {
-  return sendCatalog<InventoryState>(buildCatalog(), await catalogVersion(), async <T>(label: string, fn: string, args: Record<string, unknown>) => {
+  const run = async <T>(label: string, fn: string, args: Record<string, unknown>) => {
     // Rớt mạng thì gửi lại một lần: ghi cùng phần hai lần cho kết quả như nhau (máy chủ ghi đè theo mã). Lượt chốt không gửi lại.
     for (let attempt = 0; ; attempt++) {
       try { return await rpcCall<T>(fn, args, SYNC_TIMEOUT); }
@@ -107,5 +107,10 @@ async function syncCatalogOnce(progress: (done: number, total: number) => void) 
         if (attempt || (e as Error).message !== NETWORK_ERROR || !('p_rows' in args)) throw new Error(`Đồng bộ lỗi (${label}): ${(e as Error).message}`);
       }
     }
-  }, progress);
+  };
+  const state = await sendCatalog<InventoryState>(buildCatalog(), await catalogVersion(), run, progress);
+  // Máy chủ chưa chạy 202701020005 thì bỏ qua bảng chỉ số Đấu trí, danh mục vẫn đồng bộ xong.
+  const { duelCatalog } = await import('./stat-duel-pool');
+  await sendDuelCards(duelCatalog(), run).catch((e: Error) => { if (!e.message.includes(MISSING_FUNCTION)) throw e; });
+  return state;
 }

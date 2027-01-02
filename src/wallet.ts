@@ -21,6 +21,7 @@ import type { AnnivAdminState, AnnivState } from './anniv';
 import type { FeedbackAdminState, FeedbackKind, FeedbackState } from './feedback';
 import type { MycardInfo, MycardKind, MycardRequest, MycardState, MycardUse } from './mycard';
 import type { ServerRecord } from './inventory-sync';
+import type { DuelServer } from './stat-duel-run';
 import type { NameEffect } from './name-effects';
 import type { AlbumApi } from './album';
 import type { LineupBoardId, PublicLineupView } from './public-lineup';
@@ -192,6 +193,13 @@ export const adminAnomalyReview = (id: number, all = false) => call<AnomalyRow[]
 export const heartbeat = (views: Record<string, number> | null = null) => call<null>('fco_heartbeat', { p_device: deviceId(), ...(views ? { p_views: views } : {}) });
 // 5 cầu thủ được xem nhiều nhất 7 ngày gần đây (Tâm điểm TTCN).
 export const fetchPlus8Board = () => call<Plus8Board>('fco_plus8_board');
+// Đấu trí chỉ số, ván tính BXH (202701020005_fco_stat_duel_board.sql).
+export const duelServer: DuelServer = {
+  start: () => call('fco_duel_start'),
+  ask: (run, n) => call('fco_duel_ask', { p_run: run, p_n: n }),
+  answer: (run, n, choice, boost) => call('fco_duel_answer', { p_run: run, p_n: n, p_choice: choice, p_boost: boost }),
+  board: () => call('fco_duel_board'),
+};
 // Hỏi vòng đua BXH; hết giờ thì máy chủ chốt quà + reset trước khi trả (gọi trước khi tải BXH).
 export const fetchRankRound = () => call<RankRound>('fco_rank_round_state');
 // rank = hạng 1..10 trên bảng, null = của mình.
@@ -263,7 +271,7 @@ export const adminAccountsDelete = (target: { users: string[] } | { all: true; s
 // tier 'premium' = thêm 7 ngày (cộng dồn khi còn hạn, migration 202611110013); until = hạn Premium (ms).
 export const adminAccountTier = (user: string, tier: 'classic' | 'premium' | 'luxury' | null = null) => call<{ tier: 'classic' | 'premium' | 'luxury' | 'royal' | 'supreme' | 'imperial'; until?: number | null }>('fco_admin_account_tier', { p_user: user, p_tier: tier });
 // Hiệu ứng avatar + tên (migration 202611110004): chỉ tài khoản Premium đặt được, null = tắt.
-// Đổi tên HLV (migration 202611160004): lần đầu miễn phí, sau đó 100 FC; 7 ngày / lần; không trùng tên.
+// Đổi tên HLV (migration 202611160004, 202701020001): lần đầu miễn phí, sau đó 100 FC; 3 ngày / lần; không trùng tên.
 export type RenameInfo = { name: string; changes: number; nextAt: number | null; cost: number; now: number };
 export const fetchRenameInfo = () => call<RenameInfo>('fco_rename_info');
 export const renameCoach = (name: string) => call<{ name: string; cost: number; changes: number; nextAt: number }>('fco_rename', { p_name: name });

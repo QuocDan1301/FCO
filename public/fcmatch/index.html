@@ -2,6 +2,10 @@
 <html lang="vi">
   <head>
     <meta charset="utf-8">
+    <script id="main-domain">
+      // Link game chỉ còn tfcvip.com (người dùng 2027-01-01): bản github.io / pages.dev chuyển sang địa chỉ chính.
+      if (/\.(github\.io|pages\.dev)$/.test(location.hostname)) location.replace("https://tfcvip.com/fcmatch/" + location.search + location.hash);
+    </script>
     <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
     <title>FC Match 3D</title>
     <style>

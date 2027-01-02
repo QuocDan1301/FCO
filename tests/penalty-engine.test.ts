@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { penaltyCases } from '../scripts/penalty-fixture.ts';
-import { DIVES, HITBOXES, KeeperMachine, ShooterMachine, TUNING, applyError, bestDive, errorRadius, flightSeconds, isGoal, isPressureKick, keeperBox, powerErrorFactor, resolveKick, shotTarget } from '../src/penaltyEngine.ts';
+import { DIVES, HITBOXES, KeeperMachine, ShooterMachine, TUNING, applyError, bestDive, errorRadius, flightSeconds, isGoal, isPressureKick, keeperBox, powerErrorFactor, resolveKick, shotTarget, shotWeakness } from '../src/penaltyEngine.ts';
 import { PenaltyInput, classifySwipe, diveFromArrows } from '../src/penaltyInput.ts';
 
 // Bộ máy Penalty kiểu FC Online (src/penaltyEngine.ts, người dùng 2026-12-07). Máy chủ (202612070001_fco_penalty_fco.sql) có bản SQL giống hệt:
@@ -129,4 +129,18 @@ test('Điều khiển: thủ môn D + ↑ + ← (bấm D trước hay mũi tên 
     await new Promise(r => setTimeout(r, 90));
     assert.deepEqual(dives, ['up_left'], order.join(' + ')); off();
   }
+});
+
+// Người dùng 2027-01-02: "người chơi dùng lực nhẹ đá vòng giữa có tỉ lệ thắng rất cao" (máy chủ: 202701020004_fco_penalty_weak_shots.sql).
+test('Bóng yếu (lực < 0,55): thủ môn đã đổ người vẫn với lại được giữa khung; đủ lực thì như cũ', () => {
+  assert.equal(shotWeakness('normal', .55), 0); assert.equal(shotWeakness('finesse', .7), 0); assert.equal(shotWeakness('normal', .25), 1); assert.equal(shotWeakness('normal', 0), 1);
+  assert.equal(shotWeakness('panenka', .1), 0, 'panenka có luật riêng');
+  for (const d of DIVES) assert.deepEqual(keeperBox(d, .1, undefined, 0, false, 0), keeperBox(d, .1), 'đủ lực: hitbox không đổi');
+  // Tỉ lệ vào khi thủ môn đổ người sang hai bên (đều 6 hướng), cú sút giữa khung.
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const sides = DIVES.filter(d => d.includes('left') || d.includes('right'));
+  const rate = (power: number, x: number) => { let g = 0; const n = 3000; for (let i = 0; i < n; i++) { const f = applyError(shotTarget('normal', power, x), errorRadius('normal', power), rnd(), rnd()); if (isGoal(resolveKick(f.x, f.y, power, keeperBox(sides[i % 6], 0, undefined, 0, false, shotWeakness('normal', power))))) g++; } return g / n; };
+  for (const p of [.05, .15, .25, .3]) assert.ok(rate(p, 0) < .3, `lực ${p} vào giữa: ${rate(p, 0)}`);
+  assert.ok(rate(.7, 0) > .9, 'lực đẹp vào giữa khi thủ môn đổ sang bên: vẫn vào');
+  assert.ok(rate(.7, .8) > rate(.2, .8) + .15, 'sút góc đủ lực tốt hơn hẳn sút góc nhẹ');
 });

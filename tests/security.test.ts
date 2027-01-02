@@ -256,11 +256,11 @@ test('Hàm máy chủ mà trang nạp / quản lý nạp / Quản trị gọi đ
       assert.ok(/^fco_(admin|topup|session)_/.test(m[1]) || extra.includes(m[1]), `${file} gọi ${m[1]}`);
   }
 });
-// Địa chỉ chính là tfcvip.com: bản github.io chuyển sang, trang quản lý nạp riêng chuyển vào Quản trị.
-test('Địa chỉ chính tfcvip.com: github.io và trang quản lý nạp riêng tự chuyển sang, tên miền chính và máy dev thì không', () => {
+// Địa chỉ chính là tfcvip.com: bản github.io / pages.dev chuyển sang, trang quản lý nạp riêng chuyển vào Quản trị.
+test('Địa chỉ chính tfcvip.com: github.io, pages.dev và trang quản lý nạp riêng tự chuyển sang, tên miền chính và máy dev thì không', () => {
   const run = (file: string, hostname: string, search = '', hash = '') => {
     const html = readFileSync(file, 'utf8'), i = html.indexOf('<script id="main-domain">');
-    assert.ok(i > html.indexOf('<script id="anti-frame">'), file);
+    assert.ok(i > 0 && i > html.indexOf('<script id="anti-frame">'), file);
     let to = '';
     const code = html.slice(html.indexOf('>', i) + 1, html.indexOf('</script>', i));
     new Function('location', 'document', code)({ hostname, search, hash, replace: (u: string) => { to = u; } }, { documentElement: { style: { setProperty() {} } } });
@@ -268,7 +268,12 @@ test('Địa chỉ chính tfcvip.com: github.io và trang quản lý nạp riên
   };
   assert.equal(run('index.html', 'quocdan1301.github.io', '?a=1'), 'https://tfcvip.com/?a=1');
   assert.equal(run('quan-tri.html', 'quocdan1301.github.io', '', '#accounts'), 'https://tfcvip.com/quan-tri#accounts');
+  for (const host of ['fco-vip.pages.dev', '1a2b3c.fco-vip.pages.dev']) {
+    assert.equal(run('index.html', host, '?a=1', '#packs'), 'https://tfcvip.com/?a=1#packs');
+    assert.equal(run('quan-tri.html', host), 'https://tfcvip.com/quan-tri');
+    assert.equal(run('public/fcmatch/index.html', host), 'https://tfcvip.com/fcmatch/');
+  }
   assert.equal(run('quan-ly-nap.html', 'fco-nap.abc.workers.dev'), 'https://tfcvip.com/quan-tri#topup');
-  for (const host of ['tfcvip.com', '127.0.0.1', 'localhost']) for (const f of ['index.html', 'quan-tri.html']) assert.equal(run(f, host), '', `${f} ở ${host}`);
+  for (const host of ['tfcvip.com', '127.0.0.1', 'localhost']) for (const f of ['index.html', 'quan-tri.html', 'public/fcmatch/index.html']) assert.equal(run(f, host), '', `${f} ở ${host}`);
   assert.equal(run('quan-ly-nap.html', '127.0.0.1'), '');
 });

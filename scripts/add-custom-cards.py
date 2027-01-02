@@ -295,6 +295,14 @@ CARDS = [
     dict(id=5708, slug='mycard-nguyen', src='nguyen.png', season='pxr', pos='ST', wage='36', flag='VN', rsoft=28, face=(85, 5, 900), mini_face=(150, 5, 760)),
     # 2027-01-01: Phúc (id 5709, mùa DB, CB, OVR 136, Việt Nam, CSA vàng Chuyên gia đeo bám, club Madrid) — selfie áo xanh đậm; tách nền bằng phuc-mask.py; lương 36 như DB OVR 136 (4850):
     dict(id=5709, slug='mycard-phuc', src='phuc.png', season='db', pos='CB', wage='36', flag='VN', clean=True, crop=(150, 330, 1200, 1215)),
+    # 2027-01-02: bốn phiếu cùng lúc, tách nền bằng mycard-src/bon-the-mask.py. G. Piqué (id 5793, mùa NARUTO, CB, OVR 130, Tây Ban Nha, CSA vàng Chủ Động Cản Phá, club Barcelona) — poster bỏ huy hiệu sáng + chữ ký:
+    dict(id=5793, slug='mycard-g-pique', src='g-pique.png', season='naruto', pos='CB', wage='30', flag='ES', club='Barcelona', art_bottom=745, art_box=(105, 165, 415, 482), face=(225, 100, 560)),
+    # Ronaldo (id 5794, mùa PXR, ST, OVR 136, Brazil, CSA vàng Bậc thầy chạy chỗ, club Madrid) — áo ghép nửa AC Milan nửa Real, bỏ tia sét + khói:
+    dict(id=5794, slug='mycard-ronaldo-milan-real', src='ronaldo-milan-real.png', season='pxr', pos='ST', wage='36', flag='BR', bfade=40, face=(75, 50, 850), mini_face=(195, 50, 680)),
+    # Santiago Bernabéu (id 5795, mùa MY, CAM, OVR 136, Tây Ban Nha, CSA vàng Dứt điểm 1 chạm, club Madrid) — ảnh nâu cổ giữ nguyên:
+    dict(id=5795, slug='mycard-santiago-bernabeu', src='santiago-bernabeu.png', season='my', pos='CAM', wage='36', flag='ES', rsoft=28, face=(700, -10, 1400), mini_face=(930, -10, 1040)),
+    # Thy Bae (id 5796, mùa PXR, CM, OVR 132, Việt Nam, CSA vàng Dứt điểm 1 chạm, club Madrid) — ảnh chống cằm, cắt trên dòng chữ TikTok:
+    dict(id=5796, slug='mycard-thy-bae', src='thy-bae.png', season='pxr', pos='CM', wage='34', flag='VN', bfade=40, lfade=40, face=(-50, 205, 740), mini_face=(0, 265, 640)),
 ]
 MY_SRC, MY_FLAGS = r'D:/FCOvv-tmp/my/src', r'D:/FCOvv-tmp/ch/flags'
 DB_SRC = r'D:/FCOvv-tmp/db/src'   # frame.png + logo.png như import-db.py

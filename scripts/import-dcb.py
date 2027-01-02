@@ -50,8 +50,9 @@ def clean_frame(path):
 
 FRAME = clean_frame(SOURCE / 'frame.png')
 W, H = FRAME.size                     # 371×423
-COL_X = 98                            # tâm cột OVR / vị trí / ô lục giác lương (in sẵn, tâm (98, 177))
-POS_Y, WAGE_Y = 122, 166              # đỉnh chữ vị trí, số lương
+COL_X = 98                            # tâm cột OVR / vị trí / ô lục giác lương (in sẵn)
+POS_Y = 122                           # đỉnh chữ vị trí
+WAGE_CX, WAGE_CY = 97.7, 179.5        # tâm ô lục giác, đo trên khung (bản đầu để số lệch lên ~6 px, sửa 2027-01-02: fix-dcb-wage.py)
 FACE = 206                            # chân dung 128 → 206
 FACE_CX, FACE_BOTTOM = 208, 306       # tâm x, đáy chân dung (trên hàng nhãn DCB + tên)
 FACE_RIGHT = 300                      # mép phải trong viền: chân dung mờ dần trước mép này
@@ -117,7 +118,8 @@ for i, row in enumerate(ROWS):
         report.append(f'không có chân dung: {row["name"]}')
     d = ImageDraw.Draw(im)
     text_center(d, COL_X, POS_Y, row['pos'], POS_FONT, (255, 226, 150, 255))
-    text_center(d, COL_X, WAGE_Y, row['wage'], WAGE_FONT)
+    wb = d.textbbox((0, 0), row['wage'], font=WAGE_FONT)
+    text_center(d, WAGE_CX, WAGE_CY - (wb[1] + wb[3]) / 2, row['wage'], WAGE_FONT)
     flag = Image.open(FLAGS / f"{row['flag']}.png").convert('RGBA').resize((FLAG_W, FLAG_H), Image.Resampling.LANCZOS)
     logo = logo_image(row['club']); logo.thumbnail((LOGO_S, LOGO_S), Image.Resampling.LANCZOS)
     items = [(flag, FLAG_W), (fc_mark, fc_mark.width), (logo, LOGO_S)]
@@ -125,7 +127,7 @@ for i, row in enumerate(ROWS):
     for item, slot in items:
         im.alpha_composite(item, (round(x + (slot - item.width) / 2), round(ROW_CY - item.height / 2)))
         x += slot + ROW_GAP
-    path = f'/assets/dcb-{pid}-card.webp'
+    path = f'/assets/dcb-{pid}-card-v2.webp'
     im.save(ASSETS / Path(path).name, quality=92, method=6)
     player = dict(id=pid, name=row['name'], ovr=int(row['ovr']), pos=row['pos'], nation=row['nation'], flag=row['flag'],
                   club=row['club'], tier='dcb', wage=int(row['wage']), cardFace=path)

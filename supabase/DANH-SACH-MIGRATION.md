@@ -1,4 +1,4 @@
-# Danh sách migration (608 file)
+# Danh sách migration (614 file)
 
 Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy chủ còn thiếu, không chạy lại từ đầu.
 
@@ -765,7 +765,7 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202612310005_fco_ranked_squad_value_bonus_90.sql](migrations/202612310005_fco_ranked_squad_value_bonus_90.sql): GLXH: đội hình chính nhiều BP hơn được cộng tới 90% tỉ lệ thắng, mỗi lần gấp đôi +25% (thay 202612290003, chạy một mình đủ)
 - [202612310006_fco_admin_gift_album.sql](migrations/202612310006_fco_admin_gift_album.sql): Admin tặng quà: thêm loại quà pack Sổ sưu tầm, cho một hoặc nhiều tài khoản, cộng thẳng vào sổ (chạy sau 202612270011)
 
-## 01/01/2027 (13 file)
+## 01/01/2027 (14 file)
 
 - [202701010001_fco_admin_recall_bp.sql](migrations/202701010001_fco_admin_recall_bp.sql): Admin thu hồi BP của một hoặc nhiều tài khoản, có lý do và lịch sử; không ghi oan nghi vấn cho người đang online (chạy sau 202611140010)
 - [202701010002_fco_ranked_ovr_twelfth.sql](migrations/202701010002_fco_ranked_ovr_twelfth.sql): GLXH: ảnh hưởng của chênh OVR còn 1/12 so với bảng gốc (thay 202612290002; chạy trước hay sau 202612310005 đều được)
@@ -781,3 +781,11 @@ Thứ tự chạy là từ trên xuống dưới. Chỉ chạy các file máy ch
 - [202701010012_fco_custom_card_nguyen.sql](migrations/202701010012_fco_custom_card_nguyen.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5708 Nguyên (mùa PXR, ST, OVR 136, Việt Nam, CSA vàng Bậc thầy chạy chỗ)
 - [202701010013_fco_custom_card_phuc.sql](migrations/202701010013_fco_custom_card_phuc.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 5709 Phúc (mùa DB, CB, OVR 136, Việt Nam, CSA vàng Chuyên gia đeo bám)
 - [202701010014_fco_ranked_naruto_quarter.sql](migrations/202701010014_fco_ranked_naruto_quarter.sql): GLXH: thẻ mùa NARUTO chỉ còn tính 25% giá BP khi so giá trị đội hình (thay 202701010004, chạy sau 202612310005)
+
+## 02/01/2027 (5 file)
+
+- [202701020001_fco_rename_3_days.sql](migrations/202701020001_fco_rename_3_days.sql): Đổi tên HLV: mỗi 3 ngày 1 lần, trước là 7 ngày (chạy sau 202611160004)
+- [202701020002_fco_custom_cards_bon_the.sql](migrations/202701020002_fco_custom_cards_bon_the.sql): Thẻ riêng sự kiện "Tạo thẻ cầu thủ của bạn": 4 thẻ 5793–5796 (G. Piqué, Ronaldo, Santiago Bernabéu, Thy Bae)
+- [202701020004_fco_penalty_weak_shots.sql](migrations/202701020004_fco_penalty_weak_shots.sql): Penalty: sút lực nhẹ (< 55%) vào giữa khung không còn gần như luôn vào, thủ môn kịp với lại (chạy sau 202612070002)
+- [202701020005_fco_stat_duel_board.sql](migrations/202701020005_fco_stat_duel_board.sql): Đấu trí chỉ số: máy chủ ra đề và chấm, BXH Top 30 chốt 23:59 Thứ 4 và Chủ nhật, quà Top 1–5 như GLXH (chạy sau 202612240008 và 202612180003, rồi Đồng bộ dữ liệu)
+- [202701020006_fco_stat_duel_speed.sql](migrations/202701020006_fco_stat_duel_speed.sql): Đấu trí chỉ số: chọn đúng được thêm 10 điểm mỗi giây còn lại, trần một ván 3.000 điểm (chạy sau 202701020005)
